@@ -35,11 +35,10 @@ function owningTeamForIssue(components, team) {
   }
   return components[0] || '—';
 }
-// Age of pending item: days since last update (now - updated). Deferred date not stored separately;
-// updated is the freshest signal and matches CfdCfi "age" pattern (now - updated/created).
-function pendingAgeDays(updatedIso) {
-  if (!updatedIso) return '—';
-  const d = new Date(updatedIso);
+// Age of pending item: days since created (per user: Date it was created, not updated)
+function pendingAgeDays(createdIso) {
+  if (!createdIso) return '—';
+  const d = new Date(createdIso);
   if (Number.isNaN(d.getTime())) return '—';
   const days = Math.ceil((Date.now() - d.getTime()) / 86400000);
   return days >= 0 ? `${days}d` : '—';
@@ -288,7 +287,7 @@ async function getDashboard({ token, teamId, releases: requestedReleases, priori
         byComponent['—'] = (byComponent['—'] || 0) + 1;
       }
 
-      const pendingAge = !done ? pendingAgeDays(it.fields?.updated || it.updated) : '—';
+      const pendingAge = !done ? pendingAgeDays(it.fields?.created || it.created) : '—';
       const numDef = countDeferredLabels(Array.isArray(labels) ? labels : []);
       const depthKey = numDef >= 4 ? '4+' : String(numDef || 1);
       byDeferralDepth[depthKey] = (byDeferralDepth[depthKey] || 0) + 1;
