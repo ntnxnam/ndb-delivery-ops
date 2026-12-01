@@ -186,7 +186,7 @@ async function discoverReleases(token, projectKey) {
 
 function jqlForDeferredRelease(release, releasePrefix, prefixForLabel, extraFilter) {
   const defJql = deferredJql(release, releasePrefix, prefixForLabel);
-  const base = `issuetype = Bug AND ${defJql}`;
+  const base = `issuetype in (Bug, Improvement) AND ${defJql}`;
   if (extraFilter) return `${base} AND (${extraFilter})`;
   return base;
 }
