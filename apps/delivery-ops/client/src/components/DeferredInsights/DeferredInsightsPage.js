@@ -95,6 +95,17 @@ function ReleaseCard({ entry, jiraBase, onDrill, expandedRelease, setExpandedRel
   const byFixVersion = entry.breakdowns?.byFixVersion || {};
   const byPriority = entry.breakdowns?.byPriority || {};
   const byComponent = entry.breakdowns?.byComponent || {};
+  const fixVersionSplit = useMemo(() => {
+    const map = {};
+    for (const r of rows) {
+      const fv = r.finalFixRelease;
+      if (!fv || fv === '—' || fv === 'Pending') continue;
+      if (!map[fv]) map[fv] = { closed: 0, pendingQA: 0 };
+      if (r.status === 'Closed') map[fv].closed += 1;
+      else if (r.status === 'Resolved') map[fv].pendingQA += 1;
+    }
+    return map;
+  }, [rows]);
   return (
     <div className="di-release-card" id={`di-release-${entry.release}`}>
       <button type="button" className="di-release-head" onClick={() => setExpandedRelease(isExpanded ? null : entry.release)} aria-expanded={isExpanded} aria-controls={`di-release-table-${entry.release}`}>
@@ -104,7 +115,7 @@ function ReleaseCard({ entry, jiraBase, onDrill, expandedRelease, setExpandedRel
       </button>
       {entry.error && <p className="di-error">Failed to load {entry.release}: {entry.error}</p>}
       <div className="di-release-meta"><span className="di-meta-item">Label: <code>{entry.deferredLabel}</code></span>{entry.jql && <a className="di-jira-link" href={jiraHref(jiraBase, entry.jql)} target="_blank" rel="noopener noreferrer">Open in JIRA ↗</a>}<button type="button" className="di-btn di-btn-sm" onClick={() => onDrill(entry.release, entry.jql, entry.total)}>View details ({entry.total})</button></div>
-      <div className="di-mini-breakdowns">{Object.keys(byFixVersion).length > 0 && <div className="di-mini-block"><div className="di-mini-title">Where they landed</div><div className="di-mini-chips">{Object.entries(byFixVersion).slice(0, 6).map(([fv, cnt]) => <span key={fv} className="di-chip" title={`${fv}: ${cnt}`}>{fv} <strong>{cnt}</strong></span>)}{Object.keys(byFixVersion).length > 6 && <span className="di-chip di-chip-more">+{Object.keys(byFixVersion).length - 6} more</span>}</div></div>}{Object.keys(byPriority).length > 0 && <div className="di-mini-block"><div className="di-mini-title">By priority</div><div className="di-mini-chips">{Object.entries(byPriority).map(([pri, cnt]) => <span key={pri} className="di-chip di-chip-pri" title={`${pri}: ${cnt}`}>{pri} <strong>{cnt}</strong></span>)}</div></div>}{Object.keys(byComponent).length > 0 && <div className="di-mini-block"><div className="di-mini-title">By component</div><div className="di-mini-chips">{Object.entries(byComponent).slice(0, 6).map(([comp, cnt]) => <span key={comp} className="di-chip" title={`${comp}: ${cnt}`}>{comp} <strong>{cnt}</strong></span>)}{Object.keys(byComponent).length > 6 && <span className="di-chip di-chip-more">+{Object.keys(byComponent).length - 6} more</span>}</div></div>}</div>
+      <div className="di-mini-breakdowns">{Object.keys(fixVersionSplit).length > 0 ? <div className="di-mini-block"><div className="di-mini-title">Where they landed</div><div className="di-mini-chips">{Object.entries(fixVersionSplit).slice(0, 6).map(([fv, v]) => <span key={fv} className="di-chip" title={`${fv}: ${v.closed} closed, ${v.pendingQA} pending QA`}><span>{fv}</span> {v.closed > 0 && <strong style={{ color: 'var(--success-text)' }}>{v.closed} closed</strong>} {v.closed > 0 && v.pendingQA > 0 && <span>·</span>} {v.pendingQA > 0 && <strong style={{ color: 'var(--warning-text)' }}>{v.pendingQA} pending QA</strong>}</span>)}{Object.keys(fixVersionSplit).length > 6 && <span className="di-chip di-chip-more">+{Object.keys(fixVersionSplit).length - 6} more</span>}</div></div> : Object.keys(byFixVersion).length > 0 && <div className="di-mini-block"><div className="di-mini-title">Where they landed</div><div className="di-mini-chips">{Object.entries(byFixVersion).slice(0, 6).map(([fv, cnt]) => <span key={fv} className="di-chip" title={`${fv}: ${cnt}`}>{fv} <strong>{cnt}</strong></span>)}{Object.keys(byFixVersion).length > 6 && <span className="di-chip di-chip-more">+{Object.keys(byFixVersion).length - 6} more</span>}</div></div>}{Object.keys(byPriority).length > 0 && <div className="di-mini-block"><div className="di-mini-title">By priority</div><div className="di-mini-chips">{Object.entries(byPriority).map(([pri, cnt]) => <span key={pri} className="di-chip di-chip-pri" title={`${pri}: ${cnt}`}>{pri} <strong>{cnt}</strong></span>)}</div></div>}{Object.keys(byComponent).length > 0 && <div className="di-mini-block"><div className="di-mini-title">By component</div><div className="di-mini-chips">{Object.entries(byComponent).slice(0, 6).map(([comp, cnt]) => <span key={comp} className="di-chip" title={`${comp}: ${cnt}`}>{comp} <strong>{cnt}</strong></span>)}{Object.keys(byComponent).length > 6 && <span className="di-chip di-chip-more">+{Object.keys(byComponent).length - 6} more</span>}</div></div>}</div>
       {isExpanded && <div className="di-release-table-wrap" id={`di-release-table-${entry.release}`}>{rows.length === 0 ? <p className="di-muted">No sample tickets (count is {entry.total} but fetch returned 0 — may be a JIRA permission or page limit).</p> : <IssueTable rows={rows} jiraBase={jiraBase} jql={entry.jql} />}</div>}
     </div>
   );
