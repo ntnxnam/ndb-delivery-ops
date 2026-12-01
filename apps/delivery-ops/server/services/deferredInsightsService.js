@@ -35,14 +35,15 @@ function owningTeamForIssue(components, team) {
   }
   return components[0] || '—';
 }
-// Age of pending item: days since created (per user: Date it was created, not updated)
-function pendingAgeDays(createdIso) {
-  if (!createdIso) return '—';
-  const d = new Date(createdIso);
+// Age = days since created; Last updated = days since updated
+function ageDays(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '—';
   const days = Math.ceil((Date.now() - d.getTime()) / 86400000);
   return days >= 0 ? `${days}d` : '—';
 }
+const pendingAgeDays = ageDays;
 
 const heroCache = new SimpleCache(5 * 60 * 1000);
 
@@ -287,7 +288,8 @@ async function getDashboard({ token, teamId, releases: requestedReleases, priori
         byComponent['—'] = (byComponent['—'] || 0) + 1;
       }
 
-      const pendingAge = !done ? pendingAgeDays(it.fields?.created || it.created) : '—';
+      const pendingAge = !done ? ageDays(it.fields?.created || it.created) : '—';
+      const lastUpdatedDays = !done ? ageDays(it.fields?.updated || it.updated) : '—';
       const numDef = countDeferredLabels(Array.isArray(labels) ? labels : []);
       const depthKey = numDef >= 4 ? '4+' : String(numDef || 1);
       byDeferralDepth[depthKey] = (byDeferralDepth[depthKey] || 0) + 1;
@@ -303,6 +305,7 @@ async function getDashboard({ token, teamId, releases: requestedReleases, priori
         numberOfDeferrals: numDef,
         owningTeam: owningTeamForIssue(comps, team),
         pendingAge,
+        lastUpdatedDays,
       });
     }
 

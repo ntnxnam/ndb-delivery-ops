@@ -71,7 +71,7 @@ function DeferredLineChart({ data, onPointClick }) {
 }
 
 function IssueDetailRow({ r, jiraBase }) {
-  return <tr className={r.done ? 'di-row-done' : ''}><td><a href={ticketHref(jiraBase, r.key)} target="_blank" rel="noopener noreferrer">{r.key}</a></td><td className="di-cell-summary" title={r.summary}>{r.summary || '—'}</td><td>{r.priority || '—'}</td><td>{r.owningTeam || '—'}</td><td>{r.deferredRelease || '—'}</td><td>{r.finalFixRelease || '—'}</td><td><span className={`di-pill ${r.done ? 'di-pill-done' : 'di-pill-open'}`}>{r.status || '—'}</span></td><td style={{ textAlign: 'center' }}>{r.numberOfDeferrals ?? 1}</td><td>{r.pendingAge || '—'}</td></tr>;
+  return <tr className={r.done ? 'di-row-done' : ''}><td><a href={ticketHref(jiraBase, r.key)} target="_blank" rel="noopener noreferrer">{r.key}</a></td><td className="di-cell-summary" title={r.summary}>{r.summary || '—'}</td><td>{r.priority || '—'}</td><td>{r.owningTeam || '—'}</td><td>{r.deferredRelease || '—'}</td><td>{r.finalFixRelease || '—'}</td><td><span className={`di-pill ${r.done ? 'di-pill-done' : 'di-pill-open'}`}>{r.status || '—'}</span></td><td style={{ textAlign: 'center' }}>{r.numberOfDeferrals ?? 1}</td><td>{r.pendingAge || '—'}</td><td>{r.lastUpdatedDays || '—'}</td></tr>;
 }
 function IssueTable({ rows, jiraBase, jql }) {
   const [page, setPage] = useState(0);
@@ -83,7 +83,7 @@ function IssueTable({ rows, jiraBase, jql }) {
   if (!rows.length) return <p className="di-muted">No issues for this selection.</p>;
   const jiraUrl = jql ? jiraHref(jiraBase, jql) : null;
   return <>
-    <div className="di-table-wrap" style={{ overflowX: 'auto' }}><table className="di-table" style={{ minWidth: '1000px' }}><thead><tr><th scope="col">Jira key</th><th scope="col">Summary</th><th scope="col">Priority / severity</th><th scope="col">Owning team</th><th scope="col">Deferred release</th><th scope="col">Final fix release</th><th scope="col">Current status</th><th scope="col">Number of deferrals</th><th scope="col">Age of pending item</th></tr></thead><tbody>{pageRows.map((r) => <IssueDetailRow key={r.key} r={r} jiraBase={jiraBase} />)}</tbody></table></div>
+    <div className="di-table-wrap" style={{ overflowX: 'auto' }}><table className="di-table" style={{ minWidth: '1100px' }}><thead><tr><th scope="col">Jira key</th><th scope="col">Summary</th><th scope="col">Priority / severity</th><th scope="col">Owning team</th><th scope="col">Deferred release</th><th scope="col">Final fix release</th><th scope="col">Current status</th><th scope="col">Number of deferrals</th><th scope="col">Age</th><th scope="col">Last updated</th></tr></thead><tbody>{pageRows.map((r) => <IssueDetailRow key={r.key} r={r} jiraBase={jiraBase} />)}</tbody></table></div>
     {totalPages > 1 && <div className="di-pagination" style={{ display: 'flex', gap: '8px', alignItems: 'center', marginTop: '12px', justifyContent: 'center' }}><button type="button" className="di-btn di-btn-sm" onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={page === 0}>‹ Prev</button><span className="di-muted">Page {page + 1} of {totalPages} — {rows.length} tickets</span><button type="button" className="di-btn di-btn-sm" onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))} disabled={page >= totalPages - 1}>Next ›</button></div>}
     {jiraUrl && <p className="di-mono di-drawer-jql"><a href={jiraUrl} target="_blank" rel="noopener noreferrer">Open in JIRA ↗</a> <span className="di-mono-jql">{jql}</span></p>}
   </>;
