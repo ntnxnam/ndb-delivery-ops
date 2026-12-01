@@ -338,22 +338,30 @@ async function getDashboard({ token, teamId, releases: requestedReleases, priori
   const heroFixedJql = heroAllJql ? `(${heroAllJql}) AND statusCategory = Done` : null;
   const heroPendingJql = heroAllJql ? `(${heroAllJql}) AND statusCategory != Done` : null;
 
-  // Comparison matrix: Deferred in (rows) × Fixed in (cols incl. Pending) — exact JQL per cell
+  // Comparison matrix: Deferred in (rows) × Fixed in (cols incl. Pending) — two chips per cell: Closed / Pending
   const allFixVersions = [...new Set(perRelease.flatMap((r) => r.sample.map((s) => s.finalFixRelease)).filter((v) => v && v !== '—' && v !== 'Pending'))].sort(compareReleases);
   const matrixCols = [...allFixVersions, 'Pending'];
-  function cellJqlFor(rowJql, col) {
+  function cellJqlFor(rowJql, col, done) {
     if (col === 'Pending') return `(${rowJql}) AND statusCategory != Done`;
-    return `(${rowJql}) AND fixVersion = ${quote(col)} AND statusCategory = Done`;
+    return `(${rowJql}) AND fixVersion = ${quote(col)} AND statusCategory ${done ? '= Done' : '!= Done'}`;
   }
   const matrixRows = perRelease.map((r) => {
     const counts = {};
     const jqls = {};
-    matrixCols.forEach((c) => { counts[c] = 0; jqls[c] = cellJqlFor(r.jql, c); });
-    r.sample.forEach((s) => {
-      const dest = s.done ? s.finalFixRelease : 'Pending';
-      if (counts[dest] !== undefined) counts[dest] += 1;
-      else { counts[dest] = (counts[dest] || 0) + 1; jqls[dest] = cellJqlFor(r.jql, dest); }
+    matrixCols.forEach((c) => {
+      counts[c] = { closed: 0, pending: 0 };
+      jqls[c] = { closed: cellJqlFor(r.jql, c, true), pending: cellJqlFor(r.jql, c, false) };
     });
+    r.sample.forEach((s) => {
+      const dest = s.finalFixRelease && s.finalFixRelease !== '—' ? s.finalFixRelease : 'Pending';
+      if (!counts[dest]) {
+        counts[dest] = { closed: 0, pending: 0 };
+        jqls[dest] = { closed: cellJqlFor(r.jql, dest, true), pending: cellJqlFor(r.jql, dest, false) };
+      }
+      if (s.done) counts[dest].closed += 1;
+      else counts[dest].pending += 1;
+    });
+    // For Pending col, only pending matters; keep closed 0
     return { deferredIn: r.release, total: r.total, counts, jqls, jql: r.jql };
   });
 
