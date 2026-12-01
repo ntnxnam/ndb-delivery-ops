@@ -133,7 +133,16 @@ export default function DeferredInsightsPage() {
   const handlePointClick = useCallback((releaseName) => { if (!releaseName) return; const el = document.getElementById(`di-release-${releaseName}`); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); setExpandedRelease(releaseName); }, []);
   const openDrill = useCallback((release, jql, total) => { const entry = (data?.releases || []).find((r) => r.release === release); setDrill({ release, jql, total, tickets: entry?.sample || [] }); }, [data]);
   const openHeroDrill = useCallback((kind) => { if (!data?.hero) return; const h = data.hero; if (kind === 'total') openDrill('All releases', h.jql, h.totalDeferred); else if (kind === 'fixed') openDrill('Fixed elsewhere', h.fixedJql, h.totalFixed); else if (kind === 'pending') openDrill('Still pending', h.pendingJql, h.totalPending); }, [data, openDrill]);
-  const handleMatrixCellClick = useCallback((deferredIn, fixedIn, _count, jql) => { const entry = (data?.releases || []).find((r) => r.release === deferredIn); if (!entry) return; const filtered = fixedIn === 'Pending' ? entry.sample.filter((s) => !s.done) : entry.sample.filter((s) => s.finalFixRelease === fixedIn); setDrill({ release: `${deferredIn} → ${fixedIn}`, jql, total: filtered.length, tickets: filtered }); }, [data]);
+  const handleMatrixCellClick = useCallback((deferredIn, fixedIn, _count, jql) => {
+    const entry = (data?.releases || []).find((r) => r.release === deferredIn);
+    if (!entry) return;
+    const isClosed = jql && jql.includes('= Done') && !jql.includes('!= Done');
+    let filtered;
+    if (fixedIn === 'Pending') filtered = entry.sample.filter((s) => !s.done);
+    else filtered = entry.sample.filter((s) => s.finalFixRelease === fixedIn && s.done === isClosed);
+    const label = isClosed ? 'closed' : 'pending';
+    setDrill({ release: `${deferredIn} → ${fixedIn} (${label})`, jql, total: filtered.length, tickets: filtered });
+  }, [data]);
   const handleCloseDrill = useCallback(() => setDrill(null), []);
   const handleClearFilters = useCallback(() => { setPriority(null); setComponent(null); if (allReleases.length) setSelectedReleases([...allReleases]); }, [allReleases]);
   const jiraBase = data?.jiraBaseUrl || 'https://jira.nutanix.com';

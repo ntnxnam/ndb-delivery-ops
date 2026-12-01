@@ -16,11 +16,19 @@ export function DeferredMatrix({ matrix, onCellClick }) {
   }
   const { cols, rows } = matrix;
 
-  // Compute column totals for footer (sum across rows using counts)
+  // Compute column totals for footer (sum across rows using counts.closed+pending)
   const colTotals = {};
-  cols.forEach((c) => { colTotals[c] = 0; });
+  cols.forEach((c) => { colTotals[c] = { closed: 0, pending: 0 }; });
   rows.forEach((row) => {
-    cols.forEach((c) => { colTotals[c] += row.counts[c] ?? 0; });
+    cols.forEach((c) => {
+      const v = row.counts[c];
+      if (v && typeof v === 'object') {
+        colTotals[c].closed += v.closed ?? 0;
+        colTotals[c].pending += v.pending ?? 0;
+      } else {
+        colTotals[c].closed += v ?? 0;
+      }
+    });
   });
   const grandTotal = rows.reduce((s, r) => s + (r.total || 0), 0);
 
@@ -50,23 +58,42 @@ export function DeferredMatrix({ matrix, onCellClick }) {
                   {row.deferredIn} <span className="di-matrix-total">({row.total})</span>
                 </th>
                 {cols.map((col) => {
-                  const v = row.counts[col] ?? 0;
-                  const jql = row.jqls?.[col] || row.jql;
-                  const empty = v === 0;
+                  const raw = row.counts[col];
+                  const closed = typeof raw === 'object' ? (raw.closed ?? 0) : (raw ?? 0);
+                  const pending = typeof raw === 'object' ? (raw.pending ?? 0) : 0;
+                  const jqls = row.jqls?.[col];
+                  const closedJql = jqls?.closed || jqls || row.jql;
+                  const pendingJql = jqls?.pending || jqls || row.jql;
+                  const empty = closed === 0 && pending === 0;
                   return (
                     <td key={col} className={empty ? 'di-matrix-empty' : 'di-matrix-cell'}>
                       {empty ? (
                         <span aria-hidden="true">—</span>
                       ) : (
-                        <button
-                          type="button"
-                          className="di-matrix-btn"
-                          onClick={() => onCellClick && onCellClick(row.deferredIn, col, v, jql)}
-                          aria-label={`${row.deferredIn} deferred, fixed in ${col}: ${v}`}
-                          title={`${row.deferredIn} → ${col}: ${v}  — click to view`}
-                        >
-                          {v}
-                        </button>
+                        <span className="di-matrix-chips">
+                          {closed > 0 && (
+                            <button
+                              type="button"
+                              className="di-chip di-chip-closed"
+                              onClick={() => onCellClick && onCellClick(row.deferredIn, col, closed, closedJql)}
+                              aria-label={`${row.deferredIn} deferred, closed in ${col}: ${closed}`}
+                              title={`${row.deferredIn} → ${col} closed: ${closed} — click to view`}
+                            >
+                              {closed} closed
+                            </button>
+                          )}
+                          {pending > 0 && (
+                            <button
+                              type="button"
+                              className="di-chip di-chip-pending"
+                              onClick={() => onCellClick && onCellClick(row.deferredIn, col, pending, pendingJql)}
+                              aria-label={`${row.deferredIn} deferred, pending for ${col}: ${pending}`}
+                              title={`${row.deferredIn} → ${col} pending: ${pending} — click to view`}
+                            >
+                              {pending} pending
+                            </button>
+                          )}
+                        </span>
                       )}
                     </td>
                   );
@@ -77,9 +104,21 @@ export function DeferredMatrix({ matrix, onCellClick }) {
           <tfoot>
             <tr className="di-matrix-foot">
               <th scope="row">Total</th>
-              {cols.map((c) => (
-                <td key={c} className={colTotals[c] ? 'di-matrix-foot-has' : 'di-matrix-empty'}>{colTotals[c] || '—'}</td>
-              ))}
+              {cols.map((c) => {
+                const t = colTotals[c];
+                const total = typeof t === 'object' ? (t.closed ?? 0) + (t.pending ?? 0) : (t ?? 0);
+                const has = total > 0;
+                return (
+                  <td key={c} className={has ? 'di-matrix-foot-has' : 'di-matrix-empty'}>
+                    {has ? (
+                      <span className="di-matrix-chips">
+                        {t.closed > 0 && <span className="di-chip di-chip-closed">{t.closed} closed</span>}
+                        {t.pending > 0 && <span className="di-chip di-chip-pending">{t.pending} pending</span>}
+                      </span>
+                    ) : '—'}
+                  </td>
+                );
+              })}
             </tr>
           </tfoot>
         </table>
