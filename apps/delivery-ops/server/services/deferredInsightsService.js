@@ -99,6 +99,10 @@ function deferredJql(release, releasePrefix, prefixForLabel) {
 }
 
 function quote(v) { return `"${String(v).replace(/"/g, '\\"')}"`; }
+function deferredTotalJql(release, releasePrefix, prefixForLabel) {
+  const labelJql = deferredJql(release, releasePrefix, prefixForLabel);
+  return `issuetype in (Bug, Improvement) AND ${labelJql} ORDER BY priority DESC`;
+}
 
 function isDoneStatus(status, statusCategory) {
   const cat = String(statusCategory || '').toLowerCase();
@@ -352,11 +356,11 @@ async function getDashboard({ token, teamId, releases: requestedReleases, priori
   const heroFixedJql = heroAllJql ? `(${heroAllJql}) AND statusCategory = Done` : null;
   const heroPendingJql = heroAllJql ? `(${heroAllJql}) AND statusCategory != Done` : null;
 
-  // Comparison matrix: Deferred in (rows) × Fixed in (cols) — two chips per cell: Closed (dev done) vs Pending QA (Resolved), plus Pending overall
+  // Comparison matrix: Deferred in (rows) × Fixed in (cols) — two chips per cell: Closed vs Pending QA, plus Total (sum)
   const allFixVersions = [...new Set(perRelease.flatMap((r) => r.sample.map((s) => s.finalFixRelease)).filter((v) => v && v !== '—' && v !== 'Pending'))].sort(compareReleases);
-  const matrixCols = [...allFixVersions, 'Pending'];
-  function cellJqlFor(rowJql, col, kind) {
-    if (col === 'Pending') return `(${rowJql}) AND statusCategory != Done`;
+  const matrixCols = [...allFixVersions, 'Total'];
+  function cellJqlFor(rowJql, col, kind, release, releasePrefix, prefixForLabel) {
+    if (col === 'Total') return deferredTotalJql(release, releasePrefix, prefixForLabel);
     if (kind === 'closed') return `(${rowJql}) AND fixVersion = ${quote(col)} AND status = Closed`;
     if (kind === 'pendingQA') return `(${rowJql}) AND fixVersion = ${quote(col)} AND status = Resolved`;
     return `(${rowJql}) AND fixVersion = ${quote(col)} AND statusCategory != Done`;
@@ -365,17 +369,19 @@ async function getDashboard({ token, teamId, releases: requestedReleases, priori
     const counts = {};
     const jqls = {};
     matrixCols.forEach((c) => {
-      counts[c] = { closed: 0, pendingQA: 0, devPending: 0 };
-      jqls[c] = { closed: cellJqlFor(r.jql, c, 'closed'), pendingQA: cellJqlFor(r.jql, c, 'pendingQA'), devPending: cellJqlFor(r.jql, c, 'devPending') };
+      if (c === 'Total') {
+        counts[c] = { total: r.total };
+        jqls[c] = deferredTotalJql(r.release, releasePrefix, prefixForLabel);
+      } else {
+        counts[c] = { closed: 0, pendingQA: 0, devPending: 0 };
+        jqls[c] = { closed: cellJqlFor(r.jql, c, 'closed'), pendingQA: cellJqlFor(r.jql, c, 'pendingQA'), devPending: cellJqlFor(r.jql, c, 'devPending') };
+      }
     });
     r.sample.forEach((s) => {
       const isClosed = s.status === 'Closed';
       const isResolved = s.status === 'Resolved';
-      const dest = s.finalFixRelease && s.finalFixRelease !== '—' && s.finalFixRelease !== 'Pending' ? s.finalFixRelease : 'Pending';
-      if (!counts[dest]) {
-        counts[dest] = { closed: 0, pendingQA: 0, devPending: 0 };
-        jqls[dest] = { closed: cellJqlFor(r.jql, dest, 'closed'), pendingQA: cellJqlFor(r.jql, dest, 'pendingQA'), devPending: cellJqlFor(r.jql, dest, 'devPending') };
-      }
+      const dest = s.finalFixRelease && s.finalFixRelease !== '—' && s.finalFixRelease !== 'Pending' ? s.finalFixRelease : null;
+      if (!dest || !counts[dest]) return;
       if (isClosed) counts[dest].closed += 1;
       else if (isResolved) counts[dest].pendingQA += 1;
       else counts[dest].devPending += 1;

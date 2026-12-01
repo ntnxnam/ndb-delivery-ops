@@ -228,6 +228,7 @@
 .di-chip-closed { background: var(--success-soft, #f0fdf4); border-color: var(--success-border, #bbf7d0); color: var(--success-text, #15803d); }
 .di-chip-pending-qa { background: var(--warning-soft, #fffbeb); border-color: var(--warning-border, #fde68a); color: var(--warning-text, #92400e); }
 .di-chip-pending, .di-chip-dev-pending { background: var(--danger-soft, #fef2f2); border-color: var(--danger-border, #fecaca); color: var(--danger-text, #b91c1c); }
+.di-chip-total { background: var(--info-soft, #eff6ff); border-color: var(--info-border, #bfdbfe); color: var(--info-text, #1d4ed8); }
 .di-matrix-legend { margin: var(--space-2) 0 0; font-size: var(--fs-xs); color: var(--muted-faint); }
 
 @media print {

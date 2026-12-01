@@ -16,12 +16,16 @@ export function DeferredMatrix({ matrix, onCellClick }) {
   }
   const { cols, rows } = matrix;
 
-  // Compute column totals for footer (sum across rows using counts.closed+pendingQA+devPending)
+  // Compute column totals for footer (sum across rows)
   const colTotals = {};
-  cols.forEach((c) => { colTotals[c] = { closed: 0, pendingQA: 0, devPending: 0 }; });
+  cols.forEach((c) => { colTotals[c] = c === 'Total' ? { total: 0 } : { closed: 0, pendingQA: 0, devPending: 0 }; });
   rows.forEach((row) => {
     cols.forEach((c) => {
       const v = row.counts[c];
+      if (c === 'Total') {
+        colTotals[c].total += v?.total ?? row.total ?? 0;
+        return;
+      }
       if (v && typeof v === 'object') {
         colTotals[c].closed += v.closed ?? 0;
         colTotals[c].pendingQA += v.pendingQA ?? v.pending ?? 0;
@@ -59,6 +63,15 @@ export function DeferredMatrix({ matrix, onCellClick }) {
                   {row.deferredIn} <span className="di-matrix-total">({row.total})</span>
                 </th>
                 {cols.map((col) => {
+                  if (col === 'Total') {
+                    const v = row.counts[col]?.total ?? row.total ?? 0;
+                    const jql = row.jqls?.[col] || row.jql;
+                    return (
+                      <td key={col} className="di-matrix-cell di-matrix-total-cell">
+                        <button type="button" className="di-chip di-chip-total" onClick={() => onCellClick && onCellClick(row.deferredIn, col, v, jql)} aria-label={`${row.deferredIn} total deferred: ${v}`} title={`${row.deferredIn} total: ${v} — issuetype in (Bug, Improvement) ORDER BY priority DESC`}>{v} total</button>
+                      </td>
+                    );
+                  }
                   const raw = row.counts[col];
                   const closed = typeof raw === 'object' ? (raw.closed ?? 0) : (raw ?? 0);
                   const pendingQA = typeof raw === 'object' ? (raw.pendingQA ?? raw.pending ?? 0) : 0;
@@ -119,15 +132,20 @@ export function DeferredMatrix({ matrix, onCellClick }) {
             <tr className="di-matrix-foot">
               <th scope="row">Total</th>
               {cols.map((c) => {
+                if (c === 'Total') {
+                  const total = colTotals[c]?.total ?? 0;
+                  return <td key={c} className={total ? 'di-matrix-foot-has' : 'di-matrix-empty'}>{total ? <span className="di-chip di-chip-total">{total} total</span> : '—'}</td>;
+                }
                 const t = colTotals[c];
-                const total = typeof t === 'object' ? (t.closed ?? 0) + (t.pendingQA ?? t.pending ?? 0) : (t ?? 0);
+                const total = typeof t === 'object' ? (t.closed ?? 0) + (t.pendingQA ?? t.pending ?? 0) + (t.devPending ?? 0) : (t ?? 0);
                 const has = total > 0;
                 return (
                   <td key={c} className={has ? 'di-matrix-foot-has' : 'di-matrix-empty'}>
                     {has ? (
                       <span className="di-matrix-chips">
                         {t.closed > 0 && <span className="di-chip di-chip-closed">{t.closed} closed</span>}
-                        {(t.pendingQA ?? t.pending) > 0 && <span className="di-chip di-chip-pending">{t.pendingQA ?? t.pending} pending QA</span>}
+                        {(t.pendingQA ?? t.pending) > 0 && <span className="di-chip di-chip-pending-qa">{t.pendingQA ?? t.pending} pending QA</span>}
+                        {t.devPending > 0 && <span className="di-chip di-chip-dev-pending">{t.devPending} dev pending</span>}
                       </span>
                     ) : '—'}
                   </td>
