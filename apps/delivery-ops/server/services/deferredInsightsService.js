@@ -9,6 +9,42 @@ const { loadTeamBoardConfig, normalizeTeamId } = require('../utils/teamConfig');
 const { getLabelPattern } = require('../utils/jiraFieldsConfig');
 const { SimpleCache } = require('../utils/simpleCache');
 
+// Number of deferrals = count of "*-deferred" labels on the issue (e.g. ndb-2.10-deferred, ndb-2.11-deferred).
+// Alternative considered: fixVersion history / changelog — not available without extra expand=changelog fetch;
+// labels are the canonical deferred marker per D1 label taxonomy.
+function countDeferredLabels(labels) {
+  if (!Array.isArray(labels)) return 0;
+  return labels.filter((l) => /-deferred$/i.test(String(l))).length;
+}
+// Owning team: resolve via team.featureComponents (component -> team) — same pattern as CfdCfi/systemTestScaleService
+// which map component to owning team via featureComponents. If no match, fall back to raw component name.
+// Assignee->team mapping (user->team via contacts/membersOf) was considered but contacts is empty for current
+// tenants and would require an extra JIRA user lookup; component mapping is the stable existing pattern.
+function owningTeamForComponent(component, team) {
+  const fc = team?.featureComponents || {};
+  for (const [teamKey, comps] of Object.entries(fc)) {
+    if (Array.isArray(comps) && comps.includes(component)) return teamKey;
+  }
+  return component || '—';
+}
+function owningTeamForIssue(components, team) {
+  if (!Array.isArray(components) || !components.length) return '—';
+  for (const c of components) {
+    const t = owningTeamForComponent(c, team);
+    if (t !== c) return t; // found a mapped team
+  }
+  return components[0] || '—';
+}
+// Age of pending item: days since last update (now - updated). Deferred date not stored separately;
+// updated is the freshest signal and matches CfdCfi "age" pattern (now - updated/created).
+function pendingAgeDays(updatedIso) {
+  if (!updatedIso) return '—';
+  const d = new Date(updatedIso);
+  if (Number.isNaN(d.getTime())) return '—';
+  const days = Math.ceil((Date.now() - d.getTime()) / 86400000);
+  return days >= 0 ? `${days}d` : '—';
+}
+
 const heroCache = new SimpleCache(5 * 60 * 1000);
 
 // ── helpers ───────────────────────────────────────────────────────────────
@@ -95,12 +131,34 @@ function compareReleases(a, b) {
   return String(a).localeCompare(String(b));
 }
 
+function getCgDate(gates) {
+  if (!gates || typeof gates !== 'object') return null;
+  const cgKeys = Object.keys(gates).filter((k) => /commit/i.test(k) || k.toLowerCase() === 'cg');
+  for (const k of cgKeys) {
+    const v = gates[k];
+    if (v && typeof v === 'object' && v.date) return v.date;
+    if (typeof v === 'string' && v) return v;
+  }
+  return null;
+}
+
 async function discoverReleases(token, projectKey) {
   async function fallbackFromConfig() {
     try {
       const cfg = require('../config/releaseVersionsEmailConfig.json');
-      const names = Object.keys(cfg.releaseGateDates || {});
-      const filtered = names.filter((n) => /\d+\.\d+/.test(n));
+      const gates = cfg.releaseGateDates || {};
+      const now = new Date();
+      const cutoff = new Date(now);
+      cutoff.setMonth(cutoff.getMonth() - 24);
+      const names = Object.keys(gates).filter((n) => /\d+\.\d+/.test(n));
+      const inWindow = names.filter((n) => {
+        const cg = getCgDate(gates[n]);
+        if (!cg) return false;
+        const d = new Date(cg);
+        if (isNaN(d)) return false;
+        return d <= now && d >= cutoff;
+      });
+      const filtered = (inWindow.length ? inWindow : names.filter((n) => /\d+\.\d+/.test(n))).filter(Boolean);
       filtered.sort(compareReleases);
       return filtered;
     } catch (_) { return []; }
@@ -108,13 +166,10 @@ async function discoverReleases(token, projectKey) {
   try {
     const jira = await getJira(token);
     const versions = await jira.getProjectVersions(projectKey);
-    // versions: [{name, released, releaseDate, archived}]
     const names = (versions || []).map((v) => v.name).filter(Boolean);
-    // Keep only major/minor/maintenance (dotted numeric), exclude master/Era Future etc
     const filtered = names.filter((n) => /\d+\.\d+/.test(n));
     filtered.sort(compareReleases);
     if (filtered.length) return filtered;
-    // JIRA returned no dotted releases (e.g. ERA only has master/Era Future) — fallback to config
     const fb = await fallbackFromConfig();
     if (fb.length) return fb;
     return filtered;
@@ -232,6 +287,7 @@ async function getDashboard({ token, teamId, releases: requestedReleases, priori
         byComponent['—'] = (byComponent['—'] || 0) + 1;
       }
 
+      const pendingAge = !done ? pendingAgeDays(it.fields?.updated || it.updated) : '—';
       samples.push({
         key, summary, status, statusCategory: statusCat, done,
         priority: pri, fixVersions: fvs, fixVersionLabel: fvLabel, component: compLabel, components: comps,
@@ -239,6 +295,11 @@ async function getDashboard({ token, teamId, releases: requestedReleases, priori
         created: it.fields?.created || it.created || null,
         updated: it.fields?.updated || it.updated || null,
         labels: labelStr,
+        deferredRelease: rel,
+        finalFixRelease: fvs.length ? fvs[0] : (done ? '—' : 'Pending'),
+        numberOfDeferrals: countDeferredLabels(Array.isArray(labels) ? labels : []),
+        owningTeam: owningTeamForIssue(comps, team),
+        pendingAge,
       });
     }
 
@@ -277,6 +338,25 @@ async function getDashboard({ token, teamId, releases: requestedReleases, priori
   const heroFixedJql = heroAllJql ? `(${heroAllJql}) AND statusCategory = Done` : null;
   const heroPendingJql = heroAllJql ? `(${heroAllJql}) AND statusCategory != Done` : null;
 
+  // Comparison matrix: Deferred in (rows) × Fixed in (cols incl. Pending) — exact JQL per cell
+  const allFixVersions = [...new Set(perRelease.flatMap((r) => r.sample.map((s) => s.finalFixRelease)).filter((v) => v && v !== '—' && v !== 'Pending'))].sort(compareReleases);
+  const matrixCols = [...allFixVersions, 'Pending'];
+  function cellJqlFor(rowJql, col) {
+    if (col === 'Pending') return `(${rowJql}) AND statusCategory != Done`;
+    return `(${rowJql}) AND fixVersion = ${quote(col)} AND statusCategory = Done`;
+  }
+  const matrixRows = perRelease.map((r) => {
+    const counts = {};
+    const jqls = {};
+    matrixCols.forEach((c) => { counts[c] = 0; jqls[c] = cellJqlFor(r.jql, c); });
+    r.sample.forEach((s) => {
+      const dest = s.done ? s.finalFixRelease : 'Pending';
+      if (counts[dest] !== undefined) counts[dest] += 1;
+      else { counts[dest] = (counts[dest] || 0) + 1; jqls[dest] = cellJqlFor(r.jql, dest); }
+    });
+    return { deferredIn: r.release, total: r.total, counts, jqls, jql: r.jql };
+  });
+
   const hasErrors = perRelease.some((r) => r.error);
 
   const result = {
@@ -284,6 +364,7 @@ async function getDashboard({ token, teamId, releases: requestedReleases, priori
     jiraBaseUrl: baseUrl,
     asOf: new Date().toISOString(),
     releases: perRelease,
+    matrix: { cols: matrixCols, rows: matrixRows },
     hero: {
       totalDeferred: heroTotal,
       totalFixed: heroFixed,
