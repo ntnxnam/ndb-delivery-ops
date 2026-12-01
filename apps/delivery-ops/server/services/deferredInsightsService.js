@@ -374,8 +374,13 @@ async function getDashboard({ token, teamId, releases: requestedReleases, priori
     const jqls = {};
     matrixCols.forEach((c) => {
       if (c === 'Total') {
-        counts[c] = { total: r.total };
-        jqls[c] = deferredTotalJql(r.release, releasePrefix, prefixForLabel);
+        counts[c] = { closed: 0, pendingQA: 0, devPending: 0, total: r.total };
+        jqls[c] = {
+          closed: `(${r.jql}) AND status = Closed`,
+          pendingQA: `(${r.jql}) AND status = Resolved`,
+          devPending: `(${r.jql}) AND statusCategory != Done`,
+          total: deferredTotalJql(r.release, releasePrefix, prefixForLabel),
+        };
       } else {
         counts[c] = { closed: 0, pendingQA: 0, devPending: 0 };
         jqls[c] = { closed: cellJqlFor(r.jql, c, 'closed'), pendingQA: cellJqlFor(r.jql, c, 'pendingQA'), devPending: cellJqlFor(r.jql, c, 'devPending') };
@@ -384,14 +389,12 @@ async function getDashboard({ token, teamId, releases: requestedReleases, priori
     r.sample.forEach((s) => {
       const isClosed = s.status === 'Closed';
       const isResolved = s.status === 'Resolved';
+      // Total column always gets counts
+      if (isClosed) counts['Total'].closed += 1;
+      else if (isResolved) counts['Total'].pendingQA += 1;
+      else counts['Total'].devPending += 1;
       const fvs = s.fixVersions && s.fixVersions.length ? s.fixVersions : (s.finalFixRelease && s.finalFixRelease !== '—' && s.finalFixRelease !== 'Pending' ? [s.finalFixRelease] : []);
-      if (!fvs.length) {
-        if (!counts['Pending']) return;
-        if (isClosed) counts['Pending'].closed = (counts['Pending'].closed || 0) + 1;
-        else if (isResolved) counts['Pending'].pendingQA = (counts['Pending'].pendingQA || 0) + 1;
-        else counts['Pending'].devPending = (counts['Pending'].devPending || 0) + 1;
-        return;
-      }
+      if (!fvs.length) return;
       for (const dest of fvs) {
         if (!counts[dest]) continue;
         if (isClosed) counts[dest].closed += 1;
