@@ -338,30 +338,35 @@ async function getDashboard({ token, teamId, releases: requestedReleases, priori
   const heroFixedJql = heroAllJql ? `(${heroAllJql}) AND statusCategory = Done` : null;
   const heroPendingJql = heroAllJql ? `(${heroAllJql}) AND statusCategory != Done` : null;
 
-  // Comparison matrix: Deferred in (rows) × Fixed in (cols incl. Pending) — two chips per cell: Closed / Pending
+  // Comparison matrix: Deferred in (rows) × Fixed in (cols) — two chips per cell: Closed (dev done) vs Pending QA (Resolved), plus Pending overall
   const allFixVersions = [...new Set(perRelease.flatMap((r) => r.sample.map((s) => s.finalFixRelease)).filter((v) => v && v !== '—' && v !== 'Pending'))].sort(compareReleases);
   const matrixCols = [...allFixVersions, 'Pending'];
-  function cellJqlFor(rowJql, col, done) {
+  function cellJqlFor(rowJql, col, closed) {
     if (col === 'Pending') return `(${rowJql}) AND statusCategory != Done`;
-    return `(${rowJql}) AND fixVersion = ${quote(col)} AND statusCategory ${done ? '= Done' : '!= Done'}`;
+    if (closed) return `(${rowJql}) AND fixVersion = ${quote(col)} AND status = Closed`;
+    return `(${rowJql}) AND fixVersion = ${quote(col)} AND status = Resolved`;
   }
   const matrixRows = perRelease.map((r) => {
     const counts = {};
     const jqls = {};
     matrixCols.forEach((c) => {
-      counts[c] = { closed: 0, pending: 0 };
-      jqls[c] = { closed: cellJqlFor(r.jql, c, true), pending: cellJqlFor(r.jql, c, false) };
+      counts[c] = { closed: 0, pendingQA: 0 };
+      jqls[c] = { closed: cellJqlFor(r.jql, c, true), pendingQA: cellJqlFor(r.jql, c, false) };
     });
     r.sample.forEach((s) => {
-      const dest = s.finalFixRelease && s.finalFixRelease !== '—' ? s.finalFixRelease : 'Pending';
-      if (!counts[dest]) {
-        counts[dest] = { closed: 0, pending: 0 };
-        jqls[dest] = { closed: cellJqlFor(r.jql, dest, true), pending: cellJqlFor(r.jql, dest, false) };
+      const isClosed = s.status === 'Closed';
+      const isResolved = s.status === 'Resolved';
+      const isPending = !s.done;
+      if (isPending) {
+        // Overall pending goes to Pending col, also counts as pending if fixVersion matches? For now overall Pending only
+        counts['Pending'].pendingQA = (counts['Pending'].pendingQA || 0) + 1;
+        return;
       }
-      if (s.done) counts[dest].closed += 1;
-      else counts[dest].pending += 1;
+      const dest = s.finalFixRelease && s.finalFixRelease !== '—' && s.finalFixRelease !== 'Pending' ? s.finalFixRelease : null;
+      if (!dest || counts[dest] === undefined) return;
+      if (isClosed) counts[dest].closed += 1;
+      else if (isResolved) counts[dest].pendingQA += 1;
     });
-    // For Pending col, only pending matters; keep closed 0
     return { deferredIn: r.release, total: r.total, counts, jqls, jql: r.jql };
   });
 
