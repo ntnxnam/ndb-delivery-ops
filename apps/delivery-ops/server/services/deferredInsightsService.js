@@ -150,15 +150,15 @@ async function discoverReleases(token, projectKey) {
       const now = new Date();
       const cutoff = new Date(now);
       cutoff.setMonth(cutoff.getMonth() - 24);
-      const names = Object.keys(gates).filter((n) => /\d+\.\d+/.test(n));
-      const inWindow = names.filter((n) => {
+      const allDotted = Object.keys(gates).filter((n) => /\d+\.\d+/.test(n) && !/\s/.test(n));
+      const inWindow = allDotted.filter((n) => {
         const cg = getCgDate(gates[n]);
         if (!cg) return false;
         const d = new Date(cg);
         if (isNaN(d)) return false;
         return d <= now && d >= cutoff;
       });
-      const filtered = (inWindow.length ? inWindow : names.filter((n) => /\d+\.\d+/.test(n))).filter(Boolean);
+      const filtered = (inWindow.length ? inWindow : allDotted).filter(Boolean);
       filtered.sort(compareReleases);
       return filtered;
     } catch (_) { return []; }
@@ -167,7 +167,7 @@ async function discoverReleases(token, projectKey) {
     const jira = await getJira(token);
     const versions = await jira.getProjectVersions(projectKey);
     const names = (versions || []).map((v) => v.name).filter(Boolean);
-    const filtered = names.filter((n) => /\d+\.\d+/.test(n));
+    const filtered = names.filter((n) => /\d+\.\d+/.test(n) && !/\s/.test(n));
     filtered.sort(compareReleases);
     if (filtered.length) return filtered;
     const fb = await fallbackFromConfig();
@@ -193,7 +193,7 @@ async function getDashboard({ token, teamId, releases: requestedReleases, priori
   const { team, labelPrefix, prefixForLabel, releasePrefix, projectKey } = getTeamMeta(teamId);
   const rid = normalizeTeamId(teamId) || 'ndb';
   let releaseNames = Array.isArray(requestedReleases) && requestedReleases.length
-    ? [...requestedReleases].map((r) => String(r).trim()).filter(Boolean)
+    ? [...requestedReleases].map((r) => String(r).trim()).filter((r) => r && !/\s/.test(r) && /\d+\.\d+/.test(r))
     : [];
 
   if (!releaseNames.length) {
