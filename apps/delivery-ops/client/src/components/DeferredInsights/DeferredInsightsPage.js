@@ -143,20 +143,27 @@ export default function DeferredInsightsPage() {
   const handlePointClick = useCallback((releaseName) => { if (!releaseName) return; const el = document.getElementById(`di-release-${releaseName}`); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); setExpandedRelease(releaseName); }, []);
   const openDrill = useCallback((release, jql, total) => { const entry = (data?.releases || []).find((r) => r.release === release); setDrill({ release, jql, total, tickets: entry?.sample || [] }); }, [data]);
   const openHeroDrill = useCallback((kind) => { if (!data?.hero) return; const h = data.hero; if (kind === 'total') openDrill('All releases', h.jql, h.totalDeferred); else if (kind === 'fixed') openDrill('Fixed elsewhere', h.fixedJql, h.totalFixed); else if (kind === 'pending') openDrill('Still pending', h.pendingJql, h.totalPending); }, [data, openDrill]);
+  const jiraBase = data?.jiraBaseUrl || 'https://jira.nutanix.com';
+  const hero = data?.hero || {};
   const handleMatrixCellClick = useCallback((deferredIn, fixedIn, _count, jql) => {
     const entry = (data?.releases || []).find((r) => r.release === deferredIn);
     if (!entry) return;
-    const isClosed = jql && jql.includes('= Done') && !jql.includes('!= Done');
+    const isClosed = jql && jql.includes('status = Closed');
     let filtered;
     if (fixedIn === 'Pending') filtered = entry.sample.filter((s) => !s.done);
-    else filtered = entry.sample.filter((s) => s.finalFixRelease === fixedIn && s.done === isClosed);
-    const label = isClosed ? 'closed' : 'pending';
+    else {
+      const wantPendingQA = jql && jql.includes('status = Resolved');
+      filtered = entry.sample.filter((s) => s.finalFixRelease === fixedIn && (wantPendingQA ? s.status === 'Resolved' : s.status === 'Closed'));
+    }
+    const label = isClosed ? 'closed' : 'pending QA';
     setDrill({ release: `${deferredIn} → ${fixedIn} (${label})`, jql, total: filtered.length, tickets: filtered });
   }, [data]);
+  const openRepeatedDrill = useCallback(() => {
+    const filtered = (data?.releases || []).flatMap((r) => r.sample).filter((s) => (s.numberOfDeferrals || 1) >= 2);
+    setDrill({ release: 'Repeated (2×+)', jql: hero.jql, total: filtered.length, tickets: filtered });
+  }, [data, hero.jql]);
   const handleCloseDrill = useCallback(() => setDrill(null), []);
   const handleClearFilters = useCallback(() => { setPriority(null); setComponent(null); if (allReleases.length) setSelectedReleases([...allReleases]); }, [allReleases]);
-  const jiraBase = data?.jiraBaseUrl || 'https://jira.nutanix.com';
-  const hero = data?.hero || {};
   if (!hasTeamSelected) return <TeamRequiredGate title="Select a team for Deferred Insights" description="Deferred Insights follows the selected team's releases and label prefix. Pick a team in the sidebar." />;
   return (
     <div className="deferred-insights-page">
@@ -164,7 +171,7 @@ export default function DeferredInsightsPage() {
       {error && <div className="di-error-banner">{error}</div>}
       {data?.emptyReason && <div className="di-empty-banner">{data.emptyReason}</div>}
       {loading && !data && <PageLoading message="Loading Deferred Insights…" />}
-      {data && (<><FilterBar releases={allReleases} selectedReleases={selectedReleases} setSelectedReleases={setSelectedReleases} priority={priority} setPriority={setPriority} component={component} setComponent={setComponent} onClear={handleClearFilters} teamComponents={teamComponents} /><div className="di-heroes"><HeroCard label="Total deferred" count={hero.totalDeferred ?? 0} meta={`${hero.releaseCount ?? 0} releases`} explain="Bugs with deferred label across all selected releases" jql={hero.jql} jiraBase={jiraBase} onOpen={hero.totalDeferred ? () => openHeroDrill('total') : null} /><HeroCard label="Fixed elsewhere" count={hero.totalFixed ?? 0} meta={`${hero.fixRate ?? 0}% fix rate`} explain="Deferred bugs that are now Closed/Resolved" jql={hero.fixedJql} jiraBase={jiraBase} onOpen={hero.totalFixed ? () => openHeroDrill('fixed') : null} /><HeroCard label="Still pending" count={hero.totalPending ?? 0} meta={`${hero.totalDeferred ? Math.round((hero.totalPending / hero.totalDeferred) * 100) : 0}% of total`} explain="Deferred bugs still open" jql={hero.pendingJql} jiraBase={jiraBase} onOpen={hero.totalPending ? () => openHeroDrill('pending') : null} /><HeroCard label="Avg deferrals" count={hero.avgDeferrals ?? '—'} meta={`max ${hero.maxDeferrals ?? 0} releases`} explain="Avg times a bug kept getting deferred" jql={null} jiraBase={jiraBase} /><HeroCard label="Repeated" count={hero.repeated ?? 0} meta={`${hero.totalDeferred ? Math.round((hero.repeated / hero.totalDeferred) * 100) : 0}% of total`} explain="Deferred 2+ times (2×,3×,4+)" jql={null} jiraBase={jiraBase} /></div><DeferredMatrix matrix={filteredMatrix} onCellClick={handleMatrixCellClick} />
+      {data && (<><FilterBar releases={allReleases} selectedReleases={selectedReleases} setSelectedReleases={setSelectedReleases} priority={priority} setPriority={setPriority} component={component} setComponent={setComponent} onClear={handleClearFilters} teamComponents={teamComponents} /><div className="di-heroes"><HeroCard label="Total deferred" count={hero.totalDeferred ?? 0} meta={`${hero.releaseCount ?? 0} releases`} explain="Bugs with deferred label across all selected releases" jql={hero.jql} jiraBase={jiraBase} onOpen={hero.totalDeferred ? () => openHeroDrill('total') : null} /><HeroCard label="Fixed elsewhere" count={hero.totalFixed ?? 0} meta={`${hero.fixRate ?? 0}% fix rate`} explain="Deferred bugs that are now Closed/Resolved" jql={hero.fixedJql} jiraBase={jiraBase} onOpen={hero.totalFixed ? () => openHeroDrill('fixed') : null} /><HeroCard label="Still pending" count={hero.totalPending ?? 0} meta={`${hero.totalDeferred ? Math.round((hero.totalPending / hero.totalDeferred) * 100) : 0}% of total`} explain="Deferred bugs still open" jql={hero.pendingJql} jiraBase={jiraBase} onOpen={hero.totalPending ? () => openHeroDrill('pending') : null} /><HeroCard label="Avg deferrals" count={hero.avgDeferrals ?? '—'} meta={`max ${hero.maxDeferrals ?? 0} releases`} explain="Avg times a bug kept getting deferred" jql={null} jiraBase={jiraBase} /><HeroCard label="Repeated" count={hero.repeated ?? 0} meta={`${hero.totalDeferred ? Math.round((hero.repeated / hero.totalDeferred) * 100) : 0}% of total`} explain="Deferred 2+ times (2×,3×,4+)" jql={hero.jql} jiraBase={jiraBase} onOpen={hero.repeated ? openRepeatedDrill : null} /></div><DeferredMatrix matrix={filteredMatrix} onCellClick={handleMatrixCellClick} />
       {hero.byDeferralDepth && <div className="di-card di-depth-card"><h3 className="di-chart-title">By deferral depth</h3><p className="di-chart-sub">How many times a bug kept getting deferred — click to drill</p><div className="di-mini-chips">{Object.entries(hero.byDeferralDepth).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v]) => <button key={k} type="button" className="di-chip" onClick={() => { const filtered = (data?.releases||[]).flatMap(r=>r.sample).filter(s=> (s.numberOfDeferrals>=4?'4+':String(s.numberOfDeferrals))===k); setDrill({ release: `${k}× deferred`, jql: hero.jql, total: v, tickets: filtered }); }} title={`${k}× deferred: ${v}`}>{k}× <strong>{v}</strong></button>)}</div></div>}<div className="di-card"><DeferredLineChart data={chartData} onPointClick={handlePointClick} /></div><div className="di-section"><h2 className="di-section-title">By release</h2><p className="di-section-sub">Oldest → newest. Expand a release or click a matrix cell to see the 9-col issue table.</p><div className="di-release-list">{filteredReleases.length === 0 ? <p className="di-muted">No releases in scope. Adjust filters.</p> : filteredReleases.map((entry) => <ReleaseCard key={entry.release} entry={entry} jiraBase={jiraBase} onDrill={openDrill} expandedRelease={expandedRelease} setExpandedRelease={setExpandedRelease} />)}</div></div><DrillDrawer open={Boolean(drill)} release={drill?.release} jql={drill?.jql} total={drill?.total} tickets={drill?.tickets} jiraBase={jiraBase} onClose={handleCloseDrill} /></>)}
     </div>
   );
