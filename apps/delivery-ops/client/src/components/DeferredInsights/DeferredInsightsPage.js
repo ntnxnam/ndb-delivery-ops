@@ -100,11 +100,14 @@ function ReleaseCard({ entry, jiraBase, onDrill, expandedRelease, setExpandedRel
     const map = {};
     const sample = entry.sample || [];
     for (const r of sample) {
-      const fv = r.finalFixRelease;
-      if (!fv || fv === '—' || fv === 'Pending') continue;
-      if (!map[fv]) map[fv] = { closed: 0, pendingQA: 0 };
-      if (r.status === 'Closed') map[fv].closed += 1;
-      else if (r.status === 'Resolved') map[fv].pendingQA += 1;
+      const fvs = r.fixVersions && r.fixVersions.length ? r.fixVersions : (r.finalFixRelease && r.finalFixRelease !== '—' && r.finalFixRelease !== 'Pending' ? [r.finalFixRelease] : []);
+      for (const fv of fvs) {
+        if (!fv || fv === '—' || fv === 'Pending') continue;
+        if (!map[fv]) map[fv] = { closed: 0, pendingQA: 0, devPending: 0 };
+        if (r.status === 'Closed') map[fv].closed += 1;
+        else if (r.status === 'Resolved') map[fv].pendingQA += 1;
+        else map[fv].devPending += 1;
+      }
     }
     return map;
   }, [entry.sample]);
@@ -122,7 +125,15 @@ function ReleaseCard({ entry, jiraBase, onDrill, expandedRelease, setExpandedRel
       </div>
       {entry.error && <p className="di-error">Failed to load {entry.release}: {entry.error}</p>}
       <div className="di-release-meta"><span className="di-meta-item">Label: <code>{entry.deferredLabel}</code></span>{entry.jql && <a className="di-jira-link" href={jiraHref(jiraBase, entry.jql)} target="_blank" rel="noopener noreferrer">Open in JIRA ↗</a>}<button type="button" className="di-btn di-btn-sm" onClick={() => onDrill(entry.release, entry.jql, entry.total)}>View details ({entry.total})</button></div>
-      <div className="di-mini-breakdowns">{Object.keys(fixVersionSplit).length > 0 ? <div className="di-mini-block"><div className="di-mini-title">Where they landed</div><div className="di-mini-chips">{Object.entries(fixVersionSplit).slice(0, 6).map(([fv, v]) => <span key={fv} className="di-chip" title={`${fv}: ${v.closed} closed, ${v.pendingQA} pending QA`}><span>{fv}</span> {v.closed > 0 && <strong style={{ color: 'var(--success-text)' }}>{v.closed} closed</strong>} {v.closed > 0 && v.pendingQA > 0 && <span>·</span>} {v.pendingQA > 0 && <strong style={{ color: 'var(--warning-text)' }}>{v.pendingQA} pending QA</strong>}</span>)}{Object.keys(fixVersionSplit).length > 6 && <span className="di-chip di-chip-more">+{Object.keys(fixVersionSplit).length - 6} more</span>}</div></div> : Object.keys(byFixVersion).length > 0 && <div className="di-mini-block"><div className="di-mini-title">Where they landed</div><div className="di-mini-chips">{Object.entries(byFixVersion).slice(0, 6).map(([fv, cnt]) => <span key={fv} className="di-chip" title={`${fv}: ${cnt}`}>{fv} <strong>{cnt}</strong></span>)}{Object.keys(byFixVersion).length > 6 && <span className="di-chip di-chip-more">+{Object.keys(byFixVersion).length - 6} more</span>}</div></div>}{Object.keys(byPriority).length > 0 && <div className="di-mini-block"><div className="di-mini-title">By priority</div><div className="di-mini-chips">{Object.entries(byPriority).map(([pri, cnt]) => <span key={pri} className="di-chip di-chip-pri" title={`${pri}: ${cnt}`}>{pri} <strong>{cnt}</strong></span>)}</div></div>}{Object.keys(byComponent).length > 0 && <div className="di-mini-block"><div className="di-mini-title">By component</div><div className="di-mini-chips">{Object.entries(byComponent).slice(0, 6).map(([comp, cnt]) => <span key={comp} className="di-chip" title={`${comp}: ${cnt}`}>{comp} <strong>{cnt}</strong></span>)}{Object.keys(byComponent).length > 6 && <span className="di-chip di-chip-more">+{Object.keys(byComponent).length - 6} more</span>}</div></div>}</div>
+      <div className="di-mini-breakdowns">{Object.keys(fixVersionSplit).length > 0 ? <div className="di-mini-block"><div className="di-mini-title">Where they landed</div><div className="di-mini-chips">{Object.entries(fixVersionSplit).slice(0, 6).map(([fv, v]) => {
+        const total = (v.closed||0)+(v.pendingQA||0)+(v.devPending||0);
+        return <span key={fv} className="di-chip" title={`${fv}: ${v.closed} closed, ${v.pendingQA} pending QA, ${v.devPending} dev pending — click to drill`}>
+          <span>{fv}</span>
+          {v.closed > 0 && <button type="button" className="di-chip di-chip-closed" style={{ marginLeft: '6px' }} onClick={() => onDrill(`${entry.release} → ${fv} (closed)`, `(${entry.jql}) AND fixVersion = \"${fv}\" AND status = Closed`, v.closed)}>{v.closed} closed</button>}
+          {v.pendingQA > 0 && <button type="button" className="di-chip di-chip-pending-qa" style={{ marginLeft: '4px' }} onClick={() => onDrill(`${entry.release} → ${fv} (pending QA)`, `(${entry.jql}) AND fixVersion = \"${fv}\" AND status = Resolved`, v.pendingQA)}>{v.pendingQA} pending QA</button>}
+          {v.devPending > 0 && <button type="button" className="di-chip di-chip-dev-pending" style={{ marginLeft: '4px' }} onClick={() => onDrill(`${entry.release} → ${fv} (dev pending)`, `(${entry.jql}) AND fixVersion = \"${fv}\" AND statusCategory != Done`, v.devPending)}>{v.devPending} dev pending</button>}
+        </span>;
+      })}{Object.keys(fixVersionSplit).length > 6 && <span className="di-chip di-chip-more">+{Object.keys(fixVersionSplit).length - 6} more</span>}</div></div> : Object.keys(byFixVersion).length > 0 && <div className="di-mini-block"><div className="di-mini-title">Where they landed</div><div className="di-mini-chips">{Object.entries(byFixVersion).slice(0, 6).map(([fv, cnt]) => <span key={fv} className="di-chip" title={`${fv}: ${cnt}`}>{fv} <strong>{cnt}</strong></span>)}{Object.keys(byFixVersion).length > 6 && <span className="di-chip di-chip-more">+{Object.keys(byFixVersion).length - 6} more</span>}</div></div>}{Object.keys(byPriority).length > 0 && <div className="di-mini-block"><div className="di-mini-title">By priority</div><div className="di-mini-chips">{Object.entries(byPriority).map(([pri, cnt]) => <span key={pri} className="di-chip di-chip-pri" title={`${pri}: ${cnt}`}>{pri} <strong>{cnt}</strong></span>)}</div></div>}{Object.keys(byComponent).length > 0 && <div className="di-mini-block"><div className="di-mini-title">By component</div><div className="di-mini-chips">{Object.entries(byComponent).slice(0, 6).map(([comp, cnt]) => <span key={comp} className="di-chip" title={`${comp}: ${cnt}`}>{comp} <strong>{cnt}</strong></span>)}{Object.keys(byComponent).length > 6 && <span className="di-chip di-chip-more">+{Object.keys(byComponent).length - 6} more</span>}</div></div>}</div>
       {isExpanded && <div className="di-release-table-wrap" id={`di-release-table-${entry.release}`}>{rows.length === 0 ? <p className="di-muted">No sample tickets (count is {entry.total} but fetch returned 0 — may be a JIRA permission or page limit).</p> : <IssueTable rows={rows} jiraBase={jiraBase} jql={entry.jql} />}</div>}
     </div>
   );
@@ -176,10 +187,17 @@ export default function DeferredInsightsPage() {
   const openHeroDrill = useCallback((kind) => {
     if (!data?.hero) return;
     const h = data.hero;
-    if (kind === 'total') openDrill('All releases', h.jql, h.totalDeferred);
-    else if (kind === 'fixed') openDrill('Fixed elsewhere', h.fixedJql, h.totalFixed);
-    else if (kind === 'pending') openDrill('Still pending', h.pendingJql, h.totalPending);
-  }, [data, openDrill]);
+    const all = (data?.releases || []).flatMap((r) => r.sample);
+    let tickets;
+    if (kind === 'total') tickets = all;
+    else if (kind === 'fixed') tickets = all.filter((s) => s.done);
+    else if (kind === 'pending') tickets = all.filter((s) => !s.done);
+    else return;
+    tickets = filterTickets(tickets);
+    const jql = kind === 'total' ? h.jql : kind === 'fixed' ? h.fixedJql : h.pendingJql;
+    const label = kind === 'total' ? 'All releases' : kind === 'fixed' ? 'Fixed elsewhere' : 'Still pending';
+    setDrill({ release: label, jql, total: tickets.length, tickets });
+  }, [data, filterTickets]);
   const jiraBase = data?.jiraBaseUrl || 'https://jira.nutanix.com';
   const hero = data?.hero || {};
   const handleMatrixCellClick = useCallback((deferredIn, fixedIn, _count, jql) => {
