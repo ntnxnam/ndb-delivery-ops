@@ -147,16 +147,35 @@ async function discoverReleases(token, projectKey) {
     try {
       const cfg = require('../config/releaseVersionsEmailConfig.json');
       const gates = cfg.releaseGateDates || {};
+      // Anchor to immediate upcoming release (e.g. NDB-2.12 GA 2026-12-09), not today — per user: show every release before future CG for 24 months
+      function getGaDate(g) {
+        if (!g || typeof g !== 'object') return null;
+        const gaKeys = Object.keys(g).filter((k) => /^ga/i.test(k));
+        for (const k of gaKeys) {
+          const v = g[k];
+          if (v && typeof v === 'object' && v.date) return v.date;
+          if (typeof v === 'string' && v) return v;
+        }
+        return null;
+      }
       const now = new Date();
-      const cutoff = new Date(now);
+      let anchor = now;
+      let upcomingName = null;
+      const futureGas = Object.entries(gates)
+        .map(([n, g]) => ({ n, d: getGaDate(g) ? new Date(getGaDate(g)) : null }))
+        .filter((x) => x.d && !isNaN(x.d) && x.d > now)
+        .sort((a, b) => a.d - b.d);
+      if (futureGas.length) { anchor = futureGas[0].d; upcomingName = futureGas[0].n; } // e.g. NDB-2.12
+      const cutoff = new Date(anchor);
       cutoff.setMonth(cutoff.getMonth() - 24);
       const allDotted = Object.keys(gates).filter((n) => /\d+\.\d+/.test(n) && !/\s/.test(n));
       const inWindow = allDotted.filter((n) => {
+        if (upcomingName && compareReleases(n, upcomingName) > 0) return false; // after upcoming (e.g. 3.0) — show every release before upcoming
         const cg = getCgDate(gates[n]);
         if (!cg) return false;
         const d = new Date(cg);
         if (isNaN(d)) return false;
-        return d <= now && d >= cutoff;
+        return d <= anchor && d >= cutoff;
       });
       const filtered = (inWindow.length ? inWindow : allDotted).filter(Boolean);
       filtered.sort(compareReleases);
