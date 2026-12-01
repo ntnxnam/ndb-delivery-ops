@@ -193,7 +193,7 @@ function jqlForDeferredRelease(release, releasePrefix, prefixForLabel, extraFilt
 
 // ── main dashboard ──────────────────────────────────────────────────────
 
-async function getDashboard({ token, teamId, releases: requestedReleases, priority, component, bypassCache }) {
+async function getDashboard({ token, teamId, releases: requestedReleases, priority, component, issuetype, bypassCache }) {
   const { team, labelPrefix, prefixForLabel, releasePrefix, projectKey } = getTeamMeta(teamId);
   const rid = normalizeTeamId(teamId) || 'ndb';
   let releaseNames = Array.isArray(requestedReleases) && requestedReleases.length
@@ -219,7 +219,7 @@ async function getDashboard({ token, teamId, releases: requestedReleases, priori
     };
   }
 
-  const cacheKey = `deferred:${rid}:${releaseNames.join(',')}:${priority||''}:${component||''}`;
+  const cacheKey = `deferred:${rid}:${releaseNames.join(',')}:${priority||''}:${component||''}:${issuetype||''}`;
   if (!bypassCache) {
     const cached = heroCache.get(cacheKey);
     if (cached) return cached;
@@ -228,12 +228,15 @@ async function getDashboard({ token, teamId, releases: requestedReleases, priori
   const jira = await getJira(token);
   const baseUrl = jiraBaseUrl();
 
-  // Build extra filter from priority/component — priority allowlisted to prevent JQL injection
+  // Build extra filter from priority/component/issuetype — priority allowlisted to prevent JQL injection
   const ALLOWED_PRIORITIES = new Set(['Blocker - P0', 'Critical - P1', 'Major - P2', 'Minor - P3', 'Blocker', 'Critical', 'Major', 'Minor', 'P0', 'P1', 'P2', 'P3']);
+  const ALLOWED_ISSUETYPES = new Set(['Bug', 'Improvement']);
   const extraParts = [];
   if (priority && ALLOWED_PRIORITIES.has(String(priority).trim())) extraParts.push(`priority = ${quote(String(priority).trim())}`);
   else if (priority) console.warn(`[deferred-insights] Ignoring unknown priority filter: ${priority}`);
   if (component) extraParts.push(`component = ${quote(component)}`);
+  if (issuetype && ALLOWED_ISSUETYPES.has(String(issuetype).trim())) extraParts.push(`issuetype = ${quote(String(issuetype).trim())}`);
+  else if (issuetype) console.warn(`[deferred-insights] Ignoring unknown issuetype filter: ${issuetype}`);
   const extraFilter = extraParts.length ? extraParts.join(' AND ') : null;
 
   // Count + sample fetch per release in parallel
@@ -248,7 +251,7 @@ async function getDashboard({ token, teamId, releases: requestedReleases, priori
     if (total > 0) {
       try {
         issues = await searchPages(token, jql,
-          'key,summary,status,priority,fixVersions,labels,components,assignee,created,updated,resolution,resolutiondate,statusCategoryChangeDate',
+          'key,summary,status,priority,issuetype,fixVersions,labels,components,assignee,created,updated,resolution,resolutiondate,statusCategoryChangeDate',
           { pageSize: 50, maxTotal: Math.min(total, 200), timeoutMs: 30000, delayMs: 120 });
       } catch (e) { fetchError = e.message || String(e); }
     }
@@ -266,6 +269,7 @@ async function getDashboard({ token, teamId, releases: requestedReleases, priori
       const key = it.key || '';
       const summary = it.fields?.summary || it.summary || '';
       const pri = it.fields?.priority?.name || it.priority || '';
+      const issuetype = it.fields?.issuetype?.name || it.fields?.issuetype || it.issuetype || '';
       const status = it.fields?.status?.name || it.status || '';
       const statusCat = it.fields?.status?.statusCategory?.name || it.fields?.statusCategory?.name || it.fields?.status?.statusCategory?.name || '';
       const done = isDoneStatus(status, statusCat);
@@ -299,7 +303,7 @@ async function getDashboard({ token, teamId, releases: requestedReleases, priori
       byDeferralDepth[depthKey] = (byDeferralDepth[depthKey] || 0) + 1;
       samples.push({
         key, summary, status, statusCategory: statusCat, done,
-        priority: pri, fixVersions: fvs, fixVersionLabel: fvLabel, component: compLabel, components: comps,
+        priority: pri, issuetype, fixVersions: fvs, fixVersionLabel: fvLabel, component: compLabel, components: comps,
         assignee: it.fields?.assignee?.displayName || it.fields?.assignee?.name || it.assignee || '',
         created: it.fields?.created || it.created || null,
         updated: it.fields?.updated || it.updated || null,

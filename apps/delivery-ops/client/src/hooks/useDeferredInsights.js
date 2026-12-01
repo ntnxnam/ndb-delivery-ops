@@ -11,7 +11,7 @@ const creds = () => ({
   username: localStorage.getItem('username') || localStorage.getItem('userEmail') || '',
 });
 
-export function useDeferredInsights(teamId, { releases, priority, component } = {}) {
+export function useDeferredInsights(teamId, { releases } = {}) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
