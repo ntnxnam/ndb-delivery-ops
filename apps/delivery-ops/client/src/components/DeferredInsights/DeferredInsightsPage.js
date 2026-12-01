@@ -160,6 +160,10 @@ export default function DeferredInsightsPage() {
   const handleMatrixCellClick = useCallback((deferredIn, fixedIn, _count, jql) => {
     const entry = (data?.releases || []).find((r) => r.release === deferredIn);
     if (!entry) return;
+    if (fixedIn === 'Total') {
+      setDrill({ release: `${deferredIn} → Total`, jql, total: entry.sample.length, tickets: entry.sample });
+      return;
+    }
     const isClosed = jql && jql.includes('status = Closed');
     let filtered;
     if (fixedIn === 'Pending') filtered = entry.sample.filter((s) => !s.done);
