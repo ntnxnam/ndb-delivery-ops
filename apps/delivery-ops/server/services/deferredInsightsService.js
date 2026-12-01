@@ -384,11 +384,20 @@ async function getDashboard({ token, teamId, releases: requestedReleases, priori
     r.sample.forEach((s) => {
       const isClosed = s.status === 'Closed';
       const isResolved = s.status === 'Resolved';
-      const dest = s.finalFixRelease && s.finalFixRelease !== '—' && s.finalFixRelease !== 'Pending' ? s.finalFixRelease : null;
-      if (!dest || !counts[dest]) return;
-      if (isClosed) counts[dest].closed += 1;
-      else if (isResolved) counts[dest].pendingQA += 1;
-      else counts[dest].devPending += 1;
+      const fvs = s.fixVersions && s.fixVersions.length ? s.fixVersions : (s.finalFixRelease && s.finalFixRelease !== '—' && s.finalFixRelease !== 'Pending' ? [s.finalFixRelease] : []);
+      if (!fvs.length) {
+        if (!counts['Pending']) return;
+        if (isClosed) counts['Pending'].closed = (counts['Pending'].closed || 0) + 1;
+        else if (isResolved) counts['Pending'].pendingQA = (counts['Pending'].pendingQA || 0) + 1;
+        else counts['Pending'].devPending = (counts['Pending'].devPending || 0) + 1;
+        return;
+      }
+      for (const dest of fvs) {
+        if (!counts[dest]) continue;
+        if (isClosed) counts[dest].closed += 1;
+        else if (isResolved) counts[dest].pendingQA += 1;
+        else counts[dest].devPending += 1;
+      }
     });
     return { deferredIn: r.release, total: r.total, counts, jqls, jql: r.jql };
   });

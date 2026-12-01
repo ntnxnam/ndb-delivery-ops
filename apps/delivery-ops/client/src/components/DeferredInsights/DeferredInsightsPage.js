@@ -171,7 +171,14 @@ export default function DeferredInsightsPage() {
     if (fixedIn === 'Pending') filtered = entry.sample.filter((s) => !s.done);
     else {
       const wantPendingQA = jql && jql.includes('status = Resolved');
-      filtered = entry.sample.filter((s) => s.finalFixRelease === fixedIn && (wantPendingQA ? s.status === 'Resolved' : s.status === 'Closed'));
+      const wantDevPending = jql && jql.includes('statusCategory != Done') && !jql.includes('status = Closed') && !jql.includes('status = Resolved');
+      filtered = entry.sample.filter((s) => {
+        const inFix = (s.fixVersions && s.fixVersions.includes(fixedIn)) || s.finalFixRelease === fixedIn;
+        if (!inFix) return false;
+        if (wantPendingQA) return s.status === 'Resolved';
+        if (wantDevPending) return s.status !== 'Closed' && s.status !== 'Resolved';
+        return s.status === 'Closed';
+      });
     }
     const label = isClosed ? 'closed' : 'pending QA';
     setDrill({ release: `${deferredIn} → ${fixedIn} (${label})`, jql, total: filtered.length, tickets: filtered });
