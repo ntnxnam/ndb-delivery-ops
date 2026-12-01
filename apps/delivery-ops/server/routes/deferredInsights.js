@@ -5,9 +5,9 @@ const { apiLimiter } = require('../middleware/security');
 const svc = require('../services/deferredInsightsService');
 const { extractApiError } = require('../utils/errorMessages');
 
-async function handleDashboard(req, res, { teamId, releases, priority, component, bypassCache }) {
+async function handleDashboard(req, res, { teamId, releases, priority, component, issuetype, bypassCache }) {
   try {
-    const data = await svc.getDashboard({ token: req.jiraToken, teamId, releases, priority, component, bypassCache });
+    const data = await svc.getDashboard({ token: req.jiraToken, teamId, releases, priority, component, issuetype, bypassCache });
     return res.json({ success: true, ...data });
   } catch (err) {
     const apiError = extractApiError(err);
@@ -28,8 +28,9 @@ router.get('/insights', validateJiraTokenMiddleware, apiLimiter, async (req, res
   const releases = parseReleases(req.query.releases || req.query.release);
   const priority = (req.query.priority || '').trim() || undefined;
   const component = (req.query.component || '').trim() || undefined;
+  const issuetype = (req.query.issuetype || '').trim() || undefined;
   const bypassCache = String(req.query.refresh || req.query.bypassCache || '') === '1' || String(req.query.refresh || '') === 'true';
-  return handleDashboard(req, res, { teamId, releases, priority, component, bypassCache });
+  return handleDashboard(req, res, { teamId, releases, priority, component, issuetype, bypassCache });
 });
 
 router.post('/insights/refresh', validateJiraTokenMiddleware, apiLimiter, async (req, res) => {
@@ -38,7 +39,8 @@ router.post('/insights/refresh', validateJiraTokenMiddleware, apiLimiter, async 
   const releases = parseReleases(body.releases || body.release || req.query.releases);
   const priority = (body.priority || req.query.priority || '').trim() || undefined;
   const component = (body.component || req.query.component || '').trim() || undefined;
-  return handleDashboard(req, res, { teamId, releases, priority, component, bypassCache: true });
+  const issuetype = (body.issuetype || req.query.issuetype || '').trim() || undefined;
+  return handleDashboard(req, res, { teamId, releases, priority, component, issuetype, bypassCache: true });
 });
 
 // Back-compat: also mount at /api/jira/deferred-insights/* via alias in server/index.js
@@ -47,8 +49,9 @@ router.get('/', validateJiraTokenMiddleware, apiLimiter, async (req, res) => {
   const releases = parseReleases(req.query.releases || req.query.release);
   const priority = (req.query.priority || '').trim() || undefined;
   const component = (req.query.component || '').trim() || undefined;
+  const issuetype = (req.query.issuetype || '').trim() || undefined;
   const bypassCache = String(req.query.refresh || req.query.bypassCache || '') === '1' || String(req.query.refresh || '') === 'true';
-  return handleDashboard(req, res, { teamId, releases, priority, component, bypassCache });
+  return handleDashboard(req, res, { teamId, releases, priority, component, issuetype, bypassCache });
 });
 
 module.exports = router;

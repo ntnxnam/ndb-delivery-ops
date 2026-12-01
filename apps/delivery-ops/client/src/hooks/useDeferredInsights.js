@@ -11,7 +11,7 @@ const creds = () => ({
   username: localStorage.getItem('username') || localStorage.getItem('userEmail') || '',
 });
 
-export function useDeferredInsights(teamId, { releases, priority, component } = {}) {
+export function useDeferredInsights(teamId, { releases } = {}) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -37,11 +37,9 @@ export function useDeferredInsights(teamId, { releases, priority, component } = 
     try {
       const params = { teamId };
       if (releasesKey) params.releases = releasesKey;
-      if (priority) params.priority = priority;
-      if (component) params.component = component;
       let resp;
       if (force) {
-        resp = await authenticatedPost('/api/deferred-insights/insights/refresh', { teamId, releases: params.releases, priority, component }, creds(), { timeout: 180000, signal: controller.signal });
+        resp = await authenticatedPost('/api/deferred-insights/insights/refresh', { teamId, releases: params.releases }, creds(), { timeout: 180000, signal: controller.signal });
       } else {
         resp = await authenticatedGet('/api/deferred-insights/insights', params, creds(), { timeout: 180000, signal: controller.signal });
       }
@@ -59,7 +57,7 @@ export function useDeferredInsights(teamId, { releases, priority, component } = 
         setRefreshing(false);
       }
     }
-  }, [teamId, releasesKey, priority, component]);
+  }, [teamId, releasesKey]);
 
   useEffect(() => {
     setData(null);

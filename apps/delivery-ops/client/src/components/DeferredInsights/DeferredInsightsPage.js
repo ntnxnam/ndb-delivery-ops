@@ -22,7 +22,7 @@ function HeroCard({ label, count, meta, explain, jql, jiraBase, onOpen }) {
   );
 }
 
-function FilterBar({ releases, selectedReleases, setSelectedReleases, priority, setPriority, component, setComponent, onClear, teamComponents }) {
+function FilterBar({ releases, selectedReleases, setSelectedReleases, priority, setPriority, component, setComponent, issuetype, setIssuetype, onClear, teamComponents }) {
   const allPriorities = ['Blocker - P0', 'Critical - P1', 'Major - P2', 'Minor - P3'];
   const allSelected = selectedReleases.length === releases.length;
   const componentOptions = useMemo(() => {
@@ -41,7 +41,8 @@ function FilterBar({ releases, selectedReleases, setSelectedReleases, priority, 
       </div>
       <div className="di-filter-group"><label className="di-filter-label" htmlFor="di-priority">Priority</label><select id="di-priority" className="di-select" value={priority || ''} onChange={(e) => setPriority(e.target.value || null)}><option value="">All priorities</option>{allPriorities.map((p) => <option key={p} value={p}>{p}</option>)}</select></div>
       <div className="di-filter-group"><label className="di-filter-label" htmlFor="di-component">Component</label><select id="di-component" className="di-select" value={component || ''} onChange={(e) => setComponent(e.target.value || null)}><option value="">All components</option>{componentOptions.map((c) => <option key={c} value={c}>{c}</option>)}</select></div>
-      <button type="button" className="di-btn di-btn-ghost" onClick={onClear} disabled={!priority && !component && allSelected} aria-label="Clear all filters" title={priority || component || !allSelected ? 'Clear filters' : 'No active filters'}>Clear filters</button>
+      <div className="di-filter-group"><label className="di-filter-label" htmlFor="di-issuetype">Issuetype</label><select id="di-issuetype" className="di-select" value={issuetype || ''} onChange={(e) => setIssuetype(e.target.value || null)}><option value="">All (Bug + Improvement)</option><option value="Bug">Bug</option><option value="Improvement">Improvement</option></select></div>
+      <button type="button" className="di-btn di-btn-ghost" onClick={onClear} disabled={!priority && !component && !issuetype && allSelected} aria-label="Clear all filters" title={priority || component || issuetype || !allSelected ? 'Clear filters' : 'No active filters'}>Clear filters</button>
     </div>
   );
 }
@@ -71,7 +72,7 @@ function DeferredLineChart({ data, onPointClick }) {
 }
 
 function IssueDetailRow({ r, jiraBase }) {
-  return <tr className={r.done ? 'di-row-done' : ''}><td><a href={ticketHref(jiraBase, r.key)} target="_blank" rel="noopener noreferrer">{r.key}</a></td><td className="di-cell-summary" title={r.summary}>{r.summary || '—'}</td><td>{r.priority || '—'}</td><td>{r.owningTeam || '—'}</td><td>{r.deferredRelease || '—'}</td><td>{r.finalFixRelease || '—'}</td><td><span className={`di-pill ${r.done ? 'di-pill-done' : 'di-pill-open'}`}>{r.status || '—'}</span></td><td style={{ textAlign: 'center' }}>{r.numberOfDeferrals ?? 1}</td><td>{r.pendingAge || '—'}</td><td>{r.lastUpdatedDays || '—'}</td></tr>;
+  return <tr className={r.done ? 'di-row-done' : ''}><td><a href={ticketHref(jiraBase, r.key)} target="_blank" rel="noopener noreferrer">{r.key}</a></td><td className="di-cell-summary" title={r.summary}>{r.summary || '—'}</td><td>{r.issuetype || '—'}</td><td>{r.priority || '—'}</td><td>{r.owningTeam || '—'}</td><td>{r.deferredRelease || '—'}</td><td>{r.finalFixRelease || '—'}</td><td><span className={`di-pill ${r.done ? 'di-pill-done' : 'di-pill-open'}`}>{r.status || '—'}</span></td><td style={{ textAlign: 'center' }}>{r.numberOfDeferrals ?? 1}</td><td>{r.pendingAge || '—'}</td><td>{r.lastUpdatedDays || '—'}</td></tr>;
 }
 function IssueTable({ rows, jiraBase, jql }) {
   const [page, setPage] = useState(0);
@@ -83,7 +84,7 @@ function IssueTable({ rows, jiraBase, jql }) {
   if (!rows.length) return <p className="di-muted">No issues for this selection.</p>;
   const jiraUrl = jql ? jiraHref(jiraBase, jql) : null;
   return <>
-    <div className="di-table-wrap" style={{ overflowX: 'auto' }}><table className="di-table" style={{ minWidth: '1100px' }}><thead><tr><th scope="col">Jira key</th><th scope="col">Summary</th><th scope="col">Priority / severity</th><th scope="col">Owning team</th><th scope="col">Deferred release</th><th scope="col">Final fix release</th><th scope="col">Current status</th><th scope="col">Number of deferrals</th><th scope="col">Age</th><th scope="col">Last updated</th></tr></thead><tbody>{pageRows.map((r) => <IssueDetailRow key={r.key} r={r} jiraBase={jiraBase} />)}</tbody></table></div>
+    <div className="di-table-wrap" style={{ overflowX: 'auto' }}><table className="di-table" style={{ minWidth: '1200px' }}><thead><tr><th scope="col">Jira key</th><th scope="col">Summary</th><th scope="col">Issuetype</th><th scope="col">Priority / severity</th><th scope="col">Owning team</th><th scope="col">Deferred release</th><th scope="col">Final fix release</th><th scope="col">Current status</th><th scope="col">Number of deferrals</th><th scope="col">Age</th><th scope="col">Last updated</th></tr></thead><tbody>{pageRows.map((r) => <IssueDetailRow key={r.key} r={r} jiraBase={jiraBase} />)}</tbody></table></div>
     {totalPages > 1 && <div className="di-pagination" style={{ display: 'flex', gap: '8px', alignItems: 'center', marginTop: '12px', justifyContent: 'center' }}><button type="button" className="di-btn di-btn-sm" onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={page === 0}>‹ Prev</button><span className="di-muted">Page {page + 1} of {totalPages} — {rows.length} tickets</span><button type="button" className="di-btn di-btn-sm" onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))} disabled={page >= totalPages - 1}>Next ›</button></div>}
     {jiraUrl && <p className="di-mono di-drawer-jql"><a href={jiraUrl} target="_blank" rel="noopener noreferrer">Open in JIRA ↗</a> <span className="di-mono-jql">{jql}</span></p>}
   </>;
@@ -143,9 +144,10 @@ export default function DeferredInsightsPage() {
   const [selectedReleases, setSelectedReleases] = useState([]);
   const [priority, setPriority] = useState(null);
   const [component, setComponent] = useState(null);
+  const [issuetype, setIssuetype] = useState(null);
   const [expandedRelease, setExpandedRelease] = useState(null);
   const [drill, setDrill] = useState(null);
-  const { data, loading, refreshing, error, refresh } = useDeferredInsights(selectedTeamId, { priority: priority || undefined, component: component || undefined });
+  const { data, loading, refreshing, error, refresh } = useDeferredInsights(selectedTeamId, { priority: priority || undefined, component: component || undefined, issuetype: issuetype || undefined });
   const allReleases = useMemo(() => (data?.releases || []).map((r) => r.release), [data]);
   const seededRef = useRef(false);
   useEffect(() => { if (!seededRef.current && allReleases.length) { seededRef.current = true; setSelectedReleases([...allReleases]); } if (seededRef.current && allReleases.length && selectedReleases.length === 0) setSelectedReleases([...allReleases]); }, [allReleases, selectedReleases.length]);
@@ -179,7 +181,7 @@ export default function DeferredInsightsPage() {
     setDrill({ release: 'Repeated (2×+)', jql: hero.jql, total: filtered.length, tickets: filtered });
   }, [data, hero.jql]);
   const handleCloseDrill = useCallback(() => setDrill(null), []);
-  const handleClearFilters = useCallback(() => { setPriority(null); setComponent(null); if (allReleases.length) setSelectedReleases([...allReleases]); }, [allReleases]);
+  const handleClearFilters = useCallback(() => { setPriority(null); setComponent(null); setIssuetype(null); if (allReleases.length) setSelectedReleases([...allReleases]); }, [allReleases]);
   if (!hasTeamSelected) return <TeamRequiredGate title="Select a team for Deferred Insights" description="Deferred Insights follows the selected team's releases and label prefix. Pick a team in the sidebar." />;
   return (
     <div className="deferred-insights-page">
