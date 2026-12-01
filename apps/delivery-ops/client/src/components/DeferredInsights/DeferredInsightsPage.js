@@ -117,8 +117,8 @@ function ReleaseCard({ entry, jiraBase, onDrill, expandedRelease, setExpandedRel
         <span className="di-release-title"><span className="di-release-name">{entry.release}</span><span className="di-release-badge">{entry.deferredLabel}</span></span>
         <span className="di-release-counts">
           <button type="button" className="di-count di-count-total" title={entry.jql} onClick={() => onDrill(entry.release, entry.jql, entry.total)} aria-label={`View ${entry.total} deferred for ${entry.release}`}>{entry.total} deferred</button>
-          <button type="button" className="di-count di-count-fixed" onClick={() => onDrill(entry.release, entry.jql, entry.total)} aria-label={`View fixed for ${entry.release}`}>{entry.fixed} fixed</button>
-          <button type="button" className="di-count di-count-pending" onClick={() => onDrill(entry.release, entry.jql, entry.total)} aria-label={`View pending for ${entry.release}`}>{entry.pending} pending</button>
+          <button type="button" className="di-count di-count-fixed" title={`(${entry.jql}) AND statusCategory = Done`} onClick={() => onDrill(entry.release, `(${entry.jql}) AND statusCategory = Done`, entry.fixed)} aria-label={`View ${entry.fixed} fixed for ${entry.release}`}>{entry.fixed} fixed</button>
+          <button type="button" className="di-count di-count-pending" title={`(${entry.jql}) AND statusCategory != Done`} onClick={() => onDrill(entry.release, `(${entry.jql}) AND statusCategory != Done`, entry.pending)} aria-label={`View ${entry.pending} pending for ${entry.release}`}>{entry.pending} pending</button>
           <span className={`di-count di-count-rate ${entry.fixRate >= 70 ? 'good' : entry.fixRate >= 40 ? 'mid' : 'low'}`}>{entry.fixRate}% fixed</span>
         </span>
         <button type="button" className="di-expand-btn" onClick={() => setExpandedRelease(isExpanded ? null : entry.release)} aria-expanded={isExpanded} aria-controls={`di-release-table-${entry.release}`} aria-label={isExpanded ? `Collapse ${entry.release}` : `Expand ${entry.release}`}><span className="di-expand-icon" aria-hidden="true">{isExpanded ? '▴' : '▾'}</span></button>
@@ -181,7 +181,10 @@ export default function DeferredInsightsPage() {
   }, [priority, component, issuetype]);
   const openDrill = useCallback((release, jql, total) => {
     const entry = (data?.releases || []).find((r) => r.release === release);
-    const tickets = filterTickets(entry?.sample || []);
+    let tickets = entry?.sample || [];
+    if (jql && jql.includes('statusCategory = Done')) tickets = tickets.filter((s) => s.done);
+    else if (jql && jql.includes('statusCategory != Done')) tickets = tickets.filter((s) => !s.done);
+    tickets = filterTickets(tickets);
     setDrill({ release, jql, total: tickets.length, tickets });
   }, [data, filterTickets]);
   const openHeroDrill = useCallback((kind) => {
