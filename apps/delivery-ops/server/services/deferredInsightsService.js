@@ -99,9 +99,11 @@ function deferredJql(release, releasePrefix, prefixForLabel) {
 }
 
 function quote(v) { return `"${String(v).replace(/"/g, '\\"')}"`; }
-function deferredTotalJql(release, releasePrefix, prefixForLabel) {
+function deferredTotalJql(release, releasePrefix, prefixForLabel, extraFilter) {
   const labelJql = deferredJql(release, releasePrefix, prefixForLabel);
-  return `issuetype in (Bug, Improvement) AND ${labelJql} ORDER BY priority DESC`;
+  const base = `issuetype in (Bug, Improvement) AND ${labelJql}`;
+  if (extraFilter) return `${base} AND (${extraFilter}) ORDER BY priority DESC`;
+  return `${base} ORDER BY priority DESC`;
 }
 
 function isDoneStatus(status, statusCategory) {
@@ -363,8 +365,8 @@ async function getDashboard({ token, teamId, releases: requestedReleases, priori
   // Comparison matrix: Deferred in (rows) × Fixed in (cols) — two chips per cell: Closed vs Pending QA, plus Total (sum)
   const allFixVersions = [...new Set(perRelease.flatMap((r) => r.sample.map((s) => s.finalFixRelease)).filter((v) => v && v !== '—' && v !== 'Pending'))].sort(compareReleases);
   const matrixCols = [...allFixVersions, 'Total'];
-  function cellJqlFor(rowJql, col, kind, release, releasePrefix, prefixForLabel) {
-    if (col === 'Total') return deferredTotalJql(release, releasePrefix, prefixForLabel);
+  function cellJqlFor(rowJql, col, kind, release, releasePrefix, prefixForLabel, extraFilter) {
+    if (col === 'Total') return deferredTotalJql(release, releasePrefix, prefixForLabel, extraFilter);
     if (kind === 'closed') return `(${rowJql}) AND fixVersion = ${quote(col)} AND status = Closed`;
     if (kind === 'pendingQA') return `(${rowJql}) AND fixVersion = ${quote(col)} AND status = Resolved`;
     return `(${rowJql}) AND fixVersion = ${quote(col)} AND statusCategory != Done`;
@@ -379,11 +381,11 @@ async function getDashboard({ token, teamId, releases: requestedReleases, priori
           closed: `(${r.jql}) AND status = Closed`,
           pendingQA: `(${r.jql}) AND status = Resolved`,
           devPending: `(${r.jql}) AND statusCategory != Done`,
-          total: deferredTotalJql(r.release, releasePrefix, prefixForLabel),
+          total: deferredTotalJql(r.release, releasePrefix, prefixForLabel, extraFilter),
         };
       } else {
         counts[c] = { closed: 0, pendingQA: 0, devPending: 0 };
-        jqls[c] = { closed: cellJqlFor(r.jql, c, 'closed'), pendingQA: cellJqlFor(r.jql, c, 'pendingQA'), devPending: cellJqlFor(r.jql, c, 'devPending') };
+        jqls[c] = { closed: cellJqlFor(r.jql, c, 'closed', r.release, releasePrefix, prefixForLabel, extraFilter), pendingQA: cellJqlFor(r.jql, c, 'pendingQA', r.release, releasePrefix, prefixForLabel, extraFilter), devPending: cellJqlFor(r.jql, c, 'devPending', r.release, releasePrefix, prefixForLabel, extraFilter) };
       }
     });
     r.sample.forEach((s) => {
