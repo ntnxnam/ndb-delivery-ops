@@ -70,9 +70,7 @@ function FilterBar({ releases, selectedReleases, setSelectedReleases, priority, 
         <label className="di-filter-label" htmlFor="di-component">Component</label>
         <input id="di-component" className="di-input" placeholder="Filter by component" value={component || ''} onChange={(e) => setComponent(e.target.value || null)} />
       </div>
-      {(priority || component || !allSelected) && (
-        <button type="button" className="di-btn di-btn-ghost" onClick={onClear}>Clear filters</button>
-      )}
+      <button type="button" className="di-btn di-btn-ghost" onClick={onClear} disabled={!priority && !component && allSelected} aria-label="Clear all filters" title={priority || component || !allSelected ? 'Clear filters' : 'No active filters'}>Clear filters</button>
     </div>
   );
 }
