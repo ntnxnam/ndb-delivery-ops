@@ -252,9 +252,10 @@ async function getDashboard({ token, teamId, releases: requestedReleases, priori
     // Classify each ticket: fixed vs pending, and where fixed
     let fixed = 0;
     let pending = 0;
-    const byFixVersion = {}; // fixVersion name -> count (for fixed bucket)
+    const byFixVersion = {};
     const byPriority = {};
     const byComponent = {};
+    const byDeferralDepth = {};
     const samples = [];
 
     for (const it of issues) {
@@ -288,6 +289,9 @@ async function getDashboard({ token, teamId, releases: requestedReleases, priori
       }
 
       const pendingAge = !done ? pendingAgeDays(it.fields?.updated || it.updated) : '—';
+      const numDef = countDeferredLabels(Array.isArray(labels) ? labels : []);
+      const depthKey = numDef >= 4 ? '4+' : String(numDef || 1);
+      byDeferralDepth[depthKey] = (byDeferralDepth[depthKey] || 0) + 1;
       samples.push({
         key, summary, status, statusCategory: statusCat, done,
         priority: pri, fixVersions: fvs, fixVersionLabel: fvLabel, component: compLabel, components: comps,
@@ -297,7 +301,7 @@ async function getDashboard({ token, teamId, releases: requestedReleases, priori
         labels: labelStr,
         deferredRelease: rel,
         finalFixRelease: fvs.length ? fvs[0] : (done ? '—' : 'Pending'),
-        numberOfDeferrals: countDeferredLabels(Array.isArray(labels) ? labels : []),
+        numberOfDeferrals: numDef,
         owningTeam: owningTeamForIssue(comps, team),
         pendingAge,
       });
@@ -320,6 +324,7 @@ async function getDashboard({ token, teamId, releases: requestedReleases, priori
         byFixVersion,
         byPriority,
         byComponent,
+        byDeferralDepth,
       },
       sample: samples,
       sampleTruncated: total > issues.length,
@@ -330,6 +335,13 @@ async function getDashboard({ token, teamId, releases: requestedReleases, priori
   const heroFixed = perRelease.reduce((s, r) => s + (r.fixed || 0), 0);
   const heroPending = perRelease.reduce((s, r) => s + (r.pending || 0), 0);
   const heroFixRate = heroTotal ? Math.round((heroFixed / heroTotal) * 100) : 0;
+  const allSamples = perRelease.flatMap((r) => r.sample);
+  const defCounts = allSamples.map((s) => s.numberOfDeferrals || 1).filter((n) => n > 0);
+  const avgDeferrals = defCounts.length ? (defCounts.reduce((a, b) => a + b, 0) / defCounts.length).toFixed(1) : '—';
+  const maxDeferrals = defCounts.length ? Math.max(...defCounts) : 0;
+  const byDeferralDepth = {};
+  for (const n of defCounts) { const k = n >= 4 ? '4+' : String(n); byDeferralDepth[k] = (byDeferralDepth[k] || 0) + 1; }
+  const repeated = (byDeferralDepth['2'] || 0) + (byDeferralDepth['3'] || 0) + (byDeferralDepth['4+'] || 0);
 
   // Hero JQLs — aggregate proof for metric-click-dual-action (count→drill, Open in JIRA→exact JQL)
   const unionJqls = perRelease.map((r) => `(${r.jql})`).filter(Boolean);
@@ -384,6 +396,10 @@ async function getDashboard({ token, teamId, releases: requestedReleases, priori
       totalPending: heroPending,
       fixRate: heroFixRate,
       releaseCount: perRelease.length,
+      avgDeferrals,
+      maxDeferrals,
+      byDeferralDepth,
+      repeated,
       jql: heroAllJql,
       fixedJql: heroFixedJql,
       pendingJql: heroPendingJql,
