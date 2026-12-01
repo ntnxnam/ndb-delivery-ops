@@ -173,6 +173,13 @@ export default function DeferredInsightsPage() {
     const tickets = filterTickets(entry?.sample || []);
     setDrill({ release, jql, total: tickets.length, tickets });
   }, [data, filterTickets]);
+  const openHeroDrill = useCallback((kind) => {
+    if (!data?.hero) return;
+    const h = data.hero;
+    if (kind === 'total') openDrill('All releases', h.jql, h.totalDeferred);
+    else if (kind === 'fixed') openDrill('Fixed elsewhere', h.fixedJql, h.totalFixed);
+    else if (kind === 'pending') openDrill('Still pending', h.pendingJql, h.totalPending);
+  }, [data, openDrill]);
   const jiraBase = data?.jiraBaseUrl || 'https://jira.nutanix.com';
   const hero = data?.hero || {};
   const handleMatrixCellClick = useCallback((deferredIn, fixedIn, _count, jql) => {
