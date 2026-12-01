@@ -97,7 +97,8 @@ function ReleaseCard({ entry, jiraBase, onDrill, expandedRelease, setExpandedRel
   const byComponent = entry.breakdowns?.byComponent || {};
   const fixVersionSplit = useMemo(() => {
     const map = {};
-    for (const r of rows) {
+    const sample = entry.sample || [];
+    for (const r of sample) {
       const fv = r.finalFixRelease;
       if (!fv || fv === '—' || fv === 'Pending') continue;
       if (!map[fv]) map[fv] = { closed: 0, pendingQA: 0 };
@@ -105,7 +106,7 @@ function ReleaseCard({ entry, jiraBase, onDrill, expandedRelease, setExpandedRel
       else if (r.status === 'Resolved') map[fv].pendingQA += 1;
     }
     return map;
-  }, [rows]);
+  }, [entry.sample]);
   return (
     <div className="di-release-card" id={`di-release-${entry.release}`}>
       <button type="button" className="di-release-head" onClick={() => setExpandedRelease(isExpanded ? null : entry.release)} aria-expanded={isExpanded} aria-controls={`di-release-table-${entry.release}`}>
