@@ -187,7 +187,8 @@
 
 /* Drawer */
 .di-drawer { position: fixed; inset: 0; background: var(--overlay-bg-soft, rgba(0,0,0,0.35)); z-index: var(--z-drawer, 1200); display: flex; justify-content: flex-end; }
-.di-drawer-panel { width: min(95vw, 880px); background: var(--surface-overlay, var(--surface-raised)); padding: var(--space-4) var(--space-5); overflow: auto; box-shadow: var(--shadow-lg); }
+.di-drawer-panel { width: min(95vw, 1100px); background: var(--surface-overlay, var(--surface-raised)); padding: var(--space-4) var(--space-5); overflow: auto; box-shadow: var(--shadow-lg); }
+.di-drawer-panel-wide { width: min(95vw, 1200px); }
 .di-drawer-head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-3); margin-bottom: var(--space-3); }
 
 @media (max-width: 900px) {
