@@ -26,9 +26,13 @@ function HeroCard({ label, count, meta, explain, jql, jiraBase, onOpen }) {
   );
 }
 
-function FilterBar({ releases, selectedReleases, setSelectedReleases, priority, setPriority, component, setComponent, onClear }) {
+function FilterBar({ releases, selectedReleases, setSelectedReleases, priority, setPriority, component, setComponent, onClear, teamComponents }) {
   const allPriorities = ['Blocker - P0', 'Critical - P1', 'Major - P2', 'Minor - P3'];
   const allSelected = selectedReleases.length === releases.length;
+  const componentOptions = useMemo(() => {
+    const list = Array.isArray(teamComponents) ? teamComponents : [];
+    return [...new Set(list.map((c) => String(c).trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  }, [teamComponents]);
   const toggleRelease = (r) => {
     setSelectedReleases((prev) => {
       if (prev.includes(r)) {
@@ -68,7 +72,10 @@ function FilterBar({ releases, selectedReleases, setSelectedReleases, priority, 
       </div>
       <div className="di-filter-group">
         <label className="di-filter-label" htmlFor="di-component">Component</label>
-        <input id="di-component" className="di-input" placeholder="Filter by component" value={component || ''} onChange={(e) => setComponent(e.target.value || null)} />
+        <select id="di-component" className="di-select" value={component || ''} onChange={(e) => setComponent(e.target.value || null)}>
+          <option value="">All components</option>
+          {componentOptions.map((c) => <option key={c} value={c}>{c}</option>)}
+        </select>
       </div>
       <button type="button" className="di-btn di-btn-ghost" onClick={onClear} disabled={!priority && !component && allSelected} aria-label="Clear all filters" title={priority || component || !allSelected ? 'Clear filters' : 'No active filters'}>Clear filters</button>
     </div>
@@ -295,7 +302,13 @@ function DrillDrawer({ open, release, jql, total, tickets, jiraBase, onClose }) 
 }
 
 export default function DeferredInsightsPage() {
-  const { selectedTeamId, hasTeamSelected } = useTeam();
+  const { selectedTeamId, hasTeamSelected, selectedTeam } = useTeam();
+  const teamComponents = useMemo(() => {
+    if (!selectedTeam) return [];
+    const direct = Array.isArray(selectedTeam.components) ? selectedTeam.components : [];
+    const fromFeature = selectedTeam.featureComponents ? Object.values(selectedTeam.featureComponents).flat() : [];
+    return [...new Set([...direct, ...fromFeature].map((c) => String(c).trim()).filter(Boolean))];
+  }, [selectedTeam]);
   const [selectedReleases, setSelectedReleases] = useState([]);
   const [priority, setPriority] = useState(null);
   const [component, setComponent] = useState(null);
@@ -397,6 +410,7 @@ export default function DeferredInsightsPage() {
             component={component}
             setComponent={setComponent}
             onClear={handleClearFilters}
+            teamComponents={teamComponents}
           />
 
           <div className="di-card">
