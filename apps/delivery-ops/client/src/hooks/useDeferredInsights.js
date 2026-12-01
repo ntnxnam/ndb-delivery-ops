@@ -46,7 +46,9 @@ export function useDeferredInsights(teamId, { releases, priority, component } = 
         resp = await authenticatedGet('/api/deferred-insights/insights', params, creds(), { timeout: 180000, signal: controller.signal });
       }
       if (controller.signal.aborted) return;
-      setData(resp.data || resp);
+      // Server returns {success:true, ...dashboard} (spread) — handle both old nested {success:true, data:dashboard} and new spread
+      const payload = resp?.data?.data || resp?.data || resp;
+      setData(payload);
     } catch (err) {
       if (err.name === 'CanceledError' || err.code === 'ERR_CANCELED' || controller.signal.aborted) return;
       setData(null);

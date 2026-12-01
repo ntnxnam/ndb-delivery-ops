@@ -8,7 +8,7 @@ const { extractApiError } = require('../utils/errorMessages');
 async function handleDashboard(req, res, { teamId, releases, priority, component, bypassCache }) {
   try {
     const data = await svc.getDashboard({ token: req.jiraToken, teamId, releases, priority, component, bypassCache });
-    return res.json({ success: true, data });
+    return res.json({ success: true, ...data });
   } catch (err) {
     const apiError = extractApiError(err);
     console.error('Error in /api/deferred-insights:', apiError.message);
