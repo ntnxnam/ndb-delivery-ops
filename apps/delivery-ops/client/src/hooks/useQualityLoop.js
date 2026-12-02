@@ -119,6 +119,7 @@ export function useQualityLoop() {
       setData(payload);
     } catch (err) {
       if (controller.signal.aborted) return;
+      if (err?.code === 'ERR_CANCELED' || String(err?.message || '').toLowerCase().includes('canceled') || String(err).toLowerCase().includes('canceled') || String(err?.message || '').toLowerCase().includes('cancelled')) return;
       const msg = err?.response?.data?.error || err?.message || 'Failed to load Quality Loop';
       setError(msg);
       setData(null);
