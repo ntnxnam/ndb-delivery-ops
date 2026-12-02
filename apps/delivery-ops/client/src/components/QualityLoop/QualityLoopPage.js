@@ -122,7 +122,7 @@ export default function QualityLoopPage() {
             <div key={s.id} className={`ql-node ${drill===s.id ? 'selected' : ''}`} onClick={() => setDrill(drill===s.id ? null : s.id)}>
               <div className="ql-node-head"><span>{s.label}</span><StatusDot status={s.status} /></div>
               <div className="ql-count"><a href={s.jiraUrl || '#'} onClick={e=>e.stopPropagation()} target="_blank" rel="noreferrer">{s.value}</a></div>
-              <div className="ql-subline">{s.breakdown ? (typeof s.breakdown==='object' ? JSON.stringify(s.breakdown).slice(0,60) : String(s.breakdown)) : (s.target ? `${s.target.operator}${s.target.value}` : '')}</div>
+              <div className="ql-subline">{(() => { if (!s.breakdown) return s.target ? `${s.target.operator}${s.target.value}` : ''; if (s.id==='shipped') return s.breakdown.releases?.map(r=>r.release).join(', ') || `${s.breakdown.gaCount} GA`; if (s.id==='field') return s.breakdown.manualValue!=null ? `Manual ${s.breakdown.manualValue}` : `Linked ${s.breakdown.linkedCases}`; if (s.id==='oncall_th') return `Created ${s.breakdown.created} · Resolved ${s.breakdown.resolved} · Open ${s.breakdown.open}`; if (s.id==='critical') return `Top CFD ${s.breakdown.topCfd} · Top CFI ${s.breakdown.topCfi}`; if (s.id==='back_in_product') return `${s.breakdown.fixedShipped} shipped · ${s.breakdown.outstanding} open`; return typeof s.breakdown==='object' ? Object.values(s.breakdown).slice(0,2).join(' · ') : String(s.breakdown); })()}</div>
             </div>
           ))}
         </div>
@@ -134,7 +134,7 @@ export default function QualityLoopPage() {
             <div key={s.id} className={`ql-node ${drill===s.id ? 'selected' : ''}`} onClick={() => setDrill(drill===s.id ? null : s.id)}>
               <div className="ql-node-head"><span>{s.label}</span><StatusDot status={s.status} /></div>
               <div className="ql-count"><a href={s.jiraUrl || '#'} onClick={e=>e.stopPropagation()} target="_blank" rel="noreferrer">{s.value}</a></div>
-              <div className="ql-subline">{s.breakdown ? (typeof s.breakdown==='object' ? JSON.stringify(s.breakdown).slice(0,60) : String(s.breakdown)) : ''}</div>
+              <div className="ql-subline">{(() => { if (!s.breakdown) return ''; if (s.id==='became_cfd_cfi') return `${s.breakdown.value} · ${s.breakdown.conversionRate ?? '—'}% conv`; if (s.id==='critical') return `Top CFD ${s.breakdown.topCfd} · Top CFI ${s.breakdown.topCfi}`; if (s.id==='back_in_product') return `${s.breakdown.fixedShipped} shipped · ${s.breakdown.outstanding} open`; return typeof s.breakdown==='object' ? Object.values(s.breakdown).slice(0,2).join(' · ') : String(s.breakdown); })()}</div>
             </div>
           ))}
         </div>

@@ -68,6 +68,9 @@ function getTeamScopedKpiBase(teamId, kpiName) {
   if (!kpi) return null;
   const base = String(kpi.baseQuery || '').trim();
   if (!base) return null;
+  // Post-release KPIs (CFDs/CFIs) are global SF-case scoped — teamBaseFilter's assignee branch drops ENG tickets without NDB ownership. Use baseQuery alone for those.
+  const isPostRelease = String(kpi.lifecyclePhase || '').toLowerCase() === 'postrelease';
+  if (isPostRelease) return `(${base})`;
   const teamFilter = getTeamBaseFilter(teamId);
   if (teamFilter) return `(${teamFilter}) AND (${base})`;
   return `(${base})`;
@@ -518,17 +521,18 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
       return { month: m.month, cameIn, fixedShipped: fixedShippedMonth, outstanding };
     });
     trend = await runBatched(trendTasks, 6);
-    for (const r of releasesAll) {
+    for (const r of releasesAll.filter(r=>r.released)) {
       if (!r.gaDate) continue;
       const m = r.gaDate.slice(0,7);
       if (monthsWindow.some(x=>x.month===m)) gaMarkers.push({ release: r.release, month: m });
     }
   }
 
-  // --- Releases (cohort cards) — capped to maxCards, batched ---
+  // --- Releases (cohort cards) — only shipped (released:true), capped to maxCards, batched ---
   const maxCards = cfg.releaseCohort?.maxCards || 12;
   const releases = [];
-  const releaseSlice = releasesAll.slice().slice(-maxCards);
+  const shippedReleases = releasesAll.filter(r => r.released);
+  const releaseSlice = shippedReleases.slice().slice(-maxCards);
   const releaseTasks = releaseSlice.map(r => async () => {
     let leaked = 0; let fixedShipped = 0; let fixedInLocal = [];
     if (cfdCfiUnion) {
