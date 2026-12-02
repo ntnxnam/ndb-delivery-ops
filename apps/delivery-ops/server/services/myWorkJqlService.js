@@ -4,8 +4,31 @@ const ND = 'statusCategory != Done';
 
 function esc(v) { return String(v).replace(/\\/g, '\\\\').replace(/"/g, '\\"'); }
 
-function identityClause(tab, handle, orgGroups, ctx = {}) {
+function identityClause(tab, handle, orgGroups, deptGroupsOrCtx, ctx = {}) {
   const h = esc(handle);
+  // Normalize args: support legacy (tab, handle, orgGroups, ctx) and new (tab, handle, orgGroups, deptGroups, ctx)
+  let org = orgGroups;
+  let dept = deptGroupsOrCtx;
+  // If orgGroups is wrapper object {orgGroups, deptGroups}
+  if (org && !Array.isArray(org) && typeof org === 'object' && ('orgGroups' in org || 'deptGroups' in org)) {
+    const w = org;
+    org = w.orgGroups || [];
+    dept = w.deptGroups || dept;
+    // deptGroupsOrCtx may actually be ctx in wrapper call
+    if (dept && typeof dept === 'object' && !Array.isArray(dept) && ('ownedComponents' in dept || 'managedComponents' in dept)) {
+      ctx = dept;
+      dept = org;
+    }
+  } else if (dept && typeof dept === 'object' && !Array.isArray(dept)) {
+    // deptGroupsOrCtx is ctx (legacy 4-arg call)
+    if ('ownedComponents' in dept || 'managedComponents' in dept || Object.keys(dept).length === 0) {
+      ctx = dept;
+      dept = org;
+    }
+  }
+  if (!Array.isArray(org)) org = [];
+  if (!Array.isArray(dept)) dept = org ? org.slice() : [];
+
   switch (tab) {
     case 'assignee': return `assignee = "${h}"`;
     case 'reporter': return `reporter = "${h}"`;
@@ -16,12 +39,12 @@ function identityClause(tab, handle, orgGroups, ctx = {}) {
     case 'org':
     case 'leader':
     case 'my_org': {
-      const groups = (orgGroups || []).slice().sort();
+      const groups = (org || []).slice().sort();
       if (!groups.length) return `assignee in membersOf("Team-Unknown-Org")`;
       return `assignee in (${groups.map((g) => `membersOf("${esc(g)}")`).join(', ')})`;
     }
     case 'dept': {
-      const groups = (orgGroups || []).slice().sort();
+      const groups = (dept || org || []).slice().sort();
       if (!groups.length) return `assignee in membersOf("Team-Unknown-Org")`;
       return `assignee in (${groups.map((g) => `membersOf("${esc(g)}")`).join(', ')})`;
     }
@@ -49,10 +72,11 @@ function gateMissedJql() {
   return `issuetype in (${types}) AND (customfield_11067 < startOfDay() OR customfield_35863 < startOfDay() OR customfield_35864 < startOfDay())`;
 }
 
-function buildMyWorkJql({ team, tab, card, handle, orgGroups, ctx }) {
+function buildMyWorkJql({ team, tab, card, handle, orgGroups, deptGroups, ctx }) {
   const base = team.baseFilter || team.base_jql || '';
   const B = `(${base})`;
-  const I = `(${identityClause(tab, normalizeToUsername(handle), orgGroups, ctx)})`;
+  const effectiveDept = deptGroups || orgGroups;
+  const I = `(${identityClause(tab, normalizeToUsername(handle), orgGroups, effectiveDept, ctx || {})})`;
   const S = statusClause(card);
   const parts = [B, `(${I})`, ND];
   if (S) parts.push(`(${S})`);
@@ -60,8 +84,8 @@ function buildMyWorkJql({ team, tab, card, handle, orgGroups, ctx }) {
   return `${parts.join(' AND ')} ORDER BY updated DESC`;
 }
 
-function buildForPreview({ team, tab, handle, orgGroups }) {
-  return buildMyWorkJql({ team, tab, handle, orgGroups, ctx: {} });
+function buildForPreview({ team, tab, handle, orgGroups, deptGroups }) {
+  return buildMyWorkJql({ team, tab, handle, orgGroups, deptGroups, ctx: {} });
 }
 
 module.exports = { buildMyWorkJql, buildForPreview, identityClause, ND };

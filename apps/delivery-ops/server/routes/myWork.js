@@ -36,13 +36,14 @@ router.get('/tab', async (req, res) => {
     if (!team) return res.status(404).json({ error: 'team not found' });
     const handle = handleFromReq(req);
     const jiraToken = req.headers.authorization ? String(req.headers.authorization).replace(/^Bearer\s+/i,'') : null;
-    let orgGroups = [];
+    let orgGroups = []; let deptGroups = [];
     try {
       const jira = await getJira(jiraToken);
       const role = await resolveRole({ team, handle, jira });
       orgGroups = role.orgGroups || [];
+      deptGroups = role.deptGroups || orgGroups;
     } catch (_) {}
-    const jql = buildMyWorkJql({ team, tab: tab || 'assignee', card: card || null, handle, orgGroups });
+    const jql = buildMyWorkJql({ team, tab: tab || 'assignee', card: card || null, handle, orgGroups, deptGroups });
     let total = 0;
     let issuesSample = [];
     let jqlUrl = null;
@@ -86,15 +87,15 @@ router.get('/kpi-cards', async (req, res) => {
     const jiraToken = req.headers.authorization ? String(req.headers.authorization).replace(/^Bearer\s+/i,'') : null;
     let jira = null;
     try { jira = await getJira(jiraToken); } catch (_) {}
-    // build identity clause synchronously (may need orgGroups for leader/dept)
-    let orgGroups = [];
-    try { if (jira) { const role = await resolveRole({ team, handle, jira }); orgGroups = role.orgGroups || []; } } catch {}
+    // build identity clause synchronously (distinct orgGroups vs deptGroups per tab)
+    let orgGroups = []; let deptGroups = [];
+    try { if (jira) { const role = await resolveRole({ team, handle, jira }); orgGroups = role.orgGroups || []; deptGroups = role.deptGroups || orgGroups; } } catch {}
     const kpiService = require('../services/kpiService');
     const results = [];
     for (const kpi of kpis) {
       let baseJql = kpi.baseQuery || '';
       try { const built = await kpiService.buildKpiCombinedJql(team.id, kpi.baseQuery, jiraToken, null); if (built) baseJql = built; } catch {}
-      const identity = require('../services/myWorkJqlService').identityClause(tab||'assignee', handle, orgGroups);
+      const identity = require('../services/myWorkJqlService').identityClause(tab||'assignee', handle, orgGroups, deptGroups);
       const jql = `(${baseJql}) AND (${identity}) AND statusCategory != Done ORDER BY updated DESC`;
       let total = 0;
       if (jira) try { total = await jira.searchCount(jql); } catch {}
@@ -112,9 +113,9 @@ router.get('/release-buckets', async (req, res) => {
     const handle = handleFromReq(req);
     const jiraToken = req.headers.authorization ? String(req.headers.authorization).replace(/^Bearer\s+/i,'') : null;
     let jira = null; try { jira = await getJira(jiraToken); } catch {}
-    let orgGroups = [];
-    try { if (jira) { const role = await resolveRole({ team, handle, jira }); orgGroups = role.orgGroups || []; } } catch {}
-    const identity = require('../services/myWorkJqlService').identityClause(tab||'assignee', handle, orgGroups);
+    let orgGroups = []; let deptGroups = [];
+    try { if (jira) { const role = await resolveRole({ team, handle, jira }); orgGroups = role.orgGroups || []; deptGroups = role.deptGroups || orgGroups; } } catch {}
+    const identity = require('../services/myWorkJqlService').identityClause(tab||'assignee', handle, orgGroups, deptGroups);
     // Reuse shared statusService.getActiveReleases via dynamic import (no TS compile needed — use jira versions directly)
     let releases = [];
     if (jira) {
