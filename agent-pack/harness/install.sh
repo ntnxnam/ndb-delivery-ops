@@ -16,7 +16,9 @@ install_one() {
       ln -sfn ../agent-pack/lighthouse/rules "$REPO_ROOT/.cursor/rules"
       ln -sfn ../agent-pack/lighthouse/context "$REPO_ROOT/.cursor/context"
       ln -sfn ../agent-pack/harness/mcp.json "$REPO_ROOT/.cursor/mcp.json"
-      echo "cursor: agents/skills/workflows/rules/context/mcp.json linked" ;;
+      ln -sfn ../agent-pack/loom/rules "$REPO_ROOT/.cursor/loom-rules"
+      ln -sfn ../agent-pack/loom/skills "$REPO_ROOT/.cursor/loom-skills"
+      echo "cursor: agents/skills/workflows/rules/context/mcp.json + loom-rules/loom-skills linked" ;;
     opencode) mkdir -p "$REPO_ROOT/.opencode"; echo "opencode: uses AGENT_PACK_ROOT directly" ;;
     *) echo "$h: packs at agent-pack/lighthouse + agent-pack/loom" ;;
   esac

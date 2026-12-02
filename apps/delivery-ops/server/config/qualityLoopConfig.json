@@ -1,0 +1,197 @@
+{
+  "_comment": "Quality Loop page config — SSOT for stages, scorecard, targets, Confluence publish. D1 product-agnostic: NDB is one tenant, override via productId.",
+  "_locked": "2026-12-02 — approving plan approves JQL in periodJql.ts; do not change thresholds without user approval.",
+  "defaultProductId": "ndb",
+  "monitoringBandPct": 25,
+  "statusLabels": {
+    "healthy": "Healthy",
+    "monitoring": "Monitoring",
+    "off_track": "Off Track",
+    "track_trend": "Track Trend"
+  },
+  "statusColors": {
+    "healthy": "#79f2c0",
+    "monitoring": "#ffe380",
+    "off_track": "#ff8b8b",
+    "track_trend": "#dfe1e6"
+  },
+  "salesforceDashboardUrl": "https://nutanix.lightning.force.com/lightning/r/Dashboard/01Z7V000001SOGxUAO/view",
+  "jiraBaseUrl": "https://jira.nutanix.com",
+  "products": {
+    "ndb": {
+      "displayName": "NDB",
+      "jiraProjectsForVersions": ["ERA"],
+      "releasePrefix": "NDB-",
+      "labelPrefix": "ndb-"
+    }
+  },
+  "stages": [
+    {
+      "id": "shipped",
+      "order": 1,
+      "label": "Shipped",
+      "shortLabel": "1 Shipped",
+      "description": "Releases whose GA date falls in the period, each with QI from tcmsService.",
+      "source": "releases",
+      "metric": "gaCount",
+      "target": null,
+      "subline": "QI {qi}% · GA {gaDate}"
+    },
+    {
+      "id": "field",
+      "order": 2,
+      "label": "Field cases",
+      "shortLabel": "2 Field",
+      "description": "Salesforce support cases (manual month-end) + cases linked to product defects (sum of Number of Salesforce Cases on CFD/CFI created in period).",
+      "source": "salesforce",
+      "kpiRefs": ["Top-CFD", "Non-Top-CFD", "Top-CFI", "Non-Top-CFI"],
+      "metric": "manualSalesforce",
+      "target": { "value": 85, "operator": "<" },
+      "subline": "Linked to defects: {linkedCases}"
+    },
+    {
+      "id": "oncall_th",
+      "order": 3,
+      "label": "OnCall + Tech Help",
+      "shortLabel": "3 OnCall + TH",
+      "description": "OnCall and TH tickets in/resolved/open using OnCalls KPI and oncallConfig.techHelpProjects scope.",
+      "source": "oncall_th",
+      "kpiRefs": ["OnCalls"],
+      "techHelpProjects": ["TH", "TechHelp"],
+      "metric": "openAtEnd",
+      "target": { "value": 15, "operator": "<" },
+      "subline": "Created {created} · Resolved {resolved} · Open {open}"
+    },
+    {
+      "id": "became_cfd_cfi",
+      "order": 4,
+      "label": "Became CFD/CFI",
+      "shortLabel": "4 Became CFD/CFI",
+      "description": "OnCalls that escalated into a CFD/CFI via oncallEscalationService. Conversion rate = escalated / OnCalls resolved in period.",
+      "source": "escalation",
+      "kpiRefs": ["Top-CFD", "Non-Top-CFD", "Top-CFI", "Non-Top-CFI"],
+      "target": null,
+      "subline": "{value} escalated · {conversionRate}% of resolved"
+    },
+    {
+      "id": "critical",
+      "order": 5,
+      "label": "Critical",
+      "shortLabel": "5 Critical",
+      "description": "Top-CFD and Top-CFI as share of all CFD/CFIs.",
+      "source": "critical",
+      "kpiRefs": ["Top-CFD", "Top-CFI"],
+      "target": { "value": 20, "operator": "<" },
+      "subline": "Top CFD {topCfd} · Top CFI {topCfi}"
+    },
+    {
+      "id": "back_in_product",
+      "order": 6,
+      "label": "Back in product",
+      "shortLabel": "6 Back in product",
+      "description": "CFD/CFI resolved with fixVersion in a released version. By fix release + median create-to-ship days. Outstanding = unresolved at PE.",
+      "source": "fixed",
+      "kpiRefs": ["Top-CFD", "Non-Top-CFD", "Top-CFI", "Non-Top-CFI"],
+      "metric": "fixedShipped",
+      "target": null,
+      "subline": "{fixedShipped} shipped · {outstanding} outstanding · median {medianDays}d"
+    }
+  ],
+  "scorecard": [
+    {
+      "id": "support_cases",
+      "label": "Support Cases",
+      "kpiRefs": [],
+      "source": "manual",
+      "manualKey": "supportCases",
+      "target": { "value": 85, "operator": "<" },
+      "breakdown": "Salesforce month-end (manual) · linked {linkedCases}",
+      "salesforceUrl": "https://nutanix.lightning.force.com/lightning/r/Dashboard/01Z7V000001SOGxUAO/view"
+    },
+    {
+      "id": "tech_help",
+      "label": "Tech Help",
+      "kpiRefs": ["OnCalls"],
+      "techHelpProjects": ["TH", "TechHelp"],
+      "target": { "value": 10, "operator": "<" },
+      "breakdown": "Resolved {resolved} · unresolved {open}"
+    },
+    {
+      "id": "oncall",
+      "label": "OnCall",
+      "kpiRefs": ["OnCalls"],
+      "target": { "value": 15, "operator": "<" },
+      "breakdown": "Resolved {resolved} · unresolved {open}"
+    },
+    {
+      "id": "total_unresolved_cfds",
+      "label": "Total Unresolved CFDs",
+      "kpiRefs": ["Top-CFD", "Non-Top-CFD"],
+      "target": { "value": 70, "operator": "<" },
+      "breakdown": "Open at month-end"
+    },
+    {
+      "id": "top_cfds",
+      "label": "Top CFDs",
+      "kpiRefs": ["Top-CFD"],
+      "target": { "value": 20, "operator": "<" },
+      "breakdown": "Critical product bugs"
+    },
+    {
+      "id": "total_cfis",
+      "label": "Total CFIs",
+      "kpiRefs": ["Top-CFI", "Non-Top-CFI"],
+      "target": null,
+      "breakdown": "All improvements open"
+    },
+    {
+      "id": "top_cfis",
+      "label": "Top CFIs",
+      "kpiRefs": ["Top-CFI"],
+      "target": null,
+      "breakdown": "Critical improvements"
+    },
+    {
+      "id": "last_release_qi",
+      "label": "Last Release QI",
+      "source": "tcms",
+      "target": { "value": 95, "operator": ">=" },
+      "unit": "%",
+      "breakdown": "Quality Index from TCMS"
+    },
+    {
+      "id": "field_escalations",
+      "label": "Field Escalations",
+      "kpiRefs": ["Top-CFD", "Non-Top-CFD", "Top-CFI", "Non-Top-CFI"],
+      "source": "escalation",
+      "target": null,
+      "breakdown": "OnCalls → CFD/CFI in period"
+    }
+  ],
+  "trend": {
+    "overallMonths": 12,
+    "caption": "Units: ticket count · Window: {windowLabel} · Source: JIRA CFD/CFI KPIs",
+    "gaMarker": true
+  },
+  "confluence": {
+    "baseUrl": "https://confluence.eng.nutanix.com:8443",
+    "spaceKey": "NE",
+    "parentPageId": "586783938",
+    "parentTitle": "NDB - Support Metrics",
+    "titlePatterns": {
+      "month": "Monthly Update - {Month YYYY}",
+      "quarter": "Quarterly Update - {FY Qn}"
+    },
+    "publishablePeriods": ["month", "quarter"],
+    "colors": {
+      "healthy": "#79f2c0",
+      "monitoring": "#ffe380",
+      "off_track": "#ff5630",
+      "track_trend": "#dfe1e6"
+    }
+  },
+  "releaseCohort": {
+    "maxCards": 12,
+    "fixedBar": true
+  }
+}

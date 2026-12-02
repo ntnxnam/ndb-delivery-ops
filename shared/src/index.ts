@@ -505,3 +505,25 @@ export {
 } from './services/productColumnAliases.js';
 export type { ColumnAliasMap } from './services/productColumnAliases.js';
 export { SIZING_MONTHS, SIZING_LABELS, sizingToMonths } from './constants/binPackingSizing.js';
+export {
+  resolvePeriodWindow,
+  jqlOpenAtEnd,
+  jqlCreatedInWindow,
+  jqlResolvedInWindow,
+  jqlFixShipped,
+  jqlLeakedByRelease,
+  jqlCohortFixedIn,
+  jqlCohortCreatedInMonth,
+  jqlCohortResolvedInMonth,
+  jqlLinkedToCohort,
+  jqlCreatedOverall,
+  jqlResolvedOverall,
+  jqlForPeriodCreated,
+  jqlForPeriodResolved,
+  jqlForPeriodOpenAtEnd,
+  isFutureMonth,
+  monthEndDate,
+} from './services/periodJql.js';
+export type { PeriodKind, PeriodWindow } from './services/periodJql.js';
+export { getTargetStatus, statusLabel, parseTarget } from './services/targetStatus.js';
+export type { TargetStatus, TargetSpec } from './services/targetStatus.js';
