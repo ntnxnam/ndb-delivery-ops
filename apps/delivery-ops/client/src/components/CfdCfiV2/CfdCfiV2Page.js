@@ -6,6 +6,7 @@ import { useTeam } from '../../contexts/TeamContext';
 import { TeamRequiredGate } from '../../layout/components/TeamRequiredGate';
 import { jiraHref, ticketHref, linkify } from '../Oncalls/OncallsParts';
 import KpiPulseBand from '../KpiPulse/KpiPulseBand';
+import { isP0, isP1, isTopApprox } from '../../utils/cfdcfiTopApprox';
 import './CfdCfiV2.css';
 
 function PillBar({ timeframe, setTimeframe }) {
@@ -32,8 +33,7 @@ function ExplainHero({ label, cell, explain, jiraBase, onOpen, meta }) {
     </div>
   );
 }
-function isP0(priority){ return /blocker|\bp0\b/i.test(String(priority||'')); }
-function isP1(priority){ return /critical|\bp1\b/i.test(String(priority||'')); }
+// isP0/isP1/isTopApprox live in utils/cfdcfiTopApprox.js — client approximator; server JQL is source of truth (see file JSDoc).
 function deriveKeysForView(mode, dash, agedDays){
   if(!dash||!mode) return [];
   const openTickets = dash.openTickets || dash.openTicketsList || [];
@@ -72,6 +72,20 @@ function deriveKeysForView(mode, dash, agedDays){
       return false;
     }).slice(0,12).map(t=>t.key);
   }
+  if(mode.startsWith('quadrant:')){
+    const key=mode.slice('quadrant:'.length);
+    return openArr.filter(t=>{
+      const it=String(t.issueType||t.issuetype||t.type||'').toLowerCase();
+      const isBug=it.includes('bug');
+      const isImp=it.includes('improvement');
+      if(key.endsWith('bug')&&!isBug) return false;
+      if(key.endsWith('improvement')&&!isImp) return false;
+      const expectTop=key.startsWith('top-');
+      const approxTop=isTopApprox(t);
+      if(expectTop!==approxTop) return false;
+      return true;
+    }).slice(0,12).map(t=>t.key);
+  }
   return openArr.slice(0,12).map(t=>t.key);
 }
 function ChipRow({ chips, activeChip, setActiveChip }){
@@ -108,6 +122,20 @@ function CfdCfiDrill({ mode, label, tickets, jiraBase, jql, cellCount, scope, ga
         if(key==='nps') return lbl('NPS_Impacting');
         if(key==='impact') return lbl('Unavailability')||lbl('Data Loss')||lbl('Corruption');
         if(key==='sfCases5') return true; // SF count not in sample — show all open with JQL proof
+        return true;
+      });
+    }
+    if(mode.startsWith('quadrant:')){
+      const key=mode.slice('quadrant:'.length);
+      return rows.filter(t=>{
+        const it=String(t.issueType||t.issuetype||t.type||'').toLowerCase();
+        const isBug=it.includes('bug');
+        const isImp=it.includes('improvement');
+        if(key.endsWith('bug')&&!isBug) return false;
+        if(key.endsWith('improvement')&&!isImp) return false;
+        const expectTop=key.startsWith('top-');
+        const approxTop=isTopApprox(t);
+        if(expectTop!==approxTop) return false;
         return true;
       });
     }
@@ -172,11 +200,46 @@ function pickBreakdowns(dash){
   const byRelease=b.byRelease||b.byFixVersion||b.releaseBreakdown||dash?.byRelease||dash?.byFixVersion||[];
   const ageBuckets=b.ageBuckets||b.ageBreakdown||dash?.ageBuckets||[];
   const customerFound=b.customerFound||dash?.customerFound||[];
+  const rawQuadrants=b.quadrants||dash?.quadrants||dash?.breakdowns?.quadrants||[];
+  const quadrants=Array.isArray(rawQuadrants)?rawQuadrants:[];
+  // Normalize if object map (defensive) — backend sends array [{key,label,count,jql}]
+  const quadArr=Array.isArray(quadrants)?quadrants:[];
   const testEscape=b.testEscape||b.testEscapeBreakdown||dash?.testEscape||[];
   const rootCause=b.rootCause||b.rootCauseBreakdown||dash?.rootCause||[];
   const linkage=b.linkage||b.thLinkage||dash?.linkage||null;
   const boomerang=b.boomerang||dash?.boomerang||dash?.deferredBoomerang||null;
-  return { byComponent, byRelease, ageBuckets, customerFound, testEscape, rootCause, linkage, boomerang };
+  return { byComponent, byRelease, ageBuckets, customerFound, quadrants: quadArr, testEscape, rootCause, linkage, boomerang };
+}
+function QuadrantChips({ quadrants, timeframe, jiraBase, onOpen }){
+  if(!quadrants||!quadrants.length) return null;
+  return (
+    <>
+      <h3 className="cfdcfi-v2-section-title">Timeframe × Top / Non-Top × Bug / Improvement — {timeframe}</h3>
+      {/* D1 dev note: Top qualifier is the locked portable JQL from kpiConfig standardKpis (not NDB filter=142537/142539/142541/142543). */}
+      <p className="cfdcfi-v2-mono" style={{color:'var(--muted)',marginBottom:8}} title="D1: portable Top qualifier from kpiConfig standardKpis (locked:true); JQL proof is authoritative">
+        Each chip&apos;s JQL = baseScope AND issuetype AND Top qualifier AND timeframe window (created ≥ -Nd; Overall = no date clause). Top qualifier is the company-wide definition (Salesforce Cases ≥1 + severity/impact criteria).
+      </p>
+      <div className="cfdcfi-v2-quadrants">
+        {quadrants.map(q=>{
+          const label=q.label||q.key||'';
+          const count=q.count??0;
+          const jql=q.jql||null;
+          const mode=`quadrant:${q.key}`;
+          const jiraUrl=jiraHref(jiraBase,jql);
+          return (
+            <div key={q.key} className="cfdcfi-v2-quadrant-card">
+              <div className="cfdcfi-v2-quadrant-label">{label}</div>
+              <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap'}}>
+                <button type="button" className="cfdcfi-v2-quadrant-count" onClick={()=>onOpen(mode,{label,scope:'open',jql,count})} aria-label={`Show ${label}: ${count}`}>{String(count)}</button>
+                {jiraUrl?<a href={jiraUrl} target="_blank" rel="noopener noreferrer" className="jira-link" onClick={e=>e.stopPropagation()}>Open in JIRA ↗</a>:<span className="cfdcfi-v2-mono" style={{color:'var(--muted-faint)'}}>No JQL</span>}
+              </div>
+              {jql?<div className="cfdcfi-v2-mono" style={{color:'var(--muted-faint)',fontSize:'var(--fs-xs)',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}} title={jql}>{jql}</div>:null}
+            </div>
+          );
+        })}
+      </div>
+    </>
+  );
 }
 function buildChipList(dash, breakdowns){
   const chips=[];
@@ -242,6 +305,7 @@ export default function CfdCfiV2Page(){
             <ExplainHero label="Throughput" cell={{count:health.throughput??0,jql:data.pulse?.heroes?.resolvedWindow?.jql||data.pulse?.mttr?.jql}} meta={`net ${health.net??0}`} explain="Resolved in window" jiraBase={jiraBase} onOpen={()=>openDrill('throughput',{label:'Throughput',scope:'past',jql:data.pulse?.heroes?.resolvedWindow?.jql})} />
             <ExplainHero label="Aged share" cell={{count:`${health.agedShare??0}%`,jql:hero.agedOpen?.jql}} meta={`${hero.agedOpen?.count??0} of ${hero.open?.count??0} open`} explain="Aged / open ratio" jiraBase={jiraBase} onOpen={()=>openDrill('agedOpen',{label:'Aged share',scope:'open',jql:hero.agedOpen?.jql,count:hero.agedOpen?.count})} />
           </div>
+          <QuadrantChips quadrants={breakdowns.quadrants} timeframe={timeframe} jiraBase={jiraBase} onOpen={openDrill} />
           <ChipRow chips={chips} activeChip={activeChip} setActiveChip={setActiveChip} />
 {(breakdowns.customerFound&&breakdowns.customerFound.length>0)&&(
             <>

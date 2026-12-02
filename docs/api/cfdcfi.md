@@ -4,7 +4,7 @@
 
 ## GET /api/jira/cfdcfi (V2 — timeframe-aware)
 
-**Purpose**: Live CFD/CFI V2 dashboard — timeframe-scoped heroes (Open / Aged / P0 / P1 / Closed in window), health (MTTR median/p90/throughput/aged-share), 7 breakdowns (Customer found categories, by-component, by-fixVersion, age buckets, test-escape, root-cause, linkage), boomerang rate + by-component/by-release, KPI Pulse window override, stacks preview.
+**Purpose**: Live CFD/CFI V2 dashboard — timeframe-scoped heroes (Open / Aged / P0 / P1 / Closed in window), health (MTTR median/p90/throughput/aged-share), 8 breakdowns (customerFound 5 TOP subclauses + quadrants 2×2 Top/Non-Top×Bug/Improvement timeframe-scoped + by-component + by-fixVersion + ageBuckets + testEscape + rootCause + linkage), boomerang rate + by-component/by-release, KPI Pulse window override, stacks preview + quadrant counts.
 
 **Auth**: required — JIRA token middleware + `kpi_view` (`validateJiraTokenMiddleware` + `apiLimiter`)
 
@@ -19,8 +19,8 @@
 `GET /api/jira/cfdcfi?timeframe=&v2=1` → `checkKpiViewAuthorization` → `cfdcfiDashboardV2.getDashboard({ token, teamId, timeframe })`:
   1. `resolveRuntimeConfig(teamId)` → `baseScopeJql` (clubbed `kpiConfig` CFD|CFI baseQueries + `teamBaseFilter` AND), `cfdcfiConfig` thresholds (`agedOpenDays` 14, `needInfoDays` 10, `waitingForCustomerDays` 21), `optionalHeroes` p0/p1/tbv, `rag` boomerang threshold
   2. `buildTimeframeHeroQueries(cfg, tf)` composes `closedInWindow = seed AND statusCategory=Done AND resolved >= -Nd` (or no date clause for `Overall`), plus `open = seed AND statusCategory!=Done`, `agedOpen = open AND age> Nd`, `p0Open`/`p1Open` priority slices, `tbv`
-  3. Parallel fetch (6-way `Promise.allSettled`): `runCounts(heroQueries)` + `fetchOpenStacks` + `fetchClosedCfdcfiStacks(tf)` + `linkedOut searchCount` + `buildPulse({ baseJql: baseScopeJql, window: computePulseWindow(tf) })` + `fetchDeferredBoomerangs`
-  4. Derive `health { mttrMedian, p90, net, throughput, agedShare, churn }` from pulse + hero counts; `breakdowns { byComponent, byFixVersion, ageBuckets, testEscape, rootCause, linkage }` from `cfdcfiStacksService.classifyStacksFromIssues`; `boomerang { keys, rate, deferredTotal, byComponent, byFixVersion }` from deferred-label membership check
+  3. Parallel fetch (8-way `Promise.allSettled`): `runCounts(heroQueries)` + `fetchOpenStacks` + `fetchClosedCfdcfiStacks(tf)` + `linkedOut searchCount` + `buildPulse({ baseJql: baseScopeJql, window: computePulseWindow(tf) })` + `fetchDeferredBoomerangs` + `fetchCustomerFoundBreakdown` (5 TOP subclauses, open scope) + `fetchQuadrantBreakdown` (Top/Non-Top×Bug/Improvement, `buildQuadrantQueries` with `created >= -Nd` per timeframe; `Overall`=no clause; `TOP_QUALIFIER_JQL` locked from `kpiConfig` standardKpis)
+  4. Derive `health { mttrMedian, p90, net, throughput, agedShare, churn }` from pulse + hero counts; `breakdowns { customerFound, quadrants, byComponent, byFixVersion, ageBuckets, testEscape, rootCause, linkage }` (customerFound via `buildCustomerFoundQueries` + quadrants via `buildQuadrantQueries`/`fetchQuadrantBreakdown`; rest from `cfdcfiStacksService.classifyStacksFromIssues`); `boomerang { keys, rate, deferredTotal, byComponent, byFixVersion }` from deferred-label membership check; top-level `quadrants` + `quadrantCounts{top-bug,top-improvement,nontop-bug,nontop-improvement}`
   5. `SimpleCache(5m)` per `teamId:timeframe`; soft-fail per hero/pulse
 
 **Response shape — V2**
@@ -46,6 +46,8 @@
   "health": { "mttrMedian": 6.2, "p90": 22, "net": -8, "throughput": 41, "agedShare": 21, "churn": 33 },
   "pulse": { "window": { "start": "2026-11-17", "end": "2026-11-24", "label": "Last 7d" }, "heroes": {}, "series": [], "story": "…" },
   "breakdowns": {
+    "customerFound": [{ "key": "oncallLinked", "label": "ONCALL-linked", "count": 4, "jql": "… AND issueFunction in linkedIssuesOf(\"Project = ONCALL\")" }],
+    "quadrants": [{ "key": "top-bug", "label": "Top Bug (7d)", "count": 6, "jql": "… AND issuetype = Bug AND (priority in (\"Blocker - P0\",\"Critical - P1\") AND …) AND created >= -7d" }],
     "byComponent": [{ "name": "Upgrade", "count": 9 }],
     "byFixVersion": [{ "name": "NDB-2.12", "count": 12 }],
     "ageBuckets": { "0-7": 12, "8-30": 10, "31-90": 4, "90+": 2 },
@@ -53,6 +55,8 @@
     "rootCause": [{ "name": "Code defect", "count": 7 }],
     "linkage": { "thLinked": 8, "techPubsLinked": 2, "totalOpen": 28 }
   },
+  "quadrants": [{ "key": "top-bug", "label": "Top Bug (7d)", "count": 6, "jql": "…" }],
+  "quadrantCounts": { "top-bug": 6, "top-improvement": 2, "nontop-bug": 18, "nontop-improvement": 3 },
   "boomerang": {
     "keys": ["ERA-123"],
     "rate": 18,
