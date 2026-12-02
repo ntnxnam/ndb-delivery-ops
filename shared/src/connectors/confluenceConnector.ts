@@ -298,6 +298,71 @@ export class ConfluenceConnector {
     }
   }
 
+  // ── Child lookup + create (Quality Loop) ─────────────────────────────────
+
+  /**
+   * Find a direct child page of `parentId` whose title equals `title` (case-sensitive).
+   * Uses v1 CQL `parent = <id> AND title = "<title>"`. Returns null if not found.
+   */
+  async findChildByTitle(parentId: string, title: string): Promise<{ id: string; title: string } | null> {
+    if (!parentId || !title) return null;
+    try {
+      // v1 search: parent + title exact
+      const cql = `parent = ${parentId} AND title = "${String(title).replace(/"/g, '\\"')}"`;
+      const res = await this.request<{ results?: Array<{ id: string; title: string }> }>({
+        method: 'GET',
+        url: `/rest/api/content/search?cql=${encodeURIComponent(cql)}&limit=5`,
+      });
+      const hit = res.data?.results?.[0];
+      if (hit && hit.id) return { id: String(hit.id), title: hit.title || title };
+      return null;
+    } catch (err) {
+      const e = err as ConfluenceErrorShape;
+      // 404/400 means no results or CQL not supported — treat as not found
+      if (e.statusCode === 404 || e.statusCode === 400) return null;
+      throw wrapConfluenceError(err, `Failed to find child page "${title}" under ${parentId}`);
+    }
+  }
+
+  /**
+   * Create a new page under `parentId` in `spaceKey`.
+   * Uses v1 /rest/api/content for spaceKey+parentId support (v2 needs spaceId).
+   */
+  async createPage(input: { spaceKey: string; parentId: string; title: string; bodyStorage: string }): Promise<ConfluencePage> {
+    const { spaceKey, parentId, title, bodyStorage } = input;
+    if (!spaceKey) throw new Error('createPage: spaceKey is required');
+    if (!parentId) throw new Error('createPage: parentId is required');
+    if (!title) throw new Error('createPage: title is required');
+    try {
+      const res = await this.request<{
+        id: string;
+        title: string;
+        version: { number: number };
+        body?: { storage?: { value: string } };
+      }>({
+        method: 'POST',
+        url: '/rest/api/content',
+        data: {
+          type: 'page',
+          title,
+          space: { key: spaceKey },
+          ancestors: [{ id: parentId }],
+          body: { storage: { value: bodyStorage, representation: 'storage' } },
+        },
+      });
+      const data = res.data;
+      return {
+        id: String(data.id),
+        title: data.title,
+        version: Number(data.version?.number ?? 1),
+        bodyStorage: data.body?.storage?.value ?? bodyStorage,
+        spaceKey,
+      };
+    } catch (err) {
+      throw wrapConfluenceError(err, `Failed to create Confluence page "${title}"`);
+    }
+  }
+
   // ── Page write ─────────────────────────────────────────────────────────────
 
   /**
