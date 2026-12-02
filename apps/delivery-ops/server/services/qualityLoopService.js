@@ -567,11 +567,11 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
   }
 
   // --- Scorecard — batched ---
+  const scorecardMonthKey = monthKeyFromWindow(win) || (win.end ? win.end.slice(0,7) : null);
+  const scorecardEnd = win.end;
   let scorecard = [];
   if (want('scorecard') || want('all')) {
   const scorecardCfg = cfg.scorecard || [];
-  const scorecardMonthKey = monthKeyFromWindow(win) || (win.end ? win.end.slice(0,7) : null);
-  const scorecardEnd = win.end;
   const scorecardTasks = scorecardCfg.map(row => async () => {
     let value = 0; let jql = null; let breakdown = null;
     if (row.id === 'support_cases') {
