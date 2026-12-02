@@ -193,5 +193,52 @@
   "releaseCohort": {
     "maxCards": 12,
     "fixedBar": true
-  }
+  },
+  "invariants": [
+    {
+      "id": "top_le_total",
+      "description": "Top counts are subsets of totals — Top ≤ total",
+      "check": "lte",
+      "left": "scorecard[id=top_cfds].value",
+      "right": "scorecard[id=total_unresolved_cfds].value"
+    },
+    {
+      "id": "top_cfi_le_total_cfi",
+      "description": "Top CFIs are subset of Total CFIs",
+      "check": "lte",
+      "left": "scorecard[id=top_cfis].value",
+      "right": "scorecard[id=total_cfis].value"
+    },
+    {
+      "id": "escalated_le_oncall_resolved",
+      "description": "Escalated OnCalls → CFD/CFI cannot exceed OnCalls resolved in period",
+      "check": "lte",
+      "left": "stages[id=became_cfd_cfi].value",
+      "right": "stages[id=oncall_th].breakdown.resolved"
+    },
+    {
+      "id": "fixed_le_leaked",
+      "description": "Fixed+shipped cannot exceed total leaked (OnCalls that became CFD/CFI)",
+      "check": "lte",
+      "left": "stages[id=back_in_product].value",
+      "right": "stages[id=became_cfd_cfi].value",
+      "allowWhen": "stages[id=became_cfd_cfi].value > 0"
+    },
+    {
+      "id": "fixedIn_sum_eq_fixedShipped",
+      "description": "Sum of fixedIn[].count equals fixedShipped total (release scope only)",
+      "check": "sumEq",
+      "left": "stages[id=back_in_product].fixedIn[].count",
+      "right": "stages[id=back_in_product].value",
+      "scope": "release"
+    },
+    {
+      "id": "fixedShipped_le_leaked_cohort",
+      "description": "Fixed shipped for a cohort cannot exceed leaked for that cohort",
+      "check": "lte",
+      "left": "stages[id=back_in_product].value",
+      "right": "stages[id=became_cfd_cfi].value",
+      "scope": "release"
+    }
+  ]
 }

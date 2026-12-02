@@ -1,0 +1,67 @@
+---
+description: Third-party iframe must ship with fallback link + manual-entry path; QA tests blocked case
+alwaysApply: true
+---
+
+# Embed Fallback — Third-Party Iframes Ship with Fallback + Manual Path
+
+> **See also:** `weave-continuous-improvement.mdc` §4 (process), `story-loop-pattern.md` (where the embed lives), `entity-drilldown-contract.md` (scorecard stays month-level).
+
+Any third-party embedded frame (Salesforce dashboard, Tableau, Looker, Grafana, etc.) **must** ship with two things — no exceptions.
+
+## 1. Fallback link — always visible
+
+Next to or below the iframe, render a visible text link:
+
+```jsx
+<a href={dashboardUrl} target="_blank" rel="noopener noreferrer">
+  Open in Salesforce ↗
+</a>
+```
+
+- `dashboardUrl` comes from config (`qualityLoopConfig.json:salesforceDashboardUrl` or equivalent) — **never hardcode** per D1.
+- Link must be visible even when the iframe loads — not hidden behind a toggle.
+- If multiple embeds exist, each has its own fallback link.
+
+## 2. Manual-entry path — when the embed is blocked
+
+When the embed cannot load (CSP `frame-ancestors`, auth failure, network, third-party outage), the UI **must not** show a blank section. Instead:
+
+```
+┌──────────────────────────────────────────┐
+│  Dashboard unavailable — enter manually  │
+│  ┌──────────────┐  [Save]                 │
+│  │  102         │  Last saved: Aug 2026  │
+│  └──────────────┘  by test.user         │
+│  [Open in Salesforce ↗]                  │
+└──────────────────────────────────────────┘
+```
+
+- An input (or display of the saved manual value) + Save button
+- Save writes to the manual store (e.g. `PUT /api/quality-loop/manual/:month` with `{ value, highlight, note }`)
+- The manual value **takes precedence** over the embedded/derived count for stage and scorecard display
+- On reload, the manual value persists
+
+## QA obligations
+
+When a weave adds or changes an embed, QA **must** verify the blocked case:
+
+| Check | How | Verdict |
+|---|---|---|
+| Iframe `src` is not `localhost` | Grep `localhost` in the embed source | BLOCKING if hardcoded |
+| Fallback link resolves | Click or curl the link URL; compare to config value | BLOCKING if link missing or hard-coded differently |
+| Blocked iframe shows fallback + manual entry | Set `Content-Security-Policy: frame-src 'none'` or disconnect, reload page | BLOCKING if blank section |
+| Manual entry round-trips | Save a value → reload → value still shown, stage/scorecard reflect it | BLOCKING if not persisted |
+
+If no embed is present, this rule is N/A — note "embed fallback N/A — no third-party iframe in this weave".
+
+## Developer obligations
+
+- Never embed a third-party URL directly — read it from config
+- Wire the manual-entry API (`PUT /api/quality-loop/manual/:month`) at the same time as the embed
+- Handle the iframe `onError` / `onLoad` timeout (if the iframe errors or times out after 10s, show the fallback panel)
+
+## References
+
+- Current: `qualityLoopConfig.json:salesforceDashboardUrl`, `qualityLoopService` field stage (`manualSalesforce`), `qualityLoopStore` (`manuals`, `highlights`), `PUT /api/quality-loop/manual/:month`
+- Future: same pattern for any new third-party embed — add a new config key + manual store key, not a new rule

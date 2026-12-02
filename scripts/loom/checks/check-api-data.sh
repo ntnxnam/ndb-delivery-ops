@@ -163,12 +163,22 @@ if [[ -n "${ENDPOINTS:-}" ]]; then
     label="$(echo "$p" | tr '/' '-' | sed 's/^-//')"
     probe "$m" "$p" "$label" || FAIL=1
   done
+  # Conservation invariants also run when quality-loop is in ENDPOINTS list
+  if echo "$ENDPOINTS" | grep -qi "quality-loop"; then
+    echo ""
+    echo "▶ Conservation invariants — part ≤ whole, splits sum to total (declared in route config)"
+    if [[ -f "$ROOT/scripts/loom/checks/check-invariants.js" ]]; then
+      if ! node "$ROOT/scripts/loom/checks/check-invariants.js" --base-url "$BASE_URL"; then
+        FAIL=1
+      fi
+    fi
+  fi
   echo ""
   if [[ $FAIL -ne 0 ]]; then
-    echo "check:api-data FAIL — one or more APIs did not return non-empty data. Fix before Merge. No waivers."
+    echo "check:api-data FAIL — one or more APIs did not return non-empty data or an invariant was violated. Fix before Merge. No waivers."
     exit 1
   fi
-  echo "check:api-data PASS — every listed API returned live non-empty data."
+  echo "check:api-data PASS — every listed API returned live non-empty data (invariants hold where checked)."
   exit 0
 fi
 
@@ -225,9 +235,39 @@ if [[ "${API_GATE_HAS_CFG:-0}" == "1" ]] || [[ "${API_GATE_HAS_ROUTES:-0}" == "1
   probe GET "/api/config/release-versions" "cfg:release-versions" || FAIL=1
 fi
 
+# ── Conservation invariants (optional per-route) ──────────────────────────
+# Declared in route config (e.g. apps/delivery-ops/server/config/qualityLoopConfig.json:invariants).
+# When the quality-loop route was touched or --all, fetch and validate part≤whole etc.
+HAS_QUALITY_LOOP=0
+if echo "$diff_files" | grep -qE 'qualityLoop' 2>/dev/null; then
+  HAS_QUALITY_LOOP=1
+fi
+if [[ "${API_GATE_HAS_ROUTES:-0}" == "1" ]] && echo "$diff_files" | grep -qE 'qualityLoop' 2>/dev/null; then
+  HAS_QUALITY_LOOP=1
+fi
+if [[ "$ALL_FLAG" -eq 1 ]]; then
+  HAS_QUALITY_LOOP=1
+fi
+# Also trigger if ENDPOINTS mentions quality-loop
+if [[ -n "${ENDPOINTS:-}" ]] && echo "$ENDPOINTS" | grep -qi "quality-loop"; then
+  HAS_QUALITY_LOOP=1
+fi
+
+if [[ "$HAS_QUALITY_LOOP" -eq 1 ]]; then
+  echo ""
+  echo "▶ Conservation invariants — part ≤ whole, splits sum to total (declared in route config)"
+  if [[ -f "$ROOT/scripts/loom/checks/check-invariants.js" ]]; then
+    if ! node "$ROOT/scripts/loom/checks/check-invariants.js" --base-url "$BASE_URL"; then
+      FAIL=1
+    fi
+  else
+    echo "  SKIP invariants: check-invariants.js not found"
+  fi
+fi
+
 echo ""
 if [[ $FAIL -ne 0 ]]; then
-  echo "check:api-data FAIL — one or more APIs did not return non-empty data. Fix before Merge. No waivers."
+  echo "check:api-data FAIL — one or more APIs did not return non-empty data or an invariant was violated. Fix before Merge. No waivers."
   exit 1
 fi
-echo "check:api-data PASS — every touched API returned live non-empty data."
+echo "check:api-data PASS — every touched API returned live non-empty data (invariants hold where checked)."

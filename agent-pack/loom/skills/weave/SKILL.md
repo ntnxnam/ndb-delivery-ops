@@ -6,7 +6,7 @@ aliases: [multi-agent-delivery-pipeline]
 
 # Weave — Orchestrator (invoked by Loom)
 
-Invoked by **Loom** (thinker) with a locked Goal Contract + Decomposition Memo. Produce/confirm plan file in `/Users/namratha.singh/.opencode/plan/weave-<slug>.md`, then execute the delivery pipeline via `agent-pack/loom/rules/weave.mdc` (Dev → Impact Scout → Compile Gate → Review → QA → UX → PM → Exec → JIRA → Fix → Doc → Final Acceptance → API Data Gate → Merge), where **Final Acceptance (8.6) is QA owning UX acceptance at the end** to catch post-Fix regressions.
+Invoked by **Loom** (thinker) with a locked Goal Contract + Decomposition Memo. Produce/confirm plan file in `/Users/namratha.singh/.opencode/plan/weave-<slug>.md`, then execute the delivery pipeline via `agent-pack/loom/rules/weave.mdc` (Mock-first gate for new pages → Dev → Impact Scout → Compile Gate → Review → QA → UX → PM → Exec → JIRA → Fix → Doc → Final Acceptance → API Data Gate → Weave Retro → Merge), where **Mock-first (0.5)** requires a clickable mock + user approval before Dev for new pages and **Final Acceptance (8.6) is QA owning UX acceptance at the end** to catch post-Fix regressions. New flow pages follow the **story-loop pattern** (`agent-pack/loom/context/story-loop-pattern.md`) and **entity drill-down contract** (`agent-pack/loom/context/entity-drilldown-contract.md`).
 
 ## Compile gate — zero compile-time errors (stage 1.7, re-checked at 8.6 and before Merge)
 
@@ -40,5 +40,25 @@ Every weave that touches a page **must** leave a chronological audit entry:
 Doc gate MISS if: audit folder missing for a touched page, journal file missing/misnamed/missing frontmatter, per-folder `INDEX.md` stale, or `LEARNINGS.md` not updated when a cross-page mistake was identified.
 
 Before starting a weave, read `docs/ai-audit/LEARNINGS.md` for anti-patterns relevant to the pages in scope.
+
+## Mock-first gate (new pages — stage 0.5)
+
+Before Stage 1 Dev for any **new page** (new route in `routeConfig.js`), produce a **clickable mock** (canvas / static HTML prototype) and get **user approval** (`go`/`approve`/`lgtm`). See `agent-pack/loom/rules/weave-continuous-improvement.mdc` §1. Waiver: `WAIVED: mock-first — "<user quote>"`.
+
+## User UI checkpoints
+
+Pause at three milestones and send URL + screenshot + question — see `weave-continuous-improvement.mdc` §2: after layout, after interactions, before Merge.
+
+## Weave Retro (stage 8.9)
+
+After Final Acceptance + API Data Gate, write **what slowed us** (one paragraph in weave plan) and ship **≥1 concrete improvement** (rule/context/check/doc) or `none — <reason>`. Empty retro blocks Merge. See `weave-continuous-improvement.mdc` §3. Cross-page learnings → `docs/ai-audit/LEARNINGS.md`, not new sections in `weave.mdc`.
+
+## Story-loop pattern and drill-down contract
+
+New flow/quality pages use `agent-pack/loom/context/story-loop-pattern.md` (header pills → story → loop hero → inline drill → trend+cohorts → scorecard) and `agent-pack/loom/context/entity-drilldown-contract.md` (three ways in one URL param, re-scope rule). UX stage checks these.
+
+## Embed fallback
+
+Any third-party iframe (Salesforce etc.) ships with fallback link + manual-entry path; QA tests blocked case. See `weave-continuous-improvement.mdc` §4.
 
 Use `agent-pack/loom/skills/review` for stage 2 and `agent-pack/loom/skills/exec` for stage 6.
