@@ -89,10 +89,19 @@ export function useTeamDetect() {
     }
   }, []);
 
+  const normalizeFilter = useCallback(async (baseFilter) => {
+    try {
+      const response = await authenticatedPost('/api/admin/normalize-base-filter', { baseFilter }, { ...adminAuth(), ignoreFailureCooldown: true });
+      return response.data;
+    } catch (err) {
+      return null;
+    }
+  }, []);
+
   const resetDetect = useCallback(() => {
     setDetected(null);
     setDetectError('');
   }, []);
 
-  return { detected, detecting, detectError, calendarLoading, detect, loadProject, loadBoardCalendar, resetDetect };
+  return { detected, detecting, detectError, calendarLoading, detect, loadProject, loadBoardCalendar, normalizeFilter, resetDetect };
 }

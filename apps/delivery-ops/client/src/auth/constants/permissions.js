@@ -47,7 +47,7 @@ export const TAB_PERMISSIONS = {
   '/sprint-report': [PERMISSIONS.SPRINT_REPORTS_VIEW],
   '/sprint-performance': [PERMISSIONS.SPRINT_REPORTS_VIEW],
   '/kpis': [PERMISSIONS.KPI_VIEW],
-  '/team-management': [PERMISSIONS.ADMIN_PANEL_ACCESS]
+  '/team-management': []
 };
 
 // Legacy permission array mapping for migration compatibility.

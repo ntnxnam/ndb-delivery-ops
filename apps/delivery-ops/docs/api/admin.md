@@ -304,6 +304,82 @@ No.
 
 ---
 
+### POST /api/admin/normalize-base-filter
+
+**Purpose**: Rewrite Primary Component values that don't exist to the Component field.
+
+**Auth**: team-admin (`requireTeamAdmin` — super admin or product admin for `teamId`) + JIRA token
+
+**Request**
+- Body: `baseFilter` (string, required)
+- Optional: `teamId` in body (used to check team-admin permission)
+- Headers: `X-Username`, JIRA bearer token
+
+**Server flow**
+`admin.js` → `teamFilterNormalizeService.normalizeBaseFilter` → `jira.searchCount` (up to 3 attempts) → `parseInvalidPrimaryComponentNames` / `rewritePrimaryComponentClauses`
+
+**Response shape**
+```json
+{ "success": true, "original": "filter=...", "rewritten": "filter=...", "changed": true, "invalidNames": ["NDB Databases"], "ok": true, "notice": "Moved NDB Databases to the JIRA Component field..." }
+```
+On saved-filter: `{ "ok": false, "savedFilter": true, "notice": "..." }`. On unrewritable: `{ "ok": false, "unrewritable": ["NDB Databases"] }`.
+
+**Error responses**
+| HTTP code | When | Client should |
+|-----------|------|---------------|
+| 400 | `baseFilter` missing | Show message |
+| 403 | Not a team admin | Show Access Denied |
+
+**Caching**
+No.
+
+---
+
+### GET /api/admin/product-admins
+
+**Purpose**: List all product-admin mappings.
+
+**Auth**: super-admin (`requireSuperAdmin`)
+
+**Response shape**
+```json
+{ "success": true, "productAdminUsers": { "ndb": ["alice"] } }
+```
+
+**Caching**
+No (re-reads file).
+
+---
+
+### PUT /api/admin/product-admins
+
+**Purpose**: Set product admins for a team.
+
+**Auth**: super-admin
+
+**Request**
+- Body: `teamId` (string, required), `users` (string[], required — usernames, `@nutanix.com` stripped, lowercased, deduped)
+
+**Server flow**
+`admin.js` → `teamAdminService.setProductAdmins` → validate team exists → write `allowedUsers.json` (`productAdminUsers[teamId]`)
+
+**Response shape**
+```json
+{ "success": true, "teamId": "ndb", "users": ["alice"], "productAdminUsers": { "ndb": ["alice"] } }
+```
+
+**Error responses**
+| HTTP code | When | Client should |
+|-----------|------|---------------|
+| 400 | `teamId` missing | Fix request |
+| 404 | Team not found | Refresh teams |
+| 403 | Not super admin | Show Access Denied |
+
+**Caching**
+No.
+
+---
+
 ### GET /api/admin/token-cache-stats
 
 **Purpose**: Return stats about the server-side token validation cache (hit rate, size).
