@@ -58,8 +58,19 @@ function buildTimeframeHeroQueries(cfg, timeframe) {
   return { ...base, closedInWindow };
 }
 
-// Top qualifier sub-clauses per D1 company-wide locked definition (kpiConfig TOP qualifier OR NPS_Impacting) company-wide locked definition — literals from kpiConfig.json TOP qualifier
-// (priority in ("Blocker - P0","Critical - P1") AND (...)) OR labels in (NPS_Impacting). Not product-specific filters (D1 clean).
+/**
+ * TOP_QUALIFIER_JQL — D1 company-wide locked Top qualifier fragment.
+ * Source: server/config/kpiConfig.json standardKpis Top-CFD (kpi_mlt8xtjw_7iu388x4) / Top-CFI (kpi_mlt8xi2n_z3azrksl) baseQuery — locked:true.
+ * StandardKpi baseQuery = `"Number of Salesforce Cases" >= 1 AND issuetype = Bug|Improvement AND (TOP_QUALIFIER_JQL)`.
+ * This constant is the TOP_QUALIFIER_JQL fragment only: (priority in ("Blocker - P0","Critical - P1") AND (ONCALL-linked OR SF≥5 OR EELIST/DevEx/Serviceability OR Impact)) OR labels in (NPS_Impacting).
+ * CF base `"Number of Salesforce Cases" >= 1` lives in the baseQuery, not in this fragment.
+ * Drift risk accepted per D1 locked:true (portable JQL, not NDB filter=142537/142539/142541/142543 debt — never use filters).
+ * Keep literal in sync with kpiConfig standardKpis; grep must prove no filter=1425* in V2 service.
+ * @type {string}
+ */
+const TOP_QUALIFIER_JQL = '(priority in ("Blocker - P0", "Critical - P1") AND (issueFunction in linkedIssuesOf("Project = ONCALL") OR "Number of Salesforce Cases" >= 5 OR labels in (EELIST, DevEx-Top-Issue, Serviceability-Promoted) OR ("Number of Salesforce Cases" >= 1 AND Impact in ("Unavailability - Permanent", "Data Loss", Corruption))) OR labels in (NPS_Impacting))';
+
+/** Top qualifier sub-clauses — 1:1 with TOP_QUALIFIER_JQL OR-branches above; used for Customer-Found breakdown (open scope). */
 const TOP_QUALIFIER_SUBCLAUSES = [
   { key: 'oncallLinked', label: 'ONCALL-linked', jql: 'issueFunction in linkedIssuesOf("Project = ONCALL")' },
   { key: 'sfCases5', label: 'SF cases ≥5', jql: '"Number of Salesforce Cases" >= 5' },
@@ -67,6 +78,44 @@ const TOP_QUALIFIER_SUBCLAUSES = [
   { key: 'impact', label: 'Impact (Unavailability/Data Loss/Corruption)', jql: '"Number of Salesforce Cases" >= 1 AND Impact in ("Unavailability - Permanent", "Data Loss", Corruption)' },
   { key: 'nps', label: 'NPS_Impacting', jql: 'labels in (NPS_Impacting)' },
 ];
+
+/**
+ * Build 2×2 quadrant JQLs: timeframe × (Top/Non-Top × Bug/Improvement).
+ * Each chip JQL = baseScope AND issuetype AND TopQualifier AND timeframe window.
+ * Non-Top uses NOT (TOP_QUALIFIER_JQL) wrapping per JQL correctness.
+ * Timeframe window via timeframeClause('created', timeframe) — created >= -Nd or null for Overall (no clause).
+ * D1: uses TOP_QUALIFIER_JQL literal above (kpiConfig locked) — no NDB filter IDs.
+ * @param {object} cfg - runtime config (for baseScope fallback)
+ * @param {string} baseScope - baseScopeJql
+ * @param {string} timeframe - 7d/15d/1M/1Q/2Q/1Y/18M/Overall
+ * @returns {Record<string,string>} quadrant key -> JQL
+ */
+function buildQuadrantQueries(cfg, baseScope, timeframe) {
+  const base = String(baseScope || (cfg && cfg.baseScopeJql) || '').trim();
+  if (!base) return {};
+  const clause = timeframeClause('created', timeframe);
+  const out = {};
+  out['top-bug'] = andParts(`(${base})`, 'issuetype = Bug', `(${TOP_QUALIFIER_JQL})`, clause);
+  out['top-improvement'] = andParts(`(${base})`, 'issuetype = Improvement', `(${TOP_QUALIFIER_JQL})`, clause);
+  out['nontop-bug'] = andParts(`(${base})`, 'issuetype = Bug', `NOT (${TOP_QUALIFIER_JQL})`, clause);
+  out['nontop-improvement'] = andParts(`(${base})`, 'issuetype = Improvement', `NOT (${TOP_QUALIFIER_JQL})`, clause);
+  return out;
+}
+
+/** Fetch quadrant breakdown counts via runCounts. @returns {Promise<Array<{key,label,count,jql}>>} */
+async function fetchQuadrantBreakdown(token, cfg, baseScope, timeframe) {
+  const queries = buildQuadrantQueries(cfg, baseScope, timeframe);
+  const keys = Object.keys(queries);
+  if (!keys.length) return [];
+  const { results } = await runCounts(token, queries);
+  const labels = {
+    'top-bug': `Top Bug (${timeframe})`,
+    'top-improvement': `Top Improvement (${timeframe})`,
+    'nontop-bug': `Non-Top Bug (${timeframe})`,
+    'nontop-improvement': `Non-Top Improvement (${timeframe})`,
+  };
+  return keys.map((k) => ({ key: k, label: labels[k] || k, count: results[k] ?? 0, jql: queries[k] }));
+}
 
 /** Build customerFound JQLs: (baseScope) AND (TOP sub-clause) AND (openStatusJql) for each of 5 triggers.
  * @param {object} cfg - runtime config with openStatusJql
@@ -213,7 +262,7 @@ async function getDashboard({ token, teamId, timeframe } = {}) {
       teamId: cfg.teamId, timeframe: normalizedTf, notConfigured: true,
       message: `CFD/CFI not configured for team "${cfg.teamId}". Add a CFD/CFI KPI in Admin → KPIs or configure cfdcfiConfig.json.`,
       baseScopeJql: '', hero: {}, paths: {}, rag: { level: 'GREEN', why: 'Not configured' }, pulse: null, priorityMix: [], assigneeMix: [], componentMix: [], fixVersionMix: [], openTickets: [], stacksPreview: [], health: { mttrMedian: null, p90: null, net: 0 },
-      breakdowns: { customerFound: [] }, customerFound: [], boomerang: null, gapMeta: null,
+      breakdowns: { customerFound: [], quadrants: [] }, customerFound: [], quadrants: [], quadrantCounts: {}, boomerang: null, gapMeta: null,
     };
   }
 
@@ -232,7 +281,7 @@ async function getDashboard({ token, teamId, timeframe } = {}) {
     return opts;
   })();
 
-  const [countsRes, openRes, closedRes, linkedOutRes, pulseRes, boomerangRes, customerFoundRes] = await Promise.allSettled([
+  const [countsRes, openRes, closedRes, linkedOutRes, pulseRes, boomerangRes, customerFoundRes, quadrantRes] = await Promise.allSettled([
     runCounts(token, queries),
     fetchOpenStacks(token, cfg).catch((e) => { throw e; }),
     fetchClosedCfdcfiStacks(token, cfg, normalizedTf).catch((e) => { throw e; }),
@@ -240,6 +289,7 @@ async function getDashboard({ token, teamId, timeframe } = {}) {
     pulseOpts ? buildPulse(pulseOpts) : Promise.resolve(null),
     fetchDeferredBoomerangs(token, cfg).catch(() => ({ boomerangs: [], boomerangRate: 0, deferredTotal: 0, gapMeta: { boomerangKeys: [] }, boomerangCells: {} })),
     fetchCustomerFoundBreakdown(token, cfg, cfg.baseScopeJql).catch(() => []),
+    fetchQuadrantBreakdown(token, cfg, cfg.baseScopeJql, normalizedTf).catch(() => []),
   ]);
 
   const errors = {};
@@ -271,6 +321,12 @@ async function getDashboard({ token, teamId, timeframe } = {}) {
   let customerFound = [];
   if (customerFoundRes.status === 'fulfilled') customerFound = Array.isArray(customerFoundRes.value) ? customerFoundRes.value : [];
   else errors.customerFound = customerFoundRes.reason?.message || String(customerFoundRes.reason);
+
+  let quadrants = [];
+  if (quadrantRes.status === 'fulfilled') quadrants = Array.isArray(quadrantRes.value) ? quadrantRes.value : [];
+  else errors.quadrants = quadrantRes.reason?.message || String(quadrantRes.reason);
+  const quadrantCounts = {};
+  for (const q of quadrants) if (q && q.key) quadrantCounts[q.key] = q.count ?? 0;
 
   const hero = {
     open: cell(results.open, queries.open),
@@ -460,6 +516,7 @@ async function getDashboard({ token, teamId, timeframe } = {}) {
       rootCause: withJql(topN(rootCauseMix, 8), '"Root Cause"'),
       linkage: { thLinked, techPubsLinked, totalOpen: openData.stacks.length },
       customerFound,
+      quadrants,
     },
     boomerang: {
       keys: boomerang.boomerangs || [],
@@ -474,6 +531,8 @@ async function getDashboard({ token, teamId, timeframe } = {}) {
       boomerangCells: boomerang.boomerangCells || {},
     },
     customerFound,
+    quadrants,
+    quadrantCounts,
     openTickets: mapTicketRows(openData.stacks),
     stacksPreview: openData.stacks.slice(0, 40).map((s) => ({
       key: s.key, summary: s.summary, status: s.status, priority: s.priority, assignee: s.assignee, ageDays: s.ageDays,
@@ -491,4 +550,4 @@ async function getDashboard({ token, teamId, timeframe } = {}) {
   return result;
 }
 
-module.exports = { TIMEFRAMES, timeframeToDays, timeframeClause, buildTimeframeHeroQueries, computePulseWindow, getDashboard, fetchCustomerFoundBreakdown, fetchCustomerFound, buildCustomerFoundQueries, TOP_QUALIFIER_SUBCLAUSES };
+module.exports = { TIMEFRAMES, timeframeToDays, timeframeClause, buildTimeframeHeroQueries, computePulseWindow, getDashboard, fetchCustomerFoundBreakdown, fetchCustomerFound, buildCustomerFoundQueries, TOP_QUALIFIER_SUBCLAUSES, TOP_QUALIFIER_JQL, buildQuadrantQueries, fetchQuadrantBreakdown };

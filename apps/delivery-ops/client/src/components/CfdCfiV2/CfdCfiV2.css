@@ -190,6 +190,13 @@
   cursor: pointer;
 }
 
+.cfdcfi-v2-quadrants { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); margin-bottom: var(--space-4); }
+.cfdcfi-v2-quadrant-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--space-2) var(--space-3); display: flex; flex-direction: column; gap: 4px; }
+.cfdcfi-v2-quadrant-label { font-size: var(--fs-small); font-weight: var(--fw-semibold); color: var(--text); }
+.cfdcfi-v2-quadrant-count { border: none; background: transparent; padding: 0; cursor: pointer; color: inherit; font-size: var(--fs-section); font-weight: var(--fw-bold); line-height: 1.2; text-align: left; }
+.cfdcfi-v2-quadrant-card .jira-link { font-size: var(--fs-xs); color: var(--success); text-decoration: none; }
+.cfdcfi-v2-quadrant-card .jira-link:hover { text-decoration: underline; }
+
 .cfdcfi-v2-boomerang-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-3); margin-top: var(--space-2); }
 .cfdcfi-v2-boomerang {
   border-left: 3px solid var(--warning, #f59e0b);
