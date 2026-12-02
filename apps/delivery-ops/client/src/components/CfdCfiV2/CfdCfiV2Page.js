@@ -41,7 +41,20 @@ function deferredLabelMatch(labels, dNorm, labelPrefix) {
   });
 }
 // isP0/isP1/isTopApprox live in utils/cfdcfiTopApprox.js — client approximator; server JQL is source of truth (see file JSDoc).
-function deriveKeysForView(mode, dash, agedDays){
+const TIMEFRAME_DAYS = { '7d': 7, '15d': 15, '1M': 30, '1Q': 90, '2Q': 180, '1Y': 365, '18M': 540, Overall: null };
+function createdInWindow(t, timeframe) {
+  if (!timeframe || timeframe === 'Overall') return true;
+  const days = TIMEFRAME_DAYS[timeframe] ?? TIMEFRAME_DAYS['7d'];
+  if (days == null) return true;
+  const created = t.created || t.fields?.created || null;
+  if (!created) return true; // no date — don't filter out
+  const d = new Date(created);
+  if (Number.isNaN(d.getTime())) return true;
+  const cutoff = new Date();
+  cutoff.setUTCDate(cutoff.getUTCDate() - days);
+  return d >= cutoff;
+}
+function deriveKeysForView(mode, dash, agedDays, timeframe){
   if(!dash||!mode) return [];
   const openTickets = dash.openTickets || dash.openTicketsList || [];
   const openArr = Array.isArray(openTickets) ? openTickets : (openTickets.issues || openTickets.tickets || []);
@@ -81,7 +94,7 @@ function deriveKeysForView(mode, dash, agedDays){
   }
   if(mode.startsWith('quadrant:')){
     const key=mode.slice('quadrant:'.length);
-    return openArr.filter(t=>matchesQuadrant(t,key)).slice(0,12).map(t=>t.key);
+    return openArr.filter(t=>matchesQuadrant(t,key)&&createdInWindow(t,timeframe)).slice(0,12).map(t=>t.key);
   }
   if(mode.startsWith('deferredMatrix:')||mode.startsWith('deferred:')){
     let rest=mode.slice(mode.indexOf(':')+1);
@@ -194,7 +207,7 @@ function CfdCfiDrill({ mode, label, tickets, jiraBase, jql, cellCount, scope, ga
     }
     if(mode.startsWith('quadrant:')){
       const key=mode.slice('quadrant:'.length);
-      return rows.filter(t=>matchesQuadrant(t,key));
+      return rows.filter(t=>matchesQuadrant(t,key)&&createdInWindow(t,timeframe));
     }
     if(mode.startsWith('deferredMatrix:')||mode.startsWith('deferred:')){
       let rest=mode.slice(mode.indexOf(':')+1);
@@ -221,7 +234,7 @@ function CfdCfiDrill({ mode, label, tickets, jiraBase, jql, cellCount, scope, ga
       });
     }
     return rows;
-  },[rows,mode,agedDays,gapMeta,labelPrefix]);
+  },[rows,mode,agedDays,gapMeta,labelPrefix,timeframe]);
   const displayRows=useMemo(()=>{
     if(!activeChip) return filteredRows;
     const [kind,...rest]=activeChip.split(':'); const val=rest.join(':');
@@ -488,7 +501,7 @@ export default function CfdCfiV2Page(){
   const { timeframe, setTimeframe, data, loading, refreshing, error, refresh, aiConcern, aiConcernState, aiConcernError, generateConcern, aiSlice, aiSliceState, aiSliceError, aiSliceView, generateSlice, resetAiSlice } = useCfdcfiV2(selectedTeamId,'7d');
   const [drill,setDrill]=useState(null); const [activeChip,setActiveChip]=useState(null);
   const closeDrill=useCallback(()=>{ setDrill(null); resetAiSlice(); },[resetAiSlice]);
-  const openDrill=useCallback((mode,opts={})=>{ const {label,scope='open',jql,count}=opts; setDrill({mode,label:label||mode,scope,jql:jql||null,count:count??null}); if(mode&&data){ const keys=deriveKeysForView(mode,data,data.agedOpenDays??14); const meta={count:count??keys.length,agedDays:data.agedOpenDays??14,timeframe,teamId:selectedTeamId,activeChip,throughput:data.health?.throughput??null,mttrMedian:data.health?.mttrMedian??null}; generateSlice(mode,keys,meta); } },[data,generateSlice,timeframe,selectedTeamId,activeChip]);
+  const openDrill=useCallback((mode,opts={})=>{ const {label,scope='open',jql,count}=opts; setDrill({mode,label:label||mode,scope,jql:jql||null,count:count??null}); if(mode&&data){ const keys=deriveKeysForView(mode,data,data.agedOpenDays??14,timeframe); const meta={count:count??keys.length,agedDays:data.agedOpenDays??14,timeframe,teamId:selectedTeamId,activeChip,throughput:data.health?.throughput??null,mttrMedian:data.health?.mttrMedian??null}; generateSlice(mode,keys,meta); } },[data,generateSlice,timeframe,selectedTeamId,activeChip]);
   useEffect(()=>{ setActiveChip(null); },[timeframe]);
   const jiraBase=data?.jiraBaseUrl||''; const agedDays=data?.agedOpenDays??14; const rag=data?.rag||null; const health=data?.health||{}; const hero=data?.hero||{};
   const breakdowns=useMemo(()=>pickBreakdowns(data),[data]);
