@@ -282,7 +282,7 @@ function CfdCfiDrill({ mode, label, tickets, jiraBase, jql, cellCount, scope, ga
       });
     }
     return filteredRows;
-  },[filteredRows,activeChip,gapMeta,labelPrefix]);
+  },[filteredRows,activeChip,gapMeta,labelPrefix,timeframe]);
   useEffect(()=>{ if(!isOpen) return undefined; const prev=document.body.style.overflow; document.body.style.overflow='hidden'; closeRef.current?.focus(); const onKey=e=>{ if(e.key==='Escape') onClose(); }; document.addEventListener('keydown',onKey); return ()=>{ document.body.style.overflow=prev; document.removeEventListener('keydown',onKey); }; },[isOpen,onClose]);
   if(!isOpen) return null;
   const jiraUrl=jiraHref(jiraBase,jql); const total=cellCount!=null?cellCount:filteredRows.length; const truncated=cellCount!=null&&displayRows.length<cellCount;
