@@ -52,7 +52,7 @@ function summary(team) {
 
 function TeamForm({ initialTeam = null, onSave, onCancel }) {
   const editMode = Boolean(initialTeam);
-  const { detected, detecting, detectError, calendarLoading, detect, loadProject, loadBoardCalendar } = useTeamDetect();
+  const { detected, detecting, detectError, calendarLoading, detect, loadProject, loadBoardCalendar, normalizeFilter } = useTeamDetect();
   const [name, setName] = useState(initialTeam?.name || '');
   const [teamId, setTeamId] = useState(initialTeam?.id || '');
   const [idTouched, setIdTouched] = useState(editMode);
@@ -66,6 +66,9 @@ function TeamForm({ initialTeam = null, onSave, onCancel }) {
     calendarManual: false,
     components: Object.keys(initialTeam?.featureComponents || {}),
   });
+  const [filterNotice, setFilterNotice] = useState('');
+  const [filterOriginal, setFilterOriginal] = useState('');
+  const [showOriginal, setShowOriginal] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
 
@@ -75,7 +78,12 @@ function TeamForm({ initialTeam = null, onSave, onCancel }) {
   };
 
   const runDetect = useCallback(async () => {
-    const filter = baseFilter.trim();
+    let filter = baseFilter.trim();
+    const norm = await normalizeFilter(filter);
+    if (norm) {
+      if (norm.changed) { setBaseFilter(norm.rewritten); setFilterNotice(norm.notice || ''); setFilterOriginal(norm.original || ''); filter = norm.rewritten; }
+      if (norm.ok === false) { setSaveError(norm.notice || norm.error || 'Filter check failed'); return; }
+    }
     const result = await detect({ baseFilter: filter, name, boardId: selection.boardId });
     if (!result) return;
     setDetectedFilter(filter);
@@ -161,9 +169,16 @@ function TeamForm({ initialTeam = null, onSave, onCancel }) {
   const handleSave = async () => {
     setSaving(true);
     setSaveError('');
+    let effectiveFilter = filter;
+    const norm = await normalizeFilter(filter);
+    if (norm) {
+      if (norm.changed) { setBaseFilter(norm.rewritten); setFilterNotice(norm.notice || ''); setFilterOriginal(norm.original || ''); effectiveFilter = norm.rewritten; }
+      if (norm.ok === false) { setSaveError(norm.notice || norm.error || 'Filter check failed'); setSaving(false); return; }
+    }
     const payload = {
       name: name.trim(),
-      baseFilter: filter,
+      baseFilter: effectiveFilter,
+      teamId: editMode ? initialTeam.id : undefined,
       projectKey: selection.projectKey,
       boardId: selection.boardId,
       sprintCalendar: selection.sprintCalendar,
@@ -219,6 +234,13 @@ function TeamForm({ initialTeam = null, onSave, onCancel }) {
           {detecting ? 'Detecting…' : 'Detect'}
         </button>
       </div>
+      {filterNotice && (
+        <div style={{ fontSize: '13px', color: '#065f46', backgroundColor: '#ecfdf5', border: '1px solid #6ee7b7', borderRadius: '4px', padding: '6px 10px', marginBottom: '8px' }}>
+          {filterNotice}
+          {filterOriginal && <button type="button" onClick={() => setShowOriginal(!showOriginal)} style={{ marginLeft: '8px', fontSize: '12px', color: '#2563eb', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline' }}>{showOriginal ? 'Hide original' : 'Original'}</button>}
+          {showOriginal && filterOriginal && <code style={{ display: 'block', marginTop: '4px', fontSize: '12px', wordBreak: 'break-all' }}>{filterOriginal}</code>}
+        </div>
+      )}
       <p style={{ fontSize: '12px', color: '#6b7280', margin: '0 0 12px' }}>
         Detect fills in the JIRA project, release versions, sprint board and calendar, and components.
       </p>

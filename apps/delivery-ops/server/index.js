@@ -22,7 +22,7 @@ const { formatContentForEmail, formatJiraWikiMarkupForEmail } = require('./utils
 // directly rather than a separate npm sub-package.
 
 const app = express();
-const PORT = process.env.PORT || 7001;
+const PORT = process.env.PORT || 8001;
 const NODE_ENV = process.env.NODE_ENV || 'development';
 
 // Security and Performance Middleware
@@ -114,6 +114,7 @@ const releaseDatasetRoutes = require('./routes/releaseDataset');
 const releaseSyncRoutes = require('./routes/releaseSync');
 const aiRoutes = require('./routes/ai');
 const featureRoutes = require('./routes/feature');
+const teamOrgRoutes = require('./routes/teamOrg');
 
 // CORS preflight: ensure OPTIONS for all /api paths always succeeds.
 // Use RegExp to avoid path-to-regexp wildcard parsing issues.
@@ -134,6 +135,7 @@ app.use('/api/jira/proxy', jiraProxyRoutes); // Apps Script / server-side Jira p
 app.use('/api/email', emailRoutes); // Email routes at /api/email/*
 app.use('/api/status-snapshots', statusSnapshotsRoutes); // Snapshots & trends
 app.use('/api/admin', adminRoutes); // Admin team management routes
+app.use('/api', teamOrgRoutes); // Team org + teams-overview (mounted under /api/*)
 app.use('/api/date-mover', dateMoverRoutes); // D30: gate-date moves w/ Confluence audit
 app.use('/api/release-dataset', releaseDatasetRoutes); // Phase 3: shared releaseDataset surface
 app.use('/api/release-dataset', releaseSyncRoutes);   // Sync lifecycle: /sync-status, /sync, /bundle

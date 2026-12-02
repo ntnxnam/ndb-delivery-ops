@@ -416,4 +416,5 @@ module.exports = {
   pickBoard,
   selectBoards,
   inspectProject,
+  jiraErrorText,
 };

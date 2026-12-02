@@ -10,7 +10,8 @@ const { loadTeamBoardConfig, saveTeamBoardConfig, normalizeTeamId } = require('.
 const { parseSprintCalendar } = require('../utils/sprintCalendar');
 const { sprintScopeFromBaseFilter, isUnreleasedVersion } = require('../utils/teamScope');
 
-const KPI_CONFIG_PATH = path.join(__dirname, '../config/kpiConfig.json');
+function getKpiConfigPath() { return process.env.KPI_CONFIG_PATH || path.join(__dirname, '../config/kpiConfig.json'); }
+function getAllowedUsersPath() { return process.env.ALLOWED_USERS_CONFIG_PATH || path.join(__dirname, '../config/allowedUsers.json'); }
 const TEAM_ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,39}$/;
 const PROJECT_KEY_PATTERN = /^[A-Z][A-Z0-9_]+$/;
 const LEGACY_FIELDS = ['projectType', 'versionPatterns', 'sprintBaseFilter'];
@@ -87,7 +88,7 @@ function stripLegacy(team) {
 
 function listTeams() {
   const config = loadTeamBoardConfig();
-  const kpiConfig = readJson(KPI_CONFIG_PATH);
+  const kpiConfig = readJson(getKpiConfigPath());
   const teams = (config.teams || []).map((team) => ({
     ...team,
     sprintScope: sprintScopeFromBaseFilter(team.baseFilter),
@@ -111,10 +112,11 @@ function createTeam(body = {}) {
   }
   saveTeamBoardConfig({ ...config, teams: [...(config.teams || []), team] });
 
-  const kpiConfig = readJson(KPI_CONFIG_PATH);
+  const kpiConfigPath = getKpiConfigPath();
+  const kpiConfig = readJson(kpiConfigPath);
   if (!kpiConfig.teams?.[id]) {
     kpiConfig.teams = { ...(kpiConfig.teams || {}), [id]: [] };
-    fs.writeFileSync(KPI_CONFIG_PATH, JSON.stringify(kpiConfig, null, 2), 'utf8');
+    fs.writeFileSync(kpiConfigPath, JSON.stringify(kpiConfig, null, 2), 'utf8');
   }
   return team;
 }
@@ -139,6 +141,30 @@ function getTeam(teamId) {
   );
   if (!team) throw httpError(404, 'Team not found', `Team with id "${teamId}" not found`);
   return team;
+}
+
+function getProductAdmins() {
+  return readJson(getAllowedUsersPath()).productAdminUsers || {};
+}
+
+function setProductAdmins(teamId, users) {
+  const nid = normalizeTeamId(teamId);
+  if (!nid) throw httpError(400, 'teamId is required');
+  const config = loadTeamBoardConfig();
+  if (!config.teams.some((t) => normalizeTeamId(t.id) === nid)) {
+    throw httpError(404, 'Team not found', `Team with id "${teamId}" not found`);
+  }
+  const allowedPath = getAllowedUsersPath();
+  const allowed = readJson(allowedPath);
+  const normalized = [...new Set(
+    (Array.isArray(users) ? users : [])
+      .map((u) => String(u || '').trim().toLowerCase().replace(/@nutanix\.com$/i, ''))
+      .filter(Boolean)
+  )];
+  allowed.productAdminUsers = { ...(allowed.productAdminUsers || {}), [nid]: normalized };
+  fs.writeFileSync(allowedPath, JSON.stringify(allowed, null, 2), 'utf8');
+  try { delete require.cache[require.resolve(allowedPath)]; } catch (_) {}
+  return { teamId: nid, users: normalized, productAdminUsers: allowed.productAdminUsers };
 }
 
 function errorText(err) {
@@ -183,4 +209,6 @@ module.exports = {
   createTeam,
   updateTeam,
   testTeamConfig,
+  getProductAdmins,
+  setProductAdmins,
 };
