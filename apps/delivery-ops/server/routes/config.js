@@ -363,13 +363,15 @@ router.get('/email-sender', (req, res) => {
 /**
  * Get team/board configuration for Release Versions (sprint dropdown, board per team)
  * GET /api/config/teams
+ * Note: leadership is NOT returned here (admin/my-work only) — see Impact Scout.
  */
 router.get('/teams', (req, res) => {
   try {
     const config = loadTeamBoardConfig();
+    const stripLeadership = (t) => { const { leadership, ...rest } = t; return rest; };
     res.json({
       sprintFieldId: config.sprintFieldId || getFieldId('sprintNdb'),
-      teams: config.teams || [],
+      teams: (config.teams || []).map(stripLeadership),
       defaultTeamId: config.defaultTeamId || (config.teams && config.teams[0] && config.teams[0].id) || null
     });
   } catch (error) {

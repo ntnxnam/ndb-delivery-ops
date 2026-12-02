@@ -71,5 +71,14 @@ export function useTeamAdmin() {
     }
   }, []);
 
-  return { teams, loading, error, loadTeams, saveTeam, testTeam };
+  const validateLeader = useCallback(async ({ handle, orgGroup }) => {
+    try {
+      const response = await authenticatedPost('/api/admin/validate-leader', { handle, orgGroup }, adminAuth());
+      return response.data;
+    } catch (err) {
+      return { success: false, error: adminErrorMessage(err, 'Validation failed') };
+    }
+  }, []);
+
+  return { teams, loading, error, loadTeams, saveTeam, testTeam, validateLeader };
 }

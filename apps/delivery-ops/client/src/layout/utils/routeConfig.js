@@ -246,6 +246,15 @@ export const routeConfig = {
       description: 'Add and edit teams',
       permissions: [PERMISSIONS.ADMIN_PANEL_ACCESS],
       showInNav: true,
+    },
+    {
+      path: '/my-work',
+      exact: true,
+      component: 'MyWorkDashboardPage',
+      title: 'My Work',
+      description: 'Your open work — role + KPI + release buckets',
+      permissions: [],
+      showInNav: true,
     }
   ]
 };

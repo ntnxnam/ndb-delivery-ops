@@ -12,6 +12,7 @@ import {
   ChevronRight,
   Link2,
   BookOpen,
+  ClipboardList,
 } from 'lucide-react';
 import { useAuth } from '../../auth/hooks/useAuth';
 import { usePermissions } from '../../auth/hooks/usePermissions';
@@ -22,6 +23,7 @@ import { useSelectedRelease } from '../../contexts/SelectedReleaseContext';
 import { TeamSelector } from './TeamSelector';
 import {
   SIDEBAR_NAV_GROUPS,
+  SIDEBAR_PINNED,
   isNavItemActive,
   findActiveGroupId,
 } from '../utils/sidebarNavConfig';
@@ -36,6 +38,7 @@ const GROUP_ICONS = {
   BarChart2,
   Wrench,
   Users,
+  ClipboardList,
 };
 
 const ICON_SIZE = 16;
@@ -307,6 +310,15 @@ export const Sidebar = () => {
         )}
 
         <nav className="sidebar-nav" aria-label="Primary">
+          {SIDEBAR_PINNED.filter(itemVisible).map((item) => {
+            const active = isNavItemActive(location.pathname, item.path);
+            return (
+              <Link key={item.path} to={item.path} className={`nav-item nav-item-pinned ${active ? 'active' : ''}`} title={item.description || item.label}>
+                <ClipboardList size={ICON_SIZE} strokeWidth={1.75} aria-hidden="true" />
+                {!isCollapsed && <span className="nav-label">{item.label}</span>}
+              </Link>
+            );
+          })}
           {visibleGroups.map((group) => {
             const Icon = GROUP_ICONS[group.icon] || Layers;
             const isOpen = Boolean(openGroups[group.id]);

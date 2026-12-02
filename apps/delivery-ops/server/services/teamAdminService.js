@@ -18,6 +18,7 @@ const path = require('path');
 const { loadTeamBoardConfig, saveTeamBoardConfig, normalizeTeamId } = require('../utils/teamConfig');
 const { parseSprintCalendar } = require('../utils/sprintCalendar');
 const { sprintScopeFromBaseFilter, isUnreleasedVersion } = require('../utils/teamScope');
+const { normalizeLeadership } = require('../utils/leadershipTree');
 
 const KPI_CONFIG_PATH = path.join(__dirname, '../config/kpiConfig.json');
 const TEAM_ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,39}$/;
@@ -183,6 +184,10 @@ function pickManagedFields(body) {
   if (body.contacts !== undefined) {
     fields.contacts = normalizeContacts(body.contacts);
   }
+  if (body.leadership !== undefined) {
+    if (body.leadership == null) fields.leadership = null;
+    else fields.leadership = normalizeLeadership(body.leadership);
+  }
   // Support legacy contacts shape from old admin: contacts as flat
   if (body.documentation_contacts !== undefined || body.devex_contacts !== undefined || body.serviceability_contacts !== undefined) {
     fields.contacts = fields.contacts || {};
@@ -294,7 +299,10 @@ function updateTeam(teamId, body = {}) {
   if (index === -1) throw httpError(404, 'Team not found', `Team with id "${teamId}" not found`);
 
   const existing = teams[index];
-  const merged = { ...existing, ...pickManagedFields(body), id: existing.id };
+  const incomingFields = pickManagedFields(body);
+  const merged = { ...existing, ...incomingFields, id: existing.id };
+  if (body.leadership === undefined && existing.leadership) merged.leadership = existing.leadership;
+  if (incomingFields.leadership === null) delete merged.leadership;
   // Preserve contacts row-by-row: PATCH with only subset shouldn't wipe others, but explicit empty clears row (H1 fix)
   if (body.contacts !== undefined) {
     const incomingRaw = body.contacts || {};

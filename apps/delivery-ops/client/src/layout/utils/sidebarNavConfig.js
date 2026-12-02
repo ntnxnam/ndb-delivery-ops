@@ -24,6 +24,8 @@ function getProjectPlanCreatorUrl() {
  * @typedef {{ id: string, label: string, icon: string, children: NavItem[], wip?: boolean }} NavGroup
  */
 
+/** My Work pinned — standalone, not in a group */
+export const SIDEBAR_PINNED = [{ path: '/my-work', label: 'My Work', description: 'Your open work — role + KPI + release buckets', icon: 'ClipboardList' }];
 /** @type {NavGroup[]} */
 export const SIDEBAR_NAV_GROUPS = [
   {

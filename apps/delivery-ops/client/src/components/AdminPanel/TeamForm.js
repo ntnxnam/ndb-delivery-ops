@@ -1,5 +1,7 @@
 import React, { useState, useCallback, useMemo } from 'react';
 import { useTeamDetect } from '../../hooks/useTeamDetect';
+import LeadershipTree from './LeadershipTree';
+import { useTeamAdmin } from '../../hooks/useTeamAdmin';
 
 export function slugifyTeamId(name) {
   return String(name || '')
@@ -229,6 +231,7 @@ function buildPreview({ isShared, customKey, components, contactRows, leaderDLs 
 export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
   const editMode = Boolean(initialTeam);
   const { detecting, detectError, calendarLoading, loadProject, loadBoardCalendar } = useTeamDetect();
+  const { validateLeader } = useTeamAdmin();
   const [name, setName] = useState(initialTeam?.name || '');
   const [teamId, setTeamId] = useState(initialTeam?.id || '');
   const [idTouched, setIdTouched] = useState(editMode);
@@ -249,6 +252,7 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
   const [qaDL, setQaDL] = useState(() => (initialTeam?.leader_outlook_dls || [])[2] || '');
   const leaderDLs = [pmDL, devDL, qaDL].map(s => String(s || '').trim()).filter(Boolean);
   const [baseFilter, setBaseFilter] = useState(initialTeam?.baseFilter || initialTeam?.base_jql || '');
+  const [leadership, setLeadership] = useState(() => initialTeam?.leadership || null);
   const [contactRows, setContactRows] = useState(() => {
     const init = {};
     for (const r of CONTACT_ROWS) {
@@ -290,6 +294,7 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
   React.useEffect(() => { // re-init if initialTeam changes (edit switch)
     setComponents(initialComponentsFor(initialTeam));
     setBaseFilter(initialTeam?.baseFilter || initialTeam?.base_jql || '');
+    setLeadership(initialTeam?.leadership || null);
     setBaseFilterTouched(false);
     setContactRows(() => {
       const init = {};
@@ -336,6 +341,7 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
       components,
       leader_outlook_dls: leaderDLs,
       contacts,
+      leadership,
       boardId: Number.isInteger(boardIdNum) && boardIdNum > 0 ? boardIdNum : null,
       sprintCalendar: selection.sprintCalendar,
       baseFilter: baseFilter.trim() || previewJql,
@@ -450,6 +456,8 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
           </div>
         ))}
       </div>
+
+      <LeadershipTree value={leadership} onChange={setLeadership} validateLeader={validateLeader} />
 
       <div style={{ marginBottom: '12px', background: '#f9fafb', border: '1px solid #e5e7eb', borderRadius: '6px', padding: '10px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
