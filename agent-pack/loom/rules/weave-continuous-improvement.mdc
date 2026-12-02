@@ -1,0 +1,99 @@
+---
+description: Weave continuous improvement — retro, checkpoints, mock-first, embed fallback, and housekeeping
+alwaysApply: true
+---
+
+# Weave Continuous Improvement
+
+> **See also:** `weave.mdc` (pipeline stages), `ai-audit-docs.mdc` (audit trail), `page-docs-required.mdc` (new page docs gate).
+> This rule is the single home for process improvements harvested from retros (8.9). Do not scatter them.
+
+## 1. Mock-first gate (new pages)
+
+For every **new page** (new route entry in `routeConfig.js`), Weave must produce a **clickable mock** before Stage 1 Dev and get user approval:
+
+1. **Produce a mock** — one of:
+   - Canvas/static HTML prototype (`apps/delivery-ops/client/src/components/<Page>/mock.html` or `mock/`)
+   - Or a Figma/canvas link with clickable hotspots
+   - Mock must show: header pills, story line, loop/flow hero, inline drill, trend+cohorts, scorecard sections — even with fixture data
+2. **Present for approval** — send the user:
+   - URL to the mock (local `http://localhost:8899/mock/<page>` or hosted link)
+   - Screenshot of the mock
+   - One question: "Does this layout match what you had in mind? Reply `go` to proceed to Dev, or describe changes."
+3. **Gate:** Stage 1 Dev does not start until user says `go` / `approve` / `lgtm`. Record `MOCK APPROVED: <user quote>` in the Goal KPI Card.
+4. **Waiver:** If user says "skip mock" or "build directly", record `WAIVED: mock-first — "<user quote>"` and proceed. Trivial page edits (no new route) may skip the mock.
+
+Why: catches layout/product mismatches before code is written; avoids rework in stages 1–8.
+
+## 2. User UI checkpoints (pause for feedback)
+
+Weave must **pause and ask** at these UI milestones — do not auto-advance through them:
+
+| Checkpoint | When | What to send | Question |
+|---|---|---|---|
+| **After layout** | Dev has landed layout + mock data | URL + screenshot of the page at 1440px | "Layout landed — does this structure look right? Reply `go` or describe tweaks." |
+| **After interactions** | Drill-down, filters, pills, charts wired | URL + screenshot + short clip or steps to try drill | "Interactions wired — try the drill-down / pills. Anything off?" |
+| **Before Merge** | All KPIs MET, Final Acceptance passed, API Data Gate passed | URLs + screenshot of final page + KPI scorecard | "All checks pass. Ready to merge to `<branch>`? Reply `ok` to merge." |
+
+Each checkpoint is a **user turn** — wait for reply before continuing. Record each as `CHECKPOINT <n>: <user reply>` in the handoff.
+
+If user is unavailable/async, note `CHECKPOINT deferred — user async, proceeding per <reason>` and continue; PM still flags layout risk.
+
+## 3. Stage 8.9 — Weave Retro (mandatory before Merge)
+
+After Final Acceptance (8.6) and API Data Gate (8.7), before Merge (10), run a **Weave Retro**:
+
+1. **What slowed us?** Write one paragraph in the weave plan file (`~/.opencode/plan/weave-<slug>.md` § Retro):
+   - What took longest or needed rework?
+   - What was unclear in the goal, design, or review?
+   - What would have made this weave faster or cleaner?
+2. **Ship ≥1 concrete improvement** — pick one and do it in this weave:
+   - A new or updated rule in `agent-pack/loom/rules/`
+   - A new or updated context pattern in `agent-pack/loom/context/`
+   - A new check in `scripts/loom/checks/`
+   - An update to `weave.mdc` / `SKILL.md` stage order or stage mandate
+   - Or a doc fix that prevents the same mistake
+3. **If no improvement applies**, write in the Retro section:
+   ```
+   Retro improvement: none — <one-line reason, e.g. "trivial one-liner, no process gap">
+   ```
+   Do not leave the Retro section empty. The retro exists to keep the pipeline honest; "none with reason" is valid, empty is not.
+4. **Where learnings go:**
+   - Cross-page mistake patterns → append to `docs/ai-audit/LEARNINGS.md` (per `ai-audit-docs.mdc` §5)
+   - Process/pipeline improvements → this rule file or `weave.mdc` / `SKILL.md` / a new `rules/*.mdc` / `context/*.md` / `scripts/loom/checks/*`
+   - **Do not** add new `## Learnings — ...` sections to `weave.mdc`. That file is the pipeline contract, not a journal. Historical learnings there are grandfathered (frozen); new learnings live in `LEARNINGS.md` (cross-page) and in this rule's § Retro notes only.
+
+### 8.9 placement in stage order
+
+```
+… → 8.6 Final Acceptance → 8.7 API Data Gate → 8.9 Weave Retro → 9 Security (PAUSED) → 10 Merge → 11 Back to user
+```
+
+Stage 8.9 is **not blocking** on MISS alone — it blocks on empty (no retro written). KPIs still gate Merge; retro is a process hygiene gate.
+
+## 4. Embed fallback (third-party iframes)
+
+Any third-party embedded frame (Salesforce dashboard, Tableau, Looker, etc.) **must** ship with:
+
+1. **Fallback link** — visible text link next to or below the iframe:
+   ```jsx
+   <a href={salesforceDashboardUrl} target="_blank" rel="noopener">Open in Salesforce ↗</a>
+   ```
+   Link target comes from `qualityLoopConfig.json:salesforceDashboardUrl` (or equivalent config) — never hardcode per D1.
+2. **Manual-entry path** — when the embed is blocked (CSP, auth, network), show:
+   - A message: "Dashboard unavailable — enter value manually"
+   - An input + Save that writes to the manual store (`PUT /api/quality-loop/manual/:month`)
+   - The manual value takes precedence over the embedded count for stage/scorecard display
+3. **QA must test the blocked case** — in QA, verify:
+   - Iframe `src` is not hardcoded to `localhost`
+   - Fallback link resolves to the configured URL
+   - Blocking the iframe (e.g. `Content-Security-Policy: frame-src 'none'` or disconnect) shows the fallback + manual entry, not a blank section
+   - Manual entry round-trips: save → reload → value persists
+
+Rule: no iframe ships without its fallback link and manual path. QA MISS if either is missing when an embed is present.
+
+## 5. Housekeeping
+
+- **Do not add new sections to `weave.mdc`** for learnings. That file's `## Learnings — ...` history is frozen at 2026-11-25. New cross-page learnings go to `docs/ai-audit/LEARNINGS.md`; process improvements go to this file or a focused `rules/*.mdc`.
+- Per-run, Loom (or the orchestrator) must answer "what slowed us" in the weave plan file — this is the forcing function for continuous improvement.
+- This rule is constitutional (listed in `agent-pack/loom/manifest.json:constitutionalRules`) — every weave loads it.

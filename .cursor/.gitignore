@@ -6,3 +6,5 @@ context
 workflows
 rules
 mcp.json
+loom-rules
+loom-skills

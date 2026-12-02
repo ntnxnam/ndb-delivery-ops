@@ -1,0 +1,52 @@
+import React from 'react';
+
+function monthLong(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  const names = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${names[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+export default function CohortStrip({ releases, selectedRelease, onReleaseClick }) {
+  const list = Array.isArray(releases) ? releases.slice(-12).reverse() : [];
+  // Show most recent first? Spec: cohort cards: name, GA Mon YYYY · QI n%, fixed-share bar, line
+  // Keep order by GA descending for readability
+  const sorted = [...list].sort((a,b) => (b.gaDate||'').localeCompare(a.gaDate||''));
+
+  return (
+    <div>
+      <h3 className="ql-panel-title">Release cohorts</h3>
+      <div className="ql-panel-summary">QI at ship, what leaked to the field, how much is fixed and shipped</div>
+      <div className="ql-cohorts">
+        {sorted.length === 0 && <div style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)' }}>No releases</div>}
+        {sorted.map((r) => {
+          const pct = r.leaked ? Math.round((r.fixedShipped / r.leaked) * 100) : 0;
+          const active = selectedRelease === r.release;
+          const fixInLabel = r.fixedIn && r.fixedIn.length ? r.fixedIn.map(f => f.fixRelease).join(', ') : (r.fixedShipped ? '' : 'not yet');
+          return (
+            <button
+              key={r.release}
+              type="button"
+              className={`ql-cohort-card ${active ? 'active' : ''}`}
+              onClick={() => onReleaseClick && onReleaseClick(r.release)}
+              aria-pressed={active}
+            >
+              <div className="ql-cohort-head">
+                <span className="ql-cohort-name">{r.release}</span>
+                <span className="ql-cohort-meta">GA {r.gaDate ? monthLong(r.gaDate) : '—'} · QI {r.qi != null ? `${r.qi}%` : '—'}</span>
+              </div>
+              <div className="ql-usage-bar" aria-hidden="true">
+                <div className="ql-usage-fill" style={{ width: `${Math.min(100, pct)}%` }} />
+                <div className="ql-usage-remain" />
+              </div>
+              <div className="ql-cohort-line">
+                {r.leaked} leaked · {r.fixedShipped} fixed ({pct}%){fixInLabel ? ` · in ${fixInLabel}` : ''}
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

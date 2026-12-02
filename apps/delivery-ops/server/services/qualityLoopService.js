@@ -73,18 +73,30 @@ function getTeamScopedKpiBase(teamId, kpiName) {
   return `(${base})`;
 }
 
+function getKpiBaseProductAware(teamId, kpiName) {
+  // Product-aware scope: KPI baseQuery only, no strict assignee team wrapper.
+  // For Quality Loop post-release KPIs, component+assignee branch is too narrow (caused Overall 1 shipped but 0s).
+  // Product scope comes from kpiConfig baseQuery (already project-filtered) + affectedVersion cohort.
+  const kpiTeams = loadKpiConfigSync();
+  const { kpis } = getKpisForTeam(kpiTeams, teamId);
+  const kpi = (kpis || []).find(k => String(k.name).toLowerCase() === String(kpiName).toLowerCase());
+  if (!kpi) return null;
+  const base = String(kpi.baseQuery || '').trim();
+  if (!base) return null;
+  return `(${base})`;
+}
 function buildCfdCfiUnionBase(teamId) {
-  const cfd = getTeamScopedKpiBase(teamId, 'Top-CFD');
-  const nonCfd = getTeamScopedKpiBase(teamId, 'Non-Top-CFD');
-  const cfi = getTeamScopedKpiBase(teamId, 'Top-CFI');
-  const nonCfi = getTeamScopedKpiBase(teamId, 'Non-Top-CFI');
+  const cfd = getKpiBaseProductAware(teamId, 'Top-CFD');
+  const nonCfd = getKpiBaseProductAware(teamId, 'Non-Top-CFD');
+  const cfi = getKpiBaseProductAware(teamId, 'Top-CFI');
+  const nonCfi = getKpiBaseProductAware(teamId, 'Non-Top-CFI');
   const parts = [cfd, nonCfd, cfi, nonCfi].filter(Boolean);
   if (!parts.length) return null;
   return parts.join(' OR ');
 }
 function buildTopUnionBase(teamId) {
-  const topCfd = getTeamScopedKpiBase(teamId, 'Top-CFD');
-  const topCfi = getTeamScopedKpiBase(teamId, 'Top-CFI');
+  const topCfd = getKpiBaseProductAware(teamId, 'Top-CFD');
+  const topCfi = getKpiBaseProductAware(teamId, 'Top-CFI');
   const parts = [topCfd, topCfi].filter(Boolean);
   if (!parts.length) return null;
   return parts.join(' OR ');
@@ -388,10 +400,10 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
       }
       value = await safeCount(jira, jql);
     }
-    // split Top CFD vs Top CFI for subline
+    // split Top CFD vs Top CFI for subline — product-aware scope
     let topCfd = 0; let topCfi = 0;
-    const topCfdBase = getTeamScopedKpiBase(teamId, 'Top-CFD');
-    const topCfiBase = getTeamScopedKpiBase(teamId, 'Top-CFI');
+    const topCfdBase = getKpiBaseProductAware(teamId, 'Top-CFD');
+    const topCfiBase = getKpiBaseProductAware(teamId, 'Top-CFI');
     if (topCfdBase) {
       let q = releaseParam ? qualityLoopPeriod.jqlLeakedByRelease(topCfdBase, releaseParam) : qualityLoopPeriod.jqlForPeriodOpenAtEnd(topCfdBase, win);
       if (releaseParam && win.start) q = `(${q}) AND created >= "${win.start}" AND created <= "${win.end}"`;
@@ -519,9 +531,10 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
     }
   }
 
-  // --- Releases (cohort cards) ---
+  // --- Releases (cohort cards) — cap to released:true (no future NDB-3.1 etc)
   const releases = [];
-  for (const r of releasesAll.slice().slice(-20)) { // last 20
+  const releasedOnly = releasesAll.filter(r => r.released);
+  for (const r of releasedOnly.slice(-20)) { // last 20 released only
     let leaked = 0; let fixedShipped = 0; let fixedInLocal = [];
     if (cfdCfiUnion) {
       const leakedJql = qualityLoopPeriod.jqlLeakedByRelease(cfdCfiUnion, r.release);
@@ -571,24 +584,23 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
       const thStage = stages.find(s=>s.id==='oncall_th');
       breakdown = row.breakdown?.replace('{resolved}', String(thStage?.breakdown?.resolved ?? 0)).replace('{open}', String(value)) || '';
     } else if (row.id === 'total_unresolved_cfds') {
-      const base = getTeamScopedKpiBase(teamId,'Top-CFD') && getTeamScopedKpiBase(teamId,'Non-Top-CFD') ? `(${getTeamScopedKpiBase(teamId,'Top-CFD')}) OR (${getTeamScopedKpiBase(teamId,'Non-Top-CFD')})` : buildCfdCfiUnionBase(teamId);
-      // Actually total CFDs = Top+Non-Top CFD
-      const cfdBase = (() => { const a=getTeamScopedKpiBase(teamId,'Top-CFD'); const b=getTeamScopedKpiBase(teamId,'Non-Top-CFD'); return [a,b].filter(Boolean).join(' OR '); })();
+      // Product-aware scope for post-release scorecard
+      const cfdBase = (() => { const a=getKpiBaseProductAware(teamId,'Top-CFD'); const b=getKpiBaseProductAware(teamId,'Non-Top-CFD'); return [a,b].filter(Boolean).join(' OR '); })();
       jql = cfdBase ? qualityLoopPeriod.jqlForPeriodOpenAtEnd(cfdBase, { ...win, end: scorecardEnd || win.end }) : null;
       value = await safeCount(jira, jql);
       breakdown = row.breakdown || '';
     } else if (row.id === 'top_cfds') {
-      const base = getTeamScopedKpiBase(teamId,'Top-CFD');
+      const base = getKpiBaseProductAware(teamId,'Top-CFD');
       jql = base ? qualityLoopPeriod.jqlForPeriodOpenAtEnd(base, { ...win, end: scorecardEnd || win.end }) : null;
       value = await safeCount(jira, jql);
       breakdown = row.breakdown || '';
     } else if (row.id === 'total_cfis') {
-      const base = (() => { const a=getTeamScopedKpiBase(teamId,'Top-CFI'); const b=getTeamScopedKpiBase(teamId,'Non-Top-CFI'); return [a,b].filter(Boolean).join(' OR '); })();
+      const base = (() => { const a=getKpiBaseProductAware(teamId,'Top-CFI'); const b=getKpiBaseProductAware(teamId,'Non-Top-CFI'); return [a,b].filter(Boolean).join(' OR '); })();
       jql = base ? qualityLoopPeriod.jqlForPeriodOpenAtEnd(base, { ...win, end: scorecardEnd || win.end }) : null;
       value = await safeCount(jira, jql);
       breakdown = row.breakdown || '';
     } else if (row.id === 'top_cfis') {
-      const base = getTeamScopedKpiBase(teamId,'Top-CFI');
+      const base = getKpiBaseProductAware(teamId,'Top-CFI');
       jql = base ? qualityLoopPeriod.jqlForPeriodOpenAtEnd(base, { ...win, end: scorecardEnd || win.end }) : null;
       value = await safeCount(jira, jql);
       breakdown = row.breakdown || '';
@@ -605,9 +617,9 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
       jql = became ? became.jql : null;
       breakdown = row.breakdown || '';
     } else {
-      // generic fallback via kpiRefs
+      // generic fallback via kpiRefs — product-aware
       if (row.kpiRefs && row.kpiRefs.length) {
-        const bases = row.kpiRefs.map(n=>getTeamScopedKpiBase(teamId,n)).filter(Boolean);
+        const bases = row.kpiRefs.map(n=>getKpiBaseProductAware(teamId,n)).filter(Boolean);
         const union = bases.join(' OR ');
         jql = union ? qualityLoopPeriod.jqlForPeriodOpenAtEnd(union, { ...win, end: scorecardEnd || win.end }) : null;
         value = await safeCount(jira, jql);
