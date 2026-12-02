@@ -182,6 +182,62 @@ async function runCheck(fn) {
 async function testTeamConfig(teamId, jira) {
   const team = getTeam(teamId);
   const sprintScope = sprintScopeFromBaseFilter(team.baseFilter);
+  const teamFilterNormalizeService = require('./teamFilterNormalizeService');
+
+  let guidance = null;
+  async function checkFilter(jql) {
+    try {
+      const info = await teamFilterNormalizeService.normalizeBaseFilter(jira, jql);
+      if (!info.ok) {
+        if (info.savedFilter) {
+          guidance = info.notice || info.error;
+          return { valid: false, error: info.notice || info.error };
+        }
+        if (info.unrewritable) {
+          return { valid: false, error: info.error };
+        }
+        return { valid: false, error: info.error };
+      }
+      if (info.changed) {
+        guidance = `${info.notice} Suggested fix: ${info.rewritten}`;
+      }
+      const probeJql = info.rewritten || jql;
+      return { valid: true, issueCount: await jira.searchCount(probeJql), rewritten: info.changed ? info.rewritten : undefined };
+    } catch (err) {
+      return { valid: false, error: errorText(err) };
+    }
+  }
+
+  // Check for non-Primary-Component JQL errors (e.g. stale membersOf groups) on the raw filter too,
+  // so saved-filter issues outside our auto-fix domain still surface with guidance.
+  async function checkRaw(jql) {
+    try {
+      return { valid: true, issueCount: await jira.searchCount(jql) };
+    } catch (err) {
+      return { valid: false, error: errorText(err) };
+    }
+  }
+
+  const baseResult = await checkFilter(team.baseFilter);
+  // If base failed due to a saved-filter that also contains stale membersOf, surface that too
+  let extraGuidance = null;
+  if (!baseResult.valid && team.baseFilter.trim().toLowerCase().startsWith('filter=')) {
+    const rawCheck = await checkRaw(team.baseFilter);
+    if (!rawCheck.valid && rawCheck.error && rawCheck.error !== baseResult.error) {
+      // Raw error has extra context (e.g. membersOf group) beyond Primary Component
+      if (rawCheck.error.includes('membersOf')) {
+        const groupMatch = rawCheck.error.match(/group\s+'([^']+)'/i);
+        const group = groupMatch ? groupMatch[1] : 'unknown group';
+        extraGuidance = `The saved filter also references a JIRA group that no longer exists (${group}). Ask the filter owner to fix both the Primary Component values and the group in JIRA, or paste the filter's JQL here with those fixed. Raw JIRA error: ${rawCheck.error}`;
+        if (rawCheck.error.includes('does not exist') && !baseResult.error.includes('membersOf')) {
+          guidance = guidance ? `${guidance} Also: ${extraGuidance}` : extraGuidance;
+        }
+      }
+    }
+  }
+
+  const sprintResult = await checkFilter(sprintScope);
+
   const results = {
     projectAccess: await runCheck(async () => {
       const res = await jira.get(`/rest/api/2/project/${team.projectKey}`, { timeout: 15000 });
@@ -191,14 +247,15 @@ async function testTeamConfig(teamId, jira) {
       const versions = ((await jira.getProjectVersions(team.projectKey)) || []).filter(isUnreleasedVersion);
       return { totalVersions: versions.length, sampleVersions: versions.slice(0, 5).map((v) => v.name) };
     }),
-    baseFilter: await runCheck(async () => ({ issueCount: await jira.searchCount(team.baseFilter) })),
-    sprintScope: await runCheck(async () => ({ jql: sprintScope, issueCount: await jira.searchCount(sprintScope) })),
+    baseFilter: baseResult,
+    sprintScope: sprintResult,
   };
   return {
     success: Object.values(results).every((r) => r.valid),
     teamId: team.id,
     teamName: team.name,
     results,
+    ...(guidance ? { guidance } : {}),
   };
 }
 
