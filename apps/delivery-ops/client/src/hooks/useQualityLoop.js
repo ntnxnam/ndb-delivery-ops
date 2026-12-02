@@ -36,7 +36,7 @@ export function useQualityLoop({ period, value, release, allowPartial } = {}) {
     } finally {
       if (!ctrl.signal.aborted) setLoading(false);
     }
-  }, [period, value, release, allowPartial]);
+  }, [period, value, release, allowPartial, auth]);
 
   useEffect(() => { fetchData(); return () => abortRef.current?.abort(); }, [fetchData]);
 
