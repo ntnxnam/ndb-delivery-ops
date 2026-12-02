@@ -6,7 +6,7 @@ import { useTeam } from '../../contexts/TeamContext';
 import { TeamRequiredGate } from '../../layout/components/TeamRequiredGate';
 import { jiraHref, ticketHref, linkify } from '../Oncalls/OncallsParts';
 import KpiPulseBand from '../KpiPulse/KpiPulseBand';
-import { isP0, isP1, isTopApprox } from '../../utils/cfdcfiTopApprox';
+import { isP0, isP1, isTopApprox, matchesQuadrant } from '../../utils/cfdcfiTopApprox';
 import './CfdCfiV2.css';
 
 function PillBar({ timeframe, setTimeframe }) {
@@ -32,6 +32,13 @@ function ExplainHero({ label, cell, explain, jiraBase, onOpen, meta }) {
       {showJiraHint ? <a className="jira-link" href={jiraUrl} target="_blank" rel="noopener noreferrer">Open in JIRA ↗</a> : jiraUrl && !onOpen ? <a className="jira-link" href={jiraUrl} target="_blank" rel="noopener noreferrer">Open in JIRA ↗</a> : null}
     </div>
   );
+}
+function deferredLabelMatch(labels, dNorm, labelPrefix) {
+  const prefix = String(labelPrefix || 'ndb-').toLowerCase();
+  return labels.some((l) => {
+    const ls = String(l).toLowerCase();
+    return ls === `${prefix}${dNorm}-deferred` || ls.includes(`${dNorm}-deferred`) || ls.includes(`${prefix}${dNorm}`);
+  });
 }
 // isP0/isP1/isTopApprox live in utils/cfdcfiTopApprox.js — client approximator; server JQL is source of truth (see file JSDoc).
 function deriveKeysForView(mode, dash, agedDays){
@@ -74,31 +81,91 @@ function deriveKeysForView(mode, dash, agedDays){
   }
   if(mode.startsWith('quadrant:')){
     const key=mode.slice('quadrant:'.length);
+    return openArr.filter(t=>matchesQuadrant(t,key)).slice(0,12).map(t=>t.key);
+  }
+  if(mode.startsWith('deferredMatrix:')||mode.startsWith('deferred:')){
+    let rest=mode.slice(mode.indexOf(':')+1);
+    rest=rest.replace(/fixed:/gi,'').replace(/deferred:/gi,'').trim();
+    const [deferredInRaw,fixedInRaw]=rest.split('->').map(s=>(s||'').trim());
+    if(!deferredInRaw||!fixedInRaw) return openArr.slice(0,12).map(t=>t.key);
+    const dNorm=String(deferredInRaw).toLowerCase();
+    const fNorm=String(fixedInRaw).toLowerCase();
     return openArr.filter(t=>{
-      const it=String(t.issueType||t.issuetype||t.type||'').toLowerCase();
-      const isBug=it.includes('bug');
-      const isImp=it.includes('improvement');
-      if(key.endsWith('bug')&&!isBug) return false;
-      if(key.endsWith('improvement')&&!isImp) return false;
-      const expectTop=key.startsWith('top-');
-      const approxTop=isTopApprox(t);
-      if(expectTop!==approxTop) return false;
-      return true;
+      const labels=Array.isArray(t.labels)?t.labels:(Array.isArray(t.fields?.labels)?t.fields.labels:[]);
+      const hasDeferred=deferredLabelMatch(labels, dNorm, dash.labelPrefix);
+      if(!hasDeferred) return false;
+      if(fNorm==='pending'){
+        const st=String(t.status||t.fields?.status?.name||'').toLowerCase();
+        const doneTokens=['done','closed','resolved'];
+        if(doneTokens.some(tok=>st.includes(tok))) return false;
+        const sc=t.statusCategory||t.fields?.statusCategory?.key||'';
+        if(String(sc).toLowerCase()==='done') return false;
+        return true;
+      }
+      const fvs=t.fixVersions||t.fields?.fixVersions||t.fixVersion||[];
+      const arr=Array.isArray(fvs)?fvs:[fvs];
+      const names=arr.map(v=>typeof v==='string'?v:v.name||v.value||'').filter(Boolean);
+      return names.some(n=>String(n).toLowerCase()===fNorm || String(n).includes(fixedInRaw)) || String(t.fixVersion||'').toLowerCase().includes(fNorm);
     }).slice(0,12).map(t=>t.key);
   }
   return openArr.slice(0,12).map(t=>t.key);
 }
+const CHIP_KIND_LABELS = { component: 'Component', fixVersion: 'Release', release: 'Release', customerFound: 'Customer', type: 'Type', boomerang: 'Boomerang', deferredMatrix: 'Deferred' };
+const CHIP_KIND_ORDER = ['component','fixVersion','release','customerFound','type','boomerang','deferredMatrix'];
 function ChipRow({ chips, activeChip, setActiveChip }){
+  const [expanded, setExpanded] = useState(false);
+  const MAX_VISIBLE = 8;
+  const hasOverflow = (chips?.length || 0) > MAX_VISIBLE;
+  const visibleChips = useMemo(()=>{
+    let next = hasOverflow && !expanded ? chips.slice(0, MAX_VISIBLE) : (chips || []);
+    if(hasOverflow && !expanded && activeChip){
+      const idx = chips.findIndex(c=>`${c.kind}:${c.value}`===activeChip);
+      const visibleIds = new Set(next.map(c=>`${c.kind}:${c.value}`));
+      if(idx>=0 && !visibleIds.has(activeChip)){
+        next = [...chips.slice(0, MAX_VISIBLE - 1), chips[idx]];
+      }
+    }
+    return next;
+  },[chips, activeChip, expanded, hasOverflow]);
+  const hiddenCount = (chips?.length || 0) - visibleChips.length;
+  const groups = useMemo(()=>{
+    const map = new Map();
+    visibleChips.forEach(c=>{
+      const k = c.kind || 'other';
+      if(!map.has(k)) map.set(k, []);
+      map.get(k).push(c);
+    });
+    const ordered = [];
+    CHIP_KIND_ORDER.forEach(k=>{ if(map.has(k)) ordered.push([k, map.get(k)]); });
+    for(const [k,arr] of map.entries()){ if(!CHIP_KIND_ORDER.includes(k)) ordered.push([k, arr]); }
+    return ordered;
+  },[visibleChips]);
   if(!chips||!chips.length) return null;
+  const useGrouped = groups.length > 1 && chips.length > 6;
   return (
-    <div className="cfdcfi-v2-chips" role="tablist" aria-label="Breakdown chips">
-      <span style={{fontSize:'var(--fs-muted)',color:'var(--muted)'}}>Filter:</span>
-      {chips.map(c=>{ const id=`${c.kind}:${c.value}`; const active=activeChip===id; return <button key={id} type="button" role="tab" aria-selected={active} className={`cfdcfi-v2-chip ${active?'active':''}`} onClick={()=>setActiveChip(active?null:id)} title={c.jql?`Filter by ${c.label}`:c.label}><span>{c.label}</span>{c.count!=null && <span className="cfdcfi-v2-chip-count">{c.count}</span>}</button>; })}
-      {activeChip?<button type="button" className="cfdcfi-v2-btn" onClick={()=>setActiveChip(null)}>Clear</button>:null}
+    <div className={`cfdcfi-v2-chips ${useGrouped ? 'cfdcfi-v2-chips--grouped' : ''}`} role="tablist" aria-label="Breakdown chips">
+      <span className="cfdcfi-v2-chips-filter-label">Filter:</span>
+      {useGrouped ? (
+        <div className="cfdcfi-v2-chips-groups">
+          {groups.map(([kind, arr])=>(
+            <span key={kind} className="cfdcfi-v2-chip-group" role="group" aria-label={CHIP_KIND_LABELS[kind] || kind}>
+              <span className="cfdcfi-v2-chip-group-label">{CHIP_KIND_LABELS[kind] || kind}</span>
+              {arr.map(c=>{ const id=`${c.kind}:${c.value}`; const active=activeChip===id; return <button key={id} type="button" role="tab" aria-selected={active} className={`cfdcfi-v2-chip ${active?'active':''}`} onClick={()=>setActiveChip(active?null:id)} title={c.jql?`Filter by ${c.label}`:c.label}><span className="cfdcfi-v2-chip-text">{c.label}</span>{c.count!=null && <span className="cfdcfi-v2-chip-count">{c.count}</span>}</button>; })}
+            </span>
+          ))}
+        </div>
+      ) : (
+        visibleChips.map(c=>{ const id=`${c.kind}:${c.value}`; const active=activeChip===id; return <button key={id} type="button" role="tab" aria-selected={active} className={`cfdcfi-v2-chip ${active?'active':''}`} onClick={()=>setActiveChip(active?null:id)} title={c.jql?`Filter by ${c.label}`:c.label}><span className="cfdcfi-v2-chip-text">{c.label}</span>{c.count!=null && <span className="cfdcfi-v2-chip-count">{c.count}</span>}</button>; })
+      )}
+      <span className="cfdcfi-v2-chips-actions">
+        {hasOverflow && !expanded && <button type="button" className="cfdcfi-v2-chip cfdcfi-v2-chip--more" onClick={()=>setExpanded(true)} aria-expanded="false" aria-label={`Show ${hiddenCount} more filters`}>+{hiddenCount} more</button>}
+        {hasOverflow && expanded && <button type="button" className="cfdcfi-v2-chip cfdcfi-v2-chip--more" onClick={()=>setExpanded(false)} aria-expanded="true">Show less</button>}
+        {activeChip?<button type="button" className="cfdcfi-v2-chip-clear" onClick={()=>setActiveChip(null)}>Clear</button>:null}
+      </span>
     </div>
   );
 }
-function CfdCfiDrill({ mode, label, tickets, jiraBase, jql, cellCount, scope, gapMeta, agedDays, teamId, timeframe, aiSlice, aiSliceState, aiSliceError, aiSliceView, onClose, activeChip }){
+function CfdCfiDrill({ mode, label, tickets, jiraBase, jql, cellCount, scope, gapMeta, agedDays, teamId, timeframe, aiSlice, aiSliceState, aiSliceError, aiSliceView, onClose, activeChip, labelPrefix }){
   const closeRef=useRef(null); const isOpen=Boolean(mode); const viewLabel=label||mode||'View';
   const rows=useMemo(()=>{ if(!tickets) return []; const arr=Array.isArray(tickets)?tickets:(tickets.issues||tickets.tickets||[]); return arr; },[tickets]);
   const filteredRows=useMemo(()=>{
@@ -127,20 +194,34 @@ function CfdCfiDrill({ mode, label, tickets, jiraBase, jql, cellCount, scope, ga
     }
     if(mode.startsWith('quadrant:')){
       const key=mode.slice('quadrant:'.length);
+      return rows.filter(t=>matchesQuadrant(t,key));
+    }
+    if(mode.startsWith('deferredMatrix:')||mode.startsWith('deferred:')){
+      let rest=mode.slice(mode.indexOf(':')+1);
+      rest=rest.replace(/fixed:/gi,'').replace(/deferred:/gi,'').trim();
+      const [deferredInRaw,fixedInRaw]=rest.split('->').map(s=>(s||'').trim());
+      if(!deferredInRaw||!fixedInRaw) return rows;
+      const dNorm=String(deferredInRaw).toLowerCase();
+      const fNorm=String(fixedInRaw).toLowerCase();
       return rows.filter(t=>{
-        const it=String(t.issueType||t.issuetype||t.type||'').toLowerCase();
-        const isBug=it.includes('bug');
-        const isImp=it.includes('improvement');
-        if(key.endsWith('bug')&&!isBug) return false;
-        if(key.endsWith('improvement')&&!isImp) return false;
-        const expectTop=key.startsWith('top-');
-        const approxTop=isTopApprox(t);
-        if(expectTop!==approxTop) return false;
-        return true;
+        const labels=Array.isArray(t.labels)?t.labels:(Array.isArray(t.fields?.labels)?t.fields.labels:[]);
+        const hasDeferred=deferredLabelMatch(labels, dNorm, labelPrefix);
+        if(!hasDeferred) return false;
+        if(fNorm==='pending'){
+          const st=String(t.status||t.fields?.status?.name||'').toLowerCase();
+          if(['done','closed','resolved'].some(tok=>st.includes(tok))) return false;
+          const sc=t.statusCategory||t.fields?.statusCategory?.key||'';
+          if(String(sc).toLowerCase()==='done') return false;
+          return true;
+        }
+        const fvs=t.fixVersions||t.fields?.fixVersions||t.fixVersion||[];
+        const arr=Array.isArray(fvs)?fvs:[fvs];
+        const names=arr.map(v=>typeof v==='string'?v:v.name||v.value||'').filter(Boolean);
+        return names.some(n=>String(n).toLowerCase()===fNorm || String(n).includes(fixedInRaw)) || String(t.fixVersion||'').toLowerCase().includes(fNorm);
       });
     }
     return rows;
-  },[rows,mode,agedDays,gapMeta]);
+  },[rows,mode,agedDays,gapMeta,labelPrefix]);
   const displayRows=useMemo(()=>{
     if(!activeChip) return filteredRows;
     const [kind,...rest]=activeChip.split(':'); const val=rest.join(':');
@@ -149,7 +230,6 @@ function CfdCfiDrill({ mode, label, tickets, jiraBase, jql, cellCount, scope, ga
     if(kind==='type') return filteredRows.filter(t=>String(t.issueType||t.issuetype||t.type||'').toLowerCase().includes(val.toLowerCase()));
     if(kind==='boomerang'){ const keys=new Set(gapMeta?.boomerangKeys||[]); if(keys.size) return filteredRows.filter(r=>keys.has(r.key)); return filteredRows.filter(r=>String(r.labels||'').includes('deferred')); }
     if(kind==='customerFound'){
-      const labels=Array.isArray(filteredRows);
       const key=val;
       return filteredRows.filter(t=>{
         const lbs=Array.isArray(t.labels)?t.labels:(Array.isArray(t.fields?.labels)?t.fields.labels:[]);
@@ -160,8 +240,36 @@ function CfdCfiDrill({ mode, label, tickets, jiraBase, jql, cellCount, scope, ga
         return true;
       });
     }
+    if(kind==='quadrant'){
+      return filteredRows.filter(t=>matchesQuadrant(t,val));
+    }
+    // legacy/alternate chip kinds that directly encode quadrant (e.g. kind='top-bug')
+    if(['top-bug','top-improvement','nontop-bug','nontop-improvement'].includes(kind)){
+      return filteredRows.filter(t=>matchesQuadrant(t,kind));
+    }
+    if(kind==='deferredMatrix'){
+      const [dRaw,fRaw]=String(val).split('->').map(s=>(s||'').trim());
+      if(!dRaw||!fRaw) return filteredRows;
+      const dNorm=dRaw.toLowerCase(); const fNorm=fRaw.toLowerCase();
+      return filteredRows.filter(t=>{
+        const labels=Array.isArray(t.labels)?t.labels:(Array.isArray(t.fields?.labels)?t.fields.labels:[]);
+        const hasDeferred=deferredLabelMatch(labels, dNorm, labelPrefix);
+        if(!hasDeferred) return false;
+        if(fNorm==='pending'){
+          const st=String(t.status||t.fields?.status?.name||'').toLowerCase();
+          if(['done','closed','resolved'].some(tok=>st.includes(tok))) return false;
+          const sc=t.statusCategory||t.fields?.statusCategory?.key||'';
+          if(String(sc).toLowerCase()==='done') return false;
+          return true;
+        }
+        const fvs=t.fixVersions||t.fields?.fixVersions||t.fixVersion||[];
+        const arr=Array.isArray(fvs)?fvs:[fvs];
+        const names=arr.map(v=>typeof v==='string'?v:v.name||v.value||'').filter(Boolean);
+        return names.some(n=>String(n).toLowerCase()===fNorm || String(n).includes(fRaw)) || String(t.fixVersion||'').toLowerCase().includes(fNorm);
+      });
+    }
     return filteredRows;
-  },[filteredRows,activeChip,gapMeta]);
+  },[filteredRows,activeChip,gapMeta,labelPrefix]);
   useEffect(()=>{ if(!isOpen) return undefined; const prev=document.body.style.overflow; document.body.style.overflow='hidden'; closeRef.current?.focus(); const onKey=e=>{ if(e.key==='Escape') onClose(); }; document.addEventListener('keydown',onKey); return ()=>{ document.body.style.overflow=prev; document.removeEventListener('keydown',onKey); }; },[isOpen,onClose]);
   if(!isOpen) return null;
   const jiraUrl=jiraHref(jiraBase,jql); const total=cellCount!=null?cellCount:filteredRows.length; const truncated=cellCount!=null&&displayRows.length<cellCount;
@@ -208,7 +316,8 @@ function pickBreakdowns(dash){
   const rootCause=b.rootCause||b.rootCauseBreakdown||dash?.rootCause||[];
   const linkage=b.linkage||b.thLinkage||dash?.linkage||null;
   const boomerang=b.boomerang||dash?.boomerang||dash?.deferredBoomerang||null;
-  return { byComponent, byRelease, ageBuckets, customerFound, quadrants: quadArr, testEscape, rootCause, linkage, boomerang };
+  const deferredMatrix=b.deferredMatrix||dash?.deferredMatrix||dash?.breakdowns?.deferredMatrix||null;
+  return { byComponent, byRelease, ageBuckets, customerFound, quadrants: quadArr, testEscape, rootCause, linkage, boomerang, deferredMatrix };
 }
 function QuadrantChips({ quadrants, timeframe, jiraBase, onOpen }){
   if(!quadrants||!quadrants.length) return null;
@@ -241,6 +350,103 @@ function QuadrantChips({ quadrants, timeframe, jiraBase, onOpen }){
     </>
   );
 }
+const DEFERRED_MATRIX_COLS=['2.9','2.10','2.11','3.0','Pending'];
+function normalizeDeferredMatrix(matrix){
+  if(!matrix) return null;
+  if(Array.isArray(matrix)) return { rows: matrix, cols: DEFERRED_MATRIX_COLS };
+  const rows=matrix.rows||matrix.data||matrix.matrix||[];
+  const cols=Array.isArray(matrix.cols)&&matrix.cols.length?matrix.cols:DEFERRED_MATRIX_COLS;
+  if(!Array.isArray(rows)||!rows.length) return null;
+  return { rows, cols, totalPending: matrix.totalPending, totalFixed: matrix.totalFixed, pendingJql: matrix.pendingJql };
+}
+function DeferredMatrix({ matrix, jiraBase, onOpen, labelPrefix }){
+  const norm=useMemo(()=>normalizeDeferredMatrix(matrix),[matrix]);
+  if(!norm) return null;
+  const { rows, cols }=norm;
+  // derive col order ensuring Pending last
+  const orderedCols=[...cols];
+  // ensure Pending is last for styling distinctness
+  const pendIdx=orderedCols.findIndex(c=>String(c).toLowerCase()==='pending');
+  if(pendIdx!==-1 && pendIdx!==orderedCols.length-1){
+    const pend=orderedCols.splice(pendIdx,1)[0];
+    orderedCols.push(pend);
+  }
+  const hasRows=rows.length>0;
+  return (
+    <div className="cfdcfi-matrix-wrap" aria-label="Deferred in to Fixed in matrix">
+      <h3 className="cfdcfi-v2-section-title">Deferred in → Fixed in matrix</h3>
+      <p className="cfdcfi-v2-mono" style={{color:'var(--muted)',marginBottom:8}}>Each cell = labels <code>{String(labelPrefix||'ndb-')}{"{"}deferredIn{"}"}-deferred</code> AND fixVersions / status for Fixed in · Pending = still open (statusCategory != Done) · click count for drill + JQL proof. Diagonal / earlier releases show —.</p>
+      {!hasRows ? <p className="cfdcfi-v2-mono" style={{color:'var(--muted-faint)'}}>No deferred matrix data for this timeframe/team.</p> : (
+      <div className="cfdcfi-matrix-table-wrap">
+        <table className="cfdcfi-matrix-table">
+          <thead>
+            <tr>
+              <th className="cfdcfi-matrix-corner">Deferred in ↓ / Fixed in →</th>
+              {orderedCols.map(col=>{ const isPending=String(col).toLowerCase()==='pending'; return <th key={col} className={isPending?'cfdcfi-matrix-col-pending':''}>{col}</th>; })}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row,ri)=>{
+              const deferredIn=row.deferredIn||row.deferred||row.version||row.label||`row-${ri}`;
+              const cells=row.cells||row.cols||row.values||[];
+              const cellMap={};
+              (cells||[]).forEach(c=>{ const k=c.fixedIn||c.fixed||c.version||c.col||''; if(k) cellMap[String(k)]=c; });
+              const deferredIdx=DEFERRED_MATRIX_COLS.indexOf(String(deferredIn));
+              return (
+                <tr key={deferredIn}>
+                  <th className="cfdcfi-matrix-rowhead" scope="row">{deferredIn}</th>
+                  {orderedCols.map(col=>{
+                    const isPending=String(col).toLowerCase()==='pending';
+                    const cell=cellMap[String(col)]||null;
+                    const colIdx=DEFERRED_MATRIX_COLS.indexOf(String(col));
+                    // diagonal / lower-triangular: fixed <= deferred (excluding Pending)
+                    const isDash=!isPending && deferredIdx!==-1 && colIdx!==-1 && colIdx<=deferredIdx;
+                    if(isDash) return <td key={col} className={`cfdcfi-matrix-dash ${isPending?'cfdcfi-matrix-col-pending':''}`}>—</td>;
+                    const count=cell?.count ?? cell?.total ?? 0;
+                    const jql=cell?.jql || cell?.query || null;
+                    const mode=`deferredMatrix:${deferredIn}->${col}`;
+                    const jiraUrl=jiraHref(jiraBase,jql);
+                    return (
+                      <td key={col} className={isPending?'cfdcfi-matrix-col-pending':''}>
+                        <div className="cfdcfi-matrix-cell">
+                          <button type="button" className="cfdcfi-matrix-count" onClick={()=>onOpen(mode,{label:`Deferred ${deferredIn} → Fixed ${col}`, scope: isPending?'open':'past', jql, count})} aria-label={`Show Deferred ${deferredIn} fixed in ${col}: ${count}`}>{String(count)}</button>
+                          {jiraUrl ? <a href={jiraUrl} target="_blank" rel="noopener noreferrer" className="cfdcfi-matrix-jira" onClick={e=>e.stopPropagation()} title={jql}>↗</a> : null}
+                        </div>
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      )}
+    </div>
+  );
+}
+function DeferredMatrixChips({ matrix, jiraBase, onOpen }){
+  const norm=normalizeDeferredMatrix(matrix);
+  if(!norm) return null;
+  const pendingCells=[];
+  for(const row of norm.rows){
+    const deferredIn=row.deferredIn||row.version||'';
+    for(const c of (row.cells||[])){
+      if(String(c.fixedIn||c.fixed||'').toLowerCase()==='pending' && (c.count??0)>0){
+        pendingCells.push({ deferredIn, count:c.count, jql:c.jql });
+      }
+    }
+  }
+  if(!pendingCells.length) return null;
+  return (
+    <div className="cfdcfi-v2-chips cfdcfi-matrix-chips" role="list" aria-label="Deferred pending chips">
+      <span className="cfdcfi-v2-chip-group-label">Pending deferred:</span>
+      {pendingCells.map(pc=>(
+        <button key={pc.deferredIn} type="button" role="listitem" className="cfdcfi-v2-chip cfdcfi-chip-pending" onClick={()=>onOpen(`deferredMatrix:${pc.deferredIn}->Pending`,{label:`Deferred ${pc.deferredIn} → Pending`, scope:'open', jql:pc.jql, count:pc.count})} title={pc.jql||`Deferred ${pc.deferredIn} pending`}>{pc.deferredIn} → Pending <span className="cfdcfi-v2-chip-count">{pc.count}</span></button>
+      ))}
+    </div>
+  );
+}
 function buildChipList(dash, breakdowns){
   const chips=[];
   const {byComponent,byRelease,boomerang,customerFound}=breakdowns;
@@ -253,6 +459,28 @@ function buildChipList(dash, breakdowns){
   if(boomerang){ const count=boomerang.count??boomerang.total??(Array.isArray(boomerang.keys)?boomerang.keys.length:null); if(count!=null&&count>0) chips.push({kind:'boomerang',value:'boomerang',label:'⚡ Boomerang',count,jql:boomerang.jql}); else if(boomerang.rate!=null||boomerang.jql) chips.push({kind:'boomerang',value:'boomerang',label:'⚡ Boomerang',count:count??(boomerang.rate!=null?`${boomerang.rate}%`:undefined),jql:boomerang.jql}); }
   const bmKeys=dash?.gapMeta?.boomerangKeys;
   if(Array.isArray(bmKeys)&&bmKeys.length&&!chips.some(c=>c.kind==='boomerang')){ chips.push({kind:'boomerang',value:'boomerang',label:'⚡ Boomerang',count:bmKeys.length,jql:dash?.boomerang?.jql||dash?.hero?.boomerang?.jql||null}); }
+  // deferredMatrix pending chips for filter support
+  const dm=breakdowns.deferredMatrix;
+  if(dm){
+    const dmRows=Array.isArray(dm)?dm:(dm.rows||dm.data||[]);
+    if(Array.isArray(dmRows)){
+      dmRows.forEach(row=>{
+        const d=row.deferredIn||row.deferred||row.version||'';
+        const cells=row.cells||row.cols||row.values||[];
+        (cells||[]).forEach(c=>{
+          const f=c.fixedIn||c.fixed||c.version||c.col||'';
+          if(!d||!f) return;
+          // Only Pending chips in ChipRow to avoid pushing to 3 rows; matrix itself handles non-pending via table drill
+          const isPending=String(f).toLowerCase()==='pending';
+          if(!isPending) return;
+          const val=`${d}->${f}`;
+          if(!chips.some(ch=>ch.kind==='deferredMatrix' && ch.value===val)){
+            chips.push({kind:'deferredMatrix', value: val, label: `${d}→${f}`, count:c.count, jql:c.jql||c.query});
+          }
+        });
+      });
+    }
+  }
   return chips;
 }
 export default function CfdCfiV2Page(){
@@ -283,7 +511,7 @@ export default function CfdCfiV2Page(){
       {loading&&!data&&<PageLoading message="Loading CFD/CFI..." />}
       {data&&(
         <>
-          {rag&&<div className={`cfdcfi-v2-rag ${rag.level}`} title={rag.why}>{rag.level} — {rag.why}</div>}
+          {rag&&<div className={`cfdcfi-v2-rag ${rag.level}`} title={rag.why} role="status" aria-label={`RAG status ${rag.level}: ${rag.why}`}><span className="cfdcfi-v2-rag-dot" aria-hidden="true" /><span className="cfdcfi-v2-rag-level">{rag.level}</span><span className="cfdcfi-v2-rag-why">{rag.why}</span></div>}
           <div className="cfdcfi-v2-ai-card">
             <h3 style={{margin:'0 0 8px'}}>AI Concern — {timeframe}</h3>
             {aiConcernState==='idle'&&<p className="oc-muted">Concern generates after metrics load.</p>}
@@ -321,6 +549,9 @@ export default function CfdCfiV2Page(){
               </div>
             </>
           )}
+          {/* Deferred in → Fixed in matrix — hero insight higher up: after Customer found, before By component */}
+          {breakdowns.deferredMatrix && <DeferredMatrix matrix={breakdowns.deferredMatrix} jiraBase={jiraBase} onOpen={openDrill} labelPrefix={data.labelPrefix} />}
+          {breakdowns.deferredMatrix && <DeferredMatrixChips matrix={breakdowns.deferredMatrix} jiraBase={jiraBase} onOpen={openDrill} />}
 
           {breakdowns.byComponent&&breakdowns.byComponent.length>0&&(
             <>
@@ -427,7 +658,7 @@ export default function CfdCfiV2Page(){
           {breakdowns.boomerang?(
             <div className="cfdcfi-v2-boomerang">
               <h3>⚡ Deferred boomerang {breakdowns.boomerang.rate!=null?` · ${breakdowns.boomerang.rate}%`:''} {breakdowns.boomerang.count!=null?` · ${breakdowns.boomerang.count} tickets`:breakdowns.boomerang.total!=null?` · ${breakdowns.boomerang.total} tickets`:''}</h3>
-              <p className="cfdcfi-v2-mono" style={{color:'var(--muted)',marginBottom:12}}>CFD/CFI that were deferred (ndb-*-deferred) and resurfaced — sweep across all deferred labels, intersected by key. Rate = boomerangs / total deferred per release.</p>
+              <p className="cfdcfi-v2-mono" style={{color:'var(--muted)',marginBottom:12}}>CFD/CFI that were deferred ({String(data.labelPrefix||'ndb-')}*-deferred) and resurfaced — sweep across all deferred labels, intersected by key. Rate = boomerangs / total deferred per release.</p>
               <div className="cfdcfi-v2-boomerang-grid">
                 <ExplainHero label="Boomerang" cell={{count:breakdowns.boomerang.count??breakdowns.boomerang.total??(breakdowns.boomerang.keys?.length??0),jql:breakdowns.boomerang.jql}} explain="Deferred → reopened as CFD/CFI" jiraBase={jiraBase} onOpen={()=>openDrill('boomerang',{label:'Boomerang',scope:'open',jql:breakdowns.boomerang.jql,count:breakdowns.boomerang.count??breakdowns.boomerang.total})} meta={breakdowns.boomerang.rate!=null?`${breakdowns.boomerang.rate}% rate`:null} />
                 {breakdowns.boomerang.byComponent?.length>0&&<div className="cfdcfi-v2-table-wrap"><table className="cfdcfi-v2-table"><thead><tr><th>Component</th><th>Boomerangs</th></tr></thead><tbody>{breakdowns.boomerang.byComponent.map(r=><tr key={r.component||r.name}><td>{r.component||r.name}</td><td>{r.count??0}</td></tr>)}</tbody></table></div>}
@@ -444,7 +675,7 @@ export default function CfdCfiV2Page(){
           ):null}
           <KpiPulseBand pulse={data.pulse} jiraBaseUrl={jiraBase} title={`CFD/CFI pulse · ${timeframe}`} domainHint="CFD/CFI" hideResolved={false} loading={loading&&!data.pulse} error={data.errors?.pulse||null} />
           <div style={{position:'sticky',bottom:0,zIndex:5,background:'var(--surface)',padding:'4px 0'}}><PillBar timeframe={timeframe} setTimeframe={setTimeframe} /></div>
-          <CfdCfiDrill mode={drill?.mode} label={drill?.label} tickets={drill?.scope==='past'?closedPreview:openTicketsArr} jiraBase={jiraBase} jql={drill?.jql||(drill?(data.hero?.[drill.mode]?.jql||null):null)} cellCount={drill?.count??(drill?(data.hero?.[drill.mode]?.count??null):null)} scope={drill?.scope||'open'} gapMeta={data.gapMeta} agedDays={agedDays} teamId={selectedTeamId} timeframe={timeframe} aiSlice={aiSlice} aiSliceState={aiSliceState} aiSliceError={aiSliceError} aiSliceView={aiSliceView} onClose={closeDrill} activeChip={activeChip} />
+          <CfdCfiDrill mode={drill?.mode} label={drill?.label} tickets={drill?.scope==='past'?closedPreview:openTicketsArr} jiraBase={jiraBase} jql={drill?.jql||(drill?(data.hero?.[drill.mode]?.jql||null):null)} cellCount={drill?.count??(drill?(data.hero?.[drill.mode]?.count??null):null)} scope={drill?.scope||'open'} gapMeta={data.gapMeta} agedDays={agedDays} teamId={selectedTeamId} timeframe={timeframe} aiSlice={aiSlice} aiSliceState={aiSliceState} aiSliceError={aiSliceError} aiSliceView={aiSliceView} onClose={closeDrill} activeChip={activeChip} labelPrefix={data.labelPrefix} />
         </>
       )}
     </div>
