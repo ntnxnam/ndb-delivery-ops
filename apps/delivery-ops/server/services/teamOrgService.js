@@ -1,6 +1,5 @@
 const { loadTeamOrgConfig, saveTeamOrgConfig } = require('../utils/teamOrgConfig');
 const { loadTeamBoardConfig, normalizeTeamId } = require('../utils/teamConfig');
-const { stripOrderBy } = require('../utils/teamScope');
 
 const VALID_TITLES = new Set(['svp', 'eng_leader', 'qa_leader', 'director', 'other']);
 const VALID_ROLES = new Set(['em', 'tpm', 'rm', 'qa_lead', 'feature_mgr']);
@@ -70,7 +69,8 @@ function saveOrg(productId, body, username) {
     if (link.parentId === link.childId) throw httpError(400, 'Link parentId and childId cannot be the same');
     if (!nodeExists(link.parentType, link.parentId)) throw httpError(400, `Link parent not found: ${link.parentType}:${link.parentId}`);
     if (!nodeExists(link.childType, link.childId)) throw httpError(400, `Link child not found: ${link.childType}:${link.childId}`);
-    if (link.includeInRollup && !link.dotted) throw httpError(400, 'includeInRollup only allowed when dotted is true');
+    // includeInRollup is no longer used for JQL; keep dotted as display-only.
+    // Silently drop includeInRollup if present for back-compat; do not reject.
   }
 
   // Validate teamContacts
@@ -130,92 +130,20 @@ function checkSolidCycle(people, charters, links) {
   }
 }
 
-function buildRollup(productId, nodeId) {
+/**
+ * Directory helpers: who belongs where and who to escalate to.
+ * Leadership tree is intentionally NOT a JQL source — team area/scope comes
+ * solely from team.baseFilter (teamBoardConfig). Links (incl. dotted) are
+ * display-only hierarchy for My Work roles / follow-up ownership.
+ */
+function reportsForPerson(productId, personId) {
   const org = getOrg(productId);
-  const teamConfig = loadTeamBoardConfig();
-  const teamFilters = new Map((teamConfig.teams || []).map((t) => [normalizeTeamId(t.id), t.baseFilter]));
-
-  const keyOf = (type, id) => `${type}:${id}`;
-  const parseKey = (k) => { const i = k.indexOf(':'); return { type: k.slice(0, i), id: k.slice(i + 1) }; };
-
-  // Index links by parent key
-  const byParent = new Map();
-  for (const l of org.links) {
-    const pk = keyOf(l.parentType, l.parentId);
-    if (!byParent.has(pk)) byParent.set(pk, []);
-    byParent.get(pk).push(l);
-  }
-
-  // Resolve nodeId: could be person, charter, or team
-  // Try each type
-  let startKey = null;
-  const nid = normalizeTeamId(nodeId);
-  // Check if nodeId is a person
-  if (org.people.some((p) => p.id === nodeId)) startKey = keyOf('person', nodeId);
-  else if (org.charters.some((c) => c.id === nodeId)) startKey = keyOf('charter', nodeId);
-  else if (teamFilters.has(nid)) startKey = keyOf('team', nodeId);
-  else throw httpError(404, 'Node not found', `Node "${nodeId}" not found in org`);
-
-  // Walk solid links depth-first
-  const solidTeamIds = new Set();
-  const visited = new Set();
-  const dottedCandidates = [];
-
-  function walkSolid(key) {
-    if (visited.has(key)) return;
-    visited.add(key);
-    const { type, id } = parseKey(key);
-    if (type === 'team') solidTeamIds.add(normalizeTeamId(id));
-    for (const link of byParent.get(key) || []) {
-      if (link.dotted) {
-        dottedCandidates.push(link);
-      } else {
-        const childKey = keyOf(link.childType, link.childId);
-        walkSolid(childKey);
-      }
-    }
-  }
-  walkSolid(startKey);
-
-  // Collect dotted teams where includeInRollup
-  const dottedTeamIds = new Set();
-  for (const link of dottedCandidates) {
-    if (!link.includeInRollup) continue;
-    if (link.childType === 'team') {
-      const tid = normalizeTeamId(link.childId);
-      if (!solidTeamIds.has(tid)) dottedTeamIds.add(tid);
-    } else {
-      // Dotted link to person/charter: also walk its solid descendants
-      const childKey = keyOf(link.childType, link.childId);
-      const subSolid = new Set();
-      const subVisited = new Set();
-      function walkSub(k) {
-        if (subVisited.has(k)) return;
-        subVisited.add(k);
-        const { type: t, id } = parseKey(k);
-        if (t === 'team') subSolid.add(normalizeTeamId(id));
-        for (const l of byParent.get(k) || []) {
-          if (!l.dotted) walkSub(keyOf(l.childType, l.childId));
-        }
-      }
-      walkSub(childKey);
-      for (const tid of subSolid) if (!solidTeamIds.has(tid)) dottedTeamIds.add(tid);
-    }
-  }
-
-  const solidArr = [...solidTeamIds].sort();
-  const dottedArr = [...dottedTeamIds].sort();
-
-  const allIds = [...solidArr, ...dottedArr];
-  const filters = allIds.map((tid) => {
-    const f = teamFilters.get(tid);
-    return f ? `(${stripOrderBy(f)})` : null;
-  }).filter(Boolean);
-
-  let jql = '';
-  if (filters.length > 0) jql = `(${filters.join(' OR ')})`;
-
-  return { jql, solidTeamIds: solidArr, dottedTeamIds: dottedArr };
+  return (org.links || []).filter((l) => l.parentType === 'person' && l.parentId === personId);
 }
 
-module.exports = { getOrg, saveOrg, buildRollup, findOrg };
+function teamsForPerson(productId, personId) {
+  const org = getOrg(productId);
+  return (org.teamContacts || []).filter((tc) => tc.personId === personId);
+}
+
+module.exports = { getOrg, saveOrg, findOrg, reportsForPerson, teamsForPerson };

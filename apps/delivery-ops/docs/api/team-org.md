@@ -1,8 +1,10 @@
 # API Contract — `/api/team-org` + `/api/teams-overview` + `/api/admin/team-org`
 
 **Route file**: `server/routes/teamOrg.js`
-**Services**: `server/services/teamOrgService.js`, `server/utils/teamOrgConfig.js`
+**Services**: `server/services/teamOrgService.js` (directory only — not a JQL source), `server/utils/teamOrgConfig.js`
 **Mounted at**: `/api`
+
+> Leadership tree is a directory for My Work roles / follow-up escalation. It does not produce JQL. Team area/JQL scope comes solely from `team.baseFilter`.
 
 ---
 
@@ -46,23 +48,6 @@ Never returns `baseFilter`.
 
 ---
 
-### GET /api/team-org/rollup?productId=&nodeId=
-
-**Purpose**: Build a rollup JQL for a node by OR-ing base filters of solid descendants + dotted+included teams.
-
-**Auth**: any authenticated user
-
-**Request**: `productId` (string, required), `nodeId` (string, required — person/charter/team id)
-
-**Server flow**: `teamOrg.js` → `teamOrgService.buildRollup` → DFS solid links, collect dotted+includeInRollup, dedupe, wrap filters
-
-**Response shape**
-```json
-{ "success": true, "jql": "((project = A) OR (project = B))", "solidTeamIds": ["t1"], "dottedTeamIds": [] }
-```
-
----
-
 ### GET /api/admin/team-org?productId=
 
 **Purpose**: Super-admin read of org (same as above, admin-gated).
@@ -79,7 +64,7 @@ Never returns `baseFilter`.
 
 **Request**: `productId` (query or body, required), body: `{ people, charters, links, teamContacts }`
 
-**Server flow**: `teamOrg.js` → `teamOrgService.saveOrg` → validate (unique ids, endpoints, cycle, includeInRollup) → `saveTeamOrgConfig`
+**Server flow**: `teamOrg.js` → `teamOrgService.saveOrg` → validate (unique ids, endpoints, cycle) → `saveTeamOrgConfig`
 
 **Response shape**
 ```json
@@ -89,6 +74,6 @@ Never returns `baseFilter`.
 **Error responses**
 | HTTP code | When |
 |-----------|------|
-| 400 | Validation failure (cycle, includeInRollup without dotted, etc.) |
+| 400 | Validation failure (cycle, etc.) |
 | 403 | Not team admin |
 | 404 | Team not found |
