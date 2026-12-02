@@ -7,7 +7,16 @@ REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 install_one() {
   local h="$1"
   case "$h" in
-    cursor) mkdir -p "$REPO_ROOT/.cursor"; ln -sf ../agent-pack/lighthouse/identity "$REPO_ROOT/.cursor/agents"; ln -sf ../agent-pack/lighthouse/skills "$REPO_ROOT/.cursor/skills"; ln -sf ../agent-pack/lighthouse/workflows "$REPO_ROOT/.cursor/workflows"; echo "cursor: agents/skills/workflows linked" ;;
+    cursor)
+      mkdir -p "$REPO_ROOT/.cursor"
+      # -n: replace an existing dir symlink instead of descending into it
+      ln -sfn ../agent-pack/lighthouse/identity "$REPO_ROOT/.cursor/agents"
+      ln -sfn ../agent-pack/lighthouse/skills "$REPO_ROOT/.cursor/skills"
+      ln -sfn ../agent-pack/lighthouse/workflows "$REPO_ROOT/.cursor/workflows"
+      ln -sfn ../agent-pack/lighthouse/rules "$REPO_ROOT/.cursor/rules"
+      ln -sfn ../agent-pack/lighthouse/context "$REPO_ROOT/.cursor/context"
+      ln -sfn ../agent-pack/harness/mcp.json "$REPO_ROOT/.cursor/mcp.json"
+      echo "cursor: agents/skills/workflows/rules/context/mcp.json linked" ;;
     opencode) mkdir -p "$REPO_ROOT/.opencode"; echo "opencode: uses AGENT_PACK_ROOT directly" ;;
     *) echo "$h: packs at agent-pack/lighthouse + agent-pack/loom" ;;
   esac
