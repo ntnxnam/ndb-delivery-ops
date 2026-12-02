@@ -135,6 +135,47 @@ router.post('/test-team-config', requireSuperAdmin, validateJiraTokenMiddleware,
   }
 });
 
+/**
+ * POST /api/admin/validate-leader
+ * Body: { handle, orgGroup }
+ * Validates JIRA user exists and Org group resolves via searchCount.
+ */
+router.post('/validate-leader', requireSuperAdmin, validateJiraTokenMiddleware, async (req, res) => {
+  try {
+    const handle = String(req.body?.handle || req.body?.username || '').trim();
+    const orgGroup = String(req.body?.orgGroup || req.body?.org_group || req.body?.group || '').trim();
+    if (!handle) return res.status(400).json({ success: false, error: 'handle is required' });
+    if (!orgGroup) return res.status(400).json({ success: false, error: 'orgGroup is required' });
+    const jira = await getJira(req.jiraToken);
+    const userResult = await (async () => {
+      try {
+        const r = await jira.get('/rest/api/2/user', { params: { username: handle }, timeout: 10000 });
+        return { ok: true, displayName: r.data?.displayName || handle, active: r.data?.active !== false };
+      } catch (e) {
+        // try search fallback
+        try {
+          const r2 = await jira.get('/rest/api/2/user/search', { params: { username: handle, maxResults: 5 }, timeout: 10000 });
+          const hit = (r2.data || []).find((u) => String(u.name || '').toLowerCase() === handle.toLowerCase());
+          if (hit) return { ok: true, displayName: hit.displayName || handle, active: hit.active !== false };
+        } catch (_) {}
+        return { ok: false, error: e.response?.data?.errorMessages?.join(', ') || e.message || 'user not found' };
+      }
+    })();
+    const groupResult = await (async () => {
+      try {
+        const jql = `assignee in membersOf("${orgGroup.replace(/"/g, '\\"')}")`;
+        const total = await jira.searchCount(jql);
+        return { ok: true, memberTicketCount: total };
+      } catch (e) {
+        return { ok: false, error: e.response?.data?.errorMessages?.join(', ') || e.message || 'invalid group' };
+      }
+    })();
+    return res.json({ success: true, user: userResult, group: groupResult });
+  } catch (error) {
+    return sendError(res, error, 'Failed to validate leader');
+  }
+});
+
 // Token cache statistics endpoint
 router.get('/token-cache-stats', (req, res) => {
   try {
