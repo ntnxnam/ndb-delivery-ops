@@ -193,6 +193,13 @@
       "source": "apps/delivery-ops/client/src/components/DeferredInsights",
       "auditPath": "apps/delivery-ops/client/src/components/DeferredInsights/ai-audit-docs",
       "kind": "folder-page"
+    },
+    "QualityLoop": {
+      "route": "/quality-loop",
+      "title": "Quality Loop",
+      "source": "apps/delivery-ops/client/src/components/QualityLoop",
+      "auditPath": "apps/delivery-ops/client/src/components/QualityLoop/ai-audit-docs",
+      "kind": "folder-page"
     }
   },
   "learnings": {
