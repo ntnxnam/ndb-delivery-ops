@@ -188,3 +188,7 @@ export function useReleaseData() {
   }
   return ctx;
 }
+
+export function useReleaseDataOptional() {
+  return useContext(ReleaseDataContext);
+}
