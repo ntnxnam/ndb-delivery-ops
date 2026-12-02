@@ -29,26 +29,16 @@ async function resolveRole({ team, handle, jira }) {
     const { orgGroups, deptGroups } = collectOrgGroups(treeHit);
     return { role: treeHit.role, source: 'tree', node: treeHit.node, orgGroups, deptGroups, isLeaf: treeHit.isLeaf || false };
   }
-  // 2. fallback orgDirectory
+  // 2. fallback orgDirectory — only if user owns a group (not merely a member)
+  // For now, without ownership proof, non-tree users are IC to avoid noisy MY PEOPLE
+  // To re-enable manager/leader via groups, pass groupOwners and check owner active.
   if (jira) {
     try {
       const users = await fetchUserGroups(jira, [norm]);
       const entry = users[norm];
       if (entry && entry.groups && entry.groups.length) {
-        const dir = buildOrgDirectory(users, { weights: {}, leaderMaxShare: 0.7 });
-        const byUser = dir.byUser[norm];
-        if (byUser) {
-          if (byUser.manager && byUser.managerGroup) {
-            // owns DirectReports implies manager; but fetchUserGroups only gives membership, not ownership
-            // heuristic: if user has an Org group, treat as leader fallback
-            const hasOrg = entry.groups.some((g) => /^Team-.+-Org$/.test(g));
-            const hasDR = entry.groups.some((g) => /^Team-.+-DirectReports$/.test(g));
-            if (hasOrg) { const g = entry.groups.filter((gg) => /^Team-.+-Org$/.test(gg)).sort(); return { role: 'leader', source: 'groups', orgGroups: g, deptGroups: g, byUser }; }
-            if (hasDR) { const g = entry.groups.filter((gg) => /^Team-.+-DirectReports$/.test(gg)).sort(); return { role: 'manager', source: 'groups', orgGroups: g, deptGroups: g, byUser }; }
-          }
-          if (byUser.leaderGroup) return { role: 'leader', source: 'groups', orgGroups: [byUser.leaderGroup], deptGroups: [byUser.leaderGroup], byUser };
-          if (byUser.managerGroup) return { role: 'manager', source: 'groups', orgGroups: [byUser.managerGroup], deptGroups: [byUser.managerGroup], byUser };
-        }
+        // Intentionally do not promote member-only Org/DirectReports to leader/manager
+        // This keeps IC (like namratha.singh) from seeing MY PEOPLE until leadership tree is set
       }
     } catch (_) {}
   }
