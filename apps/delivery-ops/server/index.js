@@ -181,6 +181,7 @@ app.use('/api/jira/deferred-insights', deferredInsightsRoutes); // alias for leg
 app.use('/api/glean', require('./routes/glean')); // Glean MCP health + DIODOS scrub
 app.use('/api/diodos', require('./routes/glean')); // alias for DIODOS watchlist
 app.use('/api/quality-loop', require('./routes/qualityLoop'));
+app.use('/api/my-work', require('./routes/myWork')); // My Work dashboard
 
 // Docs hub (product docs). Served at /docs per reorg (4fed099); keep /Documentation alias for old bookmarks.
 const docsRoot = path.join(__dirname, '..', '..', '..', 'docs');

@@ -38,6 +38,7 @@ export const PERMISSIONS = {
 
 // Tab-specific permissions mapping
 export const TAB_PERMISSIONS = {
+  '/my-work': [], // My Work — open to all authenticated users
   '/': [], // Email Sender - available to all authenticated users
   '/project-status': [PERMISSIONS.RELEASE_VERSIONS_VIEW],
   '/release/brief': [PERMISSIONS.RELEASE_VERSIONS_VIEW],

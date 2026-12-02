@@ -43,6 +43,7 @@ import SchedulePage from './components/SchedulePage';
 import TpmPulsePage from './components/tpm/TpmPulsePage';
 import JqlBuilder from './components/tpm/JqlBuilder';
 import QualityLoopPage from './components/QualityLoop/QualityLoopPage';
+import MyWorkDashboardPage from './components/MyWorkDashboard/MyWorkDashboardPage';
 
 import { ensureLoaded as ensureFieldConfigLoaded } from './utils/fieldConfig';
 import './design-system/tokens.css';
@@ -460,7 +461,7 @@ const AuthenticatedApp = () => {
                   }
                 />
                 <Route
-                  path="/quality-loop"
+                  path="/release-quality"
                   element={
                     <ProtectedRoute permissions={['kpi_view']}>
                       <Layout wide>
@@ -469,7 +470,20 @@ const AuthenticatedApp = () => {
                     </ProtectedRoute>
                   }
                 />
+                <Route path="/quality-loop" element={<Navigate to="/release-quality" replace />} />
+                <Route path="/engineering-release-quality" element={<Navigate to="/release-quality" replace />} />
                 <Route path="/tpm" element={<Navigate to="/tpm/pulse" replace />} />
+
+                <Route
+                  path="/my-work"
+                  element={
+                    <ProtectedRoute permissions={[]}>
+                      <Layout>
+                        <MyWorkDashboardPage />
+                      </Layout>
+                    </ProtectedRoute>
+                  }
+                />
 
                 {/* Catch-all redirect */}
                 <Route path="*" element={<Navigate to="/" replace />} />

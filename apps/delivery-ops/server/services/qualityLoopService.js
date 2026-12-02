@@ -13,6 +13,7 @@ const { resolveRuntimeConfig: resolveOncallConfig } = require('../services/oncal
 
 const CONFIG_PATH = path.join(__dirname, '..', 'config', 'qualityLoopConfig.json');
 let cfgCache = null; let cfgMtime = -1;
+const qualityLoopCache = new Map(); // key -> { at, data } ttl 60s
 function loadConfig() {
   try {
     const mtime = fs.statSync(CONFIG_PATH).mtimeMs;
@@ -68,6 +69,9 @@ function getTeamScopedKpiBase(teamId, kpiName) {
   if (!kpi) return null;
   const base = String(kpi.baseQuery || '').trim();
   if (!base) return null;
+  // Post-release KPIs (CFDs/CFIs) are global SF-case scoped — teamBaseFilter's assignee branch drops ENG tickets without NDB ownership. Use baseQuery alone for those.
+  const isPostRelease = String(kpi.lifecyclePhase || '').toLowerCase() === 'postrelease';
+  if (isPostRelease) return `(${base})`;
   const teamFilter = getTeamBaseFilter(teamId);
   if (teamFilter) return `(${teamFilter}) AND (${base})`;
   return `(${base})`;
@@ -109,6 +113,19 @@ function getTechHelpBase(teamId) {
 async function safeCount(jira, jql) {
   if (!jql) return 0;
   try { return await jira.searchCount(jql); } catch (e) { return 0; }
+}
+async function runBatched(taskFns, concurrency = 6) {
+  const results = new Array(taskFns.length);
+  let idx = 0;
+  async function worker() {
+    while (true) {
+      const i = idx++;
+      if (i >= taskFns.length) return;
+      try { results[i] = await taskFns[i](); } catch { results[i] = 0; }
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(concurrency, taskFns.length) }, () => worker()));
+  return results;
 }
 
 function monthKeyFromWindow(win) {
@@ -170,7 +187,11 @@ function toMonthList(fromIso, toIso) {
   return months;
 }
 
-async function getQualityLoop({ token, period = 'overall', value = null, release = null, productId = null, allowPartial = false }) {
+async function getQualityLoop({ token, period = 'overall', value = null, release = null, productId = null, allowPartial = false, sections = null }) {
+  const want = (k) => !sections || sections.includes(k) || sections.includes('all');
+  const cacheKey = `${period}|${value||''}|${release||''}|${productId||''}|${(sections||[]).join(',')}`;
+  const cached = qualityLoopCache.get(cacheKey);
+  if (cached && Date.now() - cached.at < 60000) return cached.data;
   const cfg = loadConfig();
   const teamId = (productId || cfg.defaultProductId || 'ndb').toLowerCase();
   const releasesAll = loadReleases();
@@ -203,8 +224,10 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
 
   const projectKey = (() => { try { const team = getTeamById(teamId); return team?.projectKey || 'ERA'; } catch { return 'ERA'; } })();
 
-  // --- Stage computations ---
+  // --- Stage computations (needed for scorecard's field_escalations) ---
   const stages = [];
+  const needStages = want('stages') || want('scorecard') || want('all');
+  if (needStages) {
 
   // Stage 1 Shipped
   {
@@ -473,83 +496,83 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
       fixedIn,
     });
   }
+  } // needStages
 
   // --- Trend / Burndown ---
   let trend = null; let burndown = null; let gaMarkers = [];
+  if (want('trend') || want('burndown') || want('all')) {
   if (releaseParam) {
     const gaRelease = releasesAll.find(r=>r.release===releaseParam);
     const gaDate = gaRelease?.gaDate || win.start || win.end;
     const startMonth = gaDate ? gaDate.slice(0,7) : win.start ? win.start.slice(0,7) : win.end.slice(0,7);
     const months = toMonthList(startMonth, win.end.slice(0,7));
+    const burnTasks = months.map(m => async () => {
+      const leakedJql = qualityLoopPeriod.jqlCohortCreatedInMonth(cfdCfiUnion, releaseParam, m.start, m.end);
+      const fixedJql = qualityLoopPeriod.jqlCohortResolvedInMonth(cfdCfiUnion, releaseParam, m.start, m.end);
+      const [leaked, fixedShippedMonth] = await Promise.all([safeCount(jira, leakedJql), safeCount(jira, fixedJql)]);
+      return { month: m.month, leaked, fixedShipped: fixedShippedMonth };
+    });
+    const burned = await runBatched(burnTasks, 6);
     burndown = [];
     let open = 0;
-    for (const m of months) {
-      let leakedJql = qualityLoopPeriod.jqlCohortCreatedInMonth(cfdCfiUnion, releaseParam, m.start, m.end);
-      let fixedJql = qualityLoopPeriod.jqlCohortResolvedInMonth(cfdCfiUnion, releaseParam, m.start, m.end);
-      const leaked = cfdCfiUnion ? await safeCount(jira, leakedJql) : 0;
-      const fixedShippedMonth = cfdCfiUnion ? await safeCount(jira, fixedJql) : 0;
-      open = open + leaked - fixedShippedMonth;
-      if (open < 0) open = 0;
-      burndown.push({ month: m.month, leaked, fixedShipped: fixedShippedMonth, open });
-    }
+    for (const b of burned) { open = Math.max(0, open + b.leaked - b.fixedShipped); burndown.push({ ...b, open }); }
   } else {
     const monthsWindow = win.start ? toMonthList(win.start.slice(0,7), win.end.slice(0,7))
       : toMonthList(
           (()=>{ const d=new Date(win.end); d.setMonth(d.getMonth()-11); return d.toISOString().slice(0,7); })(),
           win.end.slice(0,7)
         );
-    trend = [];
-    for (const m of monthsWindow) {
+    const trendTasks = monthsWindow.map(m => async () => {
       const createdJql = cfdCfiUnion ? qualityLoopPeriod.jqlCreatedInWindow(cfdCfiUnion, m.start, m.end) : null;
-      const fixedJql = cfdCfiUnion ? qualityLoopPeriod.jqlCohortResolvedInMonth(cfdCfiUnion, releaseParam || '', m.start, m.end) : null;
-      // For non-release trend: came in vs fixed shipped (use resolved in window AND fixVersion)
-      // Simplify: resolved in month
       const resolvedJql = cfdCfiUnion ? qualityLoopPeriod.jqlResolvedInWindow(cfdCfiUnion, m.start, m.end) : null;
-      const cameIn = await safeCount(jira, createdJql);
-      const fixedShippedMonth = await safeCount(jira, resolvedJql);
       const outstandingJql = cfdCfiUnion ? qualityLoopPeriod.jqlOpenAtEnd(cfdCfiUnion, m.end) : null;
-      const outstanding = await safeCount(jira, outstandingJql);
-      trend.push({ month: m.month, cameIn, fixedShipped: fixedShippedMonth, outstanding });
-    }
-    // GA markers
-    for (const r of releasesAll) {
+      const [cameIn, fixedShippedMonth, outstanding] = await Promise.all([safeCount(jira, createdJql), safeCount(jira, resolvedJql), safeCount(jira, outstandingJql)]);
+      return { month: m.month, cameIn, fixedShipped: fixedShippedMonth, outstanding };
+    });
+    trend = await runBatched(trendTasks, 6);
+    for (const r of releasesAll.filter(r=>r.released)) {
       if (!r.gaDate) continue;
       const m = r.gaDate.slice(0,7);
       if (monthsWindow.some(x=>x.month===m)) gaMarkers.push({ release: r.release, month: m });
     }
   }
+  }
 
-  // --- Releases (cohort cards) ---
-  const releases = [];
-  for (const r of releasesAll.slice().slice(-20)) { // last 20
+  // --- Releases (cohort cards) — only shipped (released:true), capped to maxCards, batched ---
+  let releases = [];
+  if (want('releases') || want('all')) {
+  const maxCards = cfg.releaseCohort?.maxCards || 12;
+  const shippedReleases = releasesAll.filter(r => r.released);
+  const releaseSlice = shippedReleases.slice().slice(-maxCards);
+  const releaseTasks = releaseSlice.map(r => async () => {
     let leaked = 0; let fixedShipped = 0; let fixedInLocal = [];
     if (cfdCfiUnion) {
       const leakedJql = qualityLoopPeriod.jqlLeakedByRelease(cfdCfiUnion, r.release);
-      leaked = await safeCount(jira, leakedJql);
       const fixedJql = `(${leakedJql}) AND fixVersion in releasedVersions(${projectKey}) AND resolutiondate is not EMPTY`;
-      fixedShipped = await safeCount(jira, fixedJql);
-      // fixedIn per fix release
-      const fixReleases = releasesAll.filter(x=> x.gaDate && x.gaDate > r.gaDate && x.released);
-      for (const fr of fixReleases.slice(0,5)) {
+      const [l, f] = await Promise.all([safeCount(jira, leakedJql), safeCount(jira, fixedJql)]);
+      leaked = l; fixedShipped = f;
+      const fixReleases = releasesAll.filter(x=> x.gaDate && x.gaDate > r.gaDate && x.released).slice(0,5);
+      const fixedInTasks = fixReleases.map(fr => async () => {
         const fjql = qualityLoopPeriod.jqlCohortFixedIn(cfdCfiUnion, r.release, fr.release);
         const cnt = await safeCount(jira, fjql);
-        if (cnt>0) fixedInLocal.push({ fixRelease: fr.release, gaDate: fr.gaDate, count: cnt, jql: fjql, jiraUrl: jiraUrlForJql(fjql) });
-      }
+        return cnt>0 ? { fixRelease: fr.release, gaDate: fr.gaDate, count: cnt, jql: fjql, jiraUrl: jiraUrlForJql(fjql) } : null;
+      });
+      const fixedInResults = await runBatched(fixedInTasks, 3);
+      fixedInLocal = fixedInResults.filter(Boolean);
     }
-    // QI placeholder
-    let qi = null;
-    releases.push({ release: r.release, gaDate: r.gaDate, qi, leaked, fixedShipped, fixedIn: fixedInLocal });
+    return { release: r.release, gaDate: r.gaDate, qi: null, leaked, fixedShipped, fixedIn: fixedInLocal };
+  });
+  const releaseResults = await runBatched(releaseTasks, 4);
+  releases.push(...releaseResults);
   }
 
-  // --- Scorecard ---
-  const scorecardCfg = cfg.scorecard || [];
-  const scorecard = [];
-  const monthEnd = win.period === 'month' ? win.end : null;
-  // For overall/quarter/year, scorecard still shows last closed month? Plan: scorecard stays month-level
-  // Use win.end month if not month period
+  // --- Scorecard — batched ---
   const scorecardMonthKey = monthKeyFromWindow(win) || (win.end ? win.end.slice(0,7) : null);
-  const scorecardEnd = win.end; // for JQL open at end
-  for (const row of scorecardCfg) {
+  const scorecardEnd = win.end;
+  let scorecard = [];
+  if (want('scorecard') || want('all')) {
+  const scorecardCfg = cfg.scorecard || [];
+  const scorecardTasks = scorecardCfg.map(row => async () => {
     let value = 0; let jql = null; let breakdown = null;
     if (row.id === 'support_cases') {
       const manual = scorecardMonthKey ? qualityLoopStore.getManual(scorecardMonthKey) : null;
@@ -571,8 +594,6 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
       const thStage = stages.find(s=>s.id==='oncall_th');
       breakdown = row.breakdown?.replace('{resolved}', String(thStage?.breakdown?.resolved ?? 0)).replace('{open}', String(value)) || '';
     } else if (row.id === 'total_unresolved_cfds') {
-      const base = getTeamScopedKpiBase(teamId,'Top-CFD') && getTeamScopedKpiBase(teamId,'Non-Top-CFD') ? `(${getTeamScopedKpiBase(teamId,'Top-CFD')}) OR (${getTeamScopedKpiBase(teamId,'Non-Top-CFD')})` : buildCfdCfiUnionBase(teamId);
-      // Actually total CFDs = Top+Non-Top CFD
       const cfdBase = (() => { const a=getTeamScopedKpiBase(teamId,'Top-CFD'); const b=getTeamScopedKpiBase(teamId,'Non-Top-CFD'); return [a,b].filter(Boolean).join(' OR '); })();
       jql = cfdBase ? qualityLoopPeriod.jqlForPeriodOpenAtEnd(cfdBase, { ...win, end: scorecardEnd || win.end }) : null;
       value = await safeCount(jira, jql);
@@ -593,19 +614,16 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
       value = await safeCount(jira, jql);
       breakdown = row.breakdown || '';
     } else if (row.id === 'last_release_qi') {
-      // QI from last GA release in window
       const lastGa = gaInWindowForScorecard(win, releasesAll);
-      value = lastGa ? 95 : null; // placeholder 95
+      value = lastGa ? 95 : null;
       jql = null;
       breakdown = row.breakdown || '';
     } else if (row.id === 'field_escalations') {
-      // reuse became stage
       const became = stages.find(s=>s.id==='became_cfd_cfi');
       value = became ? became.value : 0;
       jql = became ? became.jql : null;
       breakdown = row.breakdown || '';
     } else {
-      // generic fallback via kpiRefs
       if (row.kpiRefs && row.kpiRefs.length) {
         const bases = row.kpiRefs.map(n=>getTeamScopedKpiBase(teamId,n)).filter(Boolean);
         const union = bases.join(' OR ');
@@ -615,19 +633,10 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
       breakdown = row.breakdown || '';
     }
     const status = computeStatus(value, row.target, band);
-    scorecard.push({
-      id: row.id,
-      label: row.label,
-      value,
-      target: row.target || null,
-      status,
-      breakdown,
-      jql,
-      jiraUrl: jql ? jiraUrlForJql(jql) : null,
-      prevValue: null,
-      scope: win.period === 'month' ? 'month' : 'month',
-    });
-  }
+    return { id: row.id, label: row.label, value, target: row.target || null, status, breakdown, jql, jiraUrl: jql ? jiraUrlForJql(jql) : null, prevValue: null, scope: 'month' };
+  });
+  scorecard = await runBatched(scorecardTasks, 6);
+  } else { scorecard = []; }
 
   function gaInWindowForScorecard(w, all) {
     if (w.start) return all.filter(r=> r.gaDate && r.gaDate >= w.start && r.gaDate <= w.end).pop();
@@ -654,7 +663,7 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
   const backStage = stages.find(s=>s.id==='back_in_product');
   const fixedInTop = backStage ? backStage.fixedIn : [];
 
-  return {
+  const result = {
     window: win,
     storyLine,
     stages,
@@ -668,6 +677,8 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
     config: { monitoringBandPct: band, salesforceDashboardUrl: cfg.salesforceDashboardUrl, jiraBaseUrl: jiraBaseUrl() },
     ...(releaseParam ? { release: releaseParam, fixedIn: fixedInTop } : {}),
   };
+  qualityLoopCache.set(cacheKey, { at: Date.now(), data: result });
+  return result;
 }
 
 function buildConfluenceStorage(data) {
