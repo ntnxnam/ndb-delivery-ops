@@ -4,12 +4,13 @@ import { ToastContainer } from '../../shared/components/Toast';
 import { ErrorBoundary } from '../../shared/components/ErrorBoundary';
 import './Layout.css';
 import { useSelectedRelease } from '../../contexts/SelectedReleaseContext';
-import { useReleaseData } from '../../contexts/ReleaseDataContext';
+import { useReleaseDataOptional } from '../../contexts/ReleaseDataContext';
 import { useTeam } from '../../contexts/TeamContext';
 
 function JiraConnectivityBanner() {
   const { jiraUnreachable: unreachableFromSelected } = useSelectedRelease();
-  const { jiraUnreachable: unreachableFromData } = useReleaseData();
+  const releaseCtx = useReleaseDataOptional();
+  const unreachableFromData = releaseCtx?.jiraUnreachable ?? false;
   const unreachable = unreachableFromSelected || unreachableFromData;
 
   if (!unreachable) return null;
