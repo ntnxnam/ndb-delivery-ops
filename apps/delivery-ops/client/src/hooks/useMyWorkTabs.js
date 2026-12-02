@@ -20,6 +20,8 @@ export default function useMyWorkTabs(teamId) {
   const [pills, setPills] = useState(PILL_DEFS.map((p) => ({ ...p, count: null })));
   const [cards, setCards] = useState([]);
   const [storyLine, setStoryLine] = useState('');
+  const [kpiCards, setKpiCards] = useState([]);
+  const [buckets, setBuckets] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -58,10 +60,19 @@ export default function useMyWorkTabs(teamId) {
       setCards(cardResults);
       const total = pillResults.find((p) => p.id === (r.role === 'ic' ? 'assignee' : 'org'))?.count ?? 0;
       setStoryLine(total ? `You have ${total} open in ${active}.` : 'No open items in this scope.');
+      // After cards: fetch KPI + release buckets (order matters per spec)
+      try {
+        const kpiRes = await authenticatedGet(`/api/my-work/kpi-cards?teamId=${encodeURIComponent(teamId)}&tab=${encodeURIComponent(active)}`, {}, adminAuth());
+        setKpiCards(kpiRes.data?.kpis || []);
+      } catch { setKpiCards([]); }
+      try {
+        const bRes = await authenticatedGet(`/api/my-work/release-buckets?teamId=${encodeURIComponent(teamId)}&tab=${encodeURIComponent(active)}`, {}, adminAuth());
+        setBuckets(bRes.data?.buckets || null);
+      } catch { setBuckets(null); }
     } catch (e) { setError(e.message || 'Failed to load My Work'); } finally { setLoading(false); }
   }, [teamId, activeTab]);
 
   useEffect(() => { load(); }, [load]);
 
-  return { role, source, pills, activeTab, setActiveTab, cards, storyLine, loading, error, reload: load };
+  return { role, source, pills, activeTab, setActiveTab, cards, kpiCards, buckets, storyLine, loading, error, reload: load };
 }

@@ -4,7 +4,6 @@ const { getJira } = require('../utils/jiraClient');
 const { loadTeamBoardConfig } = require('../utils/teamConfig');
 const { resolveRole } = require('../services/myWorkRoleService');
 const { buildMyWorkJql, buildForPreview } = require('../services/myWorkJqlService');
-const { loadKpiConfig } = require('./config'); // re-exported? fallback
 const path = require('path');
 const fs = require('fs');
 
@@ -78,24 +77,75 @@ router.get('/kpi-cards', async (req, res) => {
     const team = getTeam(teamId);
     if (!team) return res.status(404).json({ error: 'team not found' });
     const handle = handleFromReq(req);
-    // load KPIs via file directly to avoid auth gate
     const kpiPath = path.join(__dirname, '../config/kpiConfig.json');
     const raw = fs.readFileSync(kpiPath, 'utf8');
-    const cfg = raw ? JSON.parse(raw) : { teams: {} };
-    const kpis = (cfg.teams?.[team.id] || []).slice().sort((a,b)=>(a.order??999)-(b.order??999));
+    const cfg = raw ? JSON.parse(raw) : { teams: {}, standardKpis: [] };
+    const teamKpis = (cfg.teams?.[team.id] || []);
+    const standard = (cfg.standardKpis || []);
+    const kpis = [...standard, ...teamKpis].slice().sort((a,b)=>(a.order??999)-(b.order??999));
     const jiraToken = req.headers.authorization ? String(req.headers.authorization).replace(/^Bearer\s+/i,'') : null;
     let jira = null;
     try { jira = await getJira(jiraToken); } catch (_) {}
+    // build identity clause synchronously (may need orgGroups for leader/dept)
+    let orgGroups = [];
+    try { if (jira) { const role = await resolveRole({ team, handle, jira }); orgGroups = role.orgGroups || []; } } catch {}
     const kpiService = require('../services/kpiService');
     const results = [];
     for (const kpi of kpis) {
-      const baseJql = kpiService.buildKpiCombinedJql ? kpiService.buildKpiCombinedJql(team.id, kpi.baseQuery) : kpi.baseQuery;
-      const jql = `(${baseJql}) AND (${require('../services/myWorkJqlService').identityClause(tab||'assignee', handle, [])}) AND statusCategory != Done ORDER BY updated DESC`;
+      let baseJql = kpi.baseQuery || '';
+      try { const built = await kpiService.buildKpiCombinedJql(team.id, kpi.baseQuery, jiraToken, null); if (built) baseJql = built; } catch {}
+      const identity = require('../services/myWorkJqlService').identityClause(tab||'assignee', handle, orgGroups);
+      const jql = `(${baseJql}) AND (${identity}) AND statusCategory != Done ORDER BY updated DESC`;
       let total = 0;
-      if (jira) try { total = await jira.searchCount(jql); } catch (_) {}
+      if (jira) try { total = await jira.searchCount(jql); } catch {}
       results.push({ id: kpi.id, name: kpi.name, order: kpi.order, jql, total });
     }
     res.json({ teamId: team.id, handle, kpis: results });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+router.get('/release-buckets', async (req, res) => {
+  try {
+    const { teamId, tab } = req.query;
+    const team = getTeam(teamId);
+    if (!team) return res.status(404).json({ error: 'team not found' });
+    const handle = handleFromReq(req);
+    const jiraToken = req.headers.authorization ? String(req.headers.authorization).replace(/^Bearer\s+/i,'') : null;
+    let jira = null; try { jira = await getJira(jiraToken); } catch {}
+    let orgGroups = [];
+    try { if (jira) { const role = await resolveRole({ team, handle, jira }); orgGroups = role.orgGroups || []; } } catch {}
+    const identity = require('../services/myWorkJqlService').identityClause(tab||'assignee', handle, orgGroups);
+    // Reuse shared statusService.getActiveReleases via dynamic import (no TS compile needed — use jira versions directly)
+    let releases = [];
+    if (jira) {
+      try {
+        const versions = await jira.getProjectVersions(team.projectKey || team.custom_project_key?.split(',')[0] || 'ERA');
+        releases = (versions || []).filter((v) => !v.archived && !v.released).map((v) => v.name);
+      } catch {}
+    }
+    // classify via shared logic inline (dots count)
+    function classify(name) {
+      const base = name.split('-').slice(1).join('-').split('-')[0] || name;
+      const dots = (base.match(/\./g) || []).length;
+      if (/(EA|RC|BETA|ALPHA)/i.test(name)) return 'Pre-release';
+      if (dots === 1) return 'Major/Minor';
+      if (dots === 2) return 'Maintenance';
+      if (dots === 3) return 'Patch';
+      return 'Unknown';
+    }
+    const buckets = { 'Major/Minor': [], Maintenance: [], Patch: [] };
+    releases.forEach((r) => { const c = classify(r); if (buckets[c]) buckets[c].push(r); });
+    const out = {};
+    for (const [bucket, rels] of Object.entries(buckets)) {
+      if (rels.length === 0) { out[bucket] = { releases: [], jql: null, total: 0 }; continue; }
+      // build OR of payload JQLs (simplified: fixVersion in (...))
+      const relOr = rels.map((r) => `fixVersion = "${r}"`).join(' OR ');
+      const jql = `(${relOr}) AND (${identity}) AND statusCategory != Done ORDER BY updated DESC`;
+      let total = 0;
+      if (jira) try { total = await jira.searchCount(jql); } catch {}
+      out[bucket] = { releases: rels, jql, total };
+    }
+    res.json({ teamId: team.id, handle, buckets: out });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
