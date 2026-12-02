@@ -9,6 +9,8 @@
 .mwd-pill.dimmed{opacity:0.5}
 .mwd-pill-count{margin-left:6px;background:#f3f4f6;border-radius:999px;padding:1px 6px;font-size:12px}
 .mwd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:12px}
+@media (max-width: 1280px){.mwd-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width: 640px){.mwd-grid{grid-template-columns:1fr}}
 .mwd-card{padding:12px}
 .mwd-card.dimmed{opacity:0.6}
 .mwd-card.warn{border-color:#f59e0b;background:#fffbeb}

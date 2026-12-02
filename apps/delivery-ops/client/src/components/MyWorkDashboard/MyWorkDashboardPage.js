@@ -38,11 +38,27 @@ export default function MyWorkDashboardPage() {
   const teamId = selectedTeam?.id || 'ndb';
   const { role, source, pills, activeTab, setActiveTab, cards, kpiCards, buckets, storyLine, loading, error } = useMyWorkTabs(teamId);
   const [modal, setModal] = useState(null);
+  const [showAllKpis, setShowAllKpis] = useState(false);
+
+  const isIC = role === 'ic';
+  const headerChip = isIC ? 'IC — no leadership role found' : `${role} — from ${source}`;
+  const headerTitle = isIC ? `role source: ${source}` : undefined;
+
+  // status cards: hide 0 grid behind single empty state
+  const hasNonZeroCards = cards.some((c) => (c.count ?? 0) > 0);
+  const visibleCards = cards.filter((c) => (c.count ?? 0) > 0);
+  const allCardsZero = cards.length > 0 && cards.every((c) => (c.count ?? 0) === 0);
+
+  // KPI: collapse zeros — show Top non-zero + Show all expando
+  const nonZeroKpis = kpiCards.filter((k) => (k.total ?? 0) > 0);
+  const visibleKpis = showAllKpis ? kpiCards : nonZeroKpis;
+  const hasZeroKpis = kpiCards.some((k) => (k.total ?? 0) === 0);
+  const hasNonZeroKpis = nonZeroKpis.length > 0;
 
   return (
     <div className="mwd-page ds-scope" data-testid="my-work-dashboard">
       <div className="mwd-hero">
-        <h1>My Work <span style={{ fontWeight: 400, color: '#6b7280' }}>· Signed in as {localStorage.getItem('username') || 'you'}</span> <span className="ds-pill ds-pill--info">{role} — from {source}</span></h1>
+        <h1>My Work <span style={{ fontWeight: 400, color: '#6b7280' }}>· Signed in as {localStorage.getItem('username') || 'you'}</span> <span className="ds-pill ds-pill--info" title={headerTitle}>{headerChip}</span></h1>
         <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}><span>Team ▾ {selectedTeam?.name || teamId}</span><span style={{ color: '#6b7280' }}>as of {new Date().toLocaleTimeString()}</span></div>
         {storyLine && <div className="mwd-story">{storyLine}</div>}
         {error && <div role="alert" style={{ color: '#b91c1c', background: '#fef2f2', padding: '8px', borderRadius: '6px' }}>{error}</div>}
@@ -55,31 +71,56 @@ export default function MyWorkDashboardPage() {
             <Pill key={p.id} active={activeTab === p.id} onClick={() => setActiveTab(p.id)} label={p.label} count={p.count} dimmed={p.count === 0} />
           ))}
         </div>
-        <div className="mwd-pill-row label">MY PEOPLE:</div>
-        <div className="mwd-pill-row">
-          {pills.filter((p) => ['org','dept','components_lead','components_managed'].includes(p.id)).map((p) => (
-            <Pill key={p.id} active={activeTab === p.id} onClick={() => setActiveTab(p.id)} label={p.label} count={p.count} dimmed={p.count === 0} />
-          ))}
-        </div>
+        {!isIC && (
+          <>
+            <div className="mwd-pill-row label">MY PEOPLE:</div>
+            <div className="mwd-pill-row">
+              {pills.filter((p) => ['org','dept','components_lead','components_managed'].includes(p.id)).map((p) => (
+                <Pill key={p.id} active={activeTab === p.id} onClick={() => setActiveTab(p.id)} label={p.label} count={p.count} dimmed={p.count === 0} />
+              ))}
+            </div>
+          </>
+        )}
       </div>
 
       {loading ? <div className="ds-skeleton ds-skeleton--card" /> : (
         <>
-          <div className="mwd-grid">
-            {cards.map((c) => (
-              <div key={c.id} className={`ds-card mwd-card ${c.count === 0 ? 'dimmed' : ''} ${c.id === 'direct' && c.count > 0 ? 'warn' : ''}`}>
-                <div className="ds-card__title">{c.label}</div>
-                <div className="mwd-card-count">{c.count ?? '—'}</div>
-                <div className="mwd-card-hint">{c.hint}</div>
-                <div style={{ display: 'flex', gap: '8px', marginTop: '6px' }}>
-                  <button type="button" className="ds-badge" onClick={() => setModal({ title: c.label, jql: c.jql, issues: c.issuesSample || [] })}>{c.count ?? 0} — drill</button>
-                  {c.jql && <a href={`https://jira.nutanix.com/issues/?jql=${encodeURIComponent(c.jql)}`} target="_blank" rel="noreferrer" className="mwd-link">Open in JIRA ↗</a>}
+          {allCardsZero || cards.length === 0 ? (
+            <div className="ds-empty">No items — not applicable to your role (expected for IC) <a href={`https://jira.nutanix.com/issues/?jql=${encodeURIComponent(pills.find((p)=>p.id===activeTab)?.jql||'')}`} target="_blank" rel="noreferrer">Open in JIRA ↗</a></div>
+          ) : (
+            <div className="mwd-grid">
+              {(hasNonZeroCards ? visibleCards : cards).map((c) => (
+                <div key={c.id} className={`ds-card mwd-card ${c.count === 0 ? 'dimmed' : ''} ${c.id === 'direct' && c.count > 0 ? 'warn' : ''}`}>
+                  <div className="ds-card__title">{c.label}</div>
+                  <div className="mwd-card-count">{c.count ?? '—'}</div>
+                  <div className="mwd-card-hint">{c.hint}</div>
+                  <div style={{ display: 'flex', gap: '8px', marginTop: '6px' }}>
+                    <button type="button" className="ds-badge" onClick={() => setModal({ title: c.label, jql: c.jql, issues: c.issuesSample || [] })}>{c.count ?? 0} — drill</button>
+                    {c.jql && <a href={`https://jira.nutanix.com/issues/?jql=${encodeURIComponent(c.jql)}`} target="_blank" rel="noreferrer" className="mwd-link">Open in JIRA ↗</a>}
+                  </div>
                 </div>
-              </div>
-            ))}
-            {cards.length === 0 && <div className="ds-empty">No items — not applicable to your role (expected for IC) <a href={`https://jira.nutanix.com/issues/?jql=${encodeURIComponent(pills.find((p)=>p.id===activeTab)?.jql||'')}`} target="_blank" rel="noreferrer">Open in JIRA ↗</a></div>}
+              ))}
+            </div>
+          )}
+          <div className="mwd-section">
+            <h3>By KPI — address these first</h3>
+            {kpiCards.length===0 ? (
+              <div style={{color:'#6b7280'}}>No KPIs set up for this team yet — <a href="/kpis" className="mwd-link">Go to KPIs</a></div>
+            ) : (
+              <>
+                <div className="mwd-grid">
+                  {visibleKpis.map((k) => <div key={k.id} className={`ds-card mwd-card ${k.total===0?'dimmed':''}`}><div className="ds-card__title">{k.name}</div><div className="mwd-card-count">{k.total??'—'}</div><a href={`https://jira.nutanix.com/issues/?jql=${encodeURIComponent(k.jql||'')}`} target="_blank" rel="noreferrer" className="mwd-link">Open in JIRA ↗</a></div>)}
+                  {visibleKpis.length===0 && !showAllKpis && <div className="ds-empty">No KPI items in this scope — all counts are 0.</div>}
+                </div>
+                {hasZeroKpis && (
+                  <button type="button" className="mwd-link" style={{ marginTop: '8px', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }} onClick={() => setShowAllKpis((v) => !v)}>
+                    {showAllKpis ? 'Show fewer' : `Show all (${kpiCards.length})`}
+                  </button>
+                )}
+                {!hasNonZeroKpis && !showAllKpis && hasZeroKpis && null}
+              </>
+            )}
           </div>
-          <div className="mwd-section"><h3>By KPI — address these first</h3><div className="mwd-grid">{kpiCards.map((k) => <div key={k.id} className={`ds-card mwd-card ${k.total===0?'dimmed':''}`}><div className="ds-card__title">{k.name}</div><div className="mwd-card-count">{k.total??'—'}</div><a href={`https://jira.nutanix.com/issues/?jql=${encodeURIComponent(k.jql||'')}`} target="_blank" rel="noreferrer" className="mwd-link">Open in JIRA ↗</a></div>)}{kpiCards.length===0 && <div style={{color:'#6b7280'}}>No KPIs set up for this team yet — <a href="/kpis" className="mwd-link">Go to KPIs</a></div>}</div></div>
           {buckets && <div className="mwd-section"><h3>Current releases</h3><div className="mwd-grid">{Object.entries(buckets).map(([bucket, data]) => <div key={bucket} className="ds-card mwd-card"><div className="ds-card__title">{bucket}</div><div style={{fontSize:'12px',color:'#6b7280'}}>{data.releases?.length?data.releases.join(' · '):'No active release'}</div><div className="mwd-card-count">{data.total??'—'}</div>{data.jql && <a href={`https://jira.nutanix.com/issues/?jql=${encodeURIComponent(data.jql)}`} target="_blank" rel="noreferrer" className="mwd-link">Open in JIRA ↗</a>}</div>)}</div></div>}
         </>
       )}
