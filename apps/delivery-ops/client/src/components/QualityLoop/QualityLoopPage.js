@@ -1,6 +1,5 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { useAuth } from '../../auth/hooks/useAuth';
 import { useQualityLoop } from '../../hooks/useQualityLoop';
 import './QualityLoop.css';
 
@@ -19,7 +18,6 @@ function usePeriodOptions() {
 }
 
 export default function QualityLoopPage() {
-  const { token } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const period = searchParams.get('period') || 'overall';
   const value = searchParams.get('value') || '';
@@ -65,8 +63,6 @@ export default function QualityLoopPage() {
   if (!data) return <div style={{ padding: 24 }}>No data</div>;
 
   const stagesTop = data.stages.slice(0, 3);
-  const stagesBottom = data.stages.slice(3, 6).reverse(); // 6,5,4 for reverse row but we render 4,5,6 right-to-left via CSS? Spec: bottom row right to left 4←5←6, so visual order 6,5,4
-  // Actually spec: bottom row right to left 4←5←6 meaning leftmost is 6, rightmost is 4. We'll render stagesBottom as [6,5,4] to match.
   const bottomOrdered = [data.stages[5], data.stages[4], data.stages[3]].filter(Boolean);
 
   return (
