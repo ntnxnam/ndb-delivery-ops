@@ -186,7 +186,8 @@ function toMonthList(fromIso, toIso) {
   return months;
 }
 
-async function getQualityLoop({ token, period = 'overall', value = null, release = null, productId = null, allowPartial = false }) {
+async function getQualityLoop({ token, period = 'overall', value = null, release = null, productId = null, allowPartial = false, sections = null }) {
+  const want = (k) => !sections || sections.includes(k) || sections.includes('all');
   const cfg = loadConfig();
   const teamId = (productId || cfg.defaultProductId || 'ndb').toLowerCase();
   const releasesAll = loadReleases();
@@ -219,8 +220,10 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
 
   const projectKey = (() => { try { const team = getTeamById(teamId); return team?.projectKey || 'ERA'; } catch { return 'ERA'; } })();
 
-  // --- Stage computations ---
+  // --- Stage computations (needed for scorecard's field_escalations) ---
   const stages = [];
+  const needStages = want('stages') || want('scorecard') || want('all');
+  if (needStages) {
 
   // Stage 1 Shipped
   {
@@ -489,9 +492,11 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
       fixedIn,
     });
   }
+  } // needStages
 
   // --- Trend / Burndown ---
   let trend = null; let burndown = null; let gaMarkers = [];
+  if (want('trend') || want('burndown') || want('all')) {
   if (releaseParam) {
     const gaRelease = releasesAll.find(r=>r.release===releaseParam);
     const gaDate = gaRelease?.gaDate || win.start || win.end;
@@ -527,10 +532,12 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
       if (monthsWindow.some(x=>x.month===m)) gaMarkers.push({ release: r.release, month: m });
     }
   }
+  }
 
   // --- Releases (cohort cards) — only shipped (released:true), capped to maxCards, batched ---
+  let releases = [];
+  if (want('releases') || want('all')) {
   const maxCards = cfg.releaseCohort?.maxCards || 12;
-  const releases = [];
   const shippedReleases = releasesAll.filter(r => r.released);
   const releaseSlice = shippedReleases.slice().slice(-maxCards);
   const releaseTasks = releaseSlice.map(r => async () => {
@@ -553,8 +560,11 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
   });
   const releaseResults = await runBatched(releaseTasks, 4);
   releases.push(...releaseResults);
+  }
 
   // --- Scorecard — batched ---
+  let scorecard = [];
+  if (want('scorecard') || want('all')) {
   const scorecardCfg = cfg.scorecard || [];
   const scorecardMonthKey = monthKeyFromWindow(win) || (win.end ? win.end.slice(0,7) : null);
   const scorecardEnd = win.end;
@@ -621,7 +631,8 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
     const status = computeStatus(value, row.target, band);
     return { id: row.id, label: row.label, value, target: row.target || null, status, breakdown, jql, jiraUrl: jql ? jiraUrlForJql(jql) : null, prevValue: null, scope: 'month' };
   });
-  const scorecard = await runBatched(scorecardTasks, 6);
+  scorecard = await runBatched(scorecardTasks, 6);
+  } else { scorecard = []; }
 
   function gaInWindowForScorecard(w, all) {
     if (w.start) return all.filter(r=> r.gaDate && r.gaDate >= w.start && r.gaDate <= w.end).pop();

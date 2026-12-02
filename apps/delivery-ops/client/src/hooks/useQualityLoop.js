@@ -110,13 +110,32 @@ export function useQualityLoop() {
     setLoading(true);
     setError(null);
     try {
-      const params = { period: periodParam };
-      if (periodParam !== 'overall' && valueParam) params.value = valueParam;
-      if (releaseParam) params.release = releaseParam;
-      const resp = await authenticatedGet('/api/quality-loop', params, creds(), { signal: controller.signal });
-      const payload = resp?.data?.data ?? resp?.data ?? resp;
+      const baseParams = { period: periodParam };
+      if (periodParam !== 'overall' && valueParam) baseParams.value = valueParam;
+      if (releaseParam) baseParams.release = releaseParam;
+      // Parallelize 4 section calls to avoid 30s timeout on one-shot (100+ JIRA counts)
+      const sections = ['stages', 'trend', 'releases', 'scorecard'];
+      const calls = sections.map(sec => authenticatedGet('/api/quality-loop', { ...baseParams, sections: sec }, creds(), { signal: controller.signal }).then(r => r?.data?.data ?? r?.data ?? r).catch(e => { if (e?.code === 'ERR_CANCELED' || String(e?.message||'').toLowerCase().includes('canceled')) throw e; return null; }));
+      const [stagesRes, trendRes, releasesRes, scorecardRes] = await Promise.all(calls);
       if (controller.signal.aborted) return;
-      setData(payload);
+      // Merge — stagesRes has window/storyLine/stages, trendRes has trend/burndown/gaMarkers, releasesRes has releases, scorecardRes has scorecard
+      const merged = {
+        ...(stagesRes || {}),
+        ...(trendRes || {}),
+        ...(releasesRes || {}),
+        ...(scorecardRes || {}),
+        // Ensure window from first successful
+        window: (stagesRes || trendRes || releasesRes || scorecardRes)?.window || { period: periodParam, value: valueParam, label: periodParam },
+      };
+      // If one section failed, fallback to single-shot (for backward compat)
+      if (!merged.stages || !merged.window) {
+        const resp = await authenticatedGet('/api/quality-loop', baseParams, creds(), { signal: controller.signal });
+        const payload = resp?.data?.data ?? resp?.data ?? resp;
+        if (controller.signal.aborted) return;
+        setData(payload);
+        return;
+      }
+      setData(merged);
     } catch (err) {
       if (controller.signal.aborted) return;
       if (err?.code === 'ERR_CANCELED' || String(err?.message || '').toLowerCase().includes('canceled') || String(err).toLowerCase().includes('canceled') || String(err?.message || '').toLowerCase().includes('cancelled')) return;

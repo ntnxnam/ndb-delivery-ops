@@ -23,17 +23,18 @@ function titleForPeriod(period, value) {
   return `Quality Loop - ${value || period}`;
 }
 
-// GET /api/quality-loop?period=overall|month|quarter|year&value=&release=&productId=&allowPartial=1
+// GET /api/quality-loop?period=overall|month|quarter|year&value=&release=&productId=&allowPartial=1&sections=stages,trend,releases,scorecard
 router.get('/', readAuth, async (req, res) => {
   try {
     const token = extractToken(req) || req.jiraToken;
     if (!token) return res.status(401).json({ success: false, error: 'JIRA token required' });
-    const { period = 'overall', value = null, release = null, productId = null, allowPartial } = req.query;
+    const { period = 'overall', value = null, release = null, productId = null, allowPartial, sections } = req.query;
     const p = String(period || 'overall').toLowerCase();
     if (!['overall','month','quarter','year'].includes(p)) return res.status(400).json({ success: false, error: `Invalid period "${period}"` });
     if ((p === 'month' || p === 'quarter' || p === 'year') && !value) return res.status(400).json({ success: false, error: `period ${p} requires value` });
     if (p === 'overall' && value) return res.status(400).json({ success: false, error: 'Overall does not take value' });
-    const data = await qualityLoopService.getQualityLoop({ token, period: p, value, release, productId, allowPartial: allowPartial === '1' || allowPartial === 'true' });
+    const secs = sections ? String(sections).split(',').map(s=>s.trim().toLowerCase()).filter(Boolean) : null;
+    const data = await qualityLoopService.getQualityLoop({ token, period: p, value, release, productId, allowPartial: allowPartial === '1' || allowPartial === 'true', sections: secs });
     return res.json({ success: true, data });
   } catch (e) {
     const status = e.statusCode || 500;
