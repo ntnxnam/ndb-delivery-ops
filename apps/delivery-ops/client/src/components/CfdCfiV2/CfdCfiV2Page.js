@@ -254,11 +254,11 @@ function CfdCfiDrill({ mode, label, tickets, jiraBase, jql, cellCount, scope, ga
       });
     }
     if(kind==='quadrant'){
-      return filteredRows.filter(t=>matchesQuadrant(t,val));
+      return filteredRows.filter(t=>matchesQuadrant(t,val)&&createdInWindow(t,timeframe));
     }
     // legacy/alternate chip kinds that directly encode quadrant (e.g. kind='top-bug')
     if(['top-bug','top-improvement','nontop-bug','nontop-improvement'].includes(kind)){
-      return filteredRows.filter(t=>matchesQuadrant(t,kind));
+      return filteredRows.filter(t=>matchesQuadrant(t,kind)&&createdInWindow(t,timeframe));
     }
     if(kind==='deferredMatrix'){
       const [dRaw,fRaw]=String(val).split('->').map(s=>(s||'').trim());
