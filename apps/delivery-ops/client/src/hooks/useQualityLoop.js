@@ -28,7 +28,7 @@ export function useQualityLoop({ period, value, release, allowPartial } = {}) {
       if (ctrl.signal.aborted) return;
       setData(resp.data);
     } catch (e) {
-      if (e.name === 'AbortError') return;
+      if (e.name === 'AbortError' || e.code === 'ERR_CANCELED' || String(e.message || '').toLowerCase().includes('canceled') || String(e.message || '').toLowerCase().includes('cancelled')) return;
       setError(e.response?.data?.error || e.message || 'Failed to load Quality Loop');
       setData(null);
     } finally {
