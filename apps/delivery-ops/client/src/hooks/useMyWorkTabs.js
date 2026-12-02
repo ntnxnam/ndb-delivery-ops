@@ -13,6 +13,8 @@ const PILL_DEFS = [
   { id: 'components_managed', label: 'Components my leads own' },
 ];
 
+const MINE_IDS = ['assignee', 'reporter', 'qa', 'all-roles'];
+
 export default function useMyWorkTabs(teamId) {
   const [role, setRole] = useState('ic');
   const [source, setSource] = useState('ic');
@@ -33,15 +35,19 @@ export default function useMyWorkTabs(teamId) {
       setRole(r.role || 'ic'); setSource(r.source || 'ic');
       const defaultTab = r.role === 'ic' ? 'assignee' : r.role === 'manager' ? 'all-roles' : 'org';
       if (!activeTab) setActiveTab(defaultTab);
+      // role-aware pill filtering: IC sees only MINE (per PM + UX review for namratha.singh)
+      const visibleDefs = r.role === 'ic' ? PILL_DEFS.filter((p) => MINE_IDS.includes(p.id)) : PILL_DEFS;
       // fetch pill counts in parallel (capped implicitly by server 5m cache)
-      const pillResults = await Promise.all(PILL_DEFS.map(async (p) => {
+      const pillResults = await Promise.all(visibleDefs.map(async (p) => {
         try {
           const res = await authenticatedGet(`/api/my-work/tab?teamId=${encodeURIComponent(teamId)}&tab=${encodeURIComponent(p.id)}`, {}, adminAuth());
           return { ...p, count: res.data?.total ?? 0, jql: res.data?.jql || '' };
         } catch { return { ...p, count: 0, jql: '' }; }
       }));
       setPills(pillResults);
-      const active = activeTab || defaultTab;
+      // sanitize activeTab for IC (hide MY PEOPLE): if active is outside visibleDefs, fall back to defaultTab
+      const rawActive = activeTab || defaultTab;
+      const active = r.role === 'ic' && !MINE_IDS.includes(rawActive) ? defaultTab : rawActive;
       // cards for active pill — mock mapping to status cards per approval sheet
       const statusCards = ['open','in_progress','tbv','overdue','stale'];
       const cardResults = await Promise.all(statusCards.map(async (card) => {
