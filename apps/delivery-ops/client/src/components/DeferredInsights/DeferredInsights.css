@@ -187,7 +187,12 @@
 
 /* Drawer */
 .di-drawer { position: fixed; inset: 0; background: var(--overlay-bg-soft, rgba(0,0,0,0.35)); z-index: var(--z-drawer, 1200); display: flex; justify-content: flex-end; }
+<<<<<<< HEAD
+.di-drawer-panel { width: min(95vw, 1100px); background: var(--surface-overlay, var(--surface-raised)); padding: var(--space-4) var(--space-5); overflow: auto; box-shadow: var(--shadow-lg); }
+.di-drawer-panel-wide { width: min(95vw, 1200px); }
+=======
 .di-drawer-panel { width: min(95vw, 880px); background: var(--surface-overlay, var(--surface-raised)); padding: var(--space-4) var(--space-5); overflow: auto; box-shadow: var(--shadow-lg); }
+>>>>>>> 13e0593 (feat(deferred-insights): Deferred Insights dashboard — KPI section (graph → heroes → by-release))
 .di-drawer-head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-3); margin-bottom: var(--space-3); }
 
 @media (max-width: 900px) {
@@ -200,6 +205,7 @@
   .di-filter-group { min-width: 0; flex: 1 1 100%; }
   .di-card, .di-release-card { min-width: 0; }
 }
+<<<<<<< HEAD
 /* ── Deferred → Fixed Matrix (comparison) ── */
 .di-matrix-card { overflow: hidden; }
 .di-matrix-card.di-matrix-empty-state { color: var(--muted); }
@@ -223,8 +229,15 @@
 .di-matrix-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .di-matrix-foot th, .di-matrix-foot td { background: var(--surface-raised); font-weight: var(--fw-semibold); border-bottom: none; }
 .di-matrix-foot-has { color: var(--text); }
+.di-matrix-chips { display: flex; flex-direction: column; gap: 4px; align-items: center; }
+.di-chip-closed { background: var(--success-soft, #f0fdf4); border-color: var(--success-border, #bbf7d0); color: var(--success-text, #15803d); }
+.di-chip-pending-qa { background: var(--warning-soft, #fffbeb); border-color: var(--warning-border, #fde68a); color: var(--warning-text, #92400e); }
+.di-chip-pending, .di-chip-dev-pending { background: var(--danger-soft, #fef2f2); border-color: var(--danger-border, #fecaca); color: var(--danger-text, #b91c1c); }
+.di-chip-total { background: var(--info-soft, #eff6ff); border-color: var(--info-border, #bfdbfe); color: var(--info-text, #1d4ed8); }
 .di-matrix-legend { margin: var(--space-2) 0 0; font-size: var(--fs-xs); color: var(--muted-faint); }
 
+=======
+>>>>>>> 13e0593 (feat(deferred-insights): Deferred Insights dashboard — KPI section (graph → heroes → by-release))
 @media print {
   .di-filter-bar { display: none; }
   .di-drawer { display: none; }

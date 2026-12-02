@@ -9,6 +9,7 @@ const { loadTeamBoardConfig, normalizeTeamId } = require('../utils/teamConfig');
 const { getLabelPattern } = require('../utils/jiraFieldsConfig');
 const { SimpleCache } = require('../utils/simpleCache');
 
+<<<<<<< HEAD
 // Number of deferrals = count of "*-deferred" labels on the issue (e.g. ndb-2.10-deferred, ndb-2.11-deferred).
 // Alternative considered: fixVersion history / changelog — not available without extra expand=changelog fetch;
 // labels are the canonical deferred marker per D1 label taxonomy.
@@ -35,16 +36,18 @@ function owningTeamForIssue(components, team) {
   }
   return components[0] || '—';
 }
-// Age of pending item: days since last update (now - updated). Deferred date not stored separately;
-// updated is the freshest signal and matches CfdCfi "age" pattern (now - updated/created).
-function pendingAgeDays(updatedIso) {
-  if (!updatedIso) return '—';
-  const d = new Date(updatedIso);
+// Age = days since created; Last updated = days since updated
+function ageDays(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '—';
   const days = Math.ceil((Date.now() - d.getTime()) / 86400000);
   return days >= 0 ? `${days}d` : '—';
 }
+const pendingAgeDays = ageDays;
 
+=======
+>>>>>>> 13e0593 (feat(deferred-insights): Deferred Insights dashboard — KPI section (graph → heroes → by-release))
 const heroCache = new SimpleCache(5 * 60 * 1000);
 
 // ── helpers ───────────────────────────────────────────────────────────────
@@ -91,6 +94,7 @@ function deferredLabel(release, releasePrefix, prefixForLabel) {
 }
 
 function deferredJql(release, releasePrefix, prefixForLabel) {
+<<<<<<< HEAD
   const canonical = deferredLabel(release, releasePrefix, prefixForLabel);
   const raw = `${String(release || '').trim()}-deferred`;
   const variants = [...new Set([canonical, raw])];
@@ -99,6 +103,19 @@ function deferredJql(release, releasePrefix, prefixForLabel) {
 }
 
 function quote(v) { return `"${String(v).replace(/"/g, '\\"')}"`; }
+function deferredTotalJql(release, releasePrefix, prefixForLabel, extraFilter) {
+  const labelJql = deferredJql(release, releasePrefix, prefixForLabel);
+  const base = `issuetype in (Bug, Improvement) AND ${labelJql}`;
+  if (extraFilter) return `${base} AND (${extraFilter}) ORDER BY priority DESC`;
+  return `${base} ORDER BY priority DESC`;
+}
+=======
+  const label = deferredLabel(release, releasePrefix, prefixForLabel);
+  return `labels = "${label.replace(/"/g, '\\"')}"`;
+}
+
+function quote(v) { return `"${String(v).replace(/"/g, '\\"')}"`; }
+>>>>>>> 13e0593 (feat(deferred-insights): Deferred Insights dashboard — KPI section (graph → heroes → by-release))
 
 function isDoneStatus(status, statusCategory) {
   const cat = String(statusCategory || '').toLowerCase();
@@ -131,6 +148,53 @@ function compareReleases(a, b) {
   return String(a).localeCompare(String(b));
 }
 
+<<<<<<< HEAD
+function getCgDate(gates) {
+  if (!gates || typeof gates !== 'object') return null;
+  const cgKeys = Object.keys(gates).filter((k) => /commit/i.test(k) || k.toLowerCase() === 'cg');
+  for (const k of cgKeys) {
+    const v = gates[k];
+    if (v && typeof v === 'object' && v.date) return v.date;
+    if (typeof v === 'string' && v) return v;
+  }
+  return null;
+}
+
+async function discoverReleases(token, projectKey) {
+  async function fallbackFromConfig() {
+    try {
+      const cfg = require('../config/releaseVersionsEmailConfig.json');
+      const gates = cfg.releaseGateDates || {};
+      const now = new Date();
+      const cutoff = new Date(now);
+      cutoff.setMonth(cutoff.getMonth() - 24);
+      const allDotted = Object.keys(gates).filter((n) => /\d+\.\d+/.test(n) && !/\s/.test(n));
+      const inWindow = allDotted.filter((n) => {
+        const cg = getCgDate(gates[n]);
+        if (!cg) return false;
+        const d = new Date(cg);
+        if (isNaN(d)) return false;
+        return d <= now && d >= cutoff;
+      });
+      const filtered = (inWindow.length ? inWindow : allDotted).filter(Boolean);
+      filtered.sort(compareReleases);
+      return filtered;
+    } catch (_) { return []; }
+  }
+  try {
+    const jira = await getJira(token);
+    const versions = await jira.getProjectVersions(projectKey);
+    const names = (versions || []).map((v) => v.name).filter(Boolean);
+    const filtered = names.filter((n) => /\d+\.\d+/.test(n) && !/\s/.test(n));
+    filtered.sort(compareReleases);
+    if (filtered.length) return filtered;
+    const fb = await fallbackFromConfig();
+    if (fb.length) return fb;
+    return filtered;
+  } catch (_) {
+    const fb = await fallbackFromConfig();
+    if (fb.length) return fb;
+=======
 async function discoverReleases(token, projectKey) {
   try {
     const jira = await getJira(token);
@@ -142,24 +206,37 @@ async function discoverReleases(token, projectKey) {
     filtered.sort(compareReleases);
     return filtered;
   } catch (_) {
+>>>>>>> 13e0593 (feat(deferred-insights): Deferred Insights dashboard — KPI section (graph → heroes → by-release))
     return [];
   }
 }
 
 function jqlForDeferredRelease(release, releasePrefix, prefixForLabel, extraFilter) {
   const defJql = deferredJql(release, releasePrefix, prefixForLabel);
+<<<<<<< HEAD
+  const base = `issuetype in (Bug, Improvement) AND ${defJql}`;
+=======
   const base = `issuetype = Bug AND ${defJql}`;
+>>>>>>> 13e0593 (feat(deferred-insights): Deferred Insights dashboard — KPI section (graph → heroes → by-release))
   if (extraFilter) return `${base} AND (${extraFilter})`;
   return base;
 }
 
 // ── main dashboard ──────────────────────────────────────────────────────
 
+<<<<<<< HEAD
+async function getDashboard({ token, teamId, releases: requestedReleases, priority, component, issuetype, bypassCache }) {
+  const { team, labelPrefix, prefixForLabel, releasePrefix, projectKey } = getTeamMeta(teamId);
+  const rid = normalizeTeamId(teamId) || 'ndb';
+  let releaseNames = Array.isArray(requestedReleases) && requestedReleases.length
+    ? [...requestedReleases].map((r) => String(r).trim()).filter((r) => r && !/\s/.test(r) && /\d+\.\d+/.test(r))
+=======
 async function getDashboard({ token, teamId, releases: requestedReleases, priority, component, bypassCache }) {
   const { team, labelPrefix, prefixForLabel, releasePrefix, projectKey } = getTeamMeta(teamId);
   const rid = normalizeTeamId(teamId) || 'ndb';
   let releaseNames = Array.isArray(requestedReleases) && requestedReleases.length
     ? [...requestedReleases].map((r) => String(r).trim()).filter(Boolean)
+>>>>>>> 13e0593 (feat(deferred-insights): Deferred Insights dashboard — KPI section (graph → heroes → by-release))
     : [];
 
   if (!releaseNames.length) {
@@ -181,7 +258,11 @@ async function getDashboard({ token, teamId, releases: requestedReleases, priori
     };
   }
 
+<<<<<<< HEAD
+  const cacheKey = `deferred:${rid}:${releaseNames.join(',')}:${priority||''}:${component||''}:${issuetype||''}`;
+=======
   const cacheKey = `deferred:${rid}:${releaseNames.join(',')}:${priority||''}:${component||''}`;
+>>>>>>> 13e0593 (feat(deferred-insights): Deferred Insights dashboard — KPI section (graph → heroes → by-release))
   if (!bypassCache) {
     const cached = heroCache.get(cacheKey);
     if (cached) return cached;
@@ -190,12 +271,23 @@ async function getDashboard({ token, teamId, releases: requestedReleases, priori
   const jira = await getJira(token);
   const baseUrl = jiraBaseUrl();
 
+<<<<<<< HEAD
+  // Build extra filter from priority/component/issuetype — priority allowlisted to prevent JQL injection
+  const ALLOWED_PRIORITIES = new Set(['Blocker - P0', 'Critical - P1', 'Major - P2', 'Minor - P3', 'Blocker', 'Critical', 'Major', 'Minor', 'P0', 'P1', 'P2', 'P3']);
+  const ALLOWED_ISSUETYPES = new Set(['Bug', 'Improvement']);
+=======
   // Build extra filter from priority/component — priority allowlisted to prevent JQL injection
   const ALLOWED_PRIORITIES = new Set(['Blocker - P0', 'Critical - P1', 'Major - P2', 'Minor - P3', 'Blocker', 'Critical', 'Major', 'Minor', 'P0', 'P1', 'P2', 'P3']);
+>>>>>>> 13e0593 (feat(deferred-insights): Deferred Insights dashboard — KPI section (graph → heroes → by-release))
   const extraParts = [];
   if (priority && ALLOWED_PRIORITIES.has(String(priority).trim())) extraParts.push(`priority = ${quote(String(priority).trim())}`);
   else if (priority) console.warn(`[deferred-insights] Ignoring unknown priority filter: ${priority}`);
   if (component) extraParts.push(`component = ${quote(component)}`);
+<<<<<<< HEAD
+  if (issuetype && ALLOWED_ISSUETYPES.has(String(issuetype).trim())) extraParts.push(`issuetype = ${quote(String(issuetype).trim())}`);
+  else if (issuetype) console.warn(`[deferred-insights] Ignoring unknown issuetype filter: ${issuetype}`);
+=======
+>>>>>>> 13e0593 (feat(deferred-insights): Deferred Insights dashboard — KPI section (graph → heroes → by-release))
   const extraFilter = extraParts.length ? extraParts.join(' AND ') : null;
 
   // Count + sample fetch per release in parallel
@@ -210,7 +302,11 @@ async function getDashboard({ token, teamId, releases: requestedReleases, priori
     if (total > 0) {
       try {
         issues = await searchPages(token, jql,
+<<<<<<< HEAD
+          'key,summary,status,priority,issuetype,fixVersions,labels,components,assignee,created,updated,resolution,resolutiondate,statusCategoryChangeDate',
+=======
           'key,summary,status,priority,fixVersions,labels,components,assignee,created,updated,resolution,resolutiondate,statusCategoryChangeDate',
+>>>>>>> 13e0593 (feat(deferred-insights): Deferred Insights dashboard — KPI section (graph → heroes → by-release))
           { pageSize: 50, maxTotal: Math.min(total, 200), timeoutMs: 30000, delayMs: 120 });
       } catch (e) { fetchError = e.message || String(e); }
     }
@@ -218,15 +314,26 @@ async function getDashboard({ token, teamId, releases: requestedReleases, priori
     // Classify each ticket: fixed vs pending, and where fixed
     let fixed = 0;
     let pending = 0;
+<<<<<<< HEAD
+    const byFixVersion = {};
+    const byPriority = {};
+    const byComponent = {};
+    const byDeferralDepth = {};
+=======
     const byFixVersion = {}; // fixVersion name -> count (for fixed bucket)
     const byPriority = {};
     const byComponent = {};
+>>>>>>> 13e0593 (feat(deferred-insights): Deferred Insights dashboard — KPI section (graph → heroes → by-release))
     const samples = [];
 
     for (const it of issues) {
       const key = it.key || '';
       const summary = it.fields?.summary || it.summary || '';
       const pri = it.fields?.priority?.name || it.priority || '';
+<<<<<<< HEAD
+      const issuetype = it.fields?.issuetype?.name || it.fields?.issuetype || it.issuetype || '';
+=======
+>>>>>>> 13e0593 (feat(deferred-insights): Deferred Insights dashboard — KPI section (graph → heroes → by-release))
       const status = it.fields?.status?.name || it.status || '';
       const statusCat = it.fields?.status?.statusCategory?.name || it.fields?.statusCategory?.name || it.fields?.status?.statusCategory?.name || '';
       const done = isDoneStatus(status, statusCat);
@@ -253,19 +360,33 @@ async function getDashboard({ token, teamId, releases: requestedReleases, priori
         byComponent['—'] = (byComponent['—'] || 0) + 1;
       }
 
-      const pendingAge = !done ? pendingAgeDays(it.fields?.updated || it.updated) : '—';
+<<<<<<< HEAD
+      const pendingAge = !done ? ageDays(it.fields?.created || it.created) : '—';
+      const lastUpdatedDays = !done ? ageDays(it.fields?.updated || it.updated) : '—';
+      const numDef = countDeferredLabels(Array.isArray(labels) ? labels : []);
+      const depthKey = numDef >= 4 ? '4+' : String(numDef || 1);
+      byDeferralDepth[depthKey] = (byDeferralDepth[depthKey] || 0) + 1;
+      samples.push({
+        key, summary, status, statusCategory: statusCat, done,
+        priority: pri, issuetype, fixVersions: fvs, fixVersionLabel: fvLabel, component: compLabel, components: comps,
+=======
       samples.push({
         key, summary, status, statusCategory: statusCat, done,
         priority: pri, fixVersions: fvs, fixVersionLabel: fvLabel, component: compLabel, components: comps,
+>>>>>>> 13e0593 (feat(deferred-insights): Deferred Insights dashboard — KPI section (graph → heroes → by-release))
         assignee: it.fields?.assignee?.displayName || it.fields?.assignee?.name || it.assignee || '',
         created: it.fields?.created || it.created || null,
         updated: it.fields?.updated || it.updated || null,
         labels: labelStr,
+<<<<<<< HEAD
         deferredRelease: rel,
         finalFixRelease: fvs.length ? fvs[0] : (done ? '—' : 'Pending'),
-        numberOfDeferrals: countDeferredLabels(Array.isArray(labels) ? labels : []),
+        numberOfDeferrals: numDef,
         owningTeam: owningTeamForIssue(comps, team),
         pendingAge,
+        lastUpdatedDays,
+=======
+>>>>>>> 13e0593 (feat(deferred-insights): Deferred Insights dashboard — KPI section (graph → heroes → by-release))
       });
     }
 
@@ -286,6 +407,10 @@ async function getDashboard({ token, teamId, releases: requestedReleases, priori
         byFixVersion,
         byPriority,
         byComponent,
+<<<<<<< HEAD
+        byDeferralDepth,
+=======
+>>>>>>> 13e0593 (feat(deferred-insights): Deferred Insights dashboard — KPI section (graph → heroes → by-release))
       },
       sample: samples,
       sampleTruncated: total > issues.length,
@@ -296,6 +421,16 @@ async function getDashboard({ token, teamId, releases: requestedReleases, priori
   const heroFixed = perRelease.reduce((s, r) => s + (r.fixed || 0), 0);
   const heroPending = perRelease.reduce((s, r) => s + (r.pending || 0), 0);
   const heroFixRate = heroTotal ? Math.round((heroFixed / heroTotal) * 100) : 0;
+<<<<<<< HEAD
+  const allSamples = perRelease.flatMap((r) => r.sample);
+  const defCounts = allSamples.map((s) => s.numberOfDeferrals || 1).filter((n) => n > 0);
+  const avgDeferrals = defCounts.length ? (defCounts.reduce((a, b) => a + b, 0) / defCounts.length).toFixed(1) : '—';
+  const maxDeferrals = defCounts.length ? Math.max(...defCounts) : 0;
+  const byDeferralDepth = {};
+  for (const n of defCounts) { const k = n >= 4 ? '4+' : String(n); byDeferralDepth[k] = (byDeferralDepth[k] || 0) + 1; }
+  const repeated = (byDeferralDepth['2'] || 0) + (byDeferralDepth['3'] || 0) + (byDeferralDepth['4+'] || 0);
+=======
+>>>>>>> 13e0593 (feat(deferred-insights): Deferred Insights dashboard — KPI section (graph → heroes → by-release))
 
   // Hero JQLs — aggregate proof for metric-click-dual-action (count→drill, Open in JIRA→exact JQL)
   const unionJqls = perRelease.map((r) => `(${r.jql})`).filter(Boolean);
@@ -304,25 +439,54 @@ async function getDashboard({ token, teamId, releases: requestedReleases, priori
   const heroFixedJql = heroAllJql ? `(${heroAllJql}) AND statusCategory = Done` : null;
   const heroPendingJql = heroAllJql ? `(${heroAllJql}) AND statusCategory != Done` : null;
 
-  // Comparison matrix: Deferred in (rows) × Fixed in (cols incl. Pending) — exact JQL per cell
+<<<<<<< HEAD
+  // Comparison matrix: Deferred in (rows) × Fixed in (cols) — two chips per cell: Closed vs Pending QA, plus Total (sum)
   const allFixVersions = [...new Set(perRelease.flatMap((r) => r.sample.map((s) => s.finalFixRelease)).filter((v) => v && v !== '—' && v !== 'Pending'))].sort(compareReleases);
-  const matrixCols = [...allFixVersions, 'Pending'];
-  function cellJqlFor(rowJql, col) {
-    if (col === 'Pending') return `(${rowJql}) AND statusCategory != Done`;
-    return `(${rowJql}) AND fixVersion = ${quote(col)} AND statusCategory = Done`;
+  const matrixCols = [...allFixVersions, 'Total'];
+  function cellJqlFor(rowJql, col, kind, release, releasePrefix, prefixForLabel, extraFilter) {
+    if (col === 'Total') return deferredTotalJql(release, releasePrefix, prefixForLabel, extraFilter);
+    if (kind === 'closed') return `(${rowJql}) AND fixVersion = ${quote(col)} AND status = Closed`;
+    if (kind === 'pendingQA') return `(${rowJql}) AND fixVersion = ${quote(col)} AND status = Resolved`;
+    return `(${rowJql}) AND fixVersion = ${quote(col)} AND statusCategory != Done`;
   }
   const matrixRows = perRelease.map((r) => {
     const counts = {};
     const jqls = {};
-    matrixCols.forEach((c) => { counts[c] = 0; jqls[c] = cellJqlFor(r.jql, c); });
+    matrixCols.forEach((c) => {
+      if (c === 'Total') {
+        counts[c] = { closed: 0, pendingQA: 0, devPending: 0, total: r.total };
+        jqls[c] = {
+          closed: `(${r.jql}) AND status = Closed`,
+          pendingQA: `(${r.jql}) AND status = Resolved`,
+          devPending: `(${r.jql}) AND statusCategory != Done`,
+          total: deferredTotalJql(r.release, releasePrefix, prefixForLabel, extraFilter),
+        };
+      } else {
+        counts[c] = { closed: 0, pendingQA: 0, devPending: 0 };
+        jqls[c] = { closed: cellJqlFor(r.jql, c, 'closed', r.release, releasePrefix, prefixForLabel, extraFilter), pendingQA: cellJqlFor(r.jql, c, 'pendingQA', r.release, releasePrefix, prefixForLabel, extraFilter), devPending: cellJqlFor(r.jql, c, 'devPending', r.release, releasePrefix, prefixForLabel, extraFilter) };
+      }
+    });
     r.sample.forEach((s) => {
-      const dest = s.done ? s.finalFixRelease : 'Pending';
-      if (counts[dest] !== undefined) counts[dest] += 1;
-      else { counts[dest] = (counts[dest] || 0) + 1; jqls[dest] = cellJqlFor(r.jql, dest); }
+      const isClosed = s.status === 'Closed';
+      const isResolved = s.status === 'Resolved';
+      // Total column always gets counts
+      if (isClosed) counts['Total'].closed += 1;
+      else if (isResolved) counts['Total'].pendingQA += 1;
+      else counts['Total'].devPending += 1;
+      const fvs = s.fixVersions && s.fixVersions.length ? s.fixVersions : (s.finalFixRelease && s.finalFixRelease !== '—' && s.finalFixRelease !== 'Pending' ? [s.finalFixRelease] : []);
+      if (!fvs.length) return;
+      for (const dest of fvs) {
+        if (!counts[dest]) continue;
+        if (isClosed) counts[dest].closed += 1;
+        else if (isResolved) counts[dest].pendingQA += 1;
+        else counts[dest].devPending += 1;
+      }
     });
     return { deferredIn: r.release, total: r.total, counts, jqls, jql: r.jql };
   });
 
+=======
+>>>>>>> 13e0593 (feat(deferred-insights): Deferred Insights dashboard — KPI section (graph → heroes → by-release))
   const hasErrors = perRelease.some((r) => r.error);
 
   const result = {
@@ -330,13 +494,23 @@ async function getDashboard({ token, teamId, releases: requestedReleases, priori
     jiraBaseUrl: baseUrl,
     asOf: new Date().toISOString(),
     releases: perRelease,
+<<<<<<< HEAD
     matrix: { cols: matrixCols, rows: matrixRows },
+=======
+>>>>>>> 13e0593 (feat(deferred-insights): Deferred Insights dashboard — KPI section (graph → heroes → by-release))
     hero: {
       totalDeferred: heroTotal,
       totalFixed: heroFixed,
       totalPending: heroPending,
       fixRate: heroFixRate,
       releaseCount: perRelease.length,
+<<<<<<< HEAD
+      avgDeferrals,
+      maxDeferrals,
+      byDeferralDepth,
+      repeated,
+=======
+>>>>>>> 13e0593 (feat(deferred-insights): Deferred Insights dashboard — KPI section (graph → heroes → by-release))
       jql: heroAllJql,
       fixedJql: heroFixedJql,
       pendingJql: heroPendingJql,
