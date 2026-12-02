@@ -24,6 +24,8 @@ export default function useMyWorkTabs(teamId) {
   const [storyLine, setStoryLine] = useState('');
   const [kpiCards, setKpiCards] = useState([]);
   const [buckets, setBuckets] = useState(null);
+  const [orgGroups, setOrgGroups] = useState([]);
+  const [deptGroups, setDeptGroups] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -33,6 +35,9 @@ export default function useMyWorkTabs(teamId) {
       const roleRes = await authenticatedGet(`/api/my-work/resolve-role?teamId=${encodeURIComponent(teamId)}`, {}, adminAuth());
       const r = roleRes.data || {};
       setRole(r.role || 'ic'); setSource(r.source || 'ic');
+      // distinct orgGroups vs deptGroups per FAIL 14: org=own, dept=child orgGroups (or fallback own)
+      setOrgGroups(r.orgGroups || []);
+      setDeptGroups(r.deptGroups || r.orgGroups || []);
       const defaultTab = r.role === 'ic' ? 'assignee' : r.role === 'manager' ? 'all-roles' : 'org';
       if (!activeTab) setActiveTab(defaultTab);
       // role-aware pill filtering: IC sees only MINE (per PM + UX review for namratha.singh)
@@ -66,7 +71,7 @@ export default function useMyWorkTabs(teamId) {
       setCards(cardResults);
       const total = pillResults.find((p) => p.id === (r.role === 'ic' ? 'assignee' : 'org'))?.count ?? 0;
       setStoryLine(total ? `You have ${total} open in ${active}.` : 'No open items in this scope.');
-      // After cards: fetch KPI + release buckets (order matters per spec)
+      // After cards: fetch KPI + release buckets — tab determines server-side org vs dept groups (distinct per FAIL 14)
       try {
         const kpiRes = await authenticatedGet(`/api/my-work/kpi-cards?teamId=${encodeURIComponent(teamId)}&tab=${encodeURIComponent(active)}`, {}, adminAuth());
         setKpiCards(kpiRes.data?.kpis || []);
@@ -80,5 +85,5 @@ export default function useMyWorkTabs(teamId) {
 
   useEffect(() => { load(); }, [load]);
 
-  return { role, source, pills, activeTab, setActiveTab, cards, kpiCards, buckets, storyLine, loading, error, reload: load };
+  return { role, source, orgGroups, deptGroups, pills, activeTab, setActiveTab, cards, kpiCards, buckets, storyLine, loading, error, reload: load };
 }

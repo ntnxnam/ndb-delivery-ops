@@ -26,8 +26,8 @@ async function resolveRole({ team, handle, jira }) {
   // 1. tree-first
   const treeHit = findRoleInTree(team.leadership, norm);
   if (treeHit) {
-    const orgGroups = collectOrgGroups(treeHit);
-    return { role: treeHit.role, source: 'tree', node: treeHit.node, orgGroups, isLeaf: treeHit.isLeaf || false };
+    const { orgGroups, deptGroups } = collectOrgGroups(treeHit);
+    return { role: treeHit.role, source: 'tree', node: treeHit.node, orgGroups, deptGroups, isLeaf: treeHit.isLeaf || false };
   }
   // 2. fallback orgDirectory
   if (jira) {
@@ -43,33 +43,32 @@ async function resolveRole({ team, handle, jira }) {
             // heuristic: if user has an Org group, treat as leader fallback
             const hasOrg = entry.groups.some((g) => /^Team-.+-Org$/.test(g));
             const hasDR = entry.groups.some((g) => /^Team-.+-DirectReports$/.test(g));
-            if (hasOrg) return { role: 'leader', source: 'groups', orgGroups: entry.groups.filter((g) => /^Team-.+-Org$/.test(g)).sort(), byUser };
-            if (hasDR) return { role: 'manager', source: 'groups', orgGroups: entry.groups.filter((g) => /^Team-.+-DirectReports$/.test(g)).sort(), byUser };
+            if (hasOrg) { const g = entry.groups.filter((gg) => /^Team-.+-Org$/.test(gg)).sort(); return { role: 'leader', source: 'groups', orgGroups: g, deptGroups: g, byUser }; }
+            if (hasDR) { const g = entry.groups.filter((gg) => /^Team-.+-DirectReports$/.test(gg)).sort(); return { role: 'manager', source: 'groups', orgGroups: g, deptGroups: g, byUser }; }
           }
-          if (byUser.leaderGroup) return { role: 'leader', source: 'groups', orgGroups: [byUser.leaderGroup], byUser };
-          if (byUser.managerGroup) return { role: 'manager', source: 'groups', orgGroups: [byUser.managerGroup], byUser };
+          if (byUser.leaderGroup) return { role: 'leader', source: 'groups', orgGroups: [byUser.leaderGroup], deptGroups: [byUser.leaderGroup], byUser };
+          if (byUser.managerGroup) return { role: 'manager', source: 'groups', orgGroups: [byUser.managerGroup], deptGroups: [byUser.managerGroup], byUser };
         }
       }
     } catch (_) {}
   }
-  return { role: 'ic', source: 'ic', orgGroups: [] };
+  return { role: 'ic', source: 'ic', orgGroups: [], deptGroups: [] };
 }
 
 function collectOrgGroups(treeHit) {
-  if (!treeHit || !treeHit.node) return [];
+  if (!treeHit || !treeHit.node) return { orgGroups: [], deptGroups: [] };
   const node = treeHit.node;
+  const own = [node.orgGroup].filter(Boolean).sort();
+  const childGroups = (node.children || []).map((c) => c.orgGroup).filter(Boolean).sort();
   if (treeHit.role === 'org-leader') {
-    // Dept groups = children's orgGroups
-    const childGroups = (node.children || []).map((c) => c.orgGroup).filter(Boolean).sort();
-    return childGroups.length ? childGroups : [node.orgGroup].filter(Boolean).sort();
+    // org-leader: orgGroups=own (single), deptGroups=child orgGroups
+    return { orgGroups: own, deptGroups: childGroups.length ? childGroups : own };
   }
   if (treeHit.role === 'leader') {
-    if (node.children && node.children.length) {
-      return (node.children || []).map((c) => c.orgGroup).filter(Boolean).sort();
-    }
-    return [node.orgGroup].filter(Boolean).sort();
+    // leader: orgGroups=own, deptGroups=child orgGroups or fallback own
+    return { orgGroups: own, deptGroups: childGroups.length ? childGroups : own };
   }
-  return [];
+  return { orgGroups: [], deptGroups: [] };
 }
 
 module.exports = { resolveRole, findRoleInTree };

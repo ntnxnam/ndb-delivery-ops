@@ -86,7 +86,7 @@ export default function MyWorkDashboardPage() {
       {loading ? <div className="ds-skeleton ds-skeleton--card" /> : (
         <>
           {allCardsZero || cards.length === 0 ? (
-            <div className="ds-empty">No items — not applicable to your role (expected for IC) <a href={`https://jira.nutanix.com/issues/?jql=${encodeURIComponent(pills.find((p)=>p.id===activeTab)?.jql||'')}`} target="_blank" rel="noreferrer">Open in JIRA ↗</a></div>
+            <div className="ds-empty">{isIC ? 'No items — not applicable to your role (expected for IC)' : 'No open items in this scope.'} <a href={`https://jira.nutanix.com/issues/?jql=${encodeURIComponent(pills.find((p)=>p.id===activeTab)?.jql||'')}`} target="_blank" rel="noreferrer">Open in JIRA ↗</a></div>
           ) : (
             <div className="mwd-grid">
               {(hasNonZeroCards ? visibleCards : cards).map((c) => (
