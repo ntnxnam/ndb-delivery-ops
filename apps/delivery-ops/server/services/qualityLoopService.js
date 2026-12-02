@@ -13,6 +13,7 @@ const { resolveRuntimeConfig: resolveOncallConfig } = require('../services/oncal
 
 const CONFIG_PATH = path.join(__dirname, '..', 'config', 'qualityLoopConfig.json');
 let cfgCache = null; let cfgMtime = -1;
+const qualityLoopCache = new Map(); // key -> { at, data } ttl 60s
 function loadConfig() {
   try {
     const mtime = fs.statSync(CONFIG_PATH).mtimeMs;
@@ -188,6 +189,9 @@ function toMonthList(fromIso, toIso) {
 
 async function getQualityLoop({ token, period = 'overall', value = null, release = null, productId = null, allowPartial = false, sections = null }) {
   const want = (k) => !sections || sections.includes(k) || sections.includes('all');
+  const cacheKey = `${period}|${value||''}|${release||''}|${productId||''}|${(sections||[]).join(',')}`;
+  const cached = qualityLoopCache.get(cacheKey);
+  if (cached && Date.now() - cached.at < 60000) return cached.data;
   const cfg = loadConfig();
   const teamId = (productId || cfg.defaultProductId || 'ndb').toLowerCase();
   const releasesAll = loadReleases();
@@ -659,7 +663,7 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
   const backStage = stages.find(s=>s.id==='back_in_product');
   const fixedInTop = backStage ? backStage.fixedIn : [];
 
-  return {
+  const result = {
     window: win,
     storyLine,
     stages,
@@ -673,6 +677,8 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
     config: { monitoringBandPct: band, salesforceDashboardUrl: cfg.salesforceDashboardUrl, jiraBaseUrl: jiraBaseUrl() },
     ...(releaseParam ? { release: releaseParam, fixedIn: fixedInTop } : {}),
   };
+  qualityLoopCache.set(cacheKey, { at: Date.now(), data: result });
+  return result;
 }
 
 function buildConfluenceStorage(data) {
