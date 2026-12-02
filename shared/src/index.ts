@@ -471,7 +471,14 @@ export type {
   HitlApproval,
   HitlInbox,
   ProvenanceRecord,
+  GleanAgentConfig,
+  GleanGrounding,
 } from './agentRuntime/index.js';
+export { GLEAN_SYSTEM_INSTRUCTION, gleanEnabled } from './agentRuntime/bootstrap.js';
+export { getGleanToolsForSession } from './agentRuntime/gleanTools.js';
+export { GleanConnector, GleanMcpError, normalizeGleanResult, redactForLog } from './connectors/gleanConnector.js';
+export type { GleanResponse, GleanSource, GleanToolDefinition } from './connectors/gleanConnector.js';
+export { DiodosWatchService, scrubBodyForDrift, DIODOS_PAGE_ID, DIODOS_PAGE_URL } from './services/diodosWatchService.js';
 export * from './utils/teamProjectUtils.js';
 export type { TeamConfig, TeamId, TeamBoardConfig, TeamNotificationEmails, TeamTcmsConfig, TeamQaEnvConfig, TeamBrandingConfig } from './types/teamConfig.js';
 

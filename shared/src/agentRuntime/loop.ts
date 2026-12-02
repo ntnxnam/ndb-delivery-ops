@@ -4,6 +4,7 @@ import type { AiChatMessage, AiToolDefinition } from '../connectors/aiConnector.
 import { loadAgentPack } from '../agentPack/loadAgentPack.js';
 import { buildBootstrapPrompt } from './bootstrap.js';
 import { createPackTools } from './packTools.js';
+import { getGleanToolsForSession } from './gleanTools.js';
 import type { AgentTool, AgentTraceStep, AgentTurnInput, AgentTurnResult } from './types.js';
 import type { HitlApproval } from './hitl.js';
 
@@ -120,7 +121,9 @@ export async function runAgentTurn(
   const envPackRoot = process.env.AGENT_PACK_ROOT?.trim() || undefined;
   const loaded = pack ?? loadAgentPack(envPackRoot);
   const hostTools = input.tools || [];
-  const tools = [...createPackTools(loaded), ...hostTools];
+  // Inject Glean tools when session requests grounding — per-session isolation
+  const gleanTools = await getGleanToolsForSession(input.session, input.glean).catch(() => [] as AgentTool[]);
+  const tools = [...createPackTools(loaded), ...hostTools, ...gleanTools];
   const byName = new Map(tools.map((t) => [t.name, t]));
   const maxSteps = Math.min(Math.max(input.maxSteps ?? DEFAULT_MAX_STEPS, 1), 8);
 

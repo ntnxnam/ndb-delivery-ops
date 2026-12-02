@@ -3,6 +3,17 @@ import type { AiChatMessage, AiChatTurn, AiToolDefinition } from '../connectors/
 import type { HitlInbox } from './hitl.js';
 import type { AgentMemoryRecord } from './memoryStore.js';
 
+export interface GleanGrounding {
+  requireCitations?: boolean;
+  maxSources?: number;
+}
+
+export interface GleanAgentConfig {
+  enabled?: boolean;
+  tools?: string[];
+  grounding?: GleanGrounding;
+}
+
 export interface AgentSession {
   productId: string;
   audience?: string;
@@ -13,6 +24,8 @@ export interface AgentSession {
     user?: AgentMemoryRecord | null;
     org?: AgentMemoryRecord | null;
   };
+  /** Opt-in Glean MCP grounding for this agent session */
+  glean?: GleanAgentConfig;
 }
 
 export interface AgentTool {
@@ -41,6 +54,8 @@ export interface AgentTurnInput {
   maxSteps?: number;
   /** When set, mutate tools enqueue here instead of execute(). */
   hitl?: HitlInbox;
+  /** Per-turn Glean override (merged with session.glean) */
+  glean?: GleanAgentConfig;
   completeChat?: (
     messages: AiChatMessage[],
     options: { tools?: AiToolDefinition[]; temperature?: number; maxTokens?: number }

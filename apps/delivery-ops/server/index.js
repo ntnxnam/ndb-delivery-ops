@@ -178,6 +178,8 @@ app.use('/api/jql-builder', require('./routes/jqlBuilder')); // TPM JQL Builder
 const deferredInsightsRoutes = require('./routes/deferredInsights');
 app.use('/api/deferred-insights', deferredInsightsRoutes);
 app.use('/api/jira/deferred-insights', deferredInsightsRoutes); // alias for legacy clients
+app.use('/api/glean', require('./routes/glean')); // Glean MCP health + DIODOS scrub
+app.use('/api/diodos', require('./routes/glean')); // alias for DIODOS watchlist
 
 // Docs hub (product docs). Served at /docs per reorg (4fed099); keep /Documentation alias for old bookmarks.
 const docsRoot = path.join(__dirname, '..', '..', '..', 'docs');

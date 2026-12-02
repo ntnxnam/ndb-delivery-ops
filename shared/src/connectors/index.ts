@@ -15,3 +15,4 @@ export * from './confluenceConnector.js';
 export * from './githubConnector.js';
 export * from './emailConnector.js';
 export * from './aiConnector.js';
+export * from './gleanConnector.js';

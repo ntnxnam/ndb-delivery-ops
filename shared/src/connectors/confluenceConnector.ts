@@ -205,6 +205,66 @@ export class ConfluenceConnector {
     });
   }
 
+    // ── Watchlist / bookmark ───────────────────────────────────────────────────
+
+  /**
+   * Add current user as watcher of a page (bookmark / watchlist).
+   * POST /wiki/api/v2/pages/{id}/watch — idempotent on many deployments.
+   * For DIODOS FAQ (577849390) this keeps the page in the user's watchlist
+   * so updates are surfaced. Falls back to legacy /rest/api/watch if v2 404s.
+   */
+  async watchPage(pageId: string): Promise<{ watched: boolean }> {
+    if (!pageId) throw new Error('watchPage: pageId is required');
+    try {
+      await this.request({ method: 'POST', url: `/wiki/api/v2/pages/${encodeURIComponent(pageId)}/watch` });
+      return { watched: true };
+    } catch (err) {
+      const e = err as ConfluenceErrorShape;
+      // Fallback: older Confluence watch endpoint
+      if (e.statusCode === 404) {
+        try {
+          await this.request({ method: 'POST', url: `/rest/api/user/watch/content/${encodeURIComponent(pageId)}` });
+          return { watched: true };
+        } catch {}
+      }
+      // Treat already-watching as success
+      if (e.statusCode === 400 || e.statusCode === 409) return { watched: true };
+      throw e;
+    }
+  }
+
+  /** Remove watch — best-effort, not critical for bookmark. */
+  async unwatchPage(pageId: string): Promise<{ watched: boolean }> {
+    try {
+      await this.request({ method: 'DELETE', url: `/wiki/api/v2/pages/${encodeURIComponent(pageId)}/watch` });
+      return { watched: false };
+    } catch (err) {
+      const e = err as ConfluenceErrorShape;
+      if (e.statusCode === 404) {
+        try {
+          await this.request({ method: 'DELETE', url: `/rest/api/user/watch/content/${encodeURIComponent(pageId)}` });
+        } catch {}
+        return { watched: false };
+      }
+      throw e;
+    }
+  }
+
+  /** Lightweight page metadata fetch for scrubbing (no body). */
+  async getPageMeta(pageId: string): Promise<{ id: string; title: string; version: number; lastModified: string | null }> {
+    const page = await this.getPage(pageId);
+    // v2 getPage already has version; lastModified not in that shape — fetch via v1 if needed
+    let lastModified: string | null = null;
+    try {
+      const res = await this.request<{ version: { when?: string } }>({
+        method: 'GET',
+        url: `/rest/api/content/${encodeURIComponent(pageId)}?expand=version`,
+      });
+      lastModified = res.data?.version?.when ?? null;
+    } catch {}
+    return { id: page.id, title: page.title, version: page.version, lastModified };
+  }
+
   // ── Page read ──────────────────────────────────────────────────────────────
 
   /**

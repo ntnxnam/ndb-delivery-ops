@@ -22,4 +22,8 @@ export type {
   AgentTraceStep,
   AgentTurnInput,
   AgentTurnResult,
+  GleanAgentConfig,
+  GleanGrounding,
 } from './types.js';
+export { GLEAN_SYSTEM_INSTRUCTION, gleanEnabled } from './bootstrap.js';
+export { getGleanToolsForSession, gleanSystemInstruction } from './gleanTools.js';

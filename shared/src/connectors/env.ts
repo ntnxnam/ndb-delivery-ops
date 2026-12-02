@@ -29,10 +29,46 @@ export interface Env {
   githubToken?: string;
   /** Default product id when caller omits it (typical: 'ndb'). */
   defaultProductId: string | null;
+  /** Glean MCP endpoint — Panacea AIGW gateway. */
+  gleanMcpUrl: string;
+  /** MCP transport for Glean: sse | streamable-http | auto */
+  gleanMcpTransport: 'sse' | 'streamable-http' | 'auto';
+  /** Panacea gateway API key for x-api-key header (Glean/Atlassian/Sourcegraph/Slack). */
+  panaceaApiKey: string | null;
+  /** Glean-specific alias for panaceaApiKey */
+  gleanMcpApiKey: string | null;
+  /** Timeout for Glean MCP calls */
+  gleanTimeoutMs: number;
+  /** Allowlist for Glean tools exposed to agents */
+  gleanAllowedTools: string[];
+  /** Limits for Glean queries */
+  gleanMaxQueryChars: number;
+  gleanMaxResults: number;
+  gleanMaxDocBytes: number;
+  gleanMaxContextChars: number;
+  /** DIODOS Confluence watch page id */
+  diodosPageId: string | null;
 }
 
 const DEFAULT_BASE_URL = 'https://jira.nutanix.com';
 const DEFAULT_TIMEOUT_MS = 30000;
+const DEFAULT_GLEAN_URL = 'https://panacea-mcp-aigw.gamma.p10y.ntnxdpro.com/mcp/glean';
+const DEFAULT_GLEAN_TIMEOUT_MS = 15000;
+const DEFAULT_GLEAN_ALLOWED_TOOLS = [
+  'glean_search',
+  'glean.company_search',
+  'glean.chat',
+  'glean.people_search',
+  'glean.read_document',
+  'glean.read_documents',
+  'company_search',
+  'chat',
+  'people_search',
+  'read_document',
+  'read_documents',
+  'search',
+];
+const LEGACY_GLEAN_URL = 'https://panacea-dev.eng.nutanix.com/mcp/glean';
 
 export interface LoadEnvOptions {
   /**
@@ -75,6 +111,52 @@ export function loadEnv(options?: LoadEnvOptions): Env {
     process.env.DEFAULT_PRODUCT_ID ||
     process.env.NDB_DEFAULT_TEAM_ID || // legacy
     null;
+
+  // ── Panacea / Glean MCP ───────────────────────────────────────────────────
+  // GLEAN_MCP_URL defaults to current gamma AIGW only when no env value is provided.
+  // Legacy panacea-dev URL is auto-migrated with a warning.
+  let gleanMcpUrl = (
+    process.env.GLEAN_MCP_URL ||
+    process.env.PANACEA_GLEAN_URL ||
+    process.env.PANACEA_MCP_GLEAN_URL ||
+    DEFAULT_GLEAN_URL
+  ).replace(/\/+$/, '');
+  if (gleanMcpUrl === LEGACY_GLEAN_URL) {
+    gleanMcpUrl = DEFAULT_GLEAN_URL;
+    if (process.env.NODE_ENV !== 'test') {
+      console.warn(`[env] GLEAN_MCP_URL used retired host ${LEGACY_GLEAN_URL} — migrated to ${DEFAULT_GLEAN_URL}`);
+    }
+  }
+  const rawTransport = (process.env.GLEAN_MCP_TRANSPORT || 'auto').toLowerCase().trim();
+  const gleanMcpTransport: Env['gleanMcpTransport'] =
+    rawTransport === 'sse' ? 'sse'
+    : rawTransport === 'streamable-http' || rawTransport === 'http' || rawTransport === 'streamable_http' ? 'streamable-http'
+    : 'auto';
+  const panaceaApiKey =
+    process.env.PANACEA_TEAM_API_KEY ||
+    process.env.PANACEA_API_KEY ||
+    process.env.GLEAN_MCP_API_KEY ||
+    process.env.GLEAN_MCP_AUTH_TOKEN ||
+    process.env.GLEAN_API_KEY ||
+    null;
+  const gleanMcpApiKey =
+    process.env.GLEAN_MCP_API_KEY ||
+    process.env.GLEAN_MCP_AUTH_TOKEN ||
+    panaceaApiKey;
+
+  const gleanTimeoutMs = Number(process.env.GLEAN_MCP_TIMEOUT_MS || process.env.GLEAN_TIMEOUT_MS || DEFAULT_GLEAN_TIMEOUT_MS);
+  const gleanAllowedTools = (process.env.GLEAN_ALLOWED_TOOLS || process.env.GLEAN_MCP_ALLOWED_TOOLS || '')
+    ? String(process.env.GLEAN_ALLOWED_TOOLS || process.env.GLEAN_MCP_ALLOWED_TOOLS)
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean)
+    : DEFAULT_GLEAN_ALLOWED_TOOLS;
+  const gleanMaxQueryChars = Number(process.env.GLEAN_MAX_QUERY_LEN || process.env.GLEAN_MAX_QUERY_CHARS || 2000);
+  const gleanMaxResults = Number(process.env.GLEAN_MAX_RESULTS || 10);
+  const gleanMaxDocBytes = Number(process.env.GLEAN_MAX_DOC_BYTES || 200000);
+  const gleanMaxContextChars = Number(process.env.GLEAN_MAX_CONTEXT_CHARS || 12000);
+  const diodosPageId = process.env.DIODOS_PAGE_ID || process.env.CONFLUENCE_DIODOS_PAGE_ID || '577849390';
+
   return {
     jiraBaseUrl,
     jiraPat,
@@ -84,5 +166,16 @@ export function loadEnv(options?: LoadEnvOptions): Env {
     confluencePat,
     githubToken,
     defaultProductId,
+    gleanMcpUrl,
+    gleanMcpTransport,
+    panaceaApiKey: panaceaApiKey || null,
+    gleanMcpApiKey: gleanMcpApiKey || null,
+    gleanTimeoutMs,
+    gleanAllowedTools,
+    gleanMaxQueryChars,
+    gleanMaxResults,
+    gleanMaxDocBytes,
+    gleanMaxContextChars,
+    diodosPageId,
   };
 }
