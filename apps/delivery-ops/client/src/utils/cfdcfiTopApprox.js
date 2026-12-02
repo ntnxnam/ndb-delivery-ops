@@ -30,3 +30,18 @@ export function isTopApprox(t) {
   const triggers = linkedOncall || has('EELIST') || has('DevEx-Top-Issue') || has('Serviceability-Promoted') || has('sf') || has('Unavailability') || has('Data Loss') || has('Corruption');
   return (pTop && triggers) || has('NPS_Impacting');
 }
+
+
+/**
+ * Check if ticket matches a quadrant key (top-bug etc).
+ * Server truth is TOP_QUALIFIER_JQL; client approximator for drawer filter only.
+ * @param {object} t - ticket
+ * @param {string} key - quadrant key like top-bug, nontop-improvement
+ * @returns {boolean}
+ */
+export function matchesQuadrant(t, key) {
+  const it = String(t.issueType || t.issuetype || t.type || '').toLowerCase();
+  if (key.endsWith('bug') && !it.includes('bug')) return false;
+  if (key.endsWith('improvement') && !it.includes('improvement')) return false;
+  return isTopApprox(t) === key.startsWith('top-');
+}
