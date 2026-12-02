@@ -155,9 +155,9 @@ export const SIDEBAR_NAV_GROUPS = [
     icon: 'BarChart2',
     children: [
       {
-        path: '/quality-loop',
-        label: 'Quality Loop',
-        description: 'Full circle: shipped → field → OnCall/TH → CFD/CFI → Top → back in product',
+        path: '/release-quality',
+        label: 'Release Quality',
+        description: 'Engineering Release Quality — shipped → field → OnCall/TH → CFD/CFI → Top → back in product',
       },
       {
         path: '/oncalls',
