@@ -83,8 +83,31 @@ const AuthenticatedApp = () => {
           path="/login" 
           element={<Navigate to="/" replace />} 
         />
+        {/* Standalone routes that do NOT need ReleaseDataProvider (avoid 30s+ release-dataset fetches) */}
+        <Route
+          path="/release-quality"
+          element={
+            <ProtectedRoute permissions={['kpi_view']}>
+              <Layout wide>
+                <QualityLoopPage />
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
+        <Route path="/quality-loop" element={<Navigate to="/release-quality" replace />} />
+        <Route path="/engineering-release-quality" element={<Navigate to="/release-quality" replace />} />
+        <Route
+          path="/my-work"
+          element={
+            <ProtectedRoute permissions={[]}>
+              <Layout>
+                <MyWorkDashboardPage />
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
         
-        {/* All routes wrapped in ReleaseDataProvider */}
+        {/* All other routes wrapped in ReleaseDataProvider */}
         <Route 
           path="/*" 
           element={
@@ -460,30 +483,7 @@ const AuthenticatedApp = () => {
                     </ProtectedRoute>
                   }
                 />
-                <Route
-                  path="/release-quality"
-                  element={
-                    <ProtectedRoute permissions={['kpi_view']}>
-                      <Layout wide>
-                        <QualityLoopPage />
-                      </Layout>
-                    </ProtectedRoute>
-                  }
-                />
-                <Route path="/quality-loop" element={<Navigate to="/release-quality" replace />} />
-                <Route path="/engineering-release-quality" element={<Navigate to="/release-quality" replace />} />
                 <Route path="/tpm" element={<Navigate to="/tpm/pulse" replace />} />
-
-                <Route
-                  path="/my-work"
-                  element={
-                    <ProtectedRoute permissions={[]}>
-                      <Layout>
-                        <MyWorkDashboardPage />
-                      </Layout>
-                    </ProtectedRoute>
-                  }
-                />
 
                 {/* Catch-all redirect */}
                 <Route path="*" element={<Navigate to="/" replace />} />
