@@ -79,11 +79,15 @@ function TeamForm({ initialTeam = null, onSave, onCancel }) {
 
   const runDetect = useCallback(async () => {
     let filter = baseFilter.trim();
-    const norm = await normalizeFilter(filter);
-    if (norm) {
-      if (norm.changed) { setBaseFilter(norm.rewritten); setFilterNotice(norm.notice || ''); setFilterOriginal(norm.original || ''); filter = norm.rewritten; }
-      if (norm.ok === false) { setSaveError(norm.notice || norm.error || 'Filter check failed'); return; }
-    }
+    // Best-effort JIRA pre-check: surface rewrite/notice, but never block Detect.
+    // Saved-filter and unrelated JIRA errors are shown as guidance, not as a save blocker.
+    try {
+      const norm = await normalizeFilter(filter);
+      if (norm) {
+        if (norm.changed) { setBaseFilter(norm.rewritten); setFilterNotice(norm.notice || ''); setFilterOriginal(norm.original || ''); filter = norm.rewritten; }
+        else if (norm.ok === false && norm.notice) { setFilterNotice(norm.notice); }
+      }
+    } catch (_) {}
     const result = await detect({ baseFilter: filter, name, boardId: selection.boardId });
     if (!result) return;
     setDetectedFilter(filter);
@@ -170,11 +174,17 @@ function TeamForm({ initialTeam = null, onSave, onCancel }) {
     setSaving(true);
     setSaveError('');
     let effectiveFilter = filter;
-    const norm = await normalizeFilter(filter);
-    if (norm) {
-      if (norm.changed) { setBaseFilter(norm.rewritten); setFilterNotice(norm.notice || ''); setFilterOriginal(norm.original || ''); effectiveFilter = norm.rewritten; }
-      if (norm.ok === false) { setSaveError(norm.notice || norm.error || 'Filter check failed'); setSaving(false); return; }
-    }
+    let guidance = '';
+    // Best-effort: apply rewrite if JIRA says it's fixable, but never block save.
+    // Saved-filter Primary Component issues (inside NDB-All-Base-Filter etc.) show as guidance.
+    try {
+      const norm = await normalizeFilter(filter);
+      if (norm) {
+        if (norm.changed) { setBaseFilter(norm.rewritten); setFilterNotice(norm.notice || ''); setFilterOriginal(norm.original || ''); effectiveFilter = norm.rewritten; }
+        if (norm.ok === false && norm.notice) guidance = norm.notice;
+        else if (norm.ok === false && norm.error) guidance = norm.error;
+      }
+    } catch (_) {}
     const payload = {
       name: name.trim(),
       baseFilter: effectiveFilter,
@@ -192,6 +202,10 @@ function TeamForm({ initialTeam = null, onSave, onCancel }) {
     }
     try {
       await onSave(payload, editMode ? initialTeam.id : null);
+      if (guidance) {
+        // Surface saved-filter guidance without blocking; parent shows it as syncNotice.
+        setFilterNotice(guidance);
+      }
     } catch (err) {
       setSaveError(err.message || 'Failed to save team');
     } finally {

@@ -52,14 +52,6 @@ router.get('/team-org', requireAuth, (req, res) => {
   } catch (error) { return sendError(res, error, 'Failed to load org'); }
 });
 
-router.get('/team-org/rollup', requireAuth, (req, res) => {
-  try {
-    const { productId, nodeId } = req.query;
-    if (!productId || !nodeId) return res.status(400).json({ success: false, error: 'productId and nodeId are required' });
-    return res.json({ success: true, ...teamOrgService.buildRollup(productId, nodeId) });
-  } catch (error) { return sendError(res, error, 'Failed to build rollup'); }
-});
-
 router.get('/admin/team-org', requireSuperAdmin, (req, res) => {
   try {
     const { productId } = req.query;
