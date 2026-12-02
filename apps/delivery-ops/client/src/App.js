@@ -460,7 +460,7 @@ const AuthenticatedApp = () => {
                   }
                 />
                 <Route
-                  path="/quality-loop"
+                  path="/release-quality"
                   element={
                     <ProtectedRoute permissions={['kpi_view']}>
                       <Layout wide>
@@ -469,6 +469,8 @@ const AuthenticatedApp = () => {
                     </ProtectedRoute>
                   }
                 />
+                <Route path="/quality-loop" element={<Navigate to="/release-quality" replace />} />
+                <Route path="/engineering-release-quality" element={<Navigate to="/release-quality" replace />} />
                 <Route path="/tpm" element={<Navigate to="/tpm/pulse" replace />} />
 
                 {/* Catch-all redirect */}

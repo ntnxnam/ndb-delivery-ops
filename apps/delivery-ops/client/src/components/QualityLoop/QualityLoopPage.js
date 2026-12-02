@@ -60,8 +60,8 @@ export default function QualityLoopPage() {
     try { const r = await publish(period, value); setPublishResult(r); } catch (e) { setPublishResult({ error: e.message }); } finally { setPublishing(false); }
   };
 
-  if (loading) return <div style={{ padding: 24 }}>Loading Quality Loop — {period}{value ? ` ${value}` : ''}…</div>;
-  if (error) return <div style={{ padding: 24 }}><h2>Quality Loop — error</h2><pre>{error}</pre><p>API: <code>apps/delivery-ops/server/routes/qualityLoop.js:1</code></p><button onClick={refresh}>Retry</button></div>;
+  if (loading) return <div style={{ padding: 24 }}>Loading Release Quality — {period}{value ? ` ${value}` : ''}…</div>;
+  if (error) return <div style={{ padding: 24 }}><h2>Engineering Release Quality — error</h2><pre>{error}</pre><p>API: <code>apps/delivery-ops/server/routes/qualityLoop.js:1</code></p><button onClick={refresh}>Retry</button></div>;
   if (!data) return <div style={{ padding: 24 }}>No data</div>;
 
   const stagesTop = data.stages.slice(0, 3);
@@ -73,7 +73,7 @@ export default function QualityLoopPage() {
     <div className="ql-page">
       <div className="ql-header">
         <div className="ql-title">
-          <h1>Quality Loop</h1>
+          <h1>Engineering Release Quality</h1>
           <p>NDB · from release to field and back into the product</p>
         </div>
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
