@@ -12,11 +12,11 @@ Admin defines `teams[].leadership { depth:1-3, root:{displayName, handle, orgGro
 ## Role resolution
 Tree-first → orgDirectory fallback (DirectReports → Manager, Org ≤70% → Leader) → IC. Header chip shows source.
 
-## 8 pills (always visible, 0 dimmed)
-Assignee, Reporter, QA (`customfield_10860/11065`), All my roles, My org, Dept, Components I lead, Components my leads own. JQL = `(team.baseFilter) AND (identity) AND statusCategory != Done ORDER BY updated DESC`, membersOf sorted A→Z.
+## 8 pills (role-aware)
+IC sees MINE only (Assignee, Reporter, QA, All my roles); Manager/Leader/Org-Leader see MY PEOPLE (My org, Dept, Components…) — membersOf sorted A→Z. JQL = `(team.baseFilter) AND (identity) AND statusCategory != Done ORDER BY updated DESC` for pills/status/KPI. Release buckets are cross-project: `((buildReleasePayloadJql(R1)) OR …) AND (identity) AND statusCategory != Done` (team baseFilter NOT anded per D36).
 
 ## Cards + By KPI + Current releases
-Status cards (Open, In Progress, TBV, Overdue/Past due+Gate missed, Stale 14d), direct assignment warning for leaders, By KPI (every kpiConfig team+standard sorted by order, zeros dimmed), buckets Major/Minor/Maintenance/Patch from getActiveReleases+classifyRelease.
+Status cards (Open, In Progress, TBV, Overdue/Past due+Gate missed, Stale 14d), direct assignment warning for leaders; empty state role-aware ("not applicable for IC" vs "No open items"). By KPI: all kpiConfig team+standard sorted by order, IC sees top non-zero + Show all expando (zeros collapsed for scan), Manager+ sees zeros dimmed. Buckets Major/Minor/Maintenance/Patch from getActiveReleases+classifyRelease (3 buckets, <8s).
 
 ## Gates
 Live searchCount == JIRA click-through, TBV (Resolved) not in Done verified, bucket <8s, compile/api-data/docs-verify PASS.
