@@ -42,6 +42,7 @@ import TeamOverallReportPage from './components/TeamOverallReportPage';
 import SchedulePage from './components/SchedulePage';
 import TpmPulsePage from './components/tpm/TpmPulsePage';
 import JqlBuilder from './components/tpm/JqlBuilder';
+import QualityLoopPage from './components/QualityLoop/QualityLoopPage';
 
 import { ensureLoaded as ensureFieldConfigLoaded } from './utils/fieldConfig';
 import './design-system/tokens.css';
@@ -454,6 +455,16 @@ const AuthenticatedApp = () => {
                     <ProtectedRoute permissions={['release_versions_view']}>
                       <Layout>
                         <JqlBuilder />
+                      </Layout>
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/quality-loop"
+                  element={
+                    <ProtectedRoute permissions={['kpi_view']}>
+                      <Layout wide>
+                        <QualityLoopPage />
                       </Layout>
                     </ProtectedRoute>
                   }

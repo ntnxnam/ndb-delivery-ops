@@ -153,6 +153,11 @@ export const SIDEBAR_NAV_GROUPS = [
     icon: 'BarChart2',
     children: [
       {
+        path: '/quality-loop',
+        label: 'Quality Loop',
+        description: 'Full circle: shipped → field → OnCall/TH → CFD/CFI → Top → back in product',
+      },
+      {
         path: '/oncalls',
         label: 'OnCalls',
         description: 'OnCall → TechHelp → eng-fix metrics and AI briefing (V2)',
