@@ -24,9 +24,10 @@ export function useQualityLoop({ period, value, release, allowPartial } = {}) {
       if (p !== 'overall' && value) params.value = value;
       if (release) params.release = release;
       if (allowPartial) params.allowPartial = '1';
-      const resp = await authenticatedGet('/api/quality-loop', params, creds(), { signal: ctrl.signal, timeout: 120000 });
+      const resp = await authenticatedGet('/api/quality-loop', params, creds(), { signal: ctrl.signal, timeout: 120000, ignoreFailureCooldown: true });
       if (ctrl.signal.aborted) return;
-      setData(resp.data);
+      const payload = resp?.data?.data ?? resp?.data;
+      setData(payload);
     } catch (e) {
       if (e.name === 'AbortError' || e.code === 'ERR_CANCELED' || String(e.message || '').toLowerCase().includes('canceled') || String(e.message || '').toLowerCase().includes('cancelled')) return;
       setError(e.response?.data?.error || e.message || 'Failed to load Quality Loop');
