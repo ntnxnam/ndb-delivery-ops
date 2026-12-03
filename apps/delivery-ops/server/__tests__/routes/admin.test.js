@@ -97,7 +97,9 @@ describe('Admin routes', () => {
     it('lists teams with derived sprint scope and KPI counts', async () => {
       const res = await request(app).get('/api/admin/teams').expect(200);
       const ndb = res.body.teams.find((t) => t.id === 'ndb');
-      expect(ndb.sprintScope).toBe('filter=NDB-All-Base-Filter and status not in (Closed, Done, Approved)');
+      // NDB now uses generated private-team JQL (project in ERA,NDBECO …); sprintScope is baseFilter minus trailing statusCategory clause
+      expect(ndb.sprintScope).toBeTruthy();
+      expect(ndb.sprintScope).toContain('project in (ERA');
       expect(ndb.kpiCount).toBe(1);
       expect(ndb).not.toHaveProperty('userConfig');
       expect(ndb).not.toHaveProperty('projectType');
@@ -140,11 +142,14 @@ describe('Admin routes', () => {
       expect(res.body.team.id).toBe('dl');
     });
 
-    it('rejects missing base filter, project, or sprint calendar', async () => {
+    it('rejects missing base filter or project', async () => {
       await request(app).post('/api/admin/teams').send({ ...body, baseFilter: '' }).expect(400);
       await request(app).post('/api/admin/teams').send({ ...body, projectKey: undefined }).expect(400);
-      const res = await request(app).post('/api/admin/teams').send({ ...body, sprintCalendar: null }).expect(400);
-      expect(res.body.error).toBe('sprintCalendar is required');
+    });
+
+    it('allows missing sprint calendar (optional — auto-detect on first fetch)', async () => {
+      const res = await request(app).post('/api/admin/teams').send({ ...body, sprintCalendar: null }).expect(200);
+      expect(res.body.team.sprintCalendar).toBeNull();
     });
 
     it('rejects duplicate team codes', async () => {
@@ -260,8 +265,8 @@ describe('Admin routes', () => {
       const res = await request(app).post('/api/admin/test-team-config').send({ teamId: 'ndb' }).expect(200);
       expect(res.body.success).toBe(true);
       expect(res.body.results.versionAccess.totalVersions).toBe(1);
-      expect(res.body.results.sprintScope.jql).toBe('filter=NDB-All-Base-Filter and status not in (Closed, Done, Approved)');
-      expect(jira.searchCount).toHaveBeenCalledWith('filter=NDB-All-Base-Filter and status not in (Closed, Done, Approved)');
+      expect(res.body.results.sprintScope.jql).toContain('project in (ERA');
+      expect(jira.searchCount).toHaveBeenCalledWith(expect.stringContaining('project in (ERA'));
     });
 
     it('requires teamId', async () => {
