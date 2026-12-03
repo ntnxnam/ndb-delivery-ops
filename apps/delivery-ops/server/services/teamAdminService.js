@@ -19,6 +19,7 @@ const { loadTeamBoardConfig, saveTeamBoardConfig, normalizeTeamId } = require('.
 const { parseSprintCalendar } = require('../utils/sprintCalendar');
 const { sprintScopeFromBaseFilter, isUnreleasedVersion } = require('../utils/teamScope');
 const { normalizeLeadership } = require('../utils/leadershipTree');
+const { filterValidPrimaryComponents, sanitizeBaseFilterJql } = require('../utils/jqlFieldValidator');
 
 const KPI_CONFIG_PATH = path.join(__dirname, '../config/kpiConfig.json');
 const TEAM_ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,39}$/;
@@ -109,7 +110,7 @@ function normalizeContacts(raw) {
   return out;
 }
 
-function buildBaseJqlFromTeam(team) {
+function buildBaseJqlFromTeam(team, opts = {}) {
   const comps = Array.isArray(team.components) ? dedupeTrim(team.components) : [];
   if (comps.length === 0) return null;
 
@@ -135,7 +136,10 @@ function buildBaseJqlFromTeam(team) {
   const assigneeParts = [...dlParts, ...handleParts];
 
   const componentClause = `component in (${comps.map(c => /\s/.test(c) || c.includes('"') ? `"${esc(c)}"` : c).join(', ')})`;
-  const primaryClause = `"primary component" in (${comps.map(c => `"${esc(c)}"`).join(', ')})`;
+  // Primary component: filter to valid options when caller supplies allowlist (from live JIRA validation)
+  // Without allowlist (offline/no JIRA), include all comps but validation will happen on test/save with JIRA — invalid will be stripped then
+  const primaryComps = Array.isArray(opts.validPrimaryComponents) ? opts.validPrimaryComponents : comps;
+  const primaryClause = primaryComps.length > 0 ? `"primary component" in (${primaryComps.map(c => `"${esc(c)}"`).join(', ')})` : null;
   const assigneeClause = assigneeParts.length ? `assignee in (${assigneeParts.join(', ')})` : null;
   const oncallClause = `issuetype in ("Era Oncall", "ERA Oncall")`;
 
@@ -150,6 +154,24 @@ function buildBaseJqlFromTeam(team) {
   if (customKeys.length === 0) return null;
   const customStr = customKeys.join(', ');
   return `(project in (${customStr}) OR (project in (${sharedStr}) AND (${innerOr})))`;
+}
+
+/**
+ * Async variant that validates primary components against JIRA before building.
+ * If jira is missing or validation fails, falls back to buildBaseJqlFromTeam without filter (may contain invalid values — caller should handle).
+ * Returns { jql, validPrimaryComponents, invalidPrimaryComponents }.
+ */
+async function buildBaseJqlFromTeamValidated(team, jira) {
+  const comps = Array.isArray(team.components) ? dedupeTrim(team.components) : [];
+  if (comps.length === 0) return { jql: null, validPrimaryComponents: [], invalidPrimaryComponents: [] };
+  if (!jira) {
+    return { jql: buildBaseJqlFromTeam(team), validPrimaryComponents: [...comps], invalidPrimaryComponents: [] };
+  }
+  const { valid, invalid } = await filterValidPrimaryComponents(jira, comps);
+  // If all primary components invalid, omit primary clause but keep component clause (still yields results via component/assignee)
+  const validForPrimary = valid.length > 0 ? valid : [];
+  const jql = buildBaseJqlFromTeam(team, { validPrimaryComponents: validForPrimary });
+  return { jql, validPrimaryComponents: valid, invalidPrimaryComponents: invalid };
 }
 
 /** Managed fields present in the body; undefined means "not supplied". */
@@ -237,10 +259,10 @@ function stripLegacy(team) {
   return out;
 }
 
-function enrichTeamWithJql(team) {
+function enrichTeamWithJql(team, opts = {}) {
   // If new fields present, generate base_jql and sync to baseFilter for downstream compat
   if (team.is_shared_project !== undefined || team.components !== undefined || team.custom_project_key !== undefined || team.contacts !== undefined) {
-    const jql = buildBaseJqlFromTeam(team);
+    const jql = buildBaseJqlFromTeam(team, opts);
     if (jql) {
       team.base_jql = jql;
       team.baseFilter = jql; // downstream code reads baseFilter
@@ -250,6 +272,28 @@ function enrichTeamWithJql(team) {
         if (firstKey) team.projectKey = firstKey;
       } else if (team.is_shared_project === true) {
         team.projectKey = 'ENG';
+      }
+    }
+  }
+  return team;
+}
+
+async function enrichTeamWithJqlValidated(team, jira) {
+  if (team.is_shared_project !== undefined || team.components !== undefined || team.custom_project_key !== undefined || team.contacts !== undefined) {
+    const { jql, validPrimaryComponents, invalidPrimaryComponents } = await buildBaseJqlFromTeamValidated(team, jira);
+    if (jql) {
+      team.base_jql = jql;
+      team.baseFilter = jql;
+      if (team.is_shared_project === false && team.custom_project_key) {
+        const firstKey = dedupeTrim(String(team.custom_project_key).split(/[,;]+/))[0];
+        if (firstKey) team.projectKey = firstKey;
+      } else if (team.is_shared_project === true) {
+        team.projectKey = 'ENG';
+      }
+      if (invalidPrimaryComponents.length > 0) {
+        team._validationWarning = `Primary component values not in JIRA were omitted from JQL: ${invalidPrimaryComponents.join(', ')}`;
+        team._invalidPrimaryComponents = invalidPrimaryComponents;
+        team._validPrimaryComponents = validPrimaryComponents;
       }
     }
   }
@@ -267,15 +311,15 @@ function listTeams() {
   return { teams, defaultTeamId: config.defaultTeamId };
 }
 
-function createTeam(body = {}) {
+function createTeam(body = {}, opts = {}) {
   const fields = pickManagedFields(body);
   const id = normalizeTeamId(body.id) || slugifyTeamId(fields.name);
   if (!TEAM_ID_PATTERN.test(id)) {
     throw httpError(400, 'Invalid team code', 'Use lowercase letters, digits, and dashes (max 40).');
   }
   let team = stripLegacy({ id, ...fields });
-  // Enrich before validation so baseFilter is set
-  team = enrichTeamWithJql(team);
+  // Enrich before validation so baseFilter is set (sync path — no JIRA validation)
+  team = enrichTeamWithJql(team, opts);
   assertValidTeam(team);
 
   const config = loadTeamBoardConfig();
@@ -292,7 +336,29 @@ function createTeam(body = {}) {
   return team;
 }
 
-function updateTeam(teamId, body = {}) {
+async function createTeamValidated(body = {}, jira) {
+  const fields = pickManagedFields(body);
+  const id = normalizeTeamId(body.id) || slugifyTeamId(fields.name);
+  if (!TEAM_ID_PATTERN.test(id)) {
+    throw httpError(400, 'Invalid team code', 'Use lowercase letters, digits, and dashes (max 40).');
+  }
+  let team = stripLegacy({ id, ...fields });
+  team = await enrichTeamWithJqlValidated(team, jira);
+  assertValidTeam(team);
+  const config = loadTeamBoardConfig();
+  if ((config.teams || []).some((t) => normalizeTeamId(t.id) === id)) {
+    throw httpError(409, 'Team already exists', `Team with id "${id}" already exists`);
+  }
+  saveTeamBoardConfig({ ...config, teams: [...(config.teams || []), team] });
+  const kpiConfig = readJson(KPI_CONFIG_PATH);
+  if (!kpiConfig.teams?.[id]) {
+    kpiConfig.teams = { ...(kpiConfig.teams || {}), [id]: [] };
+    fs.writeFileSync(KPI_CONFIG_PATH, JSON.stringify(kpiConfig, null, 2), 'utf8');
+  }
+  return team;
+}
+
+function updateTeam(teamId, body = {}, opts = {}) {
   const config = loadTeamBoardConfig();
   const teams = [...(config.teams || [])];
   const index = teams.findIndex((t) => normalizeTeamId(t.id) === normalizeTeamId(teamId));
@@ -303,7 +369,6 @@ function updateTeam(teamId, body = {}) {
   const merged = { ...existing, ...incomingFields, id: existing.id };
   if (body.leadership === undefined && existing.leadership) merged.leadership = existing.leadership;
   if (incomingFields.leadership === null) delete merged.leadership;
-  // Preserve contacts row-by-row: PATCH with only subset shouldn't wipe others, but explicit empty clears row (H1 fix)
   if (body.contacts !== undefined) {
     const incomingRaw = body.contacts || {};
     const normalized = pickManagedFields(body).contacts || {};
@@ -321,7 +386,41 @@ function updateTeam(teamId, body = {}) {
     merged.contacts = existing.contacts;
   }
   let team = stripLegacy(merged);
-  team = enrichTeamWithJql(team);
+  team = enrichTeamWithJql(team, opts);
+  assertValidTeam(team);
+  teams[index] = team;
+  saveTeamBoardConfig({ ...config, teams });
+  return team;
+}
+
+async function updateTeamValidated(teamId, body = {}, jira) {
+  const config = loadTeamBoardConfig();
+  const teams = [...(config.teams || [])];
+  const index = teams.findIndex((t) => normalizeTeamId(t.id) === normalizeTeamId(teamId));
+  if (index === -1) throw httpError(404, 'Team not found', `Team with id "${teamId}" not found`);
+  const existing = teams[index];
+  const incomingFields = pickManagedFields(body);
+  const merged = { ...existing, ...incomingFields, id: existing.id };
+  if (body.leadership === undefined && existing.leadership) merged.leadership = existing.leadership;
+  if (incomingFields.leadership === null) delete merged.leadership;
+  if (body.contacts !== undefined) {
+    const incomingRaw = body.contacts || {};
+    const normalized = pickManagedFields(body).contacts || {};
+    const nextContacts = { ...(existing.contacts || {}) };
+    for (const k of CONTACT_ROW_KEYS) {
+      if (Object.prototype.hasOwnProperty.call(incomingRaw, k)) {
+        if (normalized[k]) nextContacts[k] = normalized[k];
+        else delete nextContacts[k];
+      } else if (normalized[k]) {
+        nextContacts[k] = normalized[k];
+      }
+    }
+    merged.contacts = nextContacts;
+  } else if (existing.contacts) {
+    merged.contacts = existing.contacts;
+  }
+  let team = stripLegacy(merged);
+  team = await enrichTeamWithJqlValidated(team, jira);
   assertValidTeam(team);
   teams[index] = team;
   saveTeamBoardConfig({ ...config, teams });
@@ -350,8 +449,27 @@ async function runCheck(fn) {
 
 async function testTeamConfig(teamId, jira) {
   const team = getTeam(teamId);
-  const base = team.baseFilter || team.base_jql || '';
+  let base = team.baseFilter || team.base_jql || '';
   const sprintScope = sprintScopeFromBaseFilter(base);
+
+  // Probe base JQL — if it fails due to invalid primary component options, try sanitized version
+  async function checkedCount(jql) {
+    try {
+      return { issueCount: await jira.searchCount(jql), sanitized: false, jql };
+    } catch (err) {
+      const { jql: sanitizedJql, sanitized, invalid } = await sanitizeBaseFilterJql(jira, jql);
+      if (sanitized && sanitizedJql !== jql) {
+        try {
+          const cnt = await jira.searchCount(sanitizedJql);
+          return { issueCount: cnt, sanitized: true, jql: sanitizedJql, invalid, warning: `Invalid primary component options omitted: ${invalid.join(', ')}` };
+        } catch (err2) {
+          throw err2;
+        }
+      }
+      throw err;
+    }
+  }
+
   const results = {
     projectAccess: await runCheck(async () => {
       const key = team.projectKey || (team.custom_project_key ? String(team.custom_project_key).split(',')[0].trim() : 'ENG');
@@ -363,8 +481,11 @@ async function testTeamConfig(teamId, jira) {
       const versions = ((await jira.getProjectVersions(key)) || []).filter(isUnreleasedVersion);
       return { totalVersions: versions.length, sampleVersions: versions.slice(0, 5).map((v) => v.name) };
     }),
-    baseFilter: await runCheck(async () => ({ issueCount: await jira.searchCount(base) })),
-    sprintScope: await runCheck(async () => ({ jql: sprintScope, issueCount: await jira.searchCount(sprintScope) })),
+    baseFilter: await runCheck(async () => checkedCount(base)),
+    sprintScope: await runCheck(async () => {
+      const r = await checkedCount(sprintScope);
+      return { jql: r.jql || sprintScope, issueCount: r.issueCount, sanitized: r.sanitized, warning: r.warning };
+    }),
   };
   return {
     success: Object.values(results).every((r) => r.valid),
@@ -379,8 +500,13 @@ module.exports = {
   normalizeFeatureComponents,
   listTeams,
   createTeam,
+  createTeamValidated,
   updateTeam,
+  updateTeamValidated,
   testTeamConfig,
   buildBaseJqlFromTeam,
+  buildBaseJqlFromTeamValidated,
+  enrichTeamWithJql,
+  enrichTeamWithJqlValidated,
   CONTACT_ROW_KEYS,
 };
