@@ -6,6 +6,7 @@
 import { useState, useCallback, useEffect, useRef, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { authenticatedGet, authenticatedPut, authenticatedPost } from '../shared/services/apiService';
+import { useTeam } from '../contexts/TeamContext';
 
 function getLastClosedMonth(asOf = new Date()) {
   const d = new Date(asOf.getFullYear(), asOf.getMonth() - 1, 1);
@@ -34,6 +35,12 @@ function getCurrentQuarterValue(asOf = new Date()) {
   const ending = fyStart + 1;
   return `FY${String(ending).slice(-2)}-${q}`;
 }
+function getCurrentCYQuarterValue(asOf = new Date()) {
+  const y = asOf.getFullYear();
+  const m = asOf.getMonth() + 1;
+  const q = m <= 3 ? 'Q1' : m <= 6 ? 'Q2' : m <= 9 ? 'Q3' : 'Q4';
+  return `${y}-${q}`;
+}
 
 function monthLabel(value) {
   if (!value) return '';
@@ -44,14 +51,17 @@ function monthLabel(value) {
   return `${names[idx]} ${m[1]}`;
 }
 
-export function getPeriodPills() {
+export function getPeriodPills(yearMode = 'FY') {
   const now = new Date();
   const fy = getCurrentFYLabel(now);
+  const cy = String(now.getFullYear());
+  const yearVal = yearMode === 'CY' ? cy : fy;
+  const yearLabel = yearMode === 'CY' ? `CY ${cy}` : fy;
   const q = getCurrentQuarterValue(now);
   const lastMonth = getLastClosedMonth(now);
   return [
     { period: 'overall', value: '', label: 'Overall' },
-    { period: 'year', value: fy, label: fy },
+    { period: 'year', value: yearVal, label: yearLabel },
     { period: 'quarter', value: q, label: q },
     { period: 'month', value: lastMonth, label: monthLabel(lastMonth) },
   ];
@@ -62,18 +72,28 @@ const creds = () => ({
   username: localStorage.getItem('username') || localStorage.getItem('userEmail') || '',
 });
 
-export function useQualityLoop() {
+export function useQualityLoop({ autoFetch = false } = {}) {
   const [searchParams, setSearchParams] = useSearchParams();
   const periodParam = searchParams.get('period') || 'overall';
   const valueParam = searchParams.get('value') || '';
   const releaseParam = searchParams.get('release') || '';
+  const teamCtx = useTeam();
+  const selectedTeamId = teamCtx?.selectedTeamId || '';
+  const selectedTeam = teamCtx?.selectedTeam || null;
+  const productId = (searchParams.get('productId') || selectedTeamId || selectedTeam?.id || '').trim().toLowerCase();
 
   const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(autoFetch);
   const [error, setError] = useState(null);
   const abortRef = useRef(null);
 
-  const windowKey = useMemo(() => `${periodParam}|${valueParam}|${releaseParam}`, [periodParam, valueParam, releaseParam]);
+  const windowKey = useMemo(() => `${periodParam}|${valueParam}|${releaseParam}|${productId}`, [periodParam, valueParam, releaseParam, productId]);
+  // Debounce windowKey 300ms to coalesce rapid TeamContext + period/value churn (prevents ERR_ABORTED storm)
+  const [debouncedWindowKey, setDebouncedWindowKey] = useState(windowKey);
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedWindowKey(windowKey), 300);
+    return () => clearTimeout(t);
+  }, [windowKey]);
 
   const setPeriod = useCallback((period, value) => {
     const next = new URLSearchParams(searchParams);
@@ -113,21 +133,50 @@ export function useQualityLoop() {
       const baseParams = { period: periodParam };
       if (periodParam !== 'overall' && valueParam) baseParams.value = valueParam;
       if (releaseParam) baseParams.release = releaseParam;
+      if (productId) baseParams.productId = productId;
       // Parallelize 4 section calls to avoid 30s timeout on one-shot (100+ JIRA counts)
       const sections = ['stages', 'trend', 'releases', 'scorecard'];
       const calls = sections.map(sec => authenticatedGet('/api/quality-loop', { ...baseParams, sections: sec }, creds(), { signal: controller.signal }).then(r => r?.data?.data ?? r?.data ?? r).catch(e => { if (e?.code === 'ERR_CANCELED' || String(e?.message||'').toLowerCase().includes('canceled')) throw e; return null; }));
       const [stagesRes, trendRes, releasesRes, scorecardRes] = await Promise.all(calls);
       if (controller.signal.aborted) return;
-      // Merge — stagesRes has window/storyLine/stages, trendRes has trend/burndown/gaMarkers, releasesRes has releases, scorecardRes has scorecard
+      // Selective merge — avoid later empty arrays wiping earlier data
       const merged = {
-        ...(stagesRes || {}),
-        ...(trendRes || {}),
-        ...(releasesRes || {}),
-        ...(scorecardRes || {}),
-        // Ensure window from first successful
         window: (stagesRes || trendRes || releasesRes || scorecardRes)?.window || { period: periodParam, value: valueParam, label: periodParam },
       };
-      // If one section failed, fallback to single-shot (for backward compat)
+      if (stagesRes) {
+        if (stagesRes.stages) merged.stages = stagesRes.stages;
+        if (stagesRes.storyLine) merged.storyLine = stagesRes.storyLine;
+        if (stagesRes.config) merged.config = stagesRes.config;
+        if (stagesRes.salesforce) merged.salesforce = stagesRes.salesforce;
+        if (stagesRes.highlights !== undefined) merged.highlights = stagesRes.highlights;
+        if (stagesRes.window) merged.window = stagesRes.window;
+        if (stagesRes.releases) merged.releases = stagesRes.releases;
+        if (stagesRes.scorecard) merged.scorecard = stagesRes.scorecard;
+      }
+      if (trendRes) {
+        if (trendRes.trend !== undefined) merged.trend = trendRes.trend;
+        if (trendRes.burndown !== undefined) merged.burndown = trendRes.burndown;
+        if (trendRes.gaMarkers) merged.gaMarkers = trendRes.gaMarkers;
+        if (!merged.storyLine && trendRes.storyLine) merged.storyLine = trendRes.storyLine;
+        if (!merged.config && trendRes.config) merged.config = trendRes.config;
+        if (!merged.window?.label && trendRes.window) merged.window = trendRes.window;
+      }
+      if (releasesRes) {
+        if (releasesRes.releases) merged.releases = releasesRes.releases;
+        if (releasesRes.fixedIn) merged.fixedIn = releasesRes.fixedIn;
+        if (!merged.storyLine && releasesRes.storyLine) merged.storyLine = releasesRes.storyLine;
+        if (!merged.config && releasesRes.config) merged.config = releasesRes.config;
+      }
+      if (scorecardRes) {
+        if (scorecardRes.scorecard) merged.scorecard = scorecardRes.scorecard;
+        if (!merged.stages && scorecardRes.stages) merged.stages = scorecardRes.stages;
+        if (!merged.salesforce && scorecardRes.salesforce) merged.salesforce = scorecardRes.salesforce;
+        if (scorecardRes.highlights !== undefined && merged.highlights === undefined) merged.highlights = scorecardRes.highlights;
+        if (!merged.config && scorecardRes.config) merged.config = scorecardRes.config;
+        if (!merged.storyLine && scorecardRes.storyLine) merged.storyLine = scorecardRes.storyLine;
+        if (!merged.window?.label && scorecardRes.window) merged.window = scorecardRes.window;
+      }
+      // If essential data missing, fallback to single-shot (for backward compat)
       if (!merged.stages || !merged.window) {
         const resp = await authenticatedGet('/api/quality-loop', baseParams, creds(), { signal: controller.signal });
         const payload = resp?.data?.data ?? resp?.data ?? resp;
@@ -145,12 +194,13 @@ export function useQualityLoop() {
     } finally {
       if (!controller.signal.aborted) setLoading(false);
     }
-  }, [periodParam, valueParam, releaseParam]);
+  }, [periodParam, valueParam, releaseParam, productId]);
 
   useEffect(() => {
+    if (!autoFetch) return;
     fetchData();
     return () => { if (abortRef.current) abortRef.current.abort(); };
-  }, [fetchData, windowKey]);
+  }, [fetchData, debouncedWindowKey, autoFetch]);
 
   const refresh = useCallback(() => fetchData(), [fetchData]);
 

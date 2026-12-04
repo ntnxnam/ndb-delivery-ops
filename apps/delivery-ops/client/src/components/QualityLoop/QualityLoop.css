@@ -363,8 +363,32 @@
 .ql-panel-summary {
   font-size: var(--fs-small);
   color: var(--muted);
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
+.ql-trend-legend {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.ql-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ql-legend-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.ql-legend-swatch.camein { background: var(--accent); }
+.ql-legend-swatch.fixed { background: var(--success); }
+.ql-legend-swatch.ga { background: transparent; border: 1px solid var(--accent); color: var(--accent); width: 10px; height: 10px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: 7px; }
 
 .ql-trend-chart {
   border: 1px solid var(--border);
@@ -410,11 +434,26 @@
 .ql-bar.camein { background: var(--accent); }
 .ql-bar.fixed { background: var(--success); }
 
+.ql-trend-xlabel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 24px;
+  line-height: 1.1;
+  gap: 1px;
+}
 .ql-trend-label {
   font-size: 10px;
   color: var(--muted);
   transform: rotate(0);
   white-space: nowrap;
+}
+.ql-trend-ga {
+  font-size: 9px;
+  color: var(--accent);
+  min-height: 10px;
+  line-height: 10px;
 }
 
 .ql-trend-caption {

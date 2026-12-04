@@ -7,7 +7,12 @@ import CohortStrip from './CohortStrip';
 import Scorecard from './Scorecard';
 import SalesforceSection from './SalesforceSection';
 import PublishPreview from './PublishPreview';
+import OnCallHeroCard from './OnCallHeroCard';
+import ShippedLedger from './ShippedLedger';
+import SvpPulseSection from './SvpPulse/SvpPulseSection';
 import './QualityLoop.css';
+import './SvpPulse/SvpPulse.css';
+import './ShippedLedger.css';
 
 function monthLabel(value) {
   if (!value) return '';
@@ -27,6 +32,12 @@ function periodDisplayLabel(period, value, windowLabel) {
 }
 
 export default function QualityLoopPage() {
+  const [hasSubmitted, setHasSubmitted] = useState(() => {
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      return sp.has('period') || sp.has('value') || sp.has('release');
+    } catch { return false; }
+  });
   const {
     data, loading, error,
     period, value, release,
@@ -34,14 +45,74 @@ export default function QualityLoopPage() {
     preview, previewLoading, previewError, publishResult, publishLoading, publishError, fetchPreview, publish, resetPreview,
     saveManual, saveHighlight,
     refresh,
-  } = useQualityLoop();
+  } = useQualityLoop({ autoFetch: hasSubmitted });
 
   const [selectedStage, setSelectedStage] = useState(null);
   const [showPublish, setShowPublish] = useState(false);
-  const [pickerType, setPickerType] = useState('month');
-  const [pickerValue, setPickerValue] = useState('');
+  const [cascadeYear, setCascadeYear] = useState('');
+  const [cascadeQuarter, setCascadeQuarter] = useState('');
+  const [cascadeMonth, setCascadeMonth] = useState('');
+  const [yearMode, setYearMode] = useState('FY'); // CY or FY — Nutanix FY starts Aug
+  // Sync cascade picks from URL so Submit idempotent check works and filters reflect current window
+  React.useEffect(() => {
+    if (period === 'year' && value) { setCascadeYear(value); setCascadeQuarter(''); setCascadeMonth(''); setYearMode(value.startsWith('FY') ? 'FY' : 'CY'); }
+    else if (period === 'quarter' && value) { const y = value.includes('FY') ? value.split('-')[0] : value.split('-')[0]; setCascadeYear(y); setCascadeQuarter(value); setCascadeMonth(''); setYearMode(value.startsWith('FY') ? 'FY' : 'CY'); }
+    else if (period === 'month' && value) { // month implies quarter+year not known, keep yearMode as FY if value month in FY Q? Keep current
+      setCascadeMonth(value);
+    } else if (period === 'overall') { /* keep cascade as is for next pick; don't clear */ }
+  }, [period, value]);
 
-  const pills = useMemo(() => getPeriodPills(), []);
+  const yearOptions = useMemo(() => {
+    const now = new Date();
+    const fy = (() => { const y = now.getFullYear(), m = now.getMonth()+1, ending = m >= 8 ? y+1 : y; return `FY${String(ending).slice(-2)}`; })();
+    const fyNum = Number(fy.slice(2));
+    const fyList = Array.from({ length: 5 }, (_, i) => `FY${String(fyNum - i).padStart(2,'0')}`);
+    const cyList = Array.from({ length: 5 }, (_, i) => String(now.getFullYear() - i));
+    return yearMode === 'CY' ? cyList : fyList;
+  }, [yearMode]);
+  const quarterOptions = useMemo(() => {
+    if (!cascadeYear) return [];
+    if (yearMode === 'CY') return ['Q1','Q2','Q3','Q4'].map(q => `${cascadeYear}-${q}`);
+    return ['Q1','Q2','Q3','Q4'].map(q => `${cascadeYear}-${q}`);
+  }, [cascadeYear, yearMode]);
+  const monthOptions = useMemo(() => {
+    if (!cascadeQuarter) return [];
+    const todayMonth = new Date().toISOString().slice(0, 7);
+    let opts = [];
+    // Map FY quarter to months, CY quarter to months
+    if (yearMode === 'FY') {
+      const q = cascadeQuarter.split('-')[1];
+      const fy = Number(cascadeQuarter.slice(2,4));
+      const fyStart = 2000 + fy - 1;
+      const map = { Q1: [`${fyStart}-08`,`${fyStart}-09`,`${fyStart}-10`], Q2: [`${fyStart}-11`,`${fyStart}-12`,`${fyStart+1}-01`], Q3: [`${fyStart+1}-02`,`${fyStart+1}-03`,`${fyStart+1}-04`], Q4: [`${fyStart+1}-05`,`${fyStart+1}-06`,`${fyStart+1}-07`] };
+      opts = map[q] || [];
+    } else {
+      const y = cascadeQuarter.split('-')[0];
+      const q = cascadeQuarter.split('-')[1];
+      const map = { Q1: [`${y}-01`,`${y}-02`,`${y}-03`], Q2: [`${y}-04`,`${y}-05`,`${y}-06`], Q3: [`${y}-07`,`${y}-08`,`${y}-09`], Q4: [`${y}-10`,`${y}-11`,`${y}-12`] };
+      opts = map[q] || [];
+    }
+    // Hide future months beyond today (e.g. FY27 Q4 May-Jul 2027)
+    return opts.filter(m => m <= todayMonth);
+  }, [cascadeQuarter, yearMode]);
+
+  // Generic range labels for CY/FY preview (fixes blank "2025 =" for CY)
+  const formatYearRange = useCallback((y) => {
+    if (!y) return '';
+    if (y.startsWith('FY')) {
+      const n = Number(y.slice(2)); const s = 2000 + n - 1;
+      return `Aug ${String(s).slice(-2)}–Jul ${String(s+1).slice(-2)}`;
+    }
+    return `Jan ${y.slice(-2)}–Dec ${y.slice(-2)}`;
+  }, []);
+  const formatQuarterRange = useCallback((q) => {
+    if (!q) return '';
+    if (q.startsWith('FY')) {
+      const map = { Q1: 'Aug–Oct', Q2: 'Nov–Jan', Q3: 'Feb–Apr', Q4: 'May–Jul' };
+      const qq = q.split('-')[1]; return map[qq] || qq;
+    }
+    const [, qq] = q.split('-'); const map = { Q1: 'Jan–Mar', Q2: 'Apr–Jun', Q3: 'Jul–Sep', Q4: 'Oct–Dec' }; return map[qq] || qq;
+  }, []);
 
   const windowLabel = data?.window?.label || periodDisplayLabel(period, value, null);
   const canPublish = (period === 'month' || period === 'quarter') && Boolean(value) && !release;
@@ -54,26 +125,30 @@ export default function QualityLoopPage() {
     return 'Product';
   }, [data]);
 
-  const handlePill = useCallback((p) => {
-    setSelectedStage(null);
-    resetPreview();
-    setShowPublish(false);
-    if (p.period === 'overall') setPeriod('overall', '');
-    else setPeriod(p.period, p.value);
-  }, [setPeriod, resetPreview]);
-
-  const handlePickerGo = useCallback(() => {
-    if (!pickerValue.trim()) return;
-    const v = pickerValue.trim();
-    // validate loosely
-    if (pickerType === 'month' && !/^\d{4}-\d{2}$/.test(v)) return;
-    if (pickerType === 'quarter' && !/^FY\d{2,4}-Q[1-4]$/i.test(v)) return;
-    if (pickerType === 'year' && !/^FY\d{2,4}$/i.test(v)) return;
-    setSelectedStage(null);
-    resetPreview();
-    setShowPublish(false);
-    setPeriod(pickerType, v);
-  }, [pickerType, pickerValue, setPeriod, resetPreview]);
+  const handleCascadeYearChange = useCallback((y) => {
+    setCascadeYear(y); setCascadeQuarter(''); setCascadeMonth('');
+  }, []);
+  const handleCascadeQuarterChange = useCallback((q) => {
+    setCascadeQuarter(q); setCascadeMonth('');
+  }, []);
+  const handleCascadeMonthChange = useCallback((m) => {
+    setCascadeMonth(m);
+  }, []);
+  const handleCascadeSubmit = useCallback((e) => {
+    if (e) e.preventDefault();
+    setHasSubmitted(true);
+    setSelectedStage(null); resetPreview(); setShowPublish(false);
+    const targetPeriod = cascadeMonth ? 'month' : cascadeQuarter ? 'quarter' : cascadeYear ? 'year' : 'overall';
+    const targetValue = cascadeMonth || cascadeQuarter || cascadeYear || '';
+    if (targetPeriod === period && targetValue === value) {
+      refresh();
+      return;
+    }
+    if (cascadeMonth) setPeriod('month', cascadeMonth);
+    else if (cascadeQuarter) setPeriod('quarter', cascadeQuarter);
+    else if (cascadeYear) setPeriod('year', cascadeYear);
+    else setPeriod('overall', '');
+  }, [cascadeYear, cascadeQuarter, cascadeMonth, setPeriod, resetPreview, period, value, refresh]);
 
   const handleReleasePick = useCallback((e) => {
     const val = e.target.value;
@@ -140,9 +215,74 @@ export default function QualityLoopPage() {
     await saveManual(monthKey, num);
   }, [saveManual]);
 
+  // Scaffolding mode — no auto-fetch until hero spec is given — cascading: CY/FY → Year → Q → Month
+  if (!data && !loading && !error) {
+    const handleCascadeApply = () => {
+      if (cascadeMonth) setPeriod('month', cascadeMonth);
+      else if (cascadeQuarter) setPeriod('quarter', cascadeQuarter);
+      else if (cascadeYear) setPeriod('year', cascadeYear);
+      else setPeriod('overall', '');
+    };
+    return (
+      <div className="ql-page">
+        <div className="ql-header">
+          <div>
+            <h1 className="ql-title">Quality Loop</h1>
+            <p className="ql-subtitle">Scaffolding ready — pick a period, no auto-load</p>
+          </div>
+        </div>
+        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', padding: 12, border: '1px solid #e5e7eb', borderRadius: 8, background: '#f9fafb' }}>
+          <label style={{ fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
+            Year type:
+            <select className="ql-select" value={yearMode} onChange={(e) => { setYearMode(e.target.value); setCascadeYear(''); setCascadeQuarter(''); setCascadeMonth(''); }} aria-label="Year mode">
+              <option value="FY">FY (Aug–Jul)</option>
+              <option value="CY">CY (Jan–Dec)</option>
+            </select>
+          </label>
+          <label style={{ fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
+            Year:
+            <select className="ql-select" value={cascadeYear} onChange={(e) => { setCascadeYear(e.target.value); setCascadeQuarter(''); setCascadeMonth(''); }} aria-label="Year">
+              <option value="">Overall</option>
+              {yearOptions.map(y => <option key={y} value={y}>{yearMode === 'CY' ? `CY ${y}` : y}</option>)}
+            </select>
+          </label>
+          <label style={{ fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
+            Quarter:
+            <select className="ql-select" value={cascadeQuarter} onChange={(e) => { setCascadeQuarter(e.target.value); setCascadeMonth(''); }} aria-label="Quarter" disabled={!cascadeYear}>
+              <option value="">{cascadeYear ? 'All quarters' : '—'}</option>
+              {quarterOptions.map(q => <option key={q} value={q}>{q}</option>)}
+            </select>
+          </label>
+          <label style={{ fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
+            Month:
+            <select className="ql-select" value={cascadeMonth} onChange={(e) => setCascadeMonth(e.target.value)} aria-label="Month" disabled={!cascadeQuarter}>
+              <option value="">{cascadeQuarter ? 'All months' : '—'}</option>
+              {monthOptions.map(m => <option key={m} value={m}>{m}</option>)}
+            </select>
+          </label>
+          <button type="button" className="ql-btn-primary" onClick={handleCascadeSubmit}>Submit</button>
+          <span style={{ fontSize: 11, color: '#6b7280' }}>Don’t pick month → data for Q. Don’t pick Q → data for year. Pick Overall → Overall.</span>
+        </div>
+        {(cascadeYear || cascadeQuarter || cascadeMonth) && (
+          <div style={{ marginTop: 8, fontSize: 12, color: '#374151', background: '#f0f9ff', padding: '6px 10px', borderRadius: 6, border: '1px solid #bae6fd' }}>
+            {cascadeMonth ? `${cascadeMonth}` : cascadeQuarter ? `${cascadeQuarter.startsWith('FY') ? cascadeQuarter : `CY${cascadeQuarter}`} = ${formatQuarterRange(cascadeQuarter)} ${cascadeQuarter.startsWith('FY') ? cascadeQuarter.slice(2,4) : cascadeQuarter.slice(0,4).slice(-2)}` : `${cascadeYear.startsWith('FY') ? cascadeYear : `CY${cascadeYear}`} = ${formatYearRange(cascadeYear)}`}
+          </div>
+        )}
+        <div style={{ marginTop: 12, padding: 24, color: '#6b7280', border: '1px dashed #d1d5db', borderRadius: 8, textAlign: 'center' }}>
+          Choose CY or FY, then year → quarter → month. Waiting for your first hero card spec.
+        </div>
+        <OnCallHeroCard period={cascadeMonth ? 'month' : cascadeQuarter ? 'quarter' : cascadeYear ? 'year' : 'overall'} value={cascadeMonth || cascadeQuarter || cascadeYear || ''} data={null} />
+        <ShippedLedger releases={[]} windowLabel={cascadeMonth ? cascadeMonth : cascadeQuarter ? `${cascadeQuarter} = ${formatQuarterRange(cascadeQuarter)} ${cascadeQuarter.startsWith('FY') ? cascadeQuarter.slice(2,4) : cascadeQuarter.slice(0,4).slice(-2)}` : cascadeYear ? `${cascadeYear.startsWith('FY') ? cascadeYear : `CY${cascadeYear}`} = ${formatYearRange(cascadeYear)}` : 'Overall'} period={cascadeMonth ? 'month' : cascadeQuarter ? 'quarter' : cascadeYear ? 'year' : 'overall'} value={cascadeMonth || cascadeQuarter || cascadeYear || ''} productName="NDB" />
+        <div style={{ marginTop: 16, border: '1px solid #e5e7eb', borderRadius: 8, padding: 8, background: 'white' }}>
+          <div style={{ fontSize: 12, color: '#6b7280', marginBottom: 6 }}>Serviceability Dashboard — static image as of Dec 3, 2026</div>
+          <img src="/assets/serviceability-ndb.png" alt="Serviceability NDB dashboard" style={{ width: '100%', borderRadius: 6, border: '1px solid #e5e7eb' }} loading="lazy" />
+        </div>
+      </div>
+    );
+  }
   if (loading && !data) return <div className="ql-loading">Loading Quality Loop — {period}{value ? ` ${value}` : ''}… <button type="button" className="ql-btn-ghost" onClick={refresh}>Retry</button></div>;
   if (error) return <div className="ql-page"><div className="ql-error">Failed to load Quality Loop: {error} <button type="button" className="ql-btn-ghost" onClick={refresh}>Retry</button></div><div style={{ marginTop: 8, fontSize: 'var(--fs-small)', color: 'var(--muted)' }}>Route: /api/quality-loop?period={period}{value ? `&value=${value}` : ''}{release ? `&release=${release}` : ''}</div></div>;
-  if (!data) return <div className="ql-loading">No data</div>;
+  if (!data) return <div className="ql-page"><div className="ql-error">No data for this period — please try again. <button type="button" className="ql-btn-ghost" onClick={refresh}>Retry</button></div><div style={{ marginTop: 8, fontSize: 'var(--fs-small)', color: 'var(--muted)' }}>Route: /api/quality-loop?period={period}{value ? `&value=${value}` : ''}{release ? `&release=${release}` : ''}</div></div>;
 
   const trend = data.trend;
   const burndown = data.burndown;
@@ -163,33 +303,36 @@ export default function QualityLoopPage() {
           <h1 className="ql-title">Quality Loop</h1>
           <p className="ql-subtitle">{productName} · from release to field and back into the product</p>
         </div>
-        <div className="ql-header-actions">
-          <div className="ql-pills" role="tablist" aria-label="Period">
-            {pills.map((p) => {
-              const active = period === p.period && (p.period === 'overall' ? true : value === p.value);
-              return (
-                <button key={`${p.period}-${p.value}`} type="button" role="tab" aria-selected={active} className={`ql-pill ${active ? 'active' : ''}`} onClick={() => handlePill(p)}>
-                  {p.label}
-                </button>
-              );
-            })}
-          </div>
-          <div className="ql-picker" aria-label="Picker for any month/quarter/year">
-            <select className="ql-select" value={pickerType} onChange={(e) => setPickerType(e.target.value)} aria-label="Period type">
-              <option value="month">Month</option>
-              <option value="quarter">Quarter</option>
-              <option value="year">Year</option>
+        <div className="ql-header-actions" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+          <label style={{ fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
+            Year type:
+            <select className="ql-select" value={yearMode} onChange={(e) => { setYearMode(e.target.value); setCascadeYear(''); setCascadeQuarter(''); setCascadeMonth(''); }} aria-label="Year mode">
+              <option value="FY">FY (Aug–Jul)</option>
+              <option value="CY">CY (Jan–Dec)</option>
             </select>
-            <input
-              className="ql-input"
-              placeholder={pickerType === 'month' ? '2026-08' : pickerType === 'quarter' ? 'FY27-Q2' : 'FY27'}
-              value={pickerValue}
-              onChange={(e) => setPickerValue(e.target.value)}
-              style={{ width: 120 }}
-              aria-label="Period value"
-            />
-            <button type="button" className="ql-btn-secondary" onClick={handlePickerGo}>Go</button>
-          </div>
+          </label>
+          <label style={{ fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
+            Year:
+            <select className="ql-select" value={cascadeYear} onChange={(e) => handleCascadeYearChange(e.target.value)} aria-label="Year">
+              <option value="">Overall</option>
+              {yearOptions.map(y => <option key={y} value={y}>{yearMode === 'CY' ? `CY ${y}` : y}</option>)}
+            </select>
+          </label>
+          <label style={{ fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
+            Quarter:
+            <select className="ql-select" value={cascadeQuarter} onChange={(e) => handleCascadeQuarterChange(e.target.value)} aria-label="Quarter" disabled={!cascadeYear}>
+              <option value="">{cascadeYear ? 'All quarters' : '—'}</option>
+              {quarterOptions.map(q => <option key={q} value={q}>{q}</option>)}
+            </select>
+          </label>
+          <label style={{ fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
+            Month:
+            <select className="ql-select" value={cascadeMonth} onChange={(e) => handleCascadeMonthChange(e.target.value)} aria-label="Month" disabled={!cascadeQuarter}>
+              <option value="">{cascadeQuarter ? 'All months' : '—'}</option>
+              {monthOptions.map(m => <option key={m} value={m}>{m}</option>)}
+            </select>
+          </label>
+          <button type="button" className="ql-btn-primary" onClick={handleCascadeSubmit}>Submit</button>
           <select className="ql-select" value={release || ''} onChange={handleReleasePick} aria-label="Release picker">
             <option value="">All releases</option>
             {releases.map((r) => (
@@ -202,6 +345,9 @@ export default function QualityLoopPage() {
             </button>
           </div>
         </div>
+      </div>
+      <div style={{ fontSize: 12, color: '#374151', background: '#f0f9ff', padding: '6px 10px', borderRadius: 6, border: '1px solid #bae6fd', marginTop: 8 }}>
+        {period === 'quarter' && value ? `${value.startsWith('FY') || value.includes('-Q') && isNaN(Number(value[0])) ? value : `CY${value}`} = ${formatQuarterRange(value)} ${value.startsWith('FY') ? value.slice(2,4) : value.slice(0,4).slice(-2)}` : period === 'year' && value ? `${value.startsWith('FY') ? value : `CY${value}`} = ${formatYearRange(value)}` : period === 'month' && value ? `${value}` : `Overall`}
       </div>
       {!canPublish && (
         <div className="ql-publish-note">Publishing is available for a month or a quarter.</div>
@@ -220,6 +366,13 @@ export default function QualityLoopPage() {
           onFetchPreview={fetchPreview}
         />
       )}
+
+      <OnCallHeroCard period={period} value={value} data={data} />
+      <ShippedLedger releases={data.releases || data.stages?.find(s=>s.id==='shipped')?.breakdown?.releases || []} windowLabel={windowLabel} period={period} value={value} productName={productName} jiraUrl={data.stages?.find(s=>s.id==='shipped')?.jiraUrl} onReleaseClick={handleGaMarker} />
+      <div style={{ marginTop: 12, border: '1px solid #e5e7eb', borderRadius: 8, padding: 8, background: 'white' }}>
+        <div style={{ fontSize: 12, color: '#6b7280', marginBottom: 6 }}>Serviceability Dashboard — static image as of Dec 3, 2026</div>
+        <img src="/assets/serviceability-ndb.png" alt="Serviceability NDB dashboard" style={{ width: '100%', borderRadius: 6, border: '1px solid #e5e7eb' }} loading="lazy" />
+      </div>
 
       {/* Story line */}
       <div className="ql-story">{data.storyLine}</div>
@@ -274,6 +427,10 @@ export default function QualityLoopPage() {
         release={release}
         onSaveManual={handleSaveManual}
       />
+
+      <hr className="ql-divider" aria-hidden="true" />
+      {/* TODO(weave-svp-pulse-stat-expand#post-approval): delete old view on same page — keep beneath until SVP approved */}
+      <SvpPulseSection data={data} windowLabel={windowLabel} period={period} value={value} release={release} onSaveManual={handleSaveManual} />
 
       <div style={{ marginTop: 16, fontSize: 'var(--fs-muted)', color: 'var(--muted)' }}>
         window: {data.window.start || '—'} → {data.window.end} · period: {period} {value} {release ? `· release=${release}` : ''}
