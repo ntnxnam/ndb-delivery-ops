@@ -201,13 +201,17 @@ function formatJql(jql) {
   return formatted;
 }
 
-function buildPreview({ isShared, customKey, components, contactRows, leaderDLs }) {
+function buildPreview({ isShared, customKey, components, contactRows, leaderDLs, validPrimaryComponents }) {
   const comps = dedupeTrim(components.filter(Boolean));
   if (comps.length === 0) return '(add at least one component to preview)';
   const shared = 'ENG, FEAT, ONCALL, TH, SDL, TECHPUBS, SR, LEG, ACP, LBDR';
   const innerParts = [];
   innerParts.push(`component in (${comps.map(c => /\s/.test(c) || c.includes('"') ? `"${esc(c)}"` : c).join(', ')})`);
-  innerParts.push(`"primary component" in (${comps.map(c => `"${esc(c)}"`).join(', ')})`);
+  // Primary component: check first — only include values that exist in JIRA (validated via /validate-field-values)
+  const primaryCandidates = Array.isArray(validPrimaryComponents) ? validPrimaryComponents : comps;
+  if (primaryCandidates.length > 0) {
+    innerParts.push(`"primary component" in (${primaryCandidates.map(c => `"${esc(c)}"`).join(', ')})`);
+  }
   const dl = [];
   const handles = [];
   // Leadership DLs (PM/Dev/QA - 3) auto-included
@@ -286,7 +290,45 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
     setContactRows(prev => ({ ...prev, [key]: { ...prev[key], isDL: !prev[key].isDL } }));
   };
 
-  const previewJql = buildPreview({ isShared, customKey, components, contactRows, leaderDLs });
+  // Validate primary component options exist in JIRA before including — check first, then construct
+  const [validPrimaryComponents, setValidPrimaryComponents] = useState(null);
+  const [primaryValidation, setPrimaryValidation] = useState({ invalid: [], checking: false });
+  React.useEffect(() => {
+    const comps = dedupeTrim(components.filter(Boolean));
+    if (comps.length === 0) { setValidPrimaryComponents(null); setPrimaryValidation({ invalid: [], checking: false }); return; }
+    const jiraToken = localStorage.getItem('jiraToken') || '';
+    const username = localStorage.getItem('username') || localStorage.getItem('userEmail') || '';
+    if (!jiraToken || !username) { setValidPrimaryComponents(null); return; }
+    let cancelled = false;
+    setPrimaryValidation({ invalid: [], checking: true });
+    // Debounce to avoid hammering on every keystroke
+    const id = setTimeout(async () => {
+      try {
+        const { getApiBase, authenticatedPost } = await import('../../shared/services/apiService');
+        const base = getApiBase();
+        const res = await authenticatedPost(
+          `${base}/api/admin/validate-field-values`,
+          { field: 'primary component', values: comps },
+          { jiraToken, username },
+          { timeout: 10000 }
+        );
+        if (cancelled) return;
+        const data = res?.data || res;
+        if (data?.success) {
+          setValidPrimaryComponents(data.valid || comps);
+          setPrimaryValidation({ invalid: data.invalid || [], checking: false });
+        } else {
+          setValidPrimaryComponents(null);
+          setPrimaryValidation({ invalid: [], checking: false });
+        }
+      } catch {
+        if (!cancelled) { setValidPrimaryComponents(null); setPrimaryValidation({ invalid: [], checking: false }); }
+      }
+    }, 600);
+    return () => { cancelled = true; clearTimeout(id); };
+  }, [components]);
+
+  const previewJql = buildPreview({ isShared, customKey, components, contactRows, leaderDLs, validPrimaryComponents });
 
   // Keep baseFilter in sync with preview unless user has manually edited it
   const [baseFilterTouched, setBaseFilterTouched] = useState(false);
@@ -459,13 +501,19 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
 
       <LeadershipTree value={leadership} onChange={setLeadership} validateLeader={validateLeader} />
 
+      {primaryValidation.invalid.length > 0 && (
+        <div role="alert" style={{ marginBottom: '12px', padding: '8px 10px', backgroundColor: '#fffbeb', border: '1px solid #fde68a', borderRadius: '6px', color: '#92400e', fontSize: '12px' }}>
+          Primary component check: <strong>{primaryValidation.invalid.join(', ')}</strong> not found in JIRA — omitted from <code>"primary component"</code> clause (still in <code>component</code>). {primaryValidation.checking ? 'Checking…' : ''}
+        </div>
+      )}
+      {primaryValidation.checking && <div style={{ fontSize: '11px', color: '#6b7280', marginBottom: '8px' }}>Checking primary component options in JIRA…</div>}
       <div style={{ marginBottom: '12px', background: '#f9fafb', border: '1px solid #e5e7eb', borderRadius: '6px', padding: '10px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
           <div style={{ fontSize: '12px', fontWeight: 600 }}>Auto-generated Base JQL (preview)</div>
           <button type="button" onClick={copyPreview} style={button(copyOk ? '#15803d' : '#e5e7eb', copyOk ? 'white' : '#374151')}>{copyOk ? 'Copied!' : 'Copy'}</button>
         </div>
         <pre style={{ fontFamily: 'monospace', fontSize: '12px', background: 'white', padding: '8px', borderRadius: '4px', border: '1px solid #e5e7eb', whiteSpace: 'pre-wrap', wordBreak: 'break-word', overflowX: 'auto', maxHeight: '240px', margin: 0 }}>{formatJql(previewJql)}</pre>
-        <div style={{ fontSize: '11px', color: '#6b7280', marginTop: '4px' }}>Saved as <code>base_jql</code> + <code>baseFilter</code> (compat). Rest of app reads it unchanged.</div>
+        <div style={{ fontSize: '11px', color: '#6b7280', marginTop: '4px' }}>Saved as <code>base_jql</code> + <code>baseFilter</code> (compat). Rest of app reads it unchanged.{primaryValidation.invalid.length > 0 ? ` Filtered ${primaryValidation.invalid.length} invalid primary component value(s).` : ''}</div>
       </div>
 
       <div style={{ marginBottom: '12px' }}>

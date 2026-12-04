@@ -11,37 +11,10 @@ export default function StageDrill({ stage, windowLabel, jiraBaseUrl, onClose })
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState(null);
 
-  // Try to fetch drill tickets via search if jql available — use /api/jira/search proxy if exists
-  // Fallback: no fetch, show note
   const fetchTickets = useCallback(async () => {
     if (!stage?.jql) return;
-    setLoading(true);
-    setErr(null);
-    try {
-      // Attempt generic JIRA search via /api/jira/search — if not available, gracefully skip
-      const params = { jql: stage.jql, maxResults: 20, fields: 'summary,status,fixVersions' };
-      // Try multiple possible endpoints
-      let resp = null;
-      try {
-        resp = await authenticatedGet('/api/jira/search', params, creds());
-      } catch {
-        // try alternate
-        try {
-          resp = await authenticatedGet('/api/jira/issues/search', params, creds());
-        } catch {}
-      }
-      if (resp && (resp.issues || resp.tickets || resp.data)) {
-        const list = resp.issues || resp.tickets || resp.data?.issues || resp.data || [];
-        setTickets(Array.isArray(list) ? list.slice(0, 20) : []);
-      } else {
-        setTickets([]);
-      }
-    } catch (e) {
-      // Do not surface as error — drill still shows Open in JIRA
-      setTickets([]);
-    } finally {
-      setLoading(false);
-    }
+    // Ticket preview endpoint not available in this deployment — show breakdown + Open in JIRA only
+    setTickets([]);
   }, [stage?.jql]);
 
   useEffect(() => {
@@ -107,9 +80,26 @@ export default function StageDrill({ stage, windowLabel, jiraBaseUrl, onClose })
               Fixed in: {stage.fixedIn.map(f => `${f.fixRelease} (${f.count})`).join(', ')}
             </div>
           )}
-          {stage.id !== 'back_in_product' && (
+          {stage.id === 'shipped' && stage.breakdown?.releases && (
             <div>
-              {stage.breakdown && typeof stage.breakdown === 'object' ? Object.entries(stage.breakdown).slice(0,4).map(([k,v]) => `${k}: ${String(v)}`).join(' · ') : ''}
+              {stage.breakdown.releases.map(r => `${r.release} GA ${r.gaDate || '—'}${r.qi != null ? ` QI ${r.qi}%` : ''}`).join(' · ')}
+              {stage.breakdown.qi == null && <span style={{ color: 'var(--muted)', marginLeft: 6 }}>(QI N/A — TCMS unavailable)</span>}
+            </div>
+          )}
+          {stage.id !== 'back_in_product' && stage.id !== 'shipped' && (
+            <div>
+              {stage.breakdown && typeof stage.breakdown === 'object' ? Object.entries(stage.breakdown).slice(0,4).map(([k,v]) => {
+                if (Array.isArray(v)) {
+                  if (v.length === 0) return `${k}: —`;
+                  if (typeof v[0] === 'object' && v[0] !== null) {
+                    const names = v.map(o => o.release || o.name || o.label || o.key || JSON.stringify(o)).join(', ');
+                    return `${k}: ${names}`;
+                  }
+                  return `${k}: ${v.join(', ')}`;
+                }
+                if (v && typeof v === 'object') return `${k}: ${JSON.stringify(v)}`;
+                return `${k}: ${String(v)}`;
+              }).join(' · ') : ''}
             </div>
           )}
         </div>

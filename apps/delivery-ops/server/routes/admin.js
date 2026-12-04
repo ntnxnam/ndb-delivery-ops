@@ -98,10 +98,23 @@ router.get('/teams', requireSuperAdmin, (req, res) => {
 });
 
 /**
- * POST /api/admin/teams
+ * POST /api/admin/teams — validates primary component options against JIRA when PAT is present
  */
-router.post('/teams', requireSuperAdmin, (req, res) => {
+router.post('/teams', requireSuperAdmin, async (req, res) => {
   try {
+    // If JIRA token is available, validate primary component options live before saving
+    const maybeJira = req.headers['x-jira-token'] || req.headers['jira-token'] || req.body?.jiraToken;
+    if (maybeJira) {
+      try {
+        const jira = await getJira(maybeJira);
+        const team = await teamAdminService.createTeamValidated(req.body || {}, jira);
+        const warning = team._validationWarning ? ` — ${team._validationWarning}` : '';
+        return res.json({ success: true, team, message: `Team "${team.name}" created successfully${warning}` });
+      } catch (e) {
+        // If validation path fails for non-field reasons, fall back to sync create (will surface real error)
+        if (!e.message?.includes('primary component') && !e.statusCode) throw e;
+      }
+    }
     const team = teamAdminService.createTeam(req.body || {});
     return res.json({ success: true, team, message: `Team "${team.name}" created successfully` });
   } catch (error) {
@@ -110,14 +123,46 @@ router.post('/teams', requireSuperAdmin, (req, res) => {
 });
 
 /**
- * PUT /api/admin/teams/:teamId
+ * PUT /api/admin/teams/:teamId — validates primary component options against JIRA when PAT is present
  */
-router.put('/teams/:teamId', requireSuperAdmin, (req, res) => {
+router.put('/teams/:teamId', requireSuperAdmin, async (req, res) => {
   try {
+    const maybeJira = req.headers['x-jira-token'] || req.headers['jira-token'] || req.body?.jiraToken;
+    if (maybeJira) {
+      try {
+        const jira = await getJira(maybeJira);
+        const team = await teamAdminService.updateTeamValidated(req.params.teamId, req.body || {}, jira);
+        const warning = team._validationWarning ? ` — ${team._validationWarning}` : '';
+        return res.json({ success: true, team, message: `Team "${team.id}" updated successfully${warning}` });
+      } catch (e) {
+        if (!e.message?.includes('primary component') && !e.statusCode) throw e;
+      }
+    }
     const team = teamAdminService.updateTeam(req.params.teamId, req.body || {});
     return res.json({ success: true, team, message: `Team "${team.id}" updated successfully` });
   } catch (error) {
     return sendError(res, error, 'Failed to update team');
+  }
+});
+
+/**
+ * POST /api/admin/validate-field-values — check which component / primary component values exist
+ * Body: { field: "component" | "primary component", values: string[] }
+ * Requires JIRA PAT.
+ */
+router.post('/validate-field-values', requireSuperAdmin, validateJiraTokenMiddleware, async (req, res) => {
+  try {
+    const { field, values } = req.body || {};
+    if (!field || !Array.isArray(values)) {
+      return res.status(400).json({ success: false, error: 'field and values[] are required' });
+    }
+    const jira = await getJira(req.jiraToken);
+    const fieldJql = field === 'primary component' || field === '"primary component"' ? '"primary component"' : 'component';
+    const { filterValidFieldValues } = require('../utils/jqlFieldValidator');
+    const result = await filterValidFieldValues(jira, fieldJql, values);
+    return res.json({ success: true, field: fieldJql, ...result });
+  } catch (error) {
+    return sendError(res, error, 'Failed to validate field values');
   }
 });
 

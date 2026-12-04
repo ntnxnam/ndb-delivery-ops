@@ -327,11 +327,29 @@ async function enrichLongTermItemsWithQI(items, fixVersion, tcmsConfig) {
   return enrichWithConcurrency(items, item => enrichItemWithTCMS(item, fixVersion, true, tcmsConfig));
 }
 
+async function fetchReleaseQI(milestone) {
+  if (!milestone) return null;
+  const cacheKey = `releaseQI:${milestone}`;
+  const cached = tcmsCache.get(cacheKey);
+  if (cached !== undefined) return cached;
+  try {
+    const resp = await axios.get(`${TCMS_API_BASE}${TCMS_QI_PATH}`, { params: { milestone }, timeout: TCMS_TIMEOUT_MS });
+    const qi = resp.data?.QI ?? resp.data?.qi ?? null;
+    if (qi != null) { tcmsCache.set(cacheKey, qi); return qi; }
+    tcmsCache.set(cacheKey, null, 60000);
+    return null;
+  } catch (e) {
+    tcmsCache.set(cacheKey, null, 60000);
+    return null;
+  }
+}
+
 module.exports = {
   buildTcmsQueryUrl,
   fetchFeatureMetrics,
   fetchMilestoneMetrics,
   fetchMergedMetrics,
+  fetchReleaseQI,
   enrichItemWithTCMS,
   enrichItemWithQuality,
   enrichCommitItemsWithQI,

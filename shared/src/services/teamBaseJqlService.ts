@@ -38,6 +38,8 @@ export interface BuildBaseJqlParams {
   includeLegacy?: boolean;
   // Optional: include oncall issuetype clause (default true to match legacy JQL)
   includeOncallType?: boolean;
+  // Optional: when JIRA validation has filtered primary components, use this allowlist for primary clause (check-first pattern)
+  validPrimaryComponents?: string[];
 }
 
 function esc(v: string): string {
@@ -85,11 +87,14 @@ function buildInnerOr(params: BuildBaseJqlParams): string {
 
   const parts: string[] = [];
 
-  // component in (...)
+  // component in (...) — always all comps (JIRA tolerant: unknown component just yields 0, not 400)
   parts.push(`component in (${comps.map(quoteComponent).join(', ')})`);
 
-  // "primary component" in (...) — same list, always quoted per JQL spec
-  parts.push(`"primary component" in (${comps.map(c => `"${esc(c)}"`).join(', ')})`);
+  // "primary component" in (...) — check first, then construct: only include validated values (JIRA 400s on invalid option)
+  const primaryCandidates = params.validPrimaryComponents !== undefined ? params.validPrimaryComponents : comps;
+  if (primaryCandidates.length > 0) {
+    parts.push(`"primary component" in (${primaryCandidates.map(c => `"${esc(c)}"`).join(', ')})`);
+  }
 
   // assignee in (...) — membersOf for DLs + direct handles + Leadership DLs (PM/Dev/QA auto-included)
   const leaderDLs = dedupeAndTrim(params.leaderOutlookDLs || []);
