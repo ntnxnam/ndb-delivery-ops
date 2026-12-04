@@ -246,6 +246,8 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
   const win = qualityLoopPeriod.resolvePeriodWindow(period, value);
   const jiraEarly = await getJira(token).catch(()=>null);
   const releasesAll = jiraEarly ? await loadReleasesFromJira(teamId, jiraEarly) : loadReleasesSync(teamId);
+  const sharedQiByRelease = {}; // reuse TCMS QI across shipped stage and releases cards to avoid double fetch
+  const teamTcmsCfg = getTeamById(teamId)?.tcms || cfg.tcms || null;
 
   // Future month guard
   if (win.period === 'month' && !allowPartial) {
@@ -293,17 +295,20 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
       gaInWindow = releasesAll.filter(r => r.release.startsWith(releasePrefix) && r.released && r.gaDate && r.gaDate <= win.end);
     }
     const stageCfg = cfg.stages.find(s => s.id === 'shipped');
-    // Reuse tcmsService.fetchReleaseQI per release (SoS-style QI via quality_index milestone aggregate)
-    let qiByRelease = {};
     if (gaInWindow.length) {
       try {
         const tcms = require('./tcmsService');
         if (tcms.fetchReleaseQI) {
-          const settled = await Promise.allSettled(gaInWindow.map(r => tcms.fetchReleaseQI(r.release).then(qi => ({ release: r.release, qi }))));
-          for (const s of settled) if (s.status === 'fulfilled' && s.value?.qi != null) qiByRelease[s.value.release] = s.value.qi;
+          const toFetch = gaInWindow.filter(r => sharedQiByRelease[r.release] === undefined);
+          if (toFetch.length) {
+            const settled = await Promise.allSettled(toFetch.map(r => tcms.fetchReleaseQI(r.release, teamTcmsCfg).then(qi => ({ release: r.release, qi }))));
+            for (const s of settled) if (s.status === 'fulfilled' && s.value?.qi != null) sharedQiByRelease[s.value.release] = s.value.qi;
+            for (const r of toFetch) if (sharedQiByRelease[r.release] === undefined) sharedQiByRelease[r.release] = null;
+          }
         }
       } catch {}
     }
+    const qiByRelease = sharedQiByRelease;
     const value = gaInWindow.length;
     const subline = value ? `GA ${gaInWindow.map(r=>r.release).join(', ')}` : 'No GA in window';
     const qi = gaInWindow.length === 1 ? (qiByRelease[gaInWindow[0].release] ?? null) : null;
@@ -675,9 +680,12 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
       breakdown = row.breakdown || '';
     } else if (row.id === 'last_release_qi') {
       const lastGa = gaInWindowForScorecard(win, releasesAll);
-      value = lastGa ? 95 : null;
+      if (lastGa) {
+        try { const tcms=require('./tcmsService'); const team=getTeamById(teamId); const tcmsCfg=team?.tcms || cfg.tcms; value = await tcms.fetchReleaseQI(lastGa.release, tcmsCfg); } catch { value=null; }
+        if (value == null) value = null;
+      } else value = null;
       jql = null;
-      breakdown = row.breakdown || '';
+      breakdown = lastGa ? `${lastGa.release} GA ${lastGa.gaDate}` : (row.breakdown || '');
     } else if (row.id === 'field_escalations') {
       const became = stages.find(s=>s.id==='became_cfd_cfi');
       value = became ? became.value : 0;
