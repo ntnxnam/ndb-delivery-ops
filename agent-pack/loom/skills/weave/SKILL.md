@@ -26,20 +26,20 @@ Every weave must pass a broken-link check before Merge — no dead-on-arrival hy
 - **Dev must** use relative `/docs/` links (never `http://localhost:8001`), and add new docs pages to `docs/index.html` nav when creating them.
 - **User should not find broken links** — QA verdict is `MISS` if `docs-verify` warns on a link introduced by this weave (Loom or Lighthouse).
 
-## AI Audit gate (stage 8.5 — Doc sign-off)
+## AI Audit gate (stage 8.5 — Doc sign-off) — ephemeral: learn → incorporate → delete
 
-Every weave that touches a page **must** leave a chronological audit entry:
+Every weave that touches a page **must** create a temporary audit note, then delete it after incorporation (per `ai-audit-docs.mdc` §7):
 
 - Look up affected page(s) in `apps/delivery-ops/server/config/aiAudit.config.json` → `pages.<Page>.auditPath`
-- Scaffold one journal file via `scripts/loom/ai-audit/new-entry.sh --page <Page> --slug <kebab> --weave <slug>` — naming `YYYY-MM-DD__kebab-slug__weave-<slug>.md` per `agent-pack/loom/rules/ai-audit-docs.mdc`
+- Scaffold one journal file via `scripts/loom/ai-audit/new-entry.sh --page <Page> --slug <kebab> --weave <slug>` — naming `YYYY-MM-DD__kebab-slug__weave-<slug>.md` per `ai-audit-docs.mdc`
 - Fill all required sections: Prompt verbatim, GOAL/DONE WHEN, AI Config Snapshot, Changes, Decisions, **Mistakes & Corrections**, Verification, Links, Config Delta
-- If the mistake pattern is cross-page, also append to `docs/ai-audit/LEARNINGS.md`
-- Regenerate per-folder `INDEX.md` + `docs/ai-audit/timeline.md` via `node scripts/lighthouse/docs/docs-build.js`
+- **Learn → Incorporate:** extract mistakes/decisions not yet codified → patch relevant `agent-pack/loom/rules/*.mdc` / `skills/*/SKILL.md` / `context/*.md` / `scripts/loom/checks/*` with durable lesson; if cross-page also append to `docs/ai-audit/LEARNINGS.md`
+- **Delete:** `git rm` the journal file(s) created in this weave, then regenerate per-folder `INDEX.md` + `docs/ai-audit/timeline.md` via `node scripts/loom/ai-audit/rebuild-indexes.js` (or `npm run docs:build`)
 - Infra/config-only weaves (no page touched) mark AI Audit as N/A with reason — no journal needed
 
-Doc gate MISS if: audit folder missing for a touched page, journal file missing/misnamed/missing frontmatter, per-folder `INDEX.md` stale, or `LEARNINGS.md` not updated when a cross-page mistake was identified.
+Doc gate MISS if: audit folder missing for a touched page, journal not scaffolded before incorporation, durable lesson not patched when a mistake was identified, per-folder `INDEX.md`/timeline stale, or `LEARNINGS.md` not updated when cross-page. Keeping the journal to `main` is also a MISS — journals are ephemeral.
 
-Before starting a weave, read `docs/ai-audit/LEARNINGS.md` for anti-patterns relevant to the pages in scope.
+Before starting a weave, read `docs/ai-audit/LEARNINGS.md` for anti-patterns relevant to the pages in scope (per-page journals may already be deleted).
 
 ## Mock-first gate (new pages — stage 0.5)
 
