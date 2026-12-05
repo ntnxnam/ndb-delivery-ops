@@ -11,6 +11,8 @@ alwaysApply: true
 
 Every page (route entry in `routeConfig.js`) gets a **temporary** AI audit note during the weave. The note exists only to extract durable learning — once learned, it is incorporated into a skill/rule/context and **deleted** before merge. Weave documents **what was done, what went wrong, and what to never repeat** — then promotes it to the pack.
 
+**Invariant — always create decision logs and keep improving weave:** every weave **must** produce a durable Decision Log entry (Decisions & Alternatives + Mistakes & Corrections → `LEARNINGS.md` or `rules/*.mdc` / `skills/*/SKILL.md` / `context/*.md`) and **must** ship ≥1 concrete weave improvement (§7 + `weave-continuous-improvement.mdc` §3). No weave closes without a decision log and a retro improvement (or `none — reason`).
+
 ### 1. Location
 
 - The registry `apps/delivery-ops/server/config/aiAudit.config.json` is the source of truth — `pages.<PageName>.auditPath` declares where that page's trail lives.
@@ -78,16 +80,17 @@ Each `ai-audit-docs/` folder has an `INDEX.md` (auto-generated header + chronolo
 - **During a weave:** note mistakes in the journal's **Mistakes & Corrections** section as they happen — don't wait until Doc stage to recall them.
 - **After a weave:** scaffold the new journal file via `scripts/loom/ai-audit/new-entry.sh --page <Page> --slug <kebab> --weave <slug>`, fill it, run §7 learn-then-delete, then regenerate indexes and timeline.
 
-### 7. Learn → Incorporate → Delete (mandatory before merge)
+### 7. Learn → Incorporate → Delete — Decision Log + Weave Improvement (mandatory before merge)
 
-Every journal file **must** be processed in the same weave that created it — no journal ships to `main`:
+Every journal file **must** be processed in the same weave that created it — no journal ships to `main`. This is the **Decision Log** gate:
 
 1. **Learn:** extract `Mistakes & Corrections` + `Decisions & Alternatives Considered` that are not already codified in `agent-pack/loom/rules/*.mdc`, `agent-pack/loom/skills/*/SKILL.md`, or `agent-pack/loom/context/*.md`.
-2. **Incorporate:** patch the relevant skill/rule/context/check with the durable lesson (one concrete bullet, guard, or example). Cross-page patterns also append to `docs/ai-audit/LEARNINGS.md` per §5.
-3. **Delete:** `git rm` the per-page journal file(s) created in this weave. Then regenerate per-folder `INDEX.md` + `docs/ai-audit/timeline.md` via `node scripts/loom/ai-audit/rebuild-indexes.js` (or `npm run docs:build`).
-4. **Verify:** `bash scripts/lighthouse/docs/docs-verify.sh` must still PASS — deleted journals must not leave broken links (timeline rows removed, not dangling).
+2. **Incorporate — Decision Log:** patch the relevant skill/rule/context/check with the durable lesson (one concrete bullet, guard, or example). This **is** the decision log — it lives forever in the pack, not in the per-page folder. Cross-page patterns also append to `docs/ai-audit/LEARNINGS.md` per §5. Even `no mistakes this weave` must log the decision (why no change needed).
+3. **Incorporate — Keep improving weave:** also satisfy `weave-continuous-improvement.mdc` §3 retro — write what slowed us + ship ≥1 concrete weave improvement (rule/context/check/doc patch) or `none — reason`. Decision log + retro are the same durability guarantee.
+4. **Delete:** `git rm` the per-page journal file(s) created in this weave. Then regenerate per-folder `INDEX.md` + `docs/ai-audit/timeline.md` via `node scripts/loom/ai-audit/rebuild-indexes.js` (or `npm run docs:build`).
+5. **Verify:** `bash scripts/lighthouse/docs/docs-verify.sh` must still PASS — deleted journals must not leave broken links (timeline rows removed, not dangling).
 
-Result: `main` keeps only durable learning (skills/rules/LEARNINGS.md); transient per-page journals do not accumulate.
+Result: `main` keeps only durable learning — decision logs in skills/rules/context/`LEARNINGS.md` + retro improvements — and the weave gets strictly better every run; transient per-page journals do not accumulate.
 
 ## Hard rules
 

@@ -5,8 +5,10 @@ alwaysApply: true
 
 # Weave Continuous Improvement
 
-> **See also:** `weave.mdc` (pipeline stages), `ai-audit-docs.mdc` (audit trail), `page-docs-required.mdc` (new page docs gate).
+> **See also:** `weave.mdc` (pipeline stages), `ai-audit-docs.mdc` (audit trail + decision log), `page-docs-required.mdc` (new page docs gate).
 > This rule is the single home for process improvements harvested from retros (8.9). Do not scatter them.
+
+> **Invariant — always create decision logs and keep improving weave:** every weave creates a durable decision log (via `ai-audit-docs.mdc` §7) and ships ≥1 weave improvement (this file §3). No weave is exempt.
 
 ## 1. Mock-first gate (new pages)
 
@@ -39,15 +41,16 @@ Each checkpoint is a **user turn** — wait for reply before continuing. Record 
 
 If user is unavailable/async, note `CHECKPOINT deferred — user async, proceeding per <reason>` and continue; PM still flags layout risk.
 
-## 3. Stage 8.9 — Weave Retro (mandatory before Merge)
+## 3. Stage 8.9 — Weave Retro + Decision Log (mandatory before Merge)
 
-After Final Acceptance (8.6) and API Data Gate (8.7), before Merge (10), run a **Weave Retro**:
+After Final Acceptance (8.6) and API Data Gate (8.7), before Merge (10), run a **Weave Retro + Decision Log** — this is the `always create decision logs and keep improving weave` gate:
 
-1. **What slowed us?** Write one paragraph in the weave plan file (`~/.opencode/plan/weave-<slug>.md` § Retro):
+1. **Decision log (from `ai-audit-docs.mdc` §7):** ensure the ephemeral per-page journal's `Decisions & Alternatives Considered` + `Mistakes & Corrections` have been promoted to a durable home — `LEARNINGS.md`, `rules/*.mdc`, `skills/*/SKILL.md`, `context/*.md`, or `scripts/loom/checks/*`. Even `no mistakes` logs the decision `none — why`.
+2. **What slowed us?** Write one paragraph in the weave plan file (`~/.opencode/plan/weave-<slug>.md` § Retro):
    - What took longest or needed rework?
    - What was unclear in the goal, design, or review?
    - What would have made this weave faster or cleaner?
-2. **Ship ≥1 concrete improvement** — pick one and do it in this weave:
+3. **Ship ≥1 concrete improvement** — pick one and do it in this weave:
    - A new or updated rule in `agent-pack/loom/rules/`
    - A new or updated context pattern in `agent-pack/loom/context/`
    - A new check in `scripts/loom/checks/`
