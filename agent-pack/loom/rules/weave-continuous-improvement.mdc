@@ -100,3 +100,13 @@ Rule: no iframe ships without its fallback link and manual path. QA MISS if eith
 - **Do not add new sections to `weave.mdc`** for learnings. That file's `## Learnings — ...` history is frozen at 2026-11-25. New cross-page learnings go to `docs/ai-audit/LEARNINGS.md`; process improvements go to this file or a focused `rules/*.mdc`.
 - Per-run, Loom (or the orchestrator) must answer "what slowed us" in the weave plan file — this is the forcing function for continuous improvement.
 - This rule is constitutional (listed in `agent-pack/loom/manifest.json:constitutionalRules`) — every weave loads it.
+
+## 6. JIRA idempotency — already-released repair (2026-11-20 fix)
+
+Any finalize that does `PUT /rest/api/2/version/:id {released:true}` must guard with `jiraAlreadyReleased` (synced `_jira.released` OR live `getProjectVersions`) and skip the PUT on repair — completing Lighthouse flag + ticket-move + announcement + `repairFromJira:true` instead. `409` only when Lighthouse `existing.released`. Gantt open filter is `!released` + grace (60d) with shared `getLatestGateDate` SoT, never mix released. See `LEARNINGS.md` 2026-11-20 jql + process entries.
+
+## 7. Layout drift guards (2026-11-25 fix)
+
+- WHY-before-WHERE: new breakdown taxonomy (`Customer found` trigger) must be first breakdown after chips, not buried below Age buckets — write layout decision doc before placement.
+- CSS dedup: `grep -c ".<prefix>-" ==1` per selector — duplicates silently strip prior bg/border/radius.
+- No `\\uXXXX` escapes in JSX — use raw UTF-8; hero counts use transparent `button.value` + `fs-section`; RAG banner reads `RED — N aged open >Xd`.
