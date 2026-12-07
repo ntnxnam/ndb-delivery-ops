@@ -7,7 +7,9 @@ import CohortStrip from './CohortStrip';
 import Scorecard from './Scorecard';
 import SalesforceSection from './SalesforceSection';
 import PublishPreview from './PublishPreview';
+import SvpPulseSection from './SvpPulse/SvpPulseSection';
 import './QualityLoop.css';
+import './SvpPulse/SvpPulse.css';
 
 function monthLabel(value) {
   if (!value) return '';
@@ -141,7 +143,7 @@ export default function QualityLoopPage() {
   }, [saveManual]);
 
   if (loading && !data) return <div className="ql-loading">Loading Quality Loop — {period}{value ? ` ${value}` : ''}… <button type="button" className="ql-btn-ghost" onClick={refresh}>Retry</button></div>;
-  if (error) return <div className="ql-page"><div className="ql-error">Failed to load Quality Loop: {error} <button type="button" className="ql-btn-ghost" onClick={refresh}>Retry</button></div><div style={{ marginTop: 8, fontSize: 'var(--fs-small)', color: 'var(--muted)' }}>Route: /api/quality-loop?period={period}{value ? `&value=${value}` : ''}{release ? `&release=${release}` : ''}</div></div>;
+  if (error) return <div className="ql-page"><div className="ql-error">Failed to load Quality Loop: {error} <button type="button" className="ql-btn-ghost" onClick={refresh}>Retry</button></div><div className="ql-route-note">Route: /api/quality-loop?period={period}{value ? `&value=${value}` : ''}{release ? `&release=${release}` : ''}</div></div>;
   if (!data) return <div className="ql-loading">No data</div>;
 
   const trend = data.trend;
@@ -185,7 +187,7 @@ export default function QualityLoopPage() {
               placeholder={pickerType === 'month' ? '2026-08' : pickerType === 'quarter' ? 'FY27-Q2' : 'FY27'}
               value={pickerValue}
               onChange={(e) => setPickerValue(e.target.value)}
-              style={{ width: 120 }}
+              className="ql-input ql-input--picker"
               aria-label="Period value"
             />
             <button type="button" className="ql-btn-secondary" onClick={handlePickerGo}>Go</button>
@@ -207,6 +209,9 @@ export default function QualityLoopPage() {
         <div className="ql-publish-note">Publishing is available for a month or a quarter.</div>
       )}
 
+      {/* Story line */}
+      <div className="ql-story">{data.storyLine}</div>
+
       {showPublish && (
         <PublishPreview
           preview={preview}
@@ -221,11 +226,8 @@ export default function QualityLoopPage() {
         />
       )}
 
-      {/* Story line */}
-      <div className="ql-story">{data.storyLine}</div>
-
       {/* Loop hero */}
-      <LoopHero stages={data.stages} selectedStage={selectedStage} onSelect={handleStageSelect} />
+      <LoopHero stages={data.stages} selectedStage={selectedStage} onSelect={handleStageSelect} windowEnd={data.window?.end} />
 
       {/* Stage drill inline below loop — only one open */}
       {(selectedStageObj || scorecardDrill) && (
@@ -250,8 +252,20 @@ export default function QualityLoopPage() {
         <CohortStrip releases={releases} selectedRelease={release} onReleaseClick={handleCohortCard} />
       </div>
       {isReleaseScope && data.fixedIn && data.fixedIn.length > 0 && (
-        <div style={{ marginBottom: 12, fontSize: 'var(--fs-small)', color: 'var(--muted)' }}>
-          Fixed in split: {data.fixedIn.map(f => `${f.fixRelease} (${f.count})`).join(', ')}
+        <div className="ql-fixedin-note" style={{ marginBottom: 12, fontSize: 'var(--fs-small)', color: 'var(--muted)' }}>
+          Fixed in split:{' '}
+          {data.fixedIn.map((f, idx) => (
+            <span key={f.fixRelease}>
+              {idx > 0 ? ', ' : ''}
+              {f.fixRelease} ({f.count})
+              {f.jiraUrl && (
+                <>
+                  {' '}
+                  <a className="ql-jira-link" href={f.jiraUrl} target="_blank" rel="noreferrer">Open in JIRA ↗</a>
+                </>
+              )}
+            </span>
+          ))}
         </div>
       )}
 
@@ -265,7 +279,7 @@ export default function QualityLoopPage() {
         onStageClick={handleScorecardClick}
       />
 
-      {/* Salesforce section collapsed by default */}
+      {/* density exception: Salesforce collapsed by default, hidden in release scope per embed-fallback §4 */}
       <SalesforceSection
         dashboardUrl={salesforceUrl}
         manual={manual}
@@ -275,7 +289,11 @@ export default function QualityLoopPage() {
         onSaveManual={handleSaveManual}
       />
 
-      <div style={{ marginTop: 16, fontSize: 'var(--fs-muted)', color: 'var(--muted)' }}>
+      <hr className="ql-divider" aria-hidden="true" />
+      {/* TODO(weave-svp-pulse-stat-expand#post-approval): delete old view on same page — keep beneath until SVP approved */}
+      <SvpPulseSection data={data} windowLabel={windowLabel} period={period} value={value} release={release} onSaveManual={handleSaveManual} />
+
+      <div className="ql-window-foot">
         window: {data.window.start || '—'} → {data.window.end} · period: {period} {value} {release ? `· release=${release}` : ''}
       </div>
     </div>

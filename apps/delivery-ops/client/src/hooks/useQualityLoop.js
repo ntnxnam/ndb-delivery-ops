@@ -6,6 +6,7 @@
 import { useState, useCallback, useEffect, useRef, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { authenticatedGet, authenticatedPut, authenticatedPost } from '../shared/services/apiService';
+import { useTeam } from '../contexts/TeamContext';
 
 function getLastClosedMonth(asOf = new Date()) {
   const d = new Date(asOf.getFullYear(), asOf.getMonth() - 1, 1);
@@ -67,13 +68,16 @@ export function useQualityLoop() {
   const periodParam = searchParams.get('period') || 'overall';
   const valueParam = searchParams.get('value') || '';
   const releaseParam = searchParams.get('release') || '';
+  const teamCtx = useTeam();
+  const selectedTeamId = teamCtx?.selectedTeamId || '';
+  const productId = (searchParams.get('productId') || selectedTeamId || '').trim().toLowerCase();
 
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const abortRef = useRef(null);
 
-  const windowKey = useMemo(() => `${periodParam}|${valueParam}|${releaseParam}`, [periodParam, valueParam, releaseParam]);
+  const windowKey = useMemo(() => `${periodParam}|${valueParam}|${releaseParam}|${productId}`, [periodParam, valueParam, releaseParam, productId]);
 
   const setPeriod = useCallback((period, value) => {
     const next = new URLSearchParams(searchParams);
@@ -113,6 +117,7 @@ export function useQualityLoop() {
       const baseParams = { period: periodParam };
       if (periodParam !== 'overall' && valueParam) baseParams.value = valueParam;
       if (releaseParam) baseParams.release = releaseParam;
+      if (productId) baseParams.productId = productId;
       // Parallelize 4 section calls to avoid 30s timeout on one-shot (100+ JIRA counts)
       const sections = ['stages', 'trend', 'releases', 'scorecard'];
       const calls = sections.map(sec => authenticatedGet('/api/quality-loop', { ...baseParams, sections: sec }, creds(), { signal: controller.signal }).then(r => r?.data?.data ?? r?.data ?? r).catch(e => { if (e?.code === 'ERR_CANCELED' || String(e?.message||'').toLowerCase().includes('canceled')) throw e; return null; }));
@@ -145,7 +150,7 @@ export function useQualityLoop() {
     } finally {
       if (!controller.signal.aborted) setLoading(false);
     }
-  }, [periodParam, valueParam, releaseParam]);
+  }, [periodParam, valueParam, releaseParam, productId]);
 
   useEffect(() => {
     fetchData();

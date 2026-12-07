@@ -483,6 +483,16 @@ const AuthenticatedApp = () => {
                     </ProtectedRoute>
                   }
                 />
+                <Route
+                  path="/quality-loop"
+                  element={
+                    <ProtectedRoute permissions={['kpi_view']}>
+                      <Layout wide>
+                        <QualityLoopPage />
+                      </Layout>
+                    </ProtectedRoute>
+                  }
+                />
                 <Route path="/tpm" element={<Navigate to="/tpm/pulse" replace />} />
 
                 {/* Catch-all redirect */}

@@ -897,15 +897,33 @@ All hero/taxonomy cells expose `cell(count, jql)` for dual-click.
 - `server/services/oncallReportService.js`: `buildOncallReportHtml({ teamId, timeframe, dashboard, aiConcern })` → standalone HTML email (heroes/health/taxonomy + ticket tables with JQL proof links) + `previewOrSendOncallReport({ token, teamId, timeframe, to, previewOnly, dashboard, aiConcern })` → validates `timeframe` against `TIMEFRAMES` (case-insensitive, defaults `7d`), re-fetches via `oncallDashboardV2.getDashboard` when `!dash||!dash.hero` (dashboard passthrough), builds subject `[OnCalls tf] tid — N open, N aged — YYYY-MM-DD` (`tid` sanitized `[\r\n]→space`, `aiConcern` sliced `0..5000`), resolves `defaultRecipients()` from `releaseVersionsCCConfig.json` (`to` override, `cc` server-owned via `leadershipCc()` — `mustFixLeadershipCC` or fallback `ndb-tech-leads@`/`ndb-managers@`, client `cc` ignored), then `previewOnly:true` → `{subject,to,cc,html,story}` without SMTP / `previewOnly:false` → `sendEmailDirect({to,cc,subject,html})` → `{messageId}`. Payload guard in `server/routes/jira/oncalls.js` `POST /api/jira/oncalls/report`: `dashboard` JSON >200 KB or `aiConcern` >5 000 chars → `413`; auth `validateJiraTokenMiddleware` + `checkKpiViewAuthorization` (`kpi_view`) + `apiLimiter`.
 - `apps/delivery-ops/client/src/hooks/useOncallReport.js` + `apps/delivery-ops/client/src/components/OncallsV2/OncallReportSection.js`: `useOncallReport({ teamId, timeframe, dashboard, aiConcern })` exposes `preview`/`send` (`authenticatedPost` to `POST /api/jira/oncalls/report` with `previewOnly` toggle) + editable `To` input → `Preview` (renders drawer HTML) / `Send Email` (server-owned CC) / `Download Report` (client `Blob` → `OnCalls-{team}-{timeframe}-{date}.html`, e.g. `OnCalls-ndb-7d-2026-11-24.html`, `URL.createObjectURL` append + `setTimeout(revoke)` Firefox-safe). Wired into `OncallsV2Page` below taxonomy.
 
-## 15. Deployment Architecture
+## 15. Quality Loop Hardcore Fix (2026-12-05)
 
-### 15.1 Development Environment
+### 15.1 Shipped SoT + QI reuse
+
+- `server/services/qualityLoopService.js:loadReleasesFromJira(teamId, jira)` — `GET /rest/api/2/project/{projectKey}/versions` via `jiraConnector`; `getReleasePrefix(teamId)` = `qualityLoopConfig.products[teamId].releasePrefix` fallback `NDB-`; filters `v.name.startsWith(prefix)` + `releaseDate`; fallback `loadReleasesSync(teamId)` reads `releaseVersionsEmailConfig.json:releaseGateDates`.
+- `sharedQiByRelease = {}` + `teamTcmsCfg = getTeamById(teamId)?.tcms || cfg.tcms` — `tcmsService.fetchReleaseQI(release, teamTcmsCfg)` called once per GA in `toFetch` (`sharedQiByRelease[r.release]===undefined`), shared across shipped stage `stages[0].breakdown.releases[].qi`, `releases[]` cards, `scorecard last_release_qi`.
+- Future cap: `gaDate <= today` on `gaInWindow` + `toMonthList(from, min(win.end,todayMonth))` + `todayCapBurn` on burndown; `gaMarkers` only shipped.
+
+### 15.2 Team scoping + cache + SvpPulse
+
+- `getTeamScopedKpiBase(teamId,kpiName)` — `kpi.lifecyclePhase===postrelease` → `(${base})` only (global SF-case); otherwise `(${teamFilter}) AND (${base})`; `withTeamFilter(jql, teamId)` belt-and-braces on `jqlFixShipped`/`jqlOutstanding`.
+- `QUALITY_LOOP_AUDIT_LOG=1` gates `[qualityLoop:oncall_th audit]` log on `open===0 && created===0`.
+- `qualityLoopCache` TTL `300s` (was 60s) survives FY year 33s cold fetch; `cfgCache` mtime-cached.
+- `/release-quality` moved outside `ReleaseDataProvider` (perf); `useQualityLoop` 300ms debounce + idempotent submit; `getPeriodPills()` + `pickerType/pickerValue` + `handlePill/handlePickerGo`; CY `Jan-Dec` + FY `Aug-Jul` via `formatYearRange/formatQuarterRange`.
+- `SvpPulseSection` — 5 cards `deriveSvpCards(stages)` pure projection, no new JQL, one `SvpExpandPanel` + Esc, `ServiceabilityImage` paste `/assets/serviceability-ndb.png` 852K with fallback `salesforce.dashboardUrl`; `TODO(#post-approval)` delete old view.
+
+See `docs/pages/QualityLoop-data-layer.md#hardcore-fix-2026-12-05` + `docs/api/quality-loop.md`.
+
+## 16. Deployment Architecture
+
+### 16.1 Development Environment
 
 - **Frontend**: React development server (port 8899)
 - **Backend**: Node.js server (port 8001)
 - **Hot Reload**: Enabled for both frontend and backend
 
-### 15.2 Production Environment
+### 16.2 Production Environment
 
 - **Frontend**: Static build served via Nginx/Apache
 - **Backend**: Node.js process managed by PM2
@@ -913,9 +931,9 @@ All hero/taxonomy cells expose `cell(count, jql)` for dual-click.
 - **SSL/TLS**: HTTPS enabled
 - **Monitoring**: Log aggregation and error tracking
 
-## 16. Future Architecture Improvements
+## 17. Future Architecture Improvements
 
-### 16.1 Planned Refactoring
+### 17.1 Planned Refactoring
 
 1. **Backend Modularization**:
    - Extract routes to separate modules
@@ -936,7 +954,7 @@ All hero/taxonomy cells expose `cell(count, jql)` for dual-click.
    - Set up React Testing Library
    - Set up E2E testing framework
 
-### 16.2 Scalability Considerations
+### 17.2 Scalability Considerations
 
 - **Database**: Consider adding database for persistent storage
 - **Caching**: Redis for API response caching

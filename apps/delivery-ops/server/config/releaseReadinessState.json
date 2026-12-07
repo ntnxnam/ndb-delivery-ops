@@ -1,0 +1,291 @@
+{
+  "NDB-2.12": {
+    "release": "NDB-2.12",
+    "spaceKey": "ED",
+    "parentPageId": "560088757",
+    "sourcePageId": "560088757",
+    "controls": {
+      "cc": {
+        "met": true,
+        "actualDate": "2026-04-22",
+        "signedBy": "anand.chandak",
+        "signedAt": "2026-04-22T12:00:00Z"
+      },
+      "ec": {
+        "met": true,
+        "actualDate": "2026-05-14",
+        "signedBy": "bharat.kumar.beedu",
+        "signedAt": "2026-05-14T12:00:00Z"
+      },
+      "ccm": {
+        "met": true,
+        "actualDate": null,
+        "signedBy": null,
+        "signedAt": null
+      },
+      "cg": {
+        "met": true,
+        "actualDate": null,
+        "signedBy": null,
+        "signedAt": null
+      },
+      "promotion-gate": {
+        "met": true,
+        "actualDate": null,
+        "signedBy": null,
+        "signedAt": null
+      },
+      "open-bugs-us": {
+        "met": true,
+        "actualDate": null,
+        "signedBy": null,
+        "signedAt": null
+      },
+      "open-bugs-serbia": {
+        "met": true,
+        "actualDate": null,
+        "signedBy": null,
+        "signedAt": null
+      },
+      "open-bugs-india": {
+        "met": false,
+        "actualDate": null,
+        "signedBy": null,
+        "signedAt": null
+      },
+      "open-bugs-qa": {
+        "met": true,
+        "actualDate": null,
+        "signedBy": null,
+        "signedAt": null
+      },
+      "open-tasks": {
+        "met": true,
+        "actualDate": null,
+        "signedBy": null,
+        "signedAt": null
+      },
+      "verification": {
+        "met": false,
+        "actualDate": null,
+        "signedBy": null,
+        "signedAt": null
+      },
+      "regression-qi": {
+        "met": false,
+        "actualDate": null,
+        "signedBy": "namratha.singh",
+        "signedAt": "2026-12-03T18:04:48.751Z"
+      },
+      "system-test": {
+        "met": false,
+        "actualDate": null,
+        "signedBy": null,
+        "signedAt": null
+      },
+      "gui-testing": {
+        "met": false,
+        "actualDate": null,
+        "signedBy": null,
+        "signedAt": null
+      },
+      "upgrade-testing": {
+        "met": false,
+        "actualDate": null,
+        "signedBy": null,
+        "signedAt": null
+      },
+      "scale-longevity": {
+        "met": true,
+        "actualDate": null,
+        "signedBy": null,
+        "signedAt": null
+      },
+      "api-review": {
+        "met": false,
+        "actualDate": null,
+        "signedBy": null,
+        "signedAt": null
+      },
+      "release-notes": {
+        "met": false,
+        "actualDate": null,
+        "signedBy": null,
+        "signedAt": null
+      },
+      "user-guide": {
+        "met": false,
+        "actualDate": null,
+        "signedBy": null,
+        "signedAt": null
+      },
+      "admin-guide": {
+        "met": false,
+        "actualDate": null,
+        "signedBy": null,
+        "signedAt": null
+      },
+      "api-docs": {
+        "met": true,
+        "actualDate": null,
+        "signedBy": null,
+        "signedAt": null
+      },
+      "telemetry-docs": {
+        "met": false,
+        "actualDate": null,
+        "signedBy": null,
+        "signedAt": null
+      },
+      "kb-articles": {
+        "met": false,
+        "actualDate": null,
+        "signedBy": "shalini.avinash",
+        "signedAt": "2026-12-03T18:18:47.517Z"
+      },
+      "vuln-checks": {
+        "met": true,
+        "actualDate": null,
+        "signedBy": null,
+        "signedAt": null
+      },
+      "legal-trade": {
+        "met": true,
+        "actualDate": "2026-10-30",
+        "signedBy": "jilly.lin",
+        "signedAt": "2026-10-30T12:00:00Z"
+      },
+      "security-tools": {
+        "met": true,
+        "actualDate": null,
+        "signedBy": null,
+        "signedAt": null
+      },
+      "ossc": {
+        "met": true,
+        "actualDate": null,
+        "signedBy": null,
+        "signedAt": null
+      },
+      "version-bump": {
+        "met": false,
+        "actualDate": null,
+        "signedBy": null,
+        "signedAt": null
+      },
+      "ga": {
+        "met": false,
+        "actualDate": null,
+        "signedBy": null,
+        "signedAt": null
+      },
+      "portal-upload": {
+        "met": false,
+        "actualDate": null,
+        "signedBy": null,
+        "signedAt": null
+      },
+      "portal-validation": {
+        "met": false,
+        "actualDate": null,
+        "signedBy": null,
+        "signedAt": null
+      },
+      "go-nogo": {
+        "met": false,
+        "actualDate": null,
+        "signedBy": null,
+        "signedAt": null
+      },
+      "ga-announce": {
+        "met": false,
+        "actualDate": null,
+        "signedBy": null,
+        "signedAt": null
+      }
+    },
+    "trail": [
+      {
+        "ts": "2026-12-03T10:52:57Z",
+        "control": "kb-articles",
+        "from": null,
+        "to": "MET",
+        "by": "doc.owner",
+        "actualDate": "2026-12-03",
+        "comment": "KB restored — all created, will be published post GA"
+      },
+      {
+        "ts": "2026-10-30T12:00:00Z",
+        "control": "legal-trade",
+        "from": null,
+        "to": "MET",
+        "by": "jilly.lin",
+        "actualDate": "2026-10-30",
+        "comment": "Trade compliance approved"
+      },
+      {
+        "ts": "2026-12-03T18:04:45.791Z",
+        "control": "regression-qi",
+        "from": "NOT_MET",
+        "to": "MET",
+        "by": "namratha.singh",
+        "actualDate": "2026-12-03",
+        "comment": "Run4 87% approved by RM"
+      },
+      {
+        "ts": "2026-12-03T18:04:48.751Z",
+        "control": "regression-qi",
+        "from": "MET",
+        "to": "NOT_MET",
+        "by": "namratha.singh",
+        "actualDate": null,
+        "comment": "revert demo"
+      },
+      {
+        "ts": "2026-12-03T18:18:44.781Z",
+        "control": "kb-articles",
+        "from": "MET",
+        "to": "MET",
+        "by": "shalini.avinash",
+        "actualDate": "2026-12-03",
+        "comment": ""
+      },
+      {
+        "ts": "2026-12-03T18:18:44.782Z",
+        "control": "kb-articles",
+        "from": "MET",
+        "to": "MET",
+        "by": "namratha.singh",
+        "actualDate": "2026-12-03",
+        "comment": ""
+      },
+      {
+        "ts": "2026-12-03T18:18:44.783Z",
+        "control": "kb-articles",
+        "from": "MET",
+        "to": "MET",
+        "by": "riddhi.shah",
+        "actualDate": "2026-12-03",
+        "comment": ""
+      },
+      {
+        "ts": "2026-12-03T18:18:44.784Z",
+        "control": "kb-articles",
+        "from": "MET",
+        "to": "MET",
+        "by": "sneha.tripathi",
+        "actualDate": "2026-12-03",
+        "comment": ""
+      },
+      {
+        "ts": "2026-12-03T18:18:47.517Z",
+        "control": "kb-articles",
+        "from": "MET",
+        "to": "NOT_MET",
+        "by": "shalini.avinash",
+        "actualDate": null,
+        "comment": "revert demo after scaffold test"
+      }
+    ]
+  }
+}

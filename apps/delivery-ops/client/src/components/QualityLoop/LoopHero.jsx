@@ -79,7 +79,7 @@ function displayCount(stage) {
 }
 
 function Node({ stage, selected, onSelect }) {
-  if (!stage) return <div className="ql-node" style={{ borderStyle: 'dashed', opacity: 0.6 }} />;
+  if (!stage) return <div className="ql-node ql-node--placeholder" style={{ borderStyle: 'dashed', opacity: 0.6 }} />;
   const dot = statusDotClass(stage.status);
   const isSelected = selected === stage.id;
   return (
@@ -104,7 +104,7 @@ function stageOrderLabel(id) {
   return m[id] || '';
 }
 
-export default function LoopHero({ stages, selectedStage, onSelect }) {
+export default function LoopHero({ stages, selectedStage, onSelect, showAudit }) {
   const byId = (id) => stages.find(s => s.id === id);
   const s1 = byId('shipped');
   const s2 = byId('field');
@@ -127,6 +127,9 @@ export default function LoopHero({ stages, selectedStage, onSelect }) {
         <Node stage={s2} selected={selectedStage} onSelect={handleSelect} />
         <div className="ql-loop-arrow" aria-hidden="true">→</div>
         <Node stage={s3} selected={selectedStage} onSelect={handleSelect} />
+        {showAudit && s3 && s3.value === 0 && s3.breakdown && (
+          <div className="ql-oncall-audit" role="note">OnCall+TH 0 — audit: open JQL returned 0 (created {String(s3.breakdown.created)} · resolved {String(s3.breakdown.resolved)}) · JQL: {String(s3.jql || '').slice(0, 120)}</div>
+        )}
 
         <div className="ql-loop-arrow" aria-hidden="true">↑</div>
         <div className="ql-loop-caption">fixes ship back into the next release</div>

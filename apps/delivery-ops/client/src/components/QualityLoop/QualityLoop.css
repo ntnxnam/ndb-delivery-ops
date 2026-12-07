@@ -73,6 +73,31 @@
   box-shadow: var(--focus-ring);
 }
 
+.ql-pill-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding: var(--space-2) 0;
+  margin-bottom: var(--space-2);
+  background: var(--canvas);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.ql-pill-hint {
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+
+.ql-divider {
+  border: 0;
+  border-top: 1px solid var(--border-subtle);
+  margin: var(--space-4) 0;
+}
+
 .ql-picker {
   display: inline-flex;
   align-items: center;
@@ -673,3 +698,15 @@
   padding: 24px;
   color: var(--muted);
 }
+
+/* token extractions */
+.ql-node--placeholder { border-style: dashed; opacity: 0.6; }
+.ql-oncall-audit { font-size: var(--fs-muted); color: var(--muted); border: 1px dashed var(--border); padding: 4px 6px; border-radius: var(--radius); background: var(--surface); }
+.ql-route-note { margin-top: 8px; font-size: var(--fs-small); color: var(--muted); }
+.ql-input--picker { width: 120px; }
+.ql-fixedin-note { margin-bottom: 12px; font-size: var(--fs-small); color: var(--muted); }
+.ql-window-foot { margin-top: 16px; font-size: var(--fs-muted); color: var(--muted); }
+.ql-drill-actions { display: flex; gap: 8px; align-items: center; }
+
+.ql-drill-breakdown { font-size: var(--fs-small); color: var(--muted); margin-top: 6px; }
+.ql-drill-actions { display: flex; gap: 8px; align-items: center; }

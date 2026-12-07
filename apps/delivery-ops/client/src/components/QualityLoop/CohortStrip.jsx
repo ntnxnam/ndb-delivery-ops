@@ -23,13 +23,14 @@ export default function CohortStrip({ releases, selectedRelease, onReleaseClick 
         {sorted.map((r) => {
           const pct = r.leaked ? Math.round((r.fixedShipped / r.leaked) * 100) : 0;
           const active = selectedRelease === r.release;
-          const fixInLabel = r.fixedIn && r.fixedIn.length ? r.fixedIn.map(f => f.fixRelease).join(', ') : (r.fixedShipped ? '' : 'not yet');
           return (
-            <button
+            <div
               key={r.release}
-              type="button"
+              role="button"
+              tabIndex={0}
               className={`ql-cohort-card ${active ? 'active' : ''}`}
               onClick={() => onReleaseClick && onReleaseClick(r.release)}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onReleaseClick && onReleaseClick(r.release); } }}
               aria-pressed={active}
             >
               <div className="ql-cohort-head">
@@ -41,9 +42,34 @@ export default function CohortStrip({ releases, selectedRelease, onReleaseClick 
                 <div className="ql-usage-remain" />
               </div>
               <div className="ql-cohort-line">
-                {r.leaked} leaked · {r.fixedShipped} fixed ({pct}%){fixInLabel ? ` · in ${fixInLabel}` : ''}
+                {r.leaked} leaked · {r.fixedShipped} fixed ({pct}%)
+                {r.fixedIn && r.fixedIn.length ? (
+                  <>
+                    {' · in '}
+                    {r.fixedIn.map((f, idx) => (
+                      <span key={f.fixRelease}>
+                        {idx > 0 ? ', ' : ''}
+                        {f.fixRelease} ({f.count})
+                        {f.jiraUrl && (
+                          <>
+                            {' '}
+                            <a
+                              href={f.jiraUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="ql-jira-link"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              Open in JIRA ↗
+                            </a>
+                          </>
+                        )}
+                      </span>
+                    ))}
+                  </>
+                ) : r.fixedShipped ? null : ' · not yet'}
               </div>
-            </button>
+            </div>
           );
         })}
       </div>
