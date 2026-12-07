@@ -99,6 +99,7 @@ Rule: no iframe ships without its fallback link and manual path. QA MISS if eith
 
 - **Do not add new sections to `weave.mdc`** for learnings. That file's `## Learnings — ...` history is frozen at 2026-11-25. New cross-page learnings go to `docs/ai-audit/LEARNINGS.md`; process improvements go to this file or a focused `rules/*.mdc`.
 - Per-run, Loom (or the orchestrator) must answer "what slowed us" in the weave plan file — this is the forcing function for continuous improvement.
+- **Explicit feedback path for non-weave sessions:** any chat (Q&A, read-only, aborted weave) can feed back via `agent-pack/loom/skills/feedback/SKILL.md` — user says `feedback`/`learn`/`/feedback` and Loom extracts decisions/mistakes → patches `LEARNINGS.md`/rule/skill per `ai-audit-docs.mdc` §7. No auto-learn; user trigger required.
 - This rule is constitutional (listed in `agent-pack/loom/manifest.json:constitutionalRules`) — every weave loads it.
 
 ## 6. JIRA idempotency — already-released repair (2026-11-20 fix)
