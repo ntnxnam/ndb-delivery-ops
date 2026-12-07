@@ -92,6 +92,19 @@
       "aliases": [
         "ndb-delivery-ops-deploy"
       ]
+    },
+    {
+      "name": "feedback",
+      "capabilityType": "deterministic",
+      "toolClass": "mutate",
+      "owner": "loom",
+      "path": "skills/feedback/SKILL.md",
+      "aliases": [
+        "learn",
+        "feedback-weave",
+        "learn-from-session",
+        "session-feedback"
+      ]
     }
   ],
   "workflows": [],
