@@ -369,6 +369,13 @@ Audited **590 sessions** in `opencode.db` (523 in `ndb-delivery-ops` + 67 in wor
 - **Prevention:** No new skill may rely on umbrella `agent-pack/manifest.json` — must declare tenancy `lighthouse` vs `loom`; `check-tenancy.sh` asserts `mcp/lighthouse` imports from `mcp/shared` not private copy; `skill-contract.test.js:12` split-aware resolver + harness check.
 - **Source:** Sessions `ses_e11953f9` "Manager for instruction-based app building", `ses_dc8c1c82` "Loom and lighthouse folder structure", `DECISIONS.md:D44`, `agent-pack/loom/rules/weave.mdc`.
 
+## 2026-12-05 — process — QA reset --hard wipes uncommitted weave
+- **Page:** QualityLoop (`/release-quality`)
+- **Mistake:** QA ran `git reset --hard` on active weave worktree `release-quality-hardcore-fix` (detached HEAD `be82c8d` with 17 files `M/A` + `??`) to clean before test, wiping uncommitted hardcore delta: `qualityLoopService.js` shipped SoT `loadReleasesFromJira` + prefix filter, `sharedQiByRelease` reuse, `toMonthList` today-cap, `withTeamFilter` belt-and-braces, cache 300s, CY/FY label, debounce 300ms, plus `SvpPulse` 5-card projection + Serviceability PNG. No stash, no branch — recovery required `git show 057b808/a78d6d8/b735b08` patch re-apply.
+- **Correction:** Re-scaffolded journal via `scripts/loom/ai-audit/new-entry.sh --page QualityLoop --slug release-quality-hardcore-fix --weave release-quality-hardcore-fix --date 2026-12-05`, re-applied hardcore patches, documented QA wipe incident in `Mistakes & Corrections` with recovery steps.
+- **Prevention:** QA reset --hard wipes uncommitted weave — always use `git stash push -m "weave-<slug> WIP"` or worktree guard (`git worktree` + named branch) before handing to QA; add CI check `scripts/loom/checks/check-uncommitted-weave.sh` that fails `reset --hard` when `M/A/??` present in weave branch; Loom builder reads `LEARNINGS.md` before every weave.
+- **Source:** `apps/delivery-ops/client/src/components/QualityLoop/ai-audit-docs/2026-12-05__release-quality-hardcore-fix__weave-release-quality-hardcore-fix.md`
+
 ---
 
 ## Cross-cutting prevention checklist (builder must verify before weave merge)

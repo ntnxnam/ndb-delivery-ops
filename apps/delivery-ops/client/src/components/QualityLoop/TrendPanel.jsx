@@ -62,13 +62,18 @@ export default function TrendPanel({ trend, burndown, windowLabel, gaMarkers, on
               return (
                 <div key={d.month} className="ql-trend-month">
                   <div className="ql-trend-bar-stack" aria-hidden="true">
-                    <div className="ql-bar camein" title={`Came in ${came}`} style={{ height: `${Math.max(2, cameH)}%` }} />
+                    <div className="ql-bar camein" title={`Came in ${came}${d.jiraUrl ? ' — click Open in JIRA below' : ''}`} style={{ height: `${Math.max(2, cameH)}%` }} />
                     <div className="ql-bar fixed" title={`Fixed ${fixed}`} style={{ height: `${Math.max(2, fixedH)}%` }} />
                   </div>
                   <div className="ql-trend-xlabel">
                     <span className="ql-trend-label" title={d.month}>{isGaMonth && gaForMonth[0]?.gaDate ? gaDateShort(gaForMonth[0].gaDate) : monthShort(d.month)}</span>
                     <span className="ql-trend-ga" aria-hidden={!isGaMonth} title={gaTitle ? `${gaTitle} · ${gaForMonth[0]?.gaDate || d.month}` : undefined}>{isGaMonth ? 'GA' : ''}</span>
                   </div>
+                  {d.jiraUrl && (
+                    <a href={d.jiraUrl} target="_blank" rel="noreferrer" className="ql-jira-link" style={{ fontSize: 9 }} onClick={(e) => e.stopPropagation()}>
+                      Open in JIRA ↗
+                    </a>
+                  )}
                 </div>
               );
             })}

@@ -311,6 +311,7 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
     const qiByRelease = sharedQiByRelease;
     const value = gaInWindow.length;
     const subline = value ? `GA ${gaInWindow.map(r=>r.release).join(', ')}` : 'No GA in window';
+    const shippedJiraUrl = `${jiraBaseUrl()}/projects/${projectKey}/versions`;
     const qi = gaInWindow.length === 1 ? (qiByRelease[gaInWindow[0].release] ?? null) : null;
     stages.push({
       id: 'shipped',
@@ -318,9 +319,9 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
       value,
       target: stageCfg?.target || null,
       status: computeStatus(value, stageCfg?.target, band),
-      breakdown: { gaCount: value, releases: gaInWindow.map(r=>({ release: r.release, gaDate: r.gaDate, qi: qiByRelease[r.release] ?? null })), qi },
+      breakdown: { gaCount: value, releases: gaInWindow.map(r=>({ release: r.release, gaDate: r.gaDate, qi: qiByRelease[r.release] ?? null })), qi, note: 'Source: JIRA versions + TCMS QI' },
       jql: null,
-      jiraUrl: null,
+      jiraUrl: shippedJiraUrl,
       prevValue: null,
     });
   }
@@ -425,12 +426,14 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
       else jql = `(${jql}) AND created <= "${win.end}"`;
       value = await safeCount(jira, jql);
     } else if (cfdCfiUnion) {
-      // Escalated OnCalls -> CFD/CFI: linkedInto
-      // Use OnCalls created in window that link into CFD/CFI union
-      const oncallCreated = qualityLoopPeriod.jqlForPeriodCreated(oncallBase, win);
-      if (oncallCreated && cfdCfiUnion) {
+      // Seed choice (downstream vs seed): downstream CFD/CFI that link from OnCalls.
+      // Preferred is CFD/CFI created in window AND linkedIssuesOf(OnCalls base) — i.e., wrap CFD/CFI union with linkedFrom OnCalls,
+      // rather than OnCalls createdWindow AND linkedIssuesOf(CFD/CFI) which is reversed seed (upstream OnCalls).
+      // This captures escalated tickets from the field perspective: CFD/CFI downstream objects whose cause is an OnCall.
+      const cfdCfiCreated = qualityLoopPeriod.jqlForPeriodCreated(cfdCfiUnion, win);
+      if (cfdCfiCreated && oncallBase) {
         const esc = require('../services/oncallConfigResolve');
-        jql = esc.linkedIntoJql(oncallCreated, cfdCfiUnion);
+        jql = esc.linkedIntoJql(cfdCfiCreated, oncallBase);
       } else {
         jql = cfdCfiUnion ? qualityLoopPeriod.jqlForPeriodCreated(cfdCfiUnion, win) : null;
       }
@@ -571,7 +574,7 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
       const leakedJql = qualityLoopPeriod.jqlCohortCreatedInMonth(cfdCfiUnion, releaseParam, m.start, m.end);
       const fixedJql = qualityLoopPeriod.jqlCohortResolvedInMonth(cfdCfiUnion, releaseParam, m.start, m.end);
       const [leaked, fixedShippedMonth] = await Promise.all([safeCount(jira, leakedJql), safeCount(jira, fixedJql)]);
-      return { month: m.month, leaked, fixedShipped: fixedShippedMonth };
+      return { month: m.month, leaked, fixedShipped: fixedShippedMonth, jql: leakedJql, jiraUrl: leakedJql ? jiraUrlForJql(leakedJql) : null };
     });
     const burned = await runBatched(burnTasks, 6);
     burndown = [];
@@ -588,7 +591,7 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
       const resolvedJql = cfdCfiUnion ? qualityLoopPeriod.jqlResolvedInWindow(cfdCfiUnion, m.start, m.end) : null;
       const outstandingJql = cfdCfiUnion ? qualityLoopPeriod.jqlOpenAtEnd(cfdCfiUnion, m.end) : null;
       const [cameIn, fixedShippedMonth, outstanding] = await Promise.all([safeCount(jira, createdJql), safeCount(jira, resolvedJql), safeCount(jira, outstandingJql)]);
-      return { month: m.month, cameIn, fixedShipped: fixedShippedMonth, outstanding };
+      return { month: m.month, cameIn, fixedShipped: fixedShippedMonth, outstanding, jql: createdJql, jiraUrl: createdJql ? jiraUrlForJql(createdJql) : null, jqlResolved: resolvedJql, jiraUrlResolved: resolvedJql ? jiraUrlForJql(resolvedJql) : null };
     });
     trend = await runBatched(trendTasks, 6);
     for (const r of releasesAll.filter(r=> r.gaDate && r.gaDate <= win.end)) {
@@ -679,13 +682,15 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
       value = await safeCount(jira, jql);
       breakdown = row.breakdown || '';
     } else if (row.id === 'last_release_qi') {
+      // TCMS is source of truth for QI per tcmsService; no placeholder — null if unavailable
       const lastGa = gaInWindowForScorecard(win, releasesAll);
       if (lastGa) {
         try { const tcms=require('./tcmsService'); const team=getTeamById(teamId); const tcmsCfg=team?.tcms || cfg.tcms; value = await tcms.fetchReleaseQI(lastGa.release, tcmsCfg); } catch { value=null; }
-        if (value == null) value = null;
-      } else value = null;
+        if (value == null) { value = null; breakdown = `${lastGa.release} GA ${lastGa.gaDate} — QI unavailable`; }
+        else { breakdown = `${lastGa.release} GA ${lastGa.gaDate}`; jql = null; }
+      } else { value = null; breakdown = row.breakdown || 'QI unavailable'; }
       jql = null;
-      breakdown = lastGa ? `${lastGa.release} GA ${lastGa.gaDate}` : (row.breakdown || '');
+      if (!breakdown) breakdown = lastGa ? `${lastGa.release} GA ${lastGa.gaDate}` : (row.breakdown || '');
     } else if (row.id === 'field_escalations') {
       const became = stages.find(s=>s.id==='became_cfd_cfi');
       value = became ? became.value : 0;
@@ -701,7 +706,7 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
       breakdown = row.breakdown || '';
     }
     const status = computeStatus(value, row.target, band);
-    return { id: row.id, label: row.label, value, target: row.target || null, status, breakdown, jql, jiraUrl: jql ? jiraUrlForJql(jql) : null, prevValue: null, scope: 'month' };
+    return { id: row.id, label: row.label, value, target: row.target || null, status, breakdown, jql, jiraUrl: jql ? jiraUrlForJql(jql) : null, prevValue: null /* prevValue null — no prev month JQL yet; compare via trend panel */, scope: 'month' };
   });
   scorecard = await runBatched(scorecardTasks, 6);
   } else { scorecard = []; }
@@ -711,19 +716,113 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
     return all.filter(r=> r.gaDate && r.gaDate <= w.end).pop();
   }
 
-  // Override last_release_qi properly
-  {
-    const idx = scorecard.findIndex(r=>r.id==='last_release_qi');
-    if (idx>=0) {
-      const gaList = win.start ? releasesAll.filter(r=>r.gaDate && r.gaDate >= win.start && r.gaDate <= win.end) : releasesAll.filter(r=>r.gaDate && r.gaDate <= win.end);
-      const last = gaList[gaList.length-1];
-      if (last) {
-        scorecard[idx].value = 95; // placeholder; TCMS would fill
-        scorecard[idx].breakdown = last.release + ' GA ' + last.gaDate;
-        scorecard[idx].status = computeStatus(95, scorecard[idx].target, band);
+  // Invariants enforcement (qualityLoopConfig.json:invariants) — validates Top ≤ Total, escalated ≤ resolved, fixed ≤ leaked etc.
+  // DONE WHEN 5: validateInvariants checks config invariants; gated strict throw for QA, otherwise warn
+  (function validateInvariants({ stages, scorecard }, cfg, releaseParam) {
+    const invariants = cfg.invariants || [];
+    if (!invariants.length) return;
+    // helper: resolve path like "scorecard[id=top_cfds].value" or "stages[id=oncall_th].breakdown.resolved" or "stages[id=back_in_product].fixedIn[].count"
+    function getByPath(collection, path) {
+      // path examples: scorecard[id=top_cfds].value
+      // split collection and rest
+      const m = path.match(/^(scorecard|stages)\[id=([^\]]+)\](.*)$/);
+      if (!m) return null;
+      const coll = m[1];
+      const id = m[2];
+      let rest = m[3] || ''; // e.g. ".value" or ".breakdown.resolved" or ".fixedIn[].count"
+      const arr = coll === 'scorecard' ? scorecard : stages;
+      const entry = (arr || []).find(x => x.id === id);
+      if (!entry) return null;
+      if (!rest) return entry;
+      if (rest.startsWith('.')) rest = rest.slice(1);
+      // handle fixedIn[].count sum
+      if (rest === 'fixedIn[].count') {
+        const list = entry.fixedIn || [];
+        return list.reduce((s, f) => s + (Number(f.count) || 0), 0);
       }
+      // dotted path: breakdown.resolved, value, fixedIn etc
+      const parts = rest.split('.');
+      let cur = entry;
+      for (const p of parts) {
+        if (p.endsWith('[]')) {
+          const key = p.slice(0, -2);
+          cur = cur[key];
+          if (!Array.isArray(cur)) return null;
+          // if remaining parts, sum?
+          continue;
+        }
+        if (cur == null) return null;
+        cur = cur[p];
+      }
+      return cur;
     }
-  }
+    function evalCondition(cond) {
+      if (!cond) return true;
+      // simple "stages[id=became_cfd_cfi].value > 0"
+      const cm = cond.match(/^(.+?)\s*(>|<|>=|<=|==|!=)\s*(.+)$/);
+      if (!cm) return true;
+      const leftPath = cm[1].trim();
+      const op = cm[2];
+      const rightRaw = cm[3].trim();
+      const leftVal = getByPath({ stages, scorecard }, leftPath) ?? getByPath({ stages, scorecard }, leftPath);
+      // leftVal already via helper, but we need to call again with proper parsing — handle condition left is same format as invariant left
+      const lv = getByPath(null, leftPath) !== null ? getByPath(null, leftPath) : leftVal;
+      // Actually getByPath needs collection; re-evaluate with helper that handles both
+      // For simplicity, reuse getByPath with collection detection inside leftPath
+      const l = (() => {
+        const mm = leftPath.match(/^(scorecard|stages)\[id=([^\]]+)\](.*)$/);
+        if (!mm) return Number(rightRaw);
+        const coll = mm[1]; const id = mm[2]; let rest = mm[3] || '';
+        if (rest.startsWith('.')) rest = rest.slice(1);
+        const arr = coll === 'scorecard' ? scorecard : stages;
+        const e = (arr||[]).find(x=>x.id===id);
+        if (!e) return null;
+        if (!rest) return e;
+        const parts = rest.split('.');
+        let cur=e; for(const pp of parts){ if(cur==null) return null; cur=cur[pp]; } return cur;
+      })();
+      const rv = Number(rightRaw);
+      if (l == null) return true;
+      switch(op){ case '>': return l > rv; case '<': return l < rv; case '>=': return l >= rv; case '<=': return l <= rv; case '==': return l == rv; case '!=': return l != rv; default: return true; }
+    }
+    for (const inv of invariants) {
+      if (inv.scope === 'release' && !releaseParam) continue;
+      if (inv.allowWhen && !evalCondition(inv.allowWhen)) continue;
+      let leftVal, rightVal;
+      // resolve left/right using getByPath helper (handle sumEq left as array sum)
+      leftVal = getByPath(null, inv.left);
+      // getByPath expects first arg not used, but we have closure; use helper that checks path prefix
+      // Actually getByPath currently uses scorecard/stages from closure; call with dummy first param
+      // For second call, we need to reimplement quickly
+      const resolve = (path) => {
+        const mm = path.match(/^(scorecard|stages)\[id=([^\]]+)\](.*)$/);
+        if (!mm) return null;
+        const coll = mm[1]; const id = mm[2]; let rest = mm[3] || '';
+        if (rest.startsWith('.')) rest = rest.slice(1);
+        const arr = coll === 'scorecard' ? scorecard : stages;
+        const e = (arr||[]).find(x=>x.id===id);
+        if (!e) return null;
+        if (!rest) return e;
+        if (rest === 'fixedIn[].count') {
+          const list = e.fixedIn || [];
+          return list.reduce((s,f)=>s+(Number(f.count)||0),0);
+        }
+        const parts=rest.split('.');
+        let cur=e; for(const pp of parts){ if(cur==null) return null; cur=cur[pp]; } return cur;
+      };
+      leftVal = resolve(inv.left);
+      rightVal = resolve(inv.right);
+      if (leftVal == null || rightVal == null) continue;
+      let ok = true;
+      if (inv.check === 'lte') ok = Number(leftVal) <= Number(rightVal);
+      else if (inv.check === 'sumEq') ok = Number(leftVal) === Number(rightVal);
+      else continue;
+      if (!ok) {
+        const msg = `[qualityLoop invariants] ${inv.id} violated: ${inv.left}=${leftVal} vs ${inv.right}=${rightVal} — ${inv.description}`;
+        if (process.env.QUALITY_LOOP_INVARIANT_STRICT === '1') throw new Error(msg);
+        else console.warn(msg);
+    }
+  })({ stages, scorecard }, cfg, releaseParam);
 
   const storyLine = buildStoryLine({ window: win, stages, releases, releaseParam });
 

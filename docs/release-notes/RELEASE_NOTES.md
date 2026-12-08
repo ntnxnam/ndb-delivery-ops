@@ -1,7 +1,7 @@
 ---
 product: NDB Delivery Ops
-lastUpdated: 2026-11-24
-source: doc-release-notes @ 2026-11-24
+lastUpdated: 2026-12-05
+source: doc-release-notes @ 2026-12-05
 ---
 
 # Release Notes
@@ -89,6 +89,17 @@ See [NDB-2.11.md](./NDB-2.11.md) when cut.
 - **Sprint (board + 21d + S1 base date, recent-10):** Full-team sprint config is now `boardId` (board number from Jira Agility URL) + `sprintDays` (number 1–90, default 21) + `s1StartIso` (date `YYYY-MM-DD`). Auto-detect via `POST /api/admin/project-scope` + `POST /api/admin/board-calendar` → `collectSprintCalendarFromBoard` paginates `GET /rest/agile/1.0/board/{id}/sprint` (max 4 pages) → `inferSprintCalendarFromSprints` uses **recent 10** sprints median snapped to 7/14/21 (was full-history 14d bias) — 15×14d + 8×21d → 21d correctly; fallback 21d when no durations; `named S1` else earliest dated sprint. Manual override via date/duration inputs + `Load Calendar` / `Auto-detect from project`. Stored as `sprintCalendar: {s1StartIso, sprintDays}` in `teamBoardConfig.json`.
 - **Docs:** `docs/pages/Admin-requirements.md` + `Admin-data-layer.md` rewritten to component/people/sprint JQL-generation flow (no manual `filter=` paste); `docs/api/admin.md` documents `is_shared_project`/`custom_project_key`/`components`/`leader_outlook_dls`/`contacts`/`base_jql` + 21d calendar; `ADMIN_GUIDE.md` adds Teams Config section with JQL shape + sprint inference; `TECH_DESIGN.md` §2 notes `teamBaseJqlService`/`sprintCalendar` SoT.
 - **Verification:** `sprintCalendar.test.js` adds `recent 10 sprints for 21d cadence` case; `teamBoardConfig.json` NDB JQL matches agreed sample `(project in (ERA,NDBECO) OR (project in (ENG,FEAT,ONCALL,TH,SDL,TECHPUBS,SR,LEG,ACP,LBDR) AND (... assignee in (membersOf(3 DLs) ... ) ...)))`; `baseFilterTouched` guard preserves edits.
+
+## Unreleased — `weave/release-quality-hardcore-fix` (Quality Loop hardcore — JIRA SoT shipped, TCMS QI reuse, future cap, cache 300s, CY/FY, SvpPulse)
+
+> Merge target: `main`. Source: `apps/delivery-ops/server/services/qualityLoopService.js` (`loadReleasesFromJira` + `getReleasePrefix` + `sharedQiByRelease` + `withTeamFilter` + `toMonthList` cap + `QUALITY_LOOP_AUDIT_LOG` + `qualityLoopCache 300s`), `server/services/tcmsService.js:fetchReleaseQI`, `client/src/components/QualityLoop/QualityLoopPage.js` (`getPeriodPills` + CY/FY + `SvpPulseSection`), `SvpPulse/*` (5 cards + expand + Serviceability PNG `public/assets/serviceability-ndb.png`), `hooks/useQualityLoop.js` (300ms debounce, `ERR_CANCELED` guard), `App.js` perf move outside `ReleaseDataProvider`, `sidebarNavConfig.js` Quality / KPIs.
+
+- **Shipped SoT + QI reuse:** `loadReleasesFromJira(teamId, jira)` → `GET /rest/api/2/project/{projectKey}/versions` filtered by `qualityLoopConfig.products[teamId].releasePrefix` (D1, fallback `NDB-`) — future `gaDate > today` hidden (`NDB-2.12` Jul 2027 not shown); TCMS QI via `fetchReleaseQI(release, teamTcmsCfg)` reused via `sharedQiByRelease` across `stages[0].breakdown.releases[].qi` + `releases[]` strip + `scorecard last_release_qi` (team `tcms` override `getTeamById(teamId)?.tcms || cfg.tcms`). See [QualityLoop data-layer](../pages/QualityLoop-data-layer.md#hardcore-fix-2026-12-05).
+- **Team scoping + cache + audit:** `getTeamScopedKpiBase` `isPostRelease` no-filter for post-release CFD/CFI (global SF-case) + `withTeamFilter` belt-and-braces on `jqlFixShipped`/`jqlOutstanding`; `QUALITY_LOOP_AUDIT_LOG=1` env gates `oncall_th` 0 audit `console.log`; `qualityLoopCache` TTL `300s` (was 60s) survives FY year 33s cold fetch; `toMonthList` capped at `todayMonth`, `gaMarkers` only shipped.
+- **SvpPulse stats-first:** New `SvpPulseSection` beneath old 6-stage loop on same page (`/release-quality`, aliases `/quality-loop`, `/engineering-release-quality`): 5 quiet cards (`Shipped / Field Cases / Became CFD/CFI / Critical Open / Back in Product`) via `deriveSvpCards(stages)` pure projection (no new JQL), one `SvpExpandPanel` + Esc, `ServiceabilityImage` paste `~/Downloads/Serviceability-NDB.png` → `public/assets/serviceability-ndb.png` 852K with fallback `Open in Salesforce ↗` + manual `PUT /api/quality-loop/manual/:month`; `TODO(#post-approval)` deletes old view. See [QualityLoop requirements](../pages/QualityLoop-requirements.md#hardcore-fix-2026-12-05).
+- **CY/FY + perf + debounce:** Year mode `CY` (`Jan-Dec`) + `FY` (`Aug-Jul`) via `formatYearRange`/`formatQuarterRange` + `getPeriodPills()` pills `Overall` + 12 months + FY quarters + FY years; `pickerType/pickerValue` + `handlePill/handlePickerGo` debounced 300ms; `TeamContext productId` respected; `/release-quality` moved outside `ReleaseDataProvider` (avoids 30s release-dataset fetch); `useQualityLoop` ignores `ERR_CANCELED` aborts.
+- **Docs:** `docs/pages/QualityLoop-data-layer.md` + `QualityLoop-requirements.md` updated (canonical `/release-quality`, hardcore table), new `docs/api/quality-loop.md` (api-docs-required), `docs/technical/ARCHITECTURE.md` + `TECH_DESIGN.md` §15 Quality Loop, `docs/known-issues/KNOWN_ISSUES.md` limits (future GA hidden, PNG static), `USER_GUIDE.md`/`ADMIN_GUIDE.md` + HTML rebuilt, audit `2026-12-05__release-quality-hardcore-fix__weave-release-quality-hardcore-fix.md` + `LEARNINGS.md` QA `reset --hard` guard.
+- **Known limitations:** future GA hidden by design; Serviceability PNG static — see [KNOWN_ISSUES.md](../known-issues/KNOWN_ISSUES.md).
 
 ## Template for next release
 

@@ -35,6 +35,7 @@ function getCurrentQuarterValue(asOf = new Date()) {
   const ending = fyStart + 1;
   return `FY${String(ending).slice(-2)}-${q}`;
 }
+// eslint-disable-next-line no-unused-vars -- retained for CY mode future use
 function getCurrentCYQuarterValue(asOf = new Date()) {
   const y = asOf.getFullYear();
   const m = asOf.getMonth() + 1;
@@ -79,8 +80,7 @@ export function useQualityLoop({ autoFetch = false } = {}) {
   const releaseParam = searchParams.get('release') || '';
   const teamCtx = useTeam();
   const selectedTeamId = teamCtx?.selectedTeamId || '';
-  const selectedTeam = teamCtx?.selectedTeam || null;
-  const productId = (searchParams.get('productId') || selectedTeamId || selectedTeam?.id || '').trim().toLowerCase();
+  const productId = (searchParams.get('productId') || selectedTeamId || '').trim().toLowerCase();
 
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(autoFetch);

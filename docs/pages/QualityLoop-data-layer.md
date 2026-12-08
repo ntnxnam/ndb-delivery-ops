@@ -1,6 +1,6 @@
 # Quality Loop — Data Layer
 
-**Route**: `/quality-loop`  
+**Route**: `/release-quality` (canonical) + aliases `/quality-loop`, `/engineering-release-quality` (see `App.js:97-98` redirect)  
 **Hook**: `useQualityLoop` (client — `GET /api/quality-loop?period=&value=&release=`; `PUT /api/quality-loop/manual/:month`, `GET /api/quality-loop/preview`, `POST /api/quality-loop/publish`)  
 **API base**: `GET /api/quality-loop` + `PUT /api/quality-loop/manual/:month` + `GET /api/quality-loop/preview` + `POST /api/quality-loop/publish`  
 **Service**: `apps/delivery-ops/server/services/qualityLoopService.js`  
@@ -324,6 +324,24 @@ No `TeamRequiredGate` is required — `productId || cfg.defaultProductId || 'ndb
 | `jiraBaseUrl` | JIRA base for `jiraUrlForJql` |
 
 MCP: not yet — Quality Loop has no MCP tool (future: `loom-mcp` prompt builder + `lighthouse-mcp` brief, same pattern as CfdCfi/Oncalls).
+
+---
+
+## Hardcore Fix — 2026-12-05 (weave-release-quality-hardcore-fix)
+
+| Area | Before | After (hardcore fix) | File |
+|------|--------|----------------------|------|
+| **Shipped SoT** | `loadReleases()` only from `releaseVersionsEmailConfig.json` | `loadReleasesFromJira(teamId, jira)` → `GET /rest/api/2/project/{projectKey}/versions` (JIRA SoT) filtered by `getReleasePrefix(teamId)` = `qualityLoopConfig.products[teamId].releasePrefix` fallback `NDB-`; fallback to `loadReleasesSync(teamId)` if JIRA unavailable. D1 product-agnostic — no hardcoded `NDB-`. | `server/services/qualityLoopService.js:loadReleasesFromJira`, `getReleasePrefix` |
+| **Future cap** | Future GA (e.g. `NDB-2.12` Jul 2027) leaked into cohort/trend | `gaDate <= today` gate on shipped + cohort; `toMonthList(from,endCap)` where `endCap = min(win.end, todayMonth)`; `gaMarkers` only shipped; `todayCapBurn` on burndown | `qualityLoopService.js:today`, `toMonthList`, `loadReleases(teamId)` |
+| **TCMS QI reuse** | Per-card fetch | `sharedQiByRelease: Record<string, number\|null>` + `teamTcmsCfg = getTeamById(teamId)?.tcms \|\| cfg.tcms`; `fetchReleaseQI(release, teamTcmsCfg)` called once per GA in `toFetch` filter (`sharedQiByRelease[r.release]===undefined`), shared across shipped stage + releases strip + scorecard `last_release_qi` | `qualityLoopService.js:sharedQiByRelease`, `server/services/tcmsService.js:fetchReleaseQI` |
+| **Team scoping** | `cfdCfiUnion` leaked ERA-wide on `jqlFixShipped` | `withTeamFilter(jql, teamId)` belt-and-braces on `jqlFixShipped`/`jqlOutstanding`; `getTeamScopedKpiBase` returns base only when `kpi.lifecyclePhase===postrelease` (global SF-case scoped) else `(teamFilter) AND (base)` | `qualityLoopService.js:withTeamFilter`, `getTeamScopedKpiBase:isPostRelease` |
+| **OnCall audit** | Silent 0 | `QUALITY_LOOP_AUDIT_LOG=1` env gates `console.log('[qualityLoop:oncall_th audit] teamId=%s oncallBase=%s thBase=%s jqlOpen=%s jqlCreated=%s')` when `open===0 && created===0` | `qualityLoopService.js:QUALITY_LOOP_AUDIT_LOG` |
+| **Cache** | No durable cache | `qualityLoopCache` Map `key=period\|value\|release\|productId\|sections` TTL **300s** (was 60s) survives FY year 33s cold fetch; `cfgCache` mtime-cached | `qualityLoopService.js:qualityLoopCache` |
+| **CY/FY** | FY only | `yearMode` `CY`/`FY` + `formatYearRange` (`Jan n–Dec n` vs `Aug n–Jul n`) + `formatQuarterRange` (CY Q1 Jan–Mar etc) + `getPeriodPills()` pills drive nav; `pickerType`/`pickerValue` + `handlePill`/`handlePickerGo` debounced 300ms; `TeamContext productId` respected | `QualityLoopPage.js:getPeriodPills`, `useQualityLoop.js:debounce` |
+| **SvpPulse** | Old 6-stage only | New `SvpPulseSection` beneath old view on same page: 5 quiet cards (`shipped/field/became_cfd_cfi/critical/back_in_product`) via `deriveSvpCards(stages)` pure projection — no new JQL, same `GET /api/quality-loop` payload; one expand panel (`SvpExpandPanel`) + Esc handler; `ServiceabilityImage` paste `/assets/serviceability-ndb.png` (852K) with fallback `salesforce.dashboardUrl` + manual input; `SvpPulse.css` tokens-only 5→3→1 grid; `TODO(#post-approval)` delete old view | `components/QualityLoop/SvpPulse/*`, `QualityLoopPage.js:SvpPulseSection`, `public/assets/serviceability-ndb.png` |
+| **Invariants** | — | 6 invariants documented in journal Verification: `jqlOpenAtEnd` vs `jqlFixShipped` vs `jqlLeakedByRelease` vs `jqlCohortFixedIn` vs `linkedIntoJql` vs manual override; `releasedVersions(projectKey)` respected; `escapeJqlString`/`escapeLinkedInner` on `affectedVersion` | See journal |
+
+Client route canonical `App.js` perf move: `/release-quality` + `/my-work` moved **outside** `ReleaseDataProvider` to avoid 30s+ `release-dataset` fetches on those pages (`perf(release-quality): move outside ReleaseDataProvider`). `sidebarNavConfig.js` Quality / KPIs group now lists both `/quality-loop` (legacy) and `/release-quality` (Release Quality — Engineering Release Quality). `useQualityLoop` modular hook ignores `ERR_CANCELED` aborts (hard reload no longer `Failed to load: canceled`).
 
 ---
 

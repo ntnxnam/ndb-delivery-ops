@@ -1,8 +1,8 @@
 ---
 product: NDB Delivery Ops
-lastUpdated: 2026-11-24
+lastUpdated: 2026-12-05
 coversVersion: "3.1"
-source: doc-user-guide @ 2026-11-24
+source: doc-user-guide @ 2026-12-05
 ---
 
 # User Guide
@@ -17,6 +17,7 @@ source: doc-user-guide @ 2026-11-24
 - [Bin-Packing CSV Converter](#bin-packing-csv-converter)
 - [OnCalls V2](#oncalls-v2)
 - [CFD / CFI V2](#cfd--cfi-v2)
+- [Release Quality / Quality Loop](#release-quality--quality-loop)
 - [Tips & FAQ](#tips--faq)
 
 ## Getting Started
@@ -164,6 +165,32 @@ Pick a pill at the top (sticky): `7d` · `15d` · `1M` · `1Q` · `2Q` · `1Y` �
 **Dual-click (all heroes):** **Count → in-app drill**, **Open in JIRA ↗ → exact JQL** — never both external.
 
 See [CFD/CFI feature](../pages/cfdcfi/feature.md) · [CfdCfi requirements](../pages/CfdCfi-requirements.md) · [CfdCfi data-layer](../pages/CfdCfi-data-layer.md) · [API — CFD/CFI V2](../api/cfdcfi.md). Legacy `/cfdcfi-legacy` keeps the tabbed pulse comparison.
+
+## Release Quality / Quality Loop
+
+**Who:** Director, VP/SVP, TPM, RM  
+**Route:** `/release-quality` (canonical) — aliases `/quality-loop`, `/engineering-release-quality`
+
+The Quality Loop closes the circle: **Shipped → Field → OnCall+TH → Became CFD/CFI → Critical → Back in product**. A VP must answer in ≤10s: *Did what we shipped come back, how much became real defects, did we close the loop?*
+
+**At a glance — period pills + picker (global)**
+
+Pick a pill at top (`Overall` default → 12 months + FY quarters + FY years via `getPeriodPills()`), or use **Month/Quarter/Year** picker + **Go** for arbitrary `YYYY-MM` / `FYyy-Qn` / `FYyy` (CY `Jan-Dec` vs FY `Aug-Jul` both work — FY27 = Aug 2026–Jul 2027). Every hero, trend/burndown, cohort strip, scorecard, and storyLine recomputes. `Overall` = all shipped GA ≤ today, no PS fence.
+
+**What you see**
+
+1. **StoryLine** — one sentence: `Aug 2026: 1 release(s) shipped at 95% QI. Customers opened 102 support cases … 3 critical open. 12 fixes shipped.` — window label + 6-stage rollup.
+2. **6-stage loop (hero)** — `Shipped` (GA + QI via TCMS `fetchReleaseQI`, future GA hidden) · `Field` (Salesforce manual month-end override + linked proxy) · `OnCall+TH` (in/resolved/open at PE) · `Became CFD/CFI` (conversion% of resolved) · `Critical` (Top CFD/CFI open) · `Back in product` (fixedShipped via `fixVersion in releasedVersions(ERA)` vs outstanding). Each shows value + status dot (healthy/monitoring/off_track/track_trend via `monitoringBandPct 25`) + **Open in JIRA ↗** (exact JQL, no raw JQL on page).
+3. **Trend vs Burndown** — period → `trend[]` (`cameIn/fixedShipped/outstanding` per month + GA diamonds) click diamond → drill; release `?release=NDB-2.10` → `burndown[]` from GA month with running `open`.
+4. **Releases strip** — last 12–20 GA cards (`release, gaDate, qi, leaked, fixedShipped, fixedIn`) — click → `?release=`; picker also sets it.
+5. **Scorecard 9 rows** — `Support Cases / Tech Help / OnCall / Total Unresolved CFDs / Top CFDs / Total CFIs / Top CFIs / Last Release QI / Field Escalations` — always month-level at `PE` (even in release scope).
+6. **SvpPulse stats-first (new):** 5 quiet cards beneath old loop — `Shipped / Field Cases / Became CFD/CFI / Critical Open / Back in Product` — same `GET /api/quality-loop` payload, no new JQL. Click → expand panel with version breakdown + JIRA links + fixedIn split; Esc closes; one panel at a time.
+7. **Serviceability Dashboard — static image:** under stats find `Serviceability Dashboard — static image as of Dec 3, 2026` `<img src="/assets/serviceability-ndb.png">` 852K PNG from `~/Downloads/Serviceability-NDB.png` (not live Salesforce). Fallback `Open in Salesforce ↗` from `qualityLoopConfig.salesforceDashboardUrl` + manual `PUT /api/quality-loop/manual/:month` input (month-end value overrides linked proxy).
+8. **Highlights + Confluence:** edit Highlights → `PUT /api/quality-loop/manual/:month {highlight}`; **Publish to Confluence** → `GET /api/quality-loop/preview` → `POST /api/quality-loop/publish` → `Monthly Update - August 2026` in `NE` parent `586783938` (`spaceKey NE`, title `Monthly Update - {Month YYYY}` / `Quarterly Update - {FY Qn}`) — blocked in `release=` scope and `Overall`/`Year`.
+
+**Dual-click (all stages):** **Count/breakdown → in-app `StageDrill` drawer**, **Open in JIRA ↗ → exact JQL** — never both external.
+
+See [QualityLoop requirements](../pages/QualityLoop-requirements.md) · [QualityLoop data-layer](../pages/QualityLoop-data-layer.md) · [API — Quality Loop](../api/quality-loop.md).
 
 ## Dependency View
 **Who:** FEAT owner, TPM

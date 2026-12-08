@@ -11,6 +11,7 @@
 <li><a href="#bin-packing-csv-converter">Bin-Packing CSV Converter</a></li>
 <li><a href="#oncalls-v2">OnCalls V2</a></li>
 <li><a href="#cfd--cfi-v2">CFD / CFI V2</a></li>
+<li><a href="#release-quality--quality-loop">Release Quality / Quality Loop</a></li>
 <li><a href="#tips--faq">Tips &amp; FAQ</a></li>
 </ul>
 <h2>Getting Started</h2>
@@ -126,6 +127,24 @@ distinctness into the two rows yet. See <a href="../known-issues/KNOWN_ISSUES.md
 </ol>
 <p><strong>Dual-click (all heroes):</strong> <strong>Count → in-app drill</strong>, <strong>Open in JIRA ↗ → exact JQL</strong> — never both external.</p>
 <p>See <a href="../pages/cfdcfi/feature.md">CFD/CFI feature</a> · <a href="../pages/CfdCfi-requirements.md">CfdCfi requirements</a> · <a href="../pages/CfdCfi-data-layer.md">CfdCfi data-layer</a> · <a href="../api/cfdcfi.md">API — CFD/CFI V2</a>. Legacy <code>/cfdcfi-legacy</code> keeps the tabbed pulse comparison.</p>
+<h2>Release Quality / Quality Loop</h2>
+<p><strong>Who:</strong> Director, VP/SVP, TPM, RM<br><strong>Route:</strong> <code>/release-quality</code> (canonical) — aliases <code>/quality-loop</code>, <code>/engineering-release-quality</code></p>
+<p>The Quality Loop closes the circle: <strong>Shipped → Field → OnCall+TH → Became CFD/CFI → Critical → Back in product</strong>. A VP must answer in ≤10s: <em>Did what we shipped come back, how much became real defects, did we close the loop?</em></p>
+<p><strong>At a glance — period pills + picker (global)</strong></p>
+<p>Pick a pill at top (<code>Overall</code> default → 12 months + FY quarters + FY years via <code>getPeriodPills()</code>), or use <strong>Month/Quarter/Year</strong> picker + <strong>Go</strong> for arbitrary <code>YYYY-MM</code> / <code>FYyy-Qn</code> / <code>FYyy</code> (CY <code>Jan-Dec</code> vs FY <code>Aug-Jul</code> both work — FY27 = Aug 2026–Jul 2027). Every hero, trend/burndown, cohort strip, scorecard, and storyLine recomputes. <code>Overall</code> = all shipped GA ≤ today, no PS fence.</p>
+<p><strong>What you see</strong></p>
+<ol>
+<li><strong>StoryLine</strong> — one sentence: <code>Aug 2026: 1 release(s) shipped at 95% QI. Customers opened 102 support cases … 3 critical open. 12 fixes shipped.</code> — window label + 6-stage rollup.</li>
+<li><strong>6-stage loop (hero)</strong> — <code>Shipped</code> (GA + QI via TCMS <code>fetchReleaseQI</code>, future GA hidden) · <code>Field</code> (Salesforce manual month-end override + linked proxy) · <code>OnCall+TH</code> (in/resolved/open at PE) · <code>Became CFD/CFI</code> (conversion% of resolved) · <code>Critical</code> (Top CFD/CFI open) · <code>Back in product</code> (fixedShipped via <code>fixVersion in releasedVersions(ERA)</code> vs outstanding). Each shows value + status dot (healthy/monitoring/off_track/track_trend via <code>monitoringBandPct 25</code>) + <strong>Open in JIRA ↗</strong> (exact JQL, no raw JQL on page).</li>
+<li><strong>Trend vs Burndown</strong> — period → <code>trend[]</code> (<code>cameIn/fixedShipped/outstanding</code> per month + GA diamonds) click diamond → drill; release <code>?release=NDB-2.10</code> → <code>burndown[]</code> from GA month with running <code>open</code>.</li>
+<li><strong>Releases strip</strong> — last 12–20 GA cards (<code>release, gaDate, qi, leaked, fixedShipped, fixedIn</code>) — click → <code>?release=</code>; picker also sets it.</li>
+<li><strong>Scorecard 9 rows</strong> — <code>Support Cases / Tech Help / OnCall / Total Unresolved CFDs / Top CFDs / Total CFIs / Top CFIs / Last Release QI / Field Escalations</code> — always month-level at <code>PE</code> (even in release scope).</li>
+<li><strong>SvpPulse stats-first (new):</strong> 5 quiet cards beneath old loop — <code>Shipped / Field Cases / Became CFD/CFI / Critical Open / Back in Product</code> — same <code>GET /api/quality-loop</code> payload, no new JQL. Click → expand panel with version breakdown + JIRA links + fixedIn split; Esc closes; one panel at a time.</li>
+<li><strong>Serviceability Dashboard — static image:</strong> under stats find <code>Serviceability Dashboard — static image as of Dec 3, 2026</code> <code>&lt;img src=&quot;/assets/serviceability-ndb.png&quot;&gt;</code> 852K PNG from <code>~/Downloads/Serviceability-NDB.png</code> (not live Salesforce). Fallback <code>Open in Salesforce ↗</code> from <code>qualityLoopConfig.salesforceDashboardUrl</code> + manual <code>PUT /api/quality-loop/manual/:month</code> input (month-end value overrides linked proxy).</li>
+<li><strong>Highlights + Confluence:</strong> edit Highlights → <code>PUT /api/quality-loop/manual/:month {highlight}</code>; <strong>Publish to Confluence</strong> → <code>GET /api/quality-loop/preview</code> → <code>POST /api/quality-loop/publish</code> → <code>Monthly Update - August 2026</code> in <code>NE</code> parent <code>586783938</code> (<code>spaceKey NE</code>, title <code>Monthly Update - {Month YYYY}</code> / <code>Quarterly Update - {FY Qn}</code>) — blocked in <code>release=</code> scope and <code>Overall</code>/<code>Year</code>.</li>
+</ol>
+<p><strong>Dual-click (all stages):</strong> <strong>Count/breakdown → in-app <code>StageDrill</code> drawer</strong>, <strong>Open in JIRA ↗ → exact JQL</strong> — never both external.</p>
+<p>See <a href="../pages/QualityLoop-requirements.md">QualityLoop requirements</a> · <a href="../pages/QualityLoop-data-layer.md">QualityLoop data-layer</a> · <a href="../api/quality-loop.md">API — Quality Loop</a>.</p>
 <h2>Dependency View</h2>
 <p><strong>Who:</strong> FEAT owner, TPM
 <strong>Steps:</strong> Open Dependency View → select release → review blockers.

@@ -349,13 +349,23 @@ async function fetchReleaseQI(milestone, tcmsConfig) {
     return null;
   }
 }
+async function sharedQiByRelease(releases, tcmsConfig) {
+  const out = {};
+  for (const r of releases) {
+    const qi = await fetchReleaseQI(r, tcmsConfig);
+    if (qi != null) out[r] = qi;
+  }
+  return out;
+}
+}
 
 module.exports = {
+  fetchReleaseQI,
+  sharedQiByRelease,
   buildTcmsQueryUrl,
   fetchFeatureMetrics,
   fetchMilestoneMetrics,
   fetchMergedMetrics,
-  fetchReleaseQI,
   enrichItemWithTCMS,
   enrichItemWithQuality,
   enrichCommitItemsWithQI,
