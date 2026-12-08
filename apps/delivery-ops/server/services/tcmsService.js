@@ -327,21 +327,36 @@ async function enrichLongTermItemsWithQI(items, fixVersion, tcmsConfig) {
   return enrichWithConcurrency(items, item => enrichItemWithTCMS(item, fixVersion, true, tcmsConfig));
 }
 
-
-async function fetchReleaseQI(release) {
+async function fetchReleaseQI(milestone, tcmsConfig) {
+  if (!milestone) return null;
+  const cacheKey = `releaseQI:${milestone}`;
+  if (tcmsCache.cache.has(cacheKey)) {
+    const hit = tcmsCache.get(cacheKey);
+    if (hit !== null) return hit;
+    // cached null (previous miss) — respect TTL but allow retry after expiry (get returns null on expiry)
+    const entry = tcmsCache.cache.get(cacheKey);
+    if (entry) return null;
+  }
   try {
-    const resp = await axios.get(`${TCMS_API_BASE}${TCMS_QI_PATH}`, { params: { milestone: release }, timeout: TCMS_TIMEOUT_MS });
-    if (resp.data && resp.data.QI != null) return { qi: resp.data.QI, date: resp.data.date || null };
+    const baseUrl = tcmsConfig?.baseUrl || TCMS_API_BASE;
+    const resp = await axios.get(`${baseUrl}${TCMS_QI_PATH}`, { params: { milestone }, timeout: TCMS_TIMEOUT_MS });
+    const qi = resp.data?.QI ?? resp.data?.qi ?? null;
+    if (qi != null) { tcmsCache.set(cacheKey, qi); return qi; }
+    tcmsCache.set(cacheKey, null, 60000);
     return null;
-  } catch { return null; }
+  } catch (e) {
+    tcmsCache.set(cacheKey, null, 60000);
+    return null;
+  }
 }
-async function sharedQiByRelease(releases) {
+async function sharedQiByRelease(releases, tcmsConfig) {
   const out = {};
   for (const r of releases) {
-    const qiRes = await fetchReleaseQI(r);
-    if (qiRes) out[r] = qiRes;
+    const qi = await fetchReleaseQI(r, tcmsConfig);
+    if (qi != null) out[r] = qi;
   }
   return out;
+}
 }
 
 module.exports = {

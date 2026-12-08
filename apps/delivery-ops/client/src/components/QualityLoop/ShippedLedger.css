@@ -1,0 +1,29 @@
+/* Shipped Ledger — replaces hero card, tokens only */
+.ql-shipped-ledger { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-raised); padding: 10px 12px; margin-bottom: var(--space-4); }
+.ql-ledger-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--border-subtle); padding-bottom: 8px; margin-bottom: 6px; font-size: var(--fs-small); }
+.ql-ledger-title { font-weight: var(--fw-semibold); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--text-strong); }
+.ql-ledger-count { color: var(--text); }
+.ql-ledger-note { font-size: var(--fs-muted); color: var(--muted); background: var(--surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 4px 8px; margin-bottom: 8px; }
+.ql-ledger-legend { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; font-size: 11px; color: var(--muted); }
+.ql-ledger-legend .ql-ledger-dot { font-size: 11px; }
+.ql-ledger-timeline { display: flex; gap: 8px; overflow-x: auto; padding: 8px 0; align-items: flex-start; scrollbar-width: thin; }
+@media (max-width: 720px) { .ql-ledger-timeline { flex-wrap: wrap; } .ql-ledger-tick { min-width: 72px; } }
+@media (max-width: 480px) { .ql-ledger-tick { min-width: 64px; } .ql-ledger-line { display: none; } }
+.ql-ledger-more { font-size: 10px; color: var(--muted); margin-left: 4px; }
+.ql-ledger-dup-btn { background: none; border: none; font-size: 10px; color: var(--text-strong); cursor: pointer; text-decoration: underline; text-decoration-color: var(--border); padding: 0; }
+.ql-ledger-caption { caption-side: top; font-size: var(--fs-muted); color: var(--muted); text-align: left; padding: 4px 0; }
+.ql-ledger-tick { flex: 1; min-width: 86px; display: flex; flex-direction: column; align-items: center; gap: 4px; position: relative; }
+.ql-ledger-date { font-size: 11px; color: var(--muted); font-weight: var(--fw-medium); letter-spacing: 0.02em; }
+.ql-ledger-dotrow { display: flex; align-items: center; gap: 2px; width: 100%; justify-content: center; position: relative; }
+.ql-ledger-dot { font-size: 10px; line-height: 10px; color: var(--text-strong); }
+.ql-ledger-dot.major { color: var(--text-strong); }
+.ql-ledger-dot.patch { color: var(--muted); }
+.ql-ledger-dot.ea { color: var(--accent); }
+.ql-ledger-dots { display: inline-flex; gap: 1px; }
+.ql-ledger-line { position: absolute; top: 50%; left: 50%; right: -50%; height: 1px; background: var(--border-subtle); z-index: -1; }
+.ql-ledger-tick:last-child .ql-ledger-line { display: none; }
+.ql-ledger-name { font-size: var(--fs-small); color: var(--text-strong); background: none; border: none; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--border); }
+.ql-ledger-qi { font-size: 11px; color: var(--muted); }
+.ql-ledger-dup { display: flex; flex-direction: column; align-items: center; font-size: 10px; color: var(--muted); margin-top: 2px; }
+.ql-ledger-dup-item { white-space: nowrap; }
+.ql-ledger-toggle { margin-top: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 4px 8px; font-size: var(--fs-small); cursor: pointer; }

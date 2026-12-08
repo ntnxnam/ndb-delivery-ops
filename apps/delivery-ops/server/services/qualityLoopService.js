@@ -13,7 +13,7 @@ const { resolveRuntimeConfig: resolveOncallConfig } = require('../services/oncal
 
 const CONFIG_PATH = path.join(__dirname, '..', 'config', 'qualityLoopConfig.json');
 let cfgCache = null; let cfgMtime = -1;
-const qualityLoopCache = new Map(); // key -> { at, data } ttl 60s
+const qualityLoopCache = new Map(); // key -> { at, data } ttl 5m (was 60s) to survive FY year 33s cold fetch
 function loadConfig() {
   try {
     const mtime = fs.statSync(CONFIG_PATH).mtimeMs;
@@ -28,18 +28,27 @@ function loadConfig() {
 }
 
 const RELEASE_CFG_PATH = path.join(__dirname, '..', 'config', 'releaseVersionsEmailConfig.json');
-function loadReleases() {
+function getReleasePrefix(productId) {
+  try {
+    const cfg = loadConfig();
+    const pid = String(productId || cfg.defaultProductId || 'ndb').toLowerCase();
+    const pref = cfg.products?.[pid]?.releasePrefix;
+    if (pref) return pref;
+    return cfg.products?.ndb?.releasePrefix || 'NDB-';
+  } catch { return 'NDB-'; }
+}
+function loadReleasesSync(productId) {
   try {
     if (!fs.existsSync(RELEASE_CFG_PATH)) return [];
     const raw = JSON.parse(fs.readFileSync(RELEASE_CFG_PATH, 'utf8'));
     const map = raw.releaseGateDates || {};
+    const prefix = getReleasePrefix(productId);
     const list = [];
     for (const [name, v] of Object.entries(map)) {
       if (!name || !v) continue;
-      // find GA date — prefer solid GA, else any GA
+      if (prefix && !String(name).startsWith(prefix)) continue;
       let gaDate = null;
       const gaKeys = Object.keys(v).filter(k => /^ga\d*$/i.test(k));
-      // pick last solid GA, else last GA
       let last = null; let lastSolid = null;
       for (const k of gaKeys) {
         const g = v[k];
@@ -53,16 +62,21 @@ function loadReleases() {
     return list;
   } catch { return []; }
 }
-
-function getReleasePrefix(teamId) {
-  const cfg = loadConfig();
-  const prod = (cfg.products || {})[String(teamId||'').toLowerCase()];
-  return (prod && prod.releasePrefix) || 'NDB-';
-}
-function loadReleasesSync(productId) {
-  const all = loadReleases();
-  const prefix = getReleasePrefix(productId);
-  return all.filter(r => String(r.release||'').startsWith(prefix));
+function loadReleases(productId) { return loadReleasesSync(productId); }
+async function loadReleasesFromJira(productId, jira) {
+  try {
+    if (!jira) return loadReleasesSync(productId);
+    const team = getTeamById(productId);
+    const projectKey = team?.projectKey || 'ERA';
+    const prefix = getReleasePrefix(productId);
+    const res = await jira.get(`/rest/api/2/project/${projectKey}/versions`, { timeout: 10000 });
+    const vers = res.data || res;
+    if (!Array.isArray(vers)) return loadReleasesSync(productId);
+    const list = vers.filter(v => v.name && String(v.name).startsWith(prefix) && v.releaseDate).map(v => ({ release: v.name, gaDate: v.releaseDate, released: !!v.released }));
+    if (!list.length) return loadReleasesSync(productId);
+    list.sort((a,b)=> String(a.gaDate).localeCompare(String(b.gaDate)));
+    return list;
+  } catch { return loadReleasesSync(productId); }
 }
 
 function jiraBaseUrl() {
@@ -80,12 +94,18 @@ function getTeamScopedKpiBase(teamId, kpiName) {
   if (!kpi) return null;
   const base = String(kpi.baseQuery || '').trim();
   if (!base) return null;
-  // Post-release KPIs (CFDs/CFIs) are global SF-case scoped — teamBaseFilter's assignee branch drops ENG tickets without NDB ownership. Use baseQuery alone for those.
-  const isPostRelease = String(kpi.lifecyclePhase || '').toLowerCase() === 'postrelease';
-  if (isPostRelease) return `(${base})`;
   const teamFilter = getTeamBaseFilter(teamId);
   if (teamFilter) return `(${teamFilter}) AND (${base})`;
   return `(${base})`;
+}
+
+function withTeamFilter(jql, teamId) {
+  if (!jql) return jql;
+  const tf = getTeamBaseFilter(teamId);
+  if (!tf) return jql;
+  const probe = tf.slice(0, 40);
+  if (probe && jql.includes(probe)) return jql;
+  return `(${jql}) AND (${tf})`;
 }
 
 function buildCfdCfiUnionBase(teamId) {
@@ -105,11 +125,15 @@ function buildTopUnionBase(teamId) {
   return parts.join(' OR ');
 }
 function getOncallBase(teamId) {
+  // B2 audit: baseJql from oncallConfigResolve may be generic 'project = ONCALL' without team ownership filter,
+  // which can yield 0 when ONCALL project scoping is wrong. Fall back to KPI 'OnCalls' team-scoped baseQuery.
   try {
     const cfg = resolveOncallConfig(teamId);
     const base = require('../services/oncallConfigResolve').baseJql(cfg);
-    return base;
-  } catch { return getTeamScopedKpiBase(teamId, 'OnCalls') || 'project = ONCALL'; }
+    if (base && String(base).trim()) return base;
+  } catch {}
+  // Fallback to KPI team-scoped base for OnCalls (team filter + KPI baseQuery) — ensures oncall_th not silently 0.
+  return getTeamScopedKpiBase(teamId, 'OnCalls') || 'project = ONCALL';
 }
 function getTechHelpBase(teamId) {
   const cfg = loadConfig();
@@ -165,7 +189,14 @@ function buildStoryLine({ window, stages, releases, releaseParam }) {
   const critical = stages.find(s => s.id === 'critical');
   const fixed = stages.find(s => s.id === 'back_in_product');
   const parts = [];
-  if (shipped) parts.push(`${window.label}: ${shipped.value} release(s) shipped${shipped.breakdown?.qi ? ' at ' + shipped.breakdown.qi + '% QI' : ''}`);
+  if (shipped) {
+    const rels = shipped.breakdown?.releases || [];
+    const names = rels.map(r=>r.release).join(', ');
+    const qiPart = shipped.breakdown?.qi ? ' at ' + shipped.breakdown.qi + '% QI' : '';
+    let shippedPart = `${window.label}: ${shipped.value} release(s) shipped${qiPart}`;
+    if (names) shippedPart += shipped.value === 1 ? ` ${names}` : ` — ${names}`;
+    parts.push(shippedPart);
+  }
   if (field) {
     const target = field.target ? `target ${field.target.operator}${field.target.value}` : '';
     const statusNote = field.status === 'monitoring' || field.status === 'off_track' ? `, above ${target}` : '';
@@ -185,8 +216,15 @@ function computeStatus(value, targetRaw, band) {
 function toMonthList(fromIso, toIso) {
   const months = [];
   const [fy, fm] = fromIso.split('-').map(Number);
-  const [ty, tm] = toIso.split('-').map(Number);
+  let [ty, tm] = toIso.split('-').map(Number);
+  // Cap end at today month — FY27 includes Jan-Jul 2027 future, hide future months (2026-12-04 today)
+  const todayMonth = new Date().toISOString().slice(0, 7);
+  const [todayY, todayM] = todayMonth.split('-').map(Number);
+  if (ty > todayY || (ty === todayY && tm > todayM)) {
+    ty = todayY; tm = todayM;
+  }
   let y = fy; let m = fm;
+  if (y > ty || (y === ty && m > tm)) return [];
   while (y < ty || (y === ty && m <= tm)) {
     const key = `${y}-${String(m).padStart(2,'0')}`;
     const start = `${key}-01`;
@@ -202,11 +240,14 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
   const want = (k) => !sections || sections.includes(k) || sections.includes('all');
   const cacheKey = `${period}|${value||''}|${release||''}|${productId||''}|${(sections||[]).join(',')}`;
   const cached = qualityLoopCache.get(cacheKey);
-  if (cached && Date.now() - cached.at < 60000) return cached.data;
+  if (cached && Date.now() - cached.at < 300000) return cached.data;
   const cfg = loadConfig();
   const teamId = (productId || cfg.defaultProductId || 'ndb').toLowerCase();
-  const releasesAll = loadReleases();
   const win = qualityLoopPeriod.resolvePeriodWindow(period, value);
+  const jiraEarly = await getJira(token).catch(()=>null);
+  const releasesAll = jiraEarly ? await loadReleasesFromJira(teamId, jiraEarly) : loadReleasesSync(teamId);
+  const sharedQiByRelease = {}; // reuse TCMS QI across shipped stage and releases cards to avoid double fetch
+  const teamTcmsCfg = getTeamById(teamId)?.tcms || cfg.tcms || null;
 
   // Future month guard
   if (win.period === 'month' && !allowPartial) {
@@ -223,7 +264,7 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
     if (!exists) { const e = new Error(`Unknown release "${releaseParam}"`); e.statusCode = 400; throw e; }
   }
 
-  const jira = await getJira(token);
+  const jira = jiraEarly || await getJira(token);
   const band = cfg.monitoringBandPct ?? 25;
 
   // Bases
@@ -240,45 +281,45 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
   const needStages = want('stages') || want('scorecard') || want('all');
   if (needStages) {
 
-  // Stage 1 Shipped
+  // Stage 1 Shipped — B1: respect releasePrefix via loadReleases(teamId); Overall counts all NDB* GA <= PE (prefix-aware, not single-release)
   {
+    const releasePrefix = cfg.products?.[teamId]?.releasePrefix || cfg.products?.ndb?.releasePrefix || 'NDB-';
     let gaInWindow = [];
-    if (win.start) {
-      gaInWindow = releasesAll.filter(r => r.gaDate && r.gaDate >= win.start && r.gaDate <= win.end);
-    } else {
-      // Overall: all released versions
-      gaInWindow = releasesAll.filter(r => r.released);
-    }
     if (releaseParam) {
       gaInWindow = releasesAll.filter(r => r.release === releaseParam);
+    } else if (win.start) {
+      // Windowed period (month/quarter/year): GA inside window, prefix-filtered (released flag not required — GA date is the signal)
+      gaInWindow = releasesAll.filter(r => r.release.startsWith(releasePrefix) && r.gaDate && r.gaDate >= win.start && r.gaDate <= win.end);
+    } else {
+      // Overall: all shipped NDB* GA up to window end (today) — only released (per plan §6.1 B1)
+      gaInWindow = releasesAll.filter(r => r.release.startsWith(releasePrefix) && r.released && r.gaDate && r.gaDate <= win.end);
     }
     const stageCfg = cfg.stages.find(s => s.id === 'shipped');
-    let qi = null;
-    // Try TCMS for first GA release if any
     if (gaInWindow.length) {
       try {
         const tcms = require('./tcmsService');
-        // tcmsService provides enrichItemWithQuality etc — we can try to get QI for release
-        // Fallback: if tcms fails, leave null
-        const milestone = gaInWindow[0].release;
-        // Attempt to fetch QI via quality_index for that release — best effort
-        if (tcms.fetchMilestoneMetrics) {
-          // not per-feature QI — skip, leave qi null for now, UI shows 95 fallback if needed
+        if (tcms.fetchReleaseQI) {
+          const toFetch = gaInWindow.filter(r => sharedQiByRelease[r.release] === undefined);
+          if (toFetch.length) {
+            const settled = await Promise.allSettled(toFetch.map(r => tcms.fetchReleaseQI(r.release, teamTcmsCfg).then(qi => ({ release: r.release, qi }))));
+            for (const s of settled) if (s.status === 'fulfilled' && s.value?.qi != null) sharedQiByRelease[s.value.release] = s.value.qi;
+            for (const r of toFetch) if (sharedQiByRelease[r.release] === undefined) sharedQiByRelease[r.release] = null;
+          }
         }
       } catch {}
     }
-    // Prefer last release QI from releasesAll if window is single month with one GA
+    const qiByRelease = sharedQiByRelease;
     const value = gaInWindow.length;
     const subline = value ? `GA ${gaInWindow.map(r=>r.release).join(', ')}` : 'No GA in window';
-    // status for shipped: no target
     const shippedJiraUrl = `${jiraBaseUrl()}/projects/${projectKey}/versions`;
+    const qi = gaInWindow.length === 1 ? (qiByRelease[gaInWindow[0].release] ?? null) : null;
     stages.push({
       id: 'shipped',
       label: stageCfg?.label || 'Shipped',
       value,
       target: stageCfg?.target || null,
       status: computeStatus(value, stageCfg?.target, band),
-      breakdown: { gaCount: value, releases: gaInWindow.map(r=>({ release: r.release, gaDate: r.gaDate, qi })), qi, note: 'Source: JIRA versions + TCMS QI' },
+      breakdown: { gaCount: value, releases: gaInWindow.map(r=>({ release: r.release, gaDate: r.gaDate, qi: qiByRelease[r.release] ?? null })), qi, note: 'Source: JIRA versions + TCMS QI' },
       jql: null,
       jiraUrl: shippedJiraUrl,
       prevValue: null,
@@ -354,6 +395,10 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
         safeCount(jira, jqlCreated),
         safeCount(jira, jqlResolved),
       ]);
+      // B2 — audit suspicious 0: log JQLs for live curl reconciliation when OnCall+TH yields 0 (gated)
+      if (open === 0 && created === 0 && process.env.QUALITY_LOOP_AUDIT_LOG === '1') {
+        console.log('[qualityLoop:oncall_th audit] teamId=%s oncallBase=%s thBase=%s jqlOpen=%s jqlCreated=%s', teamId, oncallBase, thBase, jqlOpen, jqlCreated);
+      }
     }
     const target = stageCfg?.target || null;
     const status = computeStatus(open, target, band);
@@ -466,16 +511,21 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
         jqlFixed = qualityLoopPeriod.jqlLeakedByRelease(cfdCfiUnion, releaseParam);
         // fixed means has fixVersion in released + resolved
         jqlFixed = `(${jqlFixed}) AND fixVersion in releasedVersions(${projectKey}) AND resolutiondate is not EMPTY`;
+        jqlFixed = withTeamFilter(jqlFixed, teamId);
         if (win.start) {
           // additionally check fix ship in window via GA dates later; for JQL just resolutiondate in window
           jqlFixed = `(${jqlFixed}) AND resolutiondate >= "${win.start}" AND resolutiondate <= "${win.end}"`;
         }
         jqlOutstanding = `(${qualityLoopPeriod.jqlLeakedByRelease(cfdCfiUnion, releaseParam)}) AND resolutiondate is EMPTY`;
+        jqlOutstanding = withTeamFilter(jqlOutstanding, teamId);
         fixedShipped = await safeCount(jira, jqlFixed);
         outstanding = await safeCount(jira, jqlOutstanding);
       } else {
         jqlFixed = qualityLoopPeriod.jqlFixShipped(cfdCfiUnion, win.end, projectKey);
         jqlOutstanding = qualityLoopPeriod.jqlOpenAtEnd(cfdCfiUnion, win.end);
+        // belt-and-braces: cfdCfiUnion is now team-scoped, but ensure fixVersion JQL is not leaking ERA-wide
+        jqlFixed = withTeamFilter(jqlFixed, teamId);
+        jqlOutstanding = withTeamFilter(jqlOutstanding, teamId);
         fixedShipped = await safeCount(jira, jqlFixed);
         outstanding = await safeCount(jira, jqlOutstanding);
       }
@@ -487,8 +537,8 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
       const gaRelease = releasesAll.find(r=>r.release===releaseParam);
       const gaDate = gaRelease?.gaDate;
       if (gaDate) {
-        // fix releases are those after GA
-        const fixReleases = releasesAll.filter(r=> r.gaDate && r.gaDate > gaDate && r.released);
+        // fix releases are those after GA (prefix-filtered, shipped)
+        const fixReleases = releasesAll.filter(r=> r.gaDate && r.gaDate > gaDate && r.gaDate <= win.end);
         for (const fr of fixReleases) {
           const fjql = qualityLoopPeriod.jqlCohortFixedIn(cfdCfiUnion, releaseParam, fr.release);
           const cnt = await safeCount(jira, fjql);
@@ -544,10 +594,10 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
       return { month: m.month, cameIn, fixedShipped: fixedShippedMonth, outstanding, jql: createdJql, jiraUrl: createdJql ? jiraUrlForJql(createdJql) : null, jqlResolved: resolvedJql, jiraUrlResolved: resolvedJql ? jiraUrlForJql(resolvedJql) : null };
     });
     trend = await runBatched(trendTasks, 6);
-    for (const r of releasesAll.filter(r=>r.released)) {
+    for (const r of releasesAll.filter(r=> r.gaDate && r.gaDate <= win.end)) {
       if (!r.gaDate) continue;
       const m = r.gaDate.slice(0,7);
-      if (monthsWindow.some(x=>x.month===m)) gaMarkers.push({ release: r.release, month: m });
+      if (monthsWindow.some(x=>x.month===m)) gaMarkers.push({ release: r.release, month: m, gaDate: r.gaDate });
     }
   }
   }
@@ -556,16 +606,18 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
   let releases = [];
   if (want('releases') || want('all')) {
   const maxCards = cfg.releaseCohort?.maxCards || 12;
-  const shippedReleases = releasesAll.filter(r => r.released);
-  const releaseSlice = shippedReleases.slice().slice(-maxCards);
+  const today = new Date().toISOString().slice(0,10);
+  // Only shipped NDB* with GA <= today and <= period end — no future releases
+  const shippedReleases = releasesAll.filter(r => r.gaDate && r.gaDate <= win.end && r.gaDate <= today);
+  const releaseSlice = shippedReleases.slice(-maxCards);
   const releaseTasks = releaseSlice.map(r => async () => {
     let leaked = 0; let fixedShipped = 0; let fixedInLocal = [];
     if (cfdCfiUnion) {
       const leakedJql = qualityLoopPeriod.jqlLeakedByRelease(cfdCfiUnion, r.release);
-      const fixedJql = `(${leakedJql}) AND fixVersion in releasedVersions(${projectKey}) AND resolutiondate is not EMPTY`;
+      const fixedJql = withTeamFilter(`(${leakedJql}) AND fixVersion in releasedVersions(${projectKey}) AND resolutiondate is not EMPTY`, teamId);
       const [l, f] = await Promise.all([safeCount(jira, leakedJql), safeCount(jira, fixedJql)]);
       leaked = l; fixedShipped = f;
-      const fixReleases = releasesAll.filter(x=> x.gaDate && x.gaDate > r.gaDate && x.released).slice(0,5);
+      const fixReleases = releasesAll.filter(x=> x.gaDate && x.gaDate > r.gaDate && x.gaDate <= win.end).slice(0,5);
       const fixedInTasks = fixReleases.map(fr => async () => {
         const fjql = qualityLoopPeriod.jqlCohortFixedIn(cfdCfiUnion, r.release, fr.release);
         const cnt = await safeCount(jira, fjql);
@@ -574,7 +626,9 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
       const fixedInResults = await runBatched(fixedInTasks, 3);
       fixedInLocal = fixedInResults.filter(Boolean);
     }
-    return { release: r.release, gaDate: r.gaDate, qi: null, leaked, fixedShipped, fixedIn: fixedInLocal };
+    // Reuse tcmsService per-release QI for ledger
+    let rQi = null; try { const tcms=require('./tcmsService'); if (tcms.fetchReleaseQI) rQi = await tcms.fetchReleaseQI(r.release); } catch {}
+    return { release: r.release, gaDate: r.gaDate, qi: rQi, leaked, fixedShipped, fixedIn: fixedInLocal };
   });
   const releaseResults = await runBatched(releaseTasks, 4);
   releases.push(...releaseResults);
@@ -767,7 +821,6 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
         const msg = `[qualityLoop invariants] ${inv.id} violated: ${inv.left}=${leftVal} vs ${inv.right}=${rightVal} — ${inv.description}`;
         if (process.env.QUALITY_LOOP_INVARIANT_STRICT === '1') throw new Error(msg);
         else console.warn(msg);
-      }
     }
   })({ stages, scorecard }, cfg, releaseParam);
 

@@ -5,8 +5,10 @@ alwaysApply: true
 
 # Weave Continuous Improvement
 
-> **See also:** `weave.mdc` (pipeline stages), `ai-audit-docs.mdc` (audit trail), `page-docs-required.mdc` (new page docs gate).
+> **See also:** `weave.mdc` (pipeline stages), `ai-audit-docs.mdc` (audit trail + decision log), `page-docs-required.mdc` (new page docs gate).
 > This rule is the single home for process improvements harvested from retros (8.9). Do not scatter them.
+
+> **Invariant — always create decision logs and keep improving weave:** every weave creates a durable decision log (via `ai-audit-docs.mdc` §7) and ships ≥1 weave improvement (this file §3). No weave is exempt.
 
 ## 1. Mock-first gate (new pages)
 
@@ -39,15 +41,16 @@ Each checkpoint is a **user turn** — wait for reply before continuing. Record 
 
 If user is unavailable/async, note `CHECKPOINT deferred — user async, proceeding per <reason>` and continue; PM still flags layout risk.
 
-## 3. Stage 8.9 — Weave Retro (mandatory before Merge)
+## 3. Stage 8.9 — Weave Retro + Decision Log (mandatory before Merge)
 
-After Final Acceptance (8.6) and API Data Gate (8.7), before Merge (10), run a **Weave Retro**:
+After Final Acceptance (8.6) and API Data Gate (8.7), before Merge (10), run a **Weave Retro + Decision Log** — this is the `always create decision logs and keep improving weave` gate:
 
-1. **What slowed us?** Write one paragraph in the weave plan file (`~/.opencode/plan/weave-<slug>.md` § Retro):
+1. **Decision log (from `ai-audit-docs.mdc` §7):** ensure the ephemeral per-page journal's `Decisions & Alternatives Considered` + `Mistakes & Corrections` have been promoted to a durable home — `LEARNINGS.md`, `rules/*.mdc`, `skills/*/SKILL.md`, `context/*.md`, or `scripts/loom/checks/*`. Even `no mistakes` logs the decision `none — why`.
+2. **What slowed us?** Write one paragraph in the weave plan file (`~/.opencode/plan/weave-<slug>.md` § Retro):
    - What took longest or needed rework?
    - What was unclear in the goal, design, or review?
    - What would have made this weave faster or cleaner?
-2. **Ship ≥1 concrete improvement** — pick one and do it in this weave:
+3. **Ship ≥1 concrete improvement** — pick one and do it in this weave:
    - A new or updated rule in `agent-pack/loom/rules/`
    - A new or updated context pattern in `agent-pack/loom/context/`
    - A new check in `scripts/loom/checks/`
@@ -96,4 +99,15 @@ Rule: no iframe ships without its fallback link and manual path. QA MISS if eith
 
 - **Do not add new sections to `weave.mdc`** for learnings. That file's `## Learnings — ...` history is frozen at 2026-11-25. New cross-page learnings go to `docs/ai-audit/LEARNINGS.md`; process improvements go to this file or a focused `rules/*.mdc`.
 - Per-run, Loom (or the orchestrator) must answer "what slowed us" in the weave plan file — this is the forcing function for continuous improvement.
+- **Explicit feedback path for non-weave sessions:** any chat (Q&A, read-only, aborted weave) can feed back via `agent-pack/loom/skills/feedback/SKILL.md` — user says `feedback`/`learn`/`/feedback` and Loom extracts decisions/mistakes → patches `LEARNINGS.md`/rule/skill per `ai-audit-docs.mdc` §7. No auto-learn; user trigger required.
 - This rule is constitutional (listed in `agent-pack/loom/manifest.json:constitutionalRules`) — every weave loads it.
+
+## 6. JIRA idempotency — already-released repair (2026-11-20 fix)
+
+Any finalize that does `PUT /rest/api/2/version/:id {released:true}` must guard with `jiraAlreadyReleased` (synced `_jira.released` OR live `getProjectVersions`) and skip the PUT on repair — completing Lighthouse flag + ticket-move + announcement + `repairFromJira:true` instead. `409` only when Lighthouse `existing.released`. Gantt open filter is `!released` + grace (60d) with shared `getLatestGateDate` SoT, never mix released. See `LEARNINGS.md` 2026-11-20 jql + process entries.
+
+## 7. Layout drift guards (2026-11-25 fix)
+
+- WHY-before-WHERE: new breakdown taxonomy (`Customer found` trigger) must be first breakdown after chips, not buried below Age buckets — write layout decision doc before placement.
+- CSS dedup: `grep -c ".<prefix>-" ==1` per selector — duplicates silently strip prior bg/border/radius.
+- No `\\uXXXX` escapes in JSX — use raw UTF-8; hero counts use transparent `button.value` + `fs-section`; RAG banner reads `RED — N aged open >Xd`.

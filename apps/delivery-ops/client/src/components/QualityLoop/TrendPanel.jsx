@@ -43,6 +43,11 @@ export default function TrendPanel({ trend, burndown, windowLabel, gaMarkers, on
     <div>
       <h3 className="ql-panel-title">{title}</h3>
       {summary && <div className="ql-panel-summary">{summary}</div>}
+      <div className="ql-trend-legend" aria-label="Legend">
+        <span className="ql-legend-item"><span className="ql-legend-swatch camein" aria-hidden="true" /> {isBurndown ? 'Leaked' : 'Came in'}</span>
+        <span className="ql-legend-item"><span className="ql-legend-swatch fixed" aria-hidden="true" /> Fixed & shipped</span>
+        <span className="ql-legend-item"><span className="ql-legend-swatch ga" aria-hidden="true" /> GA</span>
+      </div>
       <div className="ql-trend-chart" role="img" aria-label={title}>
         {data && data.length > 0 ? (
           <div className="ql-trend-bars">
@@ -51,15 +56,19 @@ export default function TrendPanel({ trend, burndown, windowLabel, gaMarkers, on
               const fixed = d.fixedShipped ?? 0;
               const cameH = yMax ? Math.round((came / yMax) * 100) : 0;
               const fixedH = yMax ? Math.round((fixed / yMax) * 100) : 0;
-              const isGaMonth = (gaMarkers || []).some(g => g.month === d.month);
+              const gaForMonth = (gaMarkers || []).filter(g => g.month === d.month);
+              const isGaMonth = gaForMonth.length > 0;
+              const gaTitle = gaForMonth.map(g => g.release).join(', ');
               return (
                 <div key={d.month} className="ql-trend-month">
                   <div className="ql-trend-bar-stack" aria-hidden="true">
                     <div className="ql-bar camein" title={`Came in ${came}${d.jiraUrl ? ' — click Open in JIRA below' : ''}`} style={{ height: `${Math.max(2, cameH)}%` }} />
                     <div className="ql-bar fixed" title={`Fixed ${fixed}`} style={{ height: `${Math.max(2, fixedH)}%` }} />
                   </div>
-                  <span className="ql-trend-label" title={d.month}>{monthShort(d.month)}</span>
-                  {isGaMonth && <span style={{ fontSize: 9, color: 'var(--accent)' }}>GA</span>}
+                  <div className="ql-trend-xlabel">
+                    <span className="ql-trend-label" title={d.month}>{isGaMonth && gaForMonth[0]?.gaDate ? gaDateShort(gaForMonth[0].gaDate) : monthShort(d.month)}</span>
+                    <span className="ql-trend-ga" aria-hidden={!isGaMonth} title={gaTitle ? `${gaTitle} · ${gaForMonth[0]?.gaDate || d.month}` : undefined}>{isGaMonth ? 'GA' : ''}</span>
+                  </div>
                   {d.jiraUrl && (
                     <a href={d.jiraUrl} target="_blank" rel="noreferrer" className="ql-jira-link" style={{ fontSize: 9 }} onClick={(e) => e.stopPropagation()}>
                       Open in JIRA ↗
@@ -100,4 +109,13 @@ function monthShort(ym) {
   const names = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const idx = Number(m) - 1;
   return `${names[idx] || m} ${String(y).slice(2)}`;
+}
+function gaDateShort(iso) {
+  if (!iso || !iso.includes('-')) return '';
+  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) {
+    const names = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return `${names[Number(m[2])-1]} ${m[3]}`;
+  }
+  return iso;
 }

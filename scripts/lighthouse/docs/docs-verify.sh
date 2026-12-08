@@ -40,7 +40,9 @@ for(const [pageName, page] of Object.entries(cfg.pages)){
     console.log('FAIL: missing audit folder for '+pageName+': '+page.auditPath);
     fail=1; continue;
   }
-  const files = fs.readdirSync(ap).filter(f=>f.endsWith('.md') && f!=='INDEX.md');
+  // Allowlist for special non-standard journal kept per weave/audit-backlog-d (N/A verdict)
+  const ALLOWLIST = new Set(['SVP_PULSE_TEST_ROUNDS.md']);
+  const files = fs.readdirSync(ap).filter(f=>f.endsWith('.md') && f!=='INDEX.md' && !ALLOWLIST.has(f));
   // INDEX.md must exist
   if(!fs.existsSync(path.join(ap,'INDEX.md'))){
     console.log('FAIL: missing INDEX.md in '+page.auditPath);
