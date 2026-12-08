@@ -35,6 +35,7 @@ function getCurrentQuarterValue(asOf = new Date()) {
   const ending = fyStart + 1;
   return `FY${String(ending).slice(-2)}-${q}`;
 }
+// eslint-disable-next-line no-unused-vars -- retained for CY mode future use
 function getCurrentCYQuarterValue(asOf = new Date()) {
   const y = asOf.getFullYear();
   const m = asOf.getMonth() + 1;

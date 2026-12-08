@@ -183,11 +183,10 @@ export default function QualityLoopPage() {
               <option value="year">Year</option>
             </select>
             <input
-              className="ql-input"
+              className="ql-input ql-input--picker"
               placeholder={pickerType === 'month' ? '2026-08' : pickerType === 'quarter' ? 'FY27-Q2' : 'FY27'}
               value={pickerValue}
               onChange={(e) => setPickerValue(e.target.value)}
-              className="ql-input ql-input--picker"
               aria-label="Period value"
             />
             <button type="button" className="ql-btn-secondary" onClick={handlePickerGo}>Go</button>
