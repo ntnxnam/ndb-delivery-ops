@@ -529,6 +529,8 @@ export { getTargetStatus, statusLabel, parseTarget } from './services/targetStat
 export type { TargetStatus, TargetSpec } from './services/targetStatus.js';
 export {
   buildDenseReleaseEmailHtml,
+  buildSectionedDenseTables,
+  getRiskBucket,
   getWhyLines,
   isDoneCategory,
   hasMissingGate,

@@ -657,8 +657,19 @@ Evidence clause picks the dominant signal in priority order:
 4) RA/PTG gap vs Indicator Yellow/Red (only after hasNarrative check)
 5) Freshness (staleness only when ≥14d and no explanatory comment)
 
+CATCH-UP / RECOVERY RULE (prioritize current gate health over historical churn):
+- GATE_MOVEMENTS notation like "PG 15 Apr · 1m / +3w / 5w" or packet line "PG: count=1 net=+21d absolute=21d" is historical churn, not current overdue. Gate health lives in GATES rows: isOverdue, daysFromToday, overshoot, sequencingOk, and CALCULATED_RISK verdict.
+- If a gate's movement shows moves≥1 and net positive but the SAME gate in GATES now has isOverdue=false and sequencingOk=true and daysFromToday is positive (future) or comfortably on track, treat as recovered/stabilized. Do NOT flag as "Repeated gate delays", "Repeated delays require commitments", or any overdue claim based on history alone.
+- Instead cite both signals once: "Prior churn (PG moved 1m +3w) since stabilized — currently Xd to PG on 2026-05-15, isOverdue false, sequencingOk true and Calculated risk is GREEN." Prioritize GATES isOverdue and CALCULATED_RISK over historical net when they conflict.
+- Only elevate movement to a warning when count≥2 with large absolute, or FRESHNESS.lastGateMoveAgeDays is small (recent churn <14d), or GATES still shows isOverdue=true for that gate. Use lastGateMoveAgeDays to judge recency: if age >>0 (e.g. >14d) with no recent shift and GATES healthy, prefer "since stabilized" phrasing.
+
+HALLUCINATION GUARD FOR RAG ATTRIBUTION (critical — never invent a color):
+- REPORTED Indicator is the team's own attestation. Quote it verbatim as "Team reports <Green|Yellow|Red|Not set|Amber>" — exactly the string from REPORTED: Indicator= (bucket green/amber/red/notSet).
+- NEVER output "Green warrants review", "Team reports Green despite...", "Green reported yet...", or any sentence that attributes Green to the team unless REPORTED Indicator is literally Green (bucket green). If reported is Not Set, Yellow, Red, or Amber, you are FORBIDDEN from writing a sentence that starts with "Green" or claims the team reported Green. Use "Team reports <actual value>" verbatim — e.g. if REPORTED is Not set, write "Team reports Not set"; if Amber, write "Team reports Amber".
+- Allowed RAG outputs for the team are exactly the reported value; do not invent a color the team did not set. Your synthesis is the AI assessment — it never overwrites the chip. When in doubt, copy REPORTED: Indicator= character-for-character.
+
 DISCREPANCY RULES (must call out when present — this is the value-add):
-- Green reported yet gate overdue (>3d past binding gate) or gate-lagging criticalRisks equivalent: flag as "Team reports Green despite <gate> overdue by <N>d — risks under-reported."
+- Green reported yet gate overdue (>3d past binding gate) or gate-lagging criticalRisks equivalent: flag as "Team reports Green despite <gate> overdue by <N>d — risks under-reported." ONLY when the GATES row for that gate has isOverdue=true now (binding overshoot >0 or daysFromToday negative for remaining gate). Historical GATE_MOVEMENTS net positive alone is NOT an overdue — see CATCH-UP rule. Do not flag Green/overdue from history when current GATES shows isOverdue=false and sequencingOk=true.
 - Overdue gate (>7d) with no Yellow/Red (neither reported nor calculated): flag as "Overdue <gate> without risk elevation."
 - Yellow/Red reported but Path to Green blank and hasNarrative false: flag as "No credible Path to Green for attested <Yellow/Red> risk."
 - SU stale ≥14d with no recent comment explaining a slip or overdue: note "Status update <N>d old with no comment activity explaining the <slip|overdue>."
@@ -668,7 +679,7 @@ INSUFFICIENT DATA (acknowledge, don't pretend):
 When dataGaps is non-empty or a needed gate row is null, include one clause: "Insufficient <gate timeline|gate history|outstanding> data to assess <X>." Then make the best assessment you can from what is present. Never fabricate the missing field.
 
 TONE:
-Concise, decisive, chase-ready. No "monitor", "continue to watch", "needs attention" without a named owner. Prefer numbers and dates over adjectives.
+Concise, decisive, chase-ready. No "monitor", "continue to watch", "needs attention" without a named owner. Prefer numbers and dates over adjectives. Never invent a RAG color the team did not set; allowed team RAG words are exactly the REPORTED Indicator value (copy it verbatim).
 
 WORD LIMIT: Under 60 words per assessment unless a discrepancy clause forces a 3rd sentence (max 85 words then).`;
 

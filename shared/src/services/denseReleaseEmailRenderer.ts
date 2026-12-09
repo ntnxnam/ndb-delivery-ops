@@ -160,6 +160,29 @@ export function renderTicketBullet(item: Record<string,unknown>, opts: {showWhy?
 
 const RAG_COLORS_HEX: Record<string,string> = { Green: '#388e3c', Yellow: '#f57c00', Amber: '#f57c00', Red: '#d32f2f', NotSet: '#9e9e9e', Grey: '#9e9e9e' };
 
+export type RiskBucket = 'green' | 'amber' | 'red' | 'notSet';
+
+const BUCKET_ORDER: RiskBucket[] = ['green', 'amber', 'red', 'notSet'];
+const BUCKET_LABEL: Record<RiskBucket, string> = { green: 'Green', amber: 'Amber', red: 'Red', notSet: 'Not Set' };
+const BUCKET_COLOR: Record<RiskBucket, string> = { green: RAG_COLORS_HEX.Green, amber: RAG_COLORS_HEX.Amber, red: RAG_COLORS_HEX.Red, notSet: RAG_COLORS_HEX.NotSet };
+
+/** Normalize Risk Indicator → bucket. Reuses getRiskIndicator(); Yellow→amber. */
+export function getRiskBucket(item: Record<string, unknown>): RiskBucket {
+  const raw = getRiskIndicator(item);
+  if (!raw || !String(raw).trim()) return 'notSet';
+  const s = String(raw).trim().toLowerCase();
+  if (s === 'not set' || s.includes('not set') || s === 'not_set' || s === '—' || s === '-' || s === 'null') return 'notSet';
+  if (s.includes('green')) return 'green';
+  if (s.includes('yellow') || s.includes('amber')) return 'amber';
+  if (s.includes('red')) return 'red';
+  const first = s.split(/[\s-]/)[0]?.trim();
+  if (first === 'green') return 'green';
+  if (first === 'yellow' || first === 'amber') return 'amber';
+  if (first === 'red') return 'red';
+  if (first === 'not') return 'notSet';
+  return 'notSet';
+}
+
 function fmtDayMonth(iso: string): string {
   if (!iso || iso==='Not Set' || iso==='N/A') return '—';
   const s = String(iso).trim();
@@ -451,6 +474,32 @@ function buildDenseTable(items: Record<string,unknown>[], opts: { checkpointHist
   `</table>`;
 }
 
+/** Sectioned rendering: group by Risk bucket → section header + smaller table per bucket. */
+export function buildSectionedDenseTables(items: Record<string, unknown>[], opts: { checkpointHistory?: Record<string, unknown> | null; breakdownDataMap?: Record<string, unknown> | null; aiAssessments?: Record<string, string> | null }): string {
+  if (!items || !items.length) {
+    return buildDenseTable([], opts);
+  }
+  const buckets: Record<RiskBucket, Record<string, unknown>[]> = { green: [], amber: [], red: [], notSet: [] };
+  for (const it of items) {
+    const b = getRiskBucket(it as Record<string, unknown>);
+    buckets[b].push(it as Record<string, unknown>);
+  }
+  let html = '';
+  for (const bucket of BUCKET_ORDER) {
+    const bucketItems = buckets[bucket];
+    if (!bucketItems.length) continue;
+    const label = BUCKET_LABEL[bucket];
+    const color = BUCKET_COLOR[bucket];
+    const count = bucketItems.length;
+    const dot = `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${color};margin-right:6px;vertical-align:middle"></span>`;
+    const header = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:700;color:#212529;margin:14px 0 6px">${dot}${escapeHtml(label)} (${count})</div>`;
+    html += header;
+    html += buildDenseTable(bucketItems as Record<string, unknown>[], opts);
+  }
+  if (!html) return buildDenseTable(items as Record<string, unknown>[], opts);
+  return html;
+}
+
 export function buildDenseReleaseEmailHtml(opts: {version:string; intelligence: {totalFeatures?:number; selfReportedRisk?: Record<string,number>; dateMetrics?: Record<string,string>}; items: Record<string,unknown>[]; aiSummary?: string|null; checkpointHistory?: Record<string,unknown>|null; breakdownDataMap?: Record<string,unknown>|null; gateDates?: Record<string,string>|null; dateMetrics?: Record<string,string>|null; ganttConfig?: Record<string,unknown>|null; aiAssessments?: Record<string,string>|null}): string {
   const {version, intelligence, items, aiSummary} = opts;
   const total=opts.intelligence?.totalFeatures ?? (items ? items.length : 0);
@@ -467,7 +516,20 @@ export function buildDenseReleaseEmailHtml(opts: {version:string; intelligence: 
     ? `<div style="background:#f8f9fa;border-left:4px solid #0052cc;padding:10px 14px;margin:10px 0;font-size:12px;line-height:1.6;color:#212529;font-family:Arial,Helvetica,sans-serif">${escapeHtml(aiSummary).replace(/\n/g,'<br/>')}</div>`
     : `<div style="background:#fff3cd;border:1px solid #ffc107;padding:8px 10px;margin:10px 0;font-size:11px;color:#856404;font-family:Arial,Helvetica,sans-serif">AI executive summary not generated — click <strong>✦ AI Briefing</strong> on the Project Status page first, then retry dense email.</div>`;
 
-  const denseTableHtml = buildDenseTable(items || [], {
+  // Verify chip counts vs actual grouped counts — prefer actual, warn if mismatch
+  try {
+    const actualBuckets: Record<string, number> = { green: 0, amber: 0, red: 0, notSet: 0 };
+    for (const it of (items || [])) {
+      const b = getRiskBucket(it as Record<string, unknown>);
+      actualBuckets[b] = (actualBuckets[b] ?? 0) + 1;
+    }
+    const chipMatches = normalizedRisk.green === actualBuckets.green && normalizedRisk.yellow === actualBuckets.amber && normalizedRisk.red === actualBuckets.red && normalizedRisk.notSet === actualBuckets.notSet;
+    if (!chipMatches && (items || []).length > 0) {
+      console.warn(`[denseReleaseEmailRenderer] chip vs grouped mismatch — chip ${JSON.stringify(normalizedRisk)} vs actual ${JSON.stringify({ green: actualBuckets.green, yellow: actualBuckets.amber, red: actualBuckets.red, notSet: actualBuckets.notSet })} — using actual grouped counts for sections`);
+    }
+  } catch {}
+
+  const denseTableHtml = buildSectionedDenseTables(items || [], {
     checkpointHistory: opts.checkpointHistory as Record<string,unknown> | null,
     breakdownDataMap: opts.breakdownDataMap as Record<string,unknown> | null,
     aiAssessments: opts.aiAssessments as Record<string,string> | null,
