@@ -8,6 +8,7 @@ const { validateJiraTokenMiddleware } = require('../middleware/auth/jira');
 const {
   generateExecSummary,
   generateReleaseSummary,
+  generateProjectAssessments,
   generateSosTierSummary,
   generateSosOverallSummary,
   generateSosLeaderReleaseSummary,
@@ -404,6 +405,46 @@ router.post('/oncall-summary', validateJiraTokenMiddleware, async (req, res) => 
   }
 });
 
+/**
+ * POST /api/ai/project-assessments
+ * Per-project AI assessments (Lighthouse §6) — batched N-in-1.
+ * Body: { version: "NDB-2.12" } OR { batch: ProjectAssessmentBatch }
+ * Thin route — mirrors release-summary (minimal-architecture: routes are thin).
+ *
+ * Returns: { assessments: [{key, assessment}], aiAssessments: Record<k,string>, generatedAt, release }
+ */
+router.post('/project-assessments', validateJiraTokenMiddleware, async (req, res) => {
+  const jiraToken = req.headers.authorization?.replace('Bearer ', '');
+  const { version, release, batch } = req.body || {};
+  const effectiveVersion = (version || release || batch?.release || '').trim();
+  let effectiveBatch = batch || null;
+  if (!effectiveBatch) {
+    if (!effectiveVersion) return res.status(400).json({ error: 'version or batch is required' });
+    try {
+      const { buildBatch } = require('../services/releaseProjectAssessmentService');
+      effectiveBatch = await buildBatch(effectiveVersion, jiraToken);
+    } catch (err) {
+      logger.error(`[project-assessments] buildBatch failed for ${effectiveVersion}`, err);
+      return res.status(502).json({ error: err.message || 'Failed to build project assessment batch' });
+    }
+  }
+  if (!effectiveBatch.items || effectiveBatch.items.length === 0) {
+    return res.json({ assessments: [], aiAssessments: {}, generatedAt: new Date().toISOString(), release: effectiveVersion || effectiveBatch.release });
+  }
+  try {
+    logger.info(`[project-assessments] Generating for ${effectiveBatch.release} (${effectiveBatch.items.length} projects)`);
+    const assessments = await generateProjectAssessments(effectiveBatch);
+    const aiAssessments = Object.fromEntries(assessments.map(a => [a.key, a.assessment]));
+    return res.json({ assessments, aiAssessments, generatedAt: new Date().toISOString(), release: effectiveBatch.release });
+  } catch (err) {
+    logger.error(`[project-assessments] Failed for ${effectiveBatch.release}`, err, { naiDebug: err.naiDebug });
+    if (err.message?.includes('NAI API key not configured') || err.message?.includes('NAI_API_KEY')) {
+      return res.status(400).json({ error: 'NAI_API_KEY not configured on the server' });
+    }
+    return naiFailureResponse(res, err, 'Project assessment generation failed');
+  }
+});
+
 router.post('/release-summary', validateJiraTokenMiddleware, async (req, res) => {
   const { version } = req.body || {};
 
@@ -414,8 +455,9 @@ router.post('/release-summary', validateJiraTokenMiddleware, async (req, res) =>
   const jiraToken = req.headers.authorization?.replace('Bearer ', '');
 
   try {
-    logger.info(`[release-summary] Building intelligence package for ${version}`);
-    const intelligence = await buildReleaseIntelligence(version, jiraToken);
+    const teamId = req.body?.teamId || req.query?.teamId || null;
+    logger.info(`[release-summary] Building intelligence package for ${version}${teamId ? ` team=${teamId}` : ''}`);
+    const intelligence = await buildReleaseIntelligence(version, jiraToken, teamId);
 
     logger.info(
       `[release-summary] Intelligence ready for ${version}: ` +

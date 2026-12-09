@@ -75,14 +75,22 @@ function buildGanttConfig(version) {
  * @param {string} jiraToken
  * @returns {Promise<object>} releaseIntelligence
  */
-async function buildReleaseIntelligence(version, jiraToken) {
+async function buildReleaseIntelligence(version, jiraToken, teamId = null) {
   const ganttConfig = buildGanttConfig(version);
   const versionLabel = version.toLowerCase();
 
-  // Committed features — same scope as the UI commit section:
-  // fixVersion = version, Feature/Initiative, not cancelled, not long-term-funded.
+  // Committed features — same scope as the UI commit section (single source of truth with releaseItemsDataService):
+  // fixVersion = version, Feature/Initiative, not cancelled, not long-term-funded, team-scoped when teamId provided
   const labelPrefix = version ? String(version).split(/[- ]/)[0].toLowerCase() : undefined;
-  const commitJql = `${buildCommitItemsJQL(version, labelPrefix ? { labelPrefix } : undefined)} AND labels != "${versionLabel}-long-term-funded"`;
+  let commitJql = `${buildCommitItemsJQL(version, labelPrefix ? { labelPrefix } : undefined)} AND labels != "${versionLabel}-long-term-funded"`;
+  if (teamId) {
+    try {
+      const { getTeamBaseFilter } = require('../utils/teamConfig');
+      const { wrapTeamScope } = require('../utils/teamScope');
+      const baseFilter = getTeamBaseFilter(teamId);
+      if (baseFilter) commitJql = wrapTeamScope(baseFilter, commitJql);
+    } catch {}
+  }
   const jira = await getJira(jiraToken);
   const response = await jira.get(JIRA_API_V2.SEARCH, {
     timeout: 45000,

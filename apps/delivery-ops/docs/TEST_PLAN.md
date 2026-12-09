@@ -368,6 +368,51 @@ This test plan covers:
 11. Verify: Date formatting matches UI
 12. Verify: Extension label highlighting works in email
 
+### 6.4 Dense Email Parity & Rendering Correctness (Lighthouse Definitive — Gating)
+
+#### Test Case: E2E-DENSE-001 — Highlights/Lowlights/Counts Parity (GATING — Done requires PASS on live-rendered HTML)
+**Description**: Verify that the dense email's Breakdown counts reconcile with Highlights/Lowlights sections and that every required detail per §5 is present. This test is the regression gate for the screenshot defect where `Breakdown Green 8` showed `Highlights: No Green projects — no execution wins flagged` and `Not Set / Untriaged (41)` showed `41` while `Breakdown Not Set 2` showed `2`.
+
+**Preconditions**:
+- Backend is the freshly built `shared/dist` + `mcp/lighthouse/dist` + server restart verified via `GET /api/health` new timestamp and `lsof` new PID.
+- `POST /api/jira/release-items {fixVersions:["NDB-3.0"], teamId:"ndb"}` and `POST /api/ai/release-summary {version:"NDB-3.0"}` return live JIRA data (not cache) — same snapshot for UI and email.
+
+**Steps**:
+1. Fetch live intelligence: `POST /api/ai/release-summary {version:"NDB-3.0"}` — capture `intelligence.totalFeatures` (expected `31` for fixture, live may be `41` after JQL unification — record actual), `intelligence.selfReportedRisk {green,yellow,red,notSet}`, `intelligence.dateMetrics {currentCGDate:2027-01-15, currentPGDate:2027-03-02, currentCCDate:2026-12-17}`.
+2. Fetch live items: `POST /api/jira/release-items {fixVersions:["NDB-3.0"], teamId:"ndb"}` — capture `items.length`. Assert `items.length === intelligence.totalFeatures` — fail if `31` vs `41` style mismatch (single source of truth violation per §4).
+3. Fetch `checkpointHistory` via `POST /api/jira/release-items-history {fixVersion:"NDB-3.0", teamId:"ndb"}` and `breakdownDataMap` via `taskBreakdownService`/`POST /api/jira/issue-breakdown` — same snapshot.
+4. Render dense email via `POST /api/email/send-dense-release-versions {selectedVersion:"NDB-3.0", intelligence, items, aiSummary:intelligence.health.reason, previewOnly:true, emailOnlyToSelf:true, checkpointHistory, breakdownDataMap, gateDates:intelligence.dateMetrics}` — capture `htmlBody`.
+5. Parse `htmlBody`:
+   - Extract Breakdown TOTAL count from `Project Breakdown Summary` row `TOTAL` → `breakdownTotal`.
+   - Extract section counts: `Highlights (Execution Wins)` list size (count `<a href=".../browse/...">` under Highlights header), `Yellow Risk Projects (N)`, `Red Risk Projects (N)`, `Not Set / Untriaged (N)` — where `N` is number in heading, and list size equals `N`.
+   - Assert: `breakdownTotal === yellowCount + redCount + greenCount + notSetCount` and `breakdownTotal === items.length` and `breakdownTotal === intelligence.totalFeatures`. Fail if `Green 8` but `Highlights 0` or `Not Set 41` but `Breakdown Not Set 2`.
+   - Assert: If `green 8` then Highlights section contains `8` rows, each with `Ticket / Summary` link + `Remaining gates` cell containing `3m / +3w / 5w` pattern (movements/net/absolute via `computeGateMovement`), `Outstanding` cell containing `Open|IP|Review|Blocked` breakdown (not single `N open child tickets`), `Risk / Recovery` cell containing `RI:/RA:/PTG:/SU:` compact labels with legend at bottom, `AI assessment` cell non-empty (not `—` placeholder) with 1-2 sentence text.
+   - Assert: Every `Remaining gates` cell uses weeks precision (`w` not `days`), net signed (`+3w`/`-1w`), absolute `5w` matches fixture `1 Apr→15 Apr→8 Apr→22 Apr = 3m/+3w/5w` when applied to that history; zero movements when history unavailable must show `—` not `0m`.
+   - Assert: No hardcoded product counts — same test passes for `NDB-2.12` (`17` projects) and any product config.
+6. Fail the test if any of the above assertions fail on the **rendered HTML source** — not on build presence (`grep Math.abs`) — this is the gating Done check. `npm run check` PASS alone does not satisfy Done.
+
+**Expected Result**: All parity assertions pass on the **live-rendered `NDB-3.0-dense-fixed.html`** file written to `/tmp/delivery-ops-verify/NDB-3.0-dense-fixed.html` and on the inbox HTML preview at `/tmp/delivery-ops-verify/SENT-NDB-3.0-to-namratha.singh@nutanix.com.html`. The screenshot defect (Green 8 → No Green, Not Set 41 vs 2, missing requested details) is absent.
+
+#### Test Case: E2E-DENSE-002 — Dense Table Layout & Email Compatibility
+**Description**: Verify dense table meets §7 presentation and §9 data freshness requirements on actual rendered email.
+
+**Steps**:
+1. Using same `htmlBody` as E2E-DENSE-001, assert:
+   - Single `<table role="presentation">` outer 100% → inner 640px centered, all layout via `<table>`, `table-layout:fixed`, `Arial,Helvetica,sans-serif`, `10px` legend, no `position:sticky`, `flex`, `grid`, `box-shadow`, `border-radius`; no `<button>` or JS.
+   - One logical `<tr>` per project (count `<tr>` in `<tbody>` equals `breakdownTotal`), not separate card sections per risk color.
+   - Legend present: `Gate notation: movements / net movement / absolute movement. RI: Risk Indicator · RA: Risk Assessment · PTG: Path to Green · SU: Status Update.`
+   - Footer `Dense format — no Gantt PNG attached. Add Gantt manually in Outlook` present; no large per-project graphs.
+   - All user fields escaped (`escapeHtml` on summary, RA/PTG/SU, AI assessment) — no raw `<script>`.
+   - HTML <80KB, renders without horizontal scroll at 640px in Outlook/Gmail/Apple Mail (manual screenshot harness at 640px, not just source grep).
+2. Mark `UNVERIFIED` if live JIRA PAT unavailable (synthetic fixture only) — synthetic does not substitute for live verification per §13 J.
+
+**Gating Rule — Definition of Done for Dense Email**:
+- `Done` is declared **only** when `E2E-DENSE-001` and `E2E-DENSE-002` pass on **live-rendered HTML** (live JIRA snapshot, rebuilt `shared/dist` + restarted `8001` verified) — not on `check:prompt-sync` or `check-rendered-output` grep checks alone.
+- A passing build (`shared: tsc`, `mcp/lighthouse: tsc`) is necessary but not sufficient.
+- A revised prompt file is not implementation.
+- A `backend restarted` log without new PID/timestamp is not proof updated code is running.
+- A visually correct table containing incorrect project data must fail.
+
 ### 6.4 Error Handling Workflow
 
 #### Test Case: E2E-ERROR-001
