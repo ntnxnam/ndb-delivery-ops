@@ -331,7 +331,16 @@
       ],
       "qaDRIs": [
         "saurabh.srivastava"
-      ]
+      ],
+      "released": true,
+      "releasedAt": "2026-12-09T15:53:40.017Z",
+      "releasedBy": "namratha.singh",
+      "_jira": {
+        "name": "NDB-2.12",
+        "projectKey": "ERA",
+        "released": true,
+        "syncedAt": "2026-12-09T15:53:40.017Z"
+      }
     },
     "NDB-2.12.0.1": {
       "ga1": {
