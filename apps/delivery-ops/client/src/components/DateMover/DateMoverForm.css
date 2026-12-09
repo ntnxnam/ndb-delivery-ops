@@ -1,0 +1,193 @@
+/* DateMoverForm.css — mirrors project token palette, no hardcoded localhost, no inline fetch */
+
+.date-mover-form {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 1.25rem;
+  background: var(--surface-raised, #fff);
+  border: 1px solid var(--border-default, #e2e8f0);
+  border-radius: 8px;
+}
+
+/* D30 banner — Confluence audit awareness */
+.date-mover-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.6rem 0.85rem;
+  margin-bottom: 1rem;
+  background: var(--surface-warning, #fffbeb);
+  border-left: 4px solid var(--border-warning, #f59e0b);
+  border-radius: 4px;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.date-mover-banner-icon {
+  font-weight: 700;
+  color: var(--text-warning, #92400e);
+}
+
+.date-mover-banner-text {
+  font-weight: 600;
+  color: var(--text-strong, #1a202c);
+}
+
+.date-mover-banner-detail {
+  flex-basis: 100%;
+  font-size: 0.8rem;
+  color: var(--text-muted, #64748b);
+}
+
+.date-mover-title {
+  margin: 0 0 0.25rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--text-strong, #1a202c);
+}
+
+.date-mover-subtitle {
+  margin: 0 0 1rem;
+  font-size: 0.8rem;
+  color: var(--text-muted, #64748b);
+  line-height: 1.5;
+}
+
+.date-mover-subtitle code {
+  font-size: 0.78rem;
+  background: var(--surface-subtle, #f1f5f9);
+  padding: 0.06rem 0.28rem;
+  border-radius: 3px;
+}
+
+.date-mover-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.date-mover-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+@media (max-width: 720px) {
+  .date-mover-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.date-mover-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.date-mover-field--full {
+  grid-column: 1 / -1;
+}
+
+.date-mover-field label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-strong, #1a202c);
+}
+
+.date-mover-input {
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  font-size: 0.88rem;
+  border: 1px solid var(--border-default, #cbd5e1);
+  border-radius: 4px;
+  background: var(--surface-raised, #fff);
+  color: var(--text-strong, #1a202c);
+}
+
+.date-mover-input:focus {
+  outline: none;
+  border-color: var(--border-focus, #3b82f6);
+  box-shadow: 0 0 0 2px var(--surface-focus, #dbeafe);
+}
+
+.date-mover-textarea {
+  resize: vertical;
+  min-height: 72px;
+  font-family: inherit;
+}
+
+.date-mover-help {
+  font-size: 0.72rem;
+  color: var(--text-muted, #64748b);
+}
+
+.date-mover-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 0.35rem;
+}
+
+.date-mover-submit {
+  padding: 0.5rem 0.95rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #fff;
+  background: var(--surface-primary, #1a202c);
+  border: 1px solid var(--surface-primary, #1a202c);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.date-mover-submit:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.date-mover-actions-hint {
+  font-size: 0.74rem;
+  color: var(--text-muted, #64748b);
+}
+
+.date-mover-error {
+  margin-top: 0.9rem;
+  padding: 0.6rem 0.75rem;
+  background: #fff5f5;
+  border-left: 3px solid #c53030;
+  color: #742a2a;
+  font-size: 0.85rem;
+  border-radius: 2px;
+}
+
+.date-mover-error-hint {
+  font-weight: 600;
+}
+
+.date-mover-hint {
+  margin-top: 0.6rem;
+  padding: 0.5rem 0.75rem;
+  background: #fffbeb;
+  border-left: 3px solid #d69e2e;
+  color: #744210;
+  font-size: 0.82rem;
+  border-radius: 2px;
+}
+
+.date-mover-success {
+  margin-top: 0.9rem;
+  padding: 0.6rem 0.75rem;
+  background: #f0fff4;
+  border-left: 3px solid #38a169;
+  color: #22543d;
+  font-size: 0.85rem;
+  border-radius: 2px;
+}
+
+.date-mover-success code {
+  background: rgba(0, 0, 0, 0.06);
+  padding: 0.05rem 0.25rem;
+  border-radius: 3px;
+  font-size: 0.82rem;
+}

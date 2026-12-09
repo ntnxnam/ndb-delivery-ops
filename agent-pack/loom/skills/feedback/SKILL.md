@@ -47,9 +47,10 @@ For each extracted bullet, pick the durable home (do not duplicate across pack):
 | Check / guard that can be linted | `scripts/loom/checks/*.sh` / `check-*.js` | Add `grep`/`tsc` gate |
 | Skill mandate (when to invoke `review`/`exec`/`feedback`) | `agent-pack/loom/skills/*/SKILL.md` | This file for feedback flow |
 
-### 4. Incorporate
+### 4. Incorporate (R-E02 durable feedback — every substantive correction survives session/harness)
 - Patch the target file(s) with one concrete bullet/guard/example — no essay, no defensive copy.
 - Keep patches product-agnostic per `product-agnostic.mdc` D1.
+- **Handover append (mandatory for every user correction, irrespective of this skill's explicit-trigger):** For each substantive user correction (bug report, re-steer, "don't do X again"), append one verbatim line to `SESSION_MASTER_HANDOVER.md` §Feedback and to `docs/audit-loom-2026-12-09/LOOM_FEEDBACK_REGISTER.md` (create if missing) with unique ID `FB-YYYY-MM-DD-##`, original wording or faithful source reference, applicable page/component or Loom capability, required change, acceptance, implementation/validation status, evidence path, and supersession link where applicable. The orchestrator (weave.mdc Retro) does this even when this skill is not triggered — every session's corrections must be durable via handover + register, not only via LEARNINGS. Handover survives session closure, context compaction, and harness changes (R-E02).
 - Run `node scripts/loom/ai-audit/rebuild-indexes.js` if `LEARNINGS.md` touched (regenerates `docs/ai-audit/INDEX.md` + `timeline.md`); run `bash scripts/lighthouse/docs/docs-verify.sh` — must `PASS`.
 
 ### 5. Commit & report

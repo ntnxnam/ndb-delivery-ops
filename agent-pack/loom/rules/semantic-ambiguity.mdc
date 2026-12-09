@@ -1,0 +1,76 @@
+---
+description: Semantic ambiguity — generalized business terminology disambiguation (A2, Q1/Q2 clarified)
+alwaysApply: true
+---
+
+# Semantic Ambiguity (A2 — Generalized)
+
+> **Scope:** Every user request, business term, entity, workflow — not PG-specific. Reuse existing project knowledge (DECISIONS.md, audience.md, Jira field mappings via productService + jiraFieldsConfig + teamBoardConfig, domain briefs in agent-pack/lighthouse/context/domain/) and stakeholder intelligence (pm-lead, arch-lead, domain specialists). Illustrative PG example in original A2 is not a standalone feature — do not build a PG semantic framework.
+> **See also:** `agent-pack/loom/context/plan-mode.md` (natural-language trigger), `agent-pack/loom/rules/one-shot.mdc` (one question max), `agent-pack/loom/context/goal-kpi-card.md` (card shape)
+
+## 1. When to trigger (material ambiguity only)
+
+Trigger **only** when:
+
+1. User terminology has **multiple valid business meanings** within this repo's domain, **and**
+2. Context (prior message, GOAL, SCOPE, existing card) **does not resolve it**, **and**
+3. Wrong interpretation would **materially change** outcome (code path, JQL, acceptance, design, or gate semantics).
+
+Do **not** trigger for:
+
+- Surface-level phrasing variance ("make better" vs "improve" when goal noun is clear).
+- Typos that don't change business meaning.
+- Terms with one authoritative meaning per DECISIONS.md/domain briefs (e.g. "fixVersion" always JIRA fixVersion, not component).
+- Non-material choices (colour, copy tone) — handle in UX stage, not as a gate.
+
+## 2. Knowledge sources to consult **before** asking (no invention)
+
+Before asking the user, resolve via read-only inspection in this order:
+
+1. **DECISIONS.md** (D1 product-agnostic, D3 connectors, D6 persona, D15/D17/D20/D30 etc.) — hard constraints that disambiguate terminology.
+2. **audience.md** + `agent-pack/lighthouse/context/audience/` — recipient roles (portfolio_mgr, tpm, rm, feat, ic, qa_lead, architect) → who the feature serves.
+3. **ProductService + configs** — `shared/src/services/productService.ts:getCustomFields()` (gate dates codeComplete 11067 / commitGate 35863 / promotionGate 35864 per Q1 B, per-issue not Versions API), `apps/delivery-ops/server/config/jiraFieldsConfig.json` (checkpointDates, people, content), `teamBoardConfig.json` (product registry: NDB→ERA, Prism→ENG, NCN→NCN, label prefixes).
+4. **Domain briefs** — `agent-pack/lighthouse/context/domain/release-gates.md` (gate hierarchy EC/CC/CG/PG/GA), `jira-workflows-and-resolutions.md`, `jira-hygiene-and-collaterals.md`, `deferral-tracking.md`, `velocity-and-sprints.md`, etc.
+5. **Stakeholder intelligence** — pm-lead (goal health, AC), arch-lead (layer impact, 5-layer stack), domain specialists (rm-specialist for gates, tpm-specialist for deps, etc.) — ask them, not the user, when the term is a product/technical detail they own.
+
+**Never invent Jira field IDs.** Discover via authorized read-only inspection above (productService, teamBoardConfig, jiraFieldsConfig). If a field is not in those sources, say so and ask which field the user means (A/B/C mapping to known candidates, not hallucinated IDs).
+
+## 3. How to ask (A/B/C/D pattern, one round only)
+
+When ambiguity is material and context does not resolve:
+
+- Ask **exactly one** concise question with **meaningful choices** (A/B/C/D pattern). Each choice maps to a distinct interpretation with different outcome.
+- Choices must be **grounded** in existing knowledge (cite DECISIONS/D34/domain brief/config) — not invented.
+- Include the term being disambiguated + why it matters in one line.
+- Wait for answer, then proceed — never a second round (one-shot.mdc: ask at most once; downstream ambiguity handled inside the stage that owns it).
+- If user does not answer (async), record assumption and proceed with stated assumption ("Assuming X per productService D34; correct me if alternative") — do not stall.
+
+Example (general, not PG-specific):
+
+> "When you say 'move the gate date', which gate do you mean? **A) Code Complete (cf11067 per productService D34) B) Commit Gate (cf35863) C) Promotion Gate (cf35864) D) Another gate — name it.** This determines which per-issue field we update (Q1 B team-scoped, not Versions API)."
+
+Do **not** produce an elaborate per-gate semantic framework — one generic pattern covers all gates/workflows/entities.
+
+## 4. Preserving confirmed interpretation (no repeat)
+
+Once user answers (or assumption logged):
+
+- Write the confirmed interpretation into the **Goal KPI Card** (`SCOPE` or `DONE WHEN` note) with context: e.g. "PG = Promotion Gate date per-issue customfield_35864 via productService D34 for ERA project, team-scoped per Q1 B".
+- That interpretation is now the **single source of truth** for all stages: PM, UX, arch-lead, backend-dev, QA must share it — no stage re-interprets the term differently.
+- If the same term appears in a later weave, pre-weave read (LEARNINGS + handover §Feedback + prior plan's SCOPE) restores it — don't re-ask unless user explicitly changes meaning.
+
+## 5. Tests (distinct semantics, not synthetic fields)
+
+Tests that exercise semantic disambiguation must:
+
+- Use **different values for semantically distinct fields only where you already have evidence of distinct semantics** via existing domain docs/configs (e.g. codeComplete vs commitGate are distinct per productService/jiraFieldsConfig — valid to test with different dates).
+- Do **not** create synthetic ambiguous fields (e.g. invent a fake "PG" field with two values) — test against real field taxonomy.
+
+Example test intent (synthetic, no JIRA token needed): verify that moving commitGate with RM approval yields `approved` while moving same field with IC yields `blocked_d26` — uses real gate field IDs backed by productService, not invented fields.
+
+## 6. What this rule does NOT do
+
+- Does not hardcode PG-specific logic or build a PG semantic framework — the PG date in the original A2 example is illustrative (master clarification).
+- Does not invent Jira field IDs — discover via read-only inspection.
+- Does not ask two rounds — one question, then proceed with stated assumption (one-shot.mdc).
+- Does not restructure repo or expose secrets.

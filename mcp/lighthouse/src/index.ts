@@ -15,6 +15,7 @@ import { registerConvertToBinPackingCsv } from '../../shared/tools/convertToBinP
 import { registerBuildOncallPrompt } from '../../shared/tools/buildOncallPrompt.js';
 import { registerGenerateOncallBrief } from './tools/generateOncallBrief.js';
 import { registerGenerateCfdcfiBrief } from './tools/generateCfdcfiBrief.js';
+import { registerRenderDenseReleaseEmail } from '../../shared/tools/renderDenseReleaseEmail.js';
 import { registerNdbGlossary } from '../../shared/resources/ndbGlossary.js';
 
 const SERVER_INSTRUCTIONS = [
@@ -47,6 +48,7 @@ async function main(): Promise<void> {
   registerBuildOncallPrompt(server, env);
   registerGenerateOncallBrief(server, env);
   registerGenerateCfdcfiBrief(server, env);
+  registerRenderDenseReleaseEmail(server);
   registerNdbGlossary(server);
   const transport = new StdioServerTransport();
   await server.connect(transport);

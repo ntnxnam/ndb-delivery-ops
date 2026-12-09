@@ -73,9 +73,7 @@ export function generateTableHTMLForEmail(
     const contacts = [
       { label: 'Assignee', value: item.assignee },
       { label: 'QA Contact', value: getFieldValue(item, 'qaContact') },
-      { label: 'Test Lead', value: getFieldValue(item, 'testLead') },
-      { label: 'PM Owner', value: getFieldValue(item, 'pmOwner') },
-      { label: 'Program Mgr', value: getFieldValue(item, 'tpmOwner') }
+      { label: 'Test Lead', value: getFieldValue(item, 'testLead') }
     ];
 
     // Helper to format user value (handles string, object, or multiuserpicker array)

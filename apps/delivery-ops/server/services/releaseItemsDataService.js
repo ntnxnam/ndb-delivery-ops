@@ -387,17 +387,14 @@ async function fetchAllItemsAcrossVersions(jiraToken, { fixVersions, teamId } = 
   const labelPrefix = String(team.labelPrefix || effectiveTeamId || '').toLowerCase();
   const allItems = [];
 
+  // Single source of truth for project population — must match releaseAiSummaryService commitJql exactly
+  // commitJql = buildCommitItemsJQL(version, {labelPrefix}) + AND labels != "ver-long-term-funded"
+  const { buildCommitItemsJQL } = require('../utils/jiraQueryUtils');
   try {
     for (const fixVersion of fixVersions) {
-      const lower = String(fixVersion).toLowerCase();
-      const suffix = labelPrefix && lower.startsWith(`${labelPrefix}-`)
-        ? lower.slice(labelPrefix.length + 1)
-        : lower;
-      const collapsed = suffix.replace(/\s+/g, '-');
-      const longTermLabel = labelPrefix
-        ? `${labelPrefix}-${collapsed}-long-term-funded`
-        : `${collapsed}-long-term-funded`;
-      const inner = `(fixVersion = "${fixVersion}" OR labels = "${longTermLabel}") AND issuetype IN (Feature, Initiative) AND status != Cancelled ORDER BY key ASC`;
+      const versionLabel = String(fixVersion).toLowerCase();
+      const innerBase = buildCommitItemsJQL(fixVersion, labelPrefix ? { labelPrefix } : undefined);
+      const inner = `${innerBase} AND labels != "${versionLabel}-long-term-funded"`;
       const jql = wrapTeamScope(baseFilter, inner);
       const issues = await fetchReleaseItemsFromJira(jql, jiraToken, null, `release-items-${fixVersion}`);
       const mapped = await processReleaseItems(issues, jiraToken, null, `release-items-${fixVersion}`, team?.boardId);

@@ -86,6 +86,15 @@ these prefixes and what PATH TO GREEN actions are appropriate.
 - **NO_CHILD_TICKETS**: flag as visibility gap; action item = "Break down remaining
   work into sub-tickets this week so progress is trackable."
 
+## Dense Yellow/Red Why (VP report)
+
+When explaining why a project is `Yellow` or `Red` in the dense email, look in this order — do not be strictly deterministic on dedicated fields alone:
+
+1. **Ticket count within that project** — open child `workItems` (truly open, not `Resolved` awaiting QA) count shows load.
+2. **Date slips** — `checkpointHistory` for `CC/CG/PG` (`moved N times · X weeks`, old dates struck through) — multiple slips = systematic schedule miss.
+3. **Data misses** — `Risk Assessment` (`customfield_47780`) / `Path to Green` (`customfield_55664`) gaps, but only after checking `status update` (`customfield_23073`) narrative via `hasNarrative` — teams often document recovery there, not in dedicated fields. Do not flag strictly deterministic gap when narrative exists.
+4. **QI** — `QI Not Set` is **not a gap before `CG`** — QI is established only from `CG` gate onward, so pre-CG `Not Set` is normal and must not be flagged.
+
 ## Gate Date Lookup Contract
 
 When `dateMetrics` or `ganttConfig` is available:
@@ -163,6 +172,14 @@ LLM action items:
 - `PATCH_CC_TOO_LATE`: "CC date must move earlier — current CC date leaves < 14 days to reach the Week 3 GA target."
 - `PATCH_UNEXPECTED_GATE_DATE`: "Patch releases should only have CC and GA dates set. Remove the unexpected gate date(s): `<field list>`."
 
+## Done / Closed Exclusion
+
+- `statusCategory Done` (`Closed`/`Done` with `resolution Done/Fixed`) never triggers `Visibility Gaps` for missing `CG/PG` — `hasMissingGate` must first predicate `!isDoneCategory()`. Example `ERA-55178` `Closed Done` `2026-10-01` `PG Met → Closed` has no `CG/PG` dates by design; flagging it as gap is false.
+
+## Email Safety (dense format)
+
+- Any new `POST /api/email/*` that adds `defaultCC`/`versionDRIs`/`manager CCs` must default `emailOnlyToSelf: true` and only populate leadership CCs when explicitly `false`. Must support `previewOnly` and render dense body (`Executive Summary + Breakdown + Highlights/Lowlights + Gaps`) deterministically outside the LLM — LLM only writes `Release Health` paragraph + `7-Day` asks. `VALID TICKET KEYS` for any release-summary prompt must be `union(p0, mustFix, buckets.flat)` — never `p0+mustFix` only when `FEATURE BUCKETS` keys are citable.
+
 ## Never Do
 
 - Treat a missing CC date as equivalent to "not yet relevant"
@@ -170,3 +187,4 @@ LLM action items:
 - Skip capacity math because JIRA phase or self-reported risk looks "on track"
 - Report a feature as `watching` when any of the four feasibility questions yields a flag
 - Invent gate dates not present in `dateMetrics` or `ganttConfig`
+- Add leadership DLs on a test/preview send — `emailOnlyToSelf` must be `true` by default

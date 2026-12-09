@@ -527,3 +527,13 @@ export {
 export type { PeriodKind, PeriodWindow } from './services/periodJql.js';
 export { getTargetStatus, statusLabel, parseTarget } from './services/targetStatus.js';
 export type { TargetStatus, TargetSpec } from './services/targetStatus.js';
+export {
+  buildDenseReleaseEmailHtml,
+  buildSectionedDenseTables,
+  getRiskBucket,
+  getWhyLines,
+  isDoneCategory,
+  hasMissingGate,
+  extractNarrativeSnippet,
+  renderTicketBullet,
+} from './services/denseReleaseEmailRenderer.js';

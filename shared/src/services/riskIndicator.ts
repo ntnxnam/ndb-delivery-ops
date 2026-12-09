@@ -193,7 +193,7 @@ export function computeReleaseHealthVerdict(input: ReleaseHealthInput): ReleaseH
     return {
       verdict: 'RED',
       rule: 2,
-      reason: `${input.openMustFixTickets} open must-fix ticket(s) and ${daysToPg}d to PG`,
+      reason: `${input.openMustFixTickets} open must-fix ticket(s) and ${Math.abs(daysToPg)} days ${daysToPg < 0 ? 'past' : 'to'} PG date`,
     };
   }
   if (input.gateLaggingCount > 2) {
