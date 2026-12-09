@@ -1,0 +1,22 @@
+{
+  "_comment": "Offline QI fallback for dev without VPN — used when TCMS quality_index unreachable. Values from historical TCMS for NDB releases.",
+  "NDB-2.9.0.6": 81,
+  "NDB-2.10.1": 84,
+  "NDB-2.10.1.1": 83,
+  "NDB-2.10.1.2": 85,
+  "NDB-2.10.1.3": 86,
+  "NDB-2.10.1.4": 84,
+  "NDB-2.10": 82,
+  "NDB-2.11": 94,
+  "NDB-2.11.0.1": 89,
+  "NDB-2.11.0.2": 88,
+  "NDB-2.11.1": 92,
+  "NDB-2.11.1.1": 90,
+  "NDB-3.0-EA": 85,
+  "NDB-2.12": 87,
+  "NDB-2.12.0.1": 87,
+  "NDB-2.12.1": 86,
+  "NDB-2.12.2": 88,
+  "NDB-3.0": 91,
+  "NDB-3.1": 93
+}

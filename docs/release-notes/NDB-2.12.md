@@ -1,12 +1,16 @@
 ---
 product: NDB Delivery Ops
 release: "2.12"
-date: 2026-11-19
-gate: GA TBD
-source: doc-specialist @ 2026-11-19
+date: 2026-12-09
+gate: GA 2026-12-09 (shipped)
+source: doc-specialist @ 2026-12-09 (lighthouse SoT released:true)
 ---
 
-# Release Notes — NDB 2.12
+# Release Notes — NDB 2.12 — Shipped 2026-12-09
+
+## Shipped — 2026-12-09 (lighthouse SoT)
+
+- SoT `releaseVersionsEmailConfig.json` now `released:true` — consumers (Project Status, Gantt, MCP) see shipped. Defaults derived via `pickNextUpcomingGaVersion` → NDB-3.0 on next JIRA sync (not hardcoded).
 
 ## Unreleased — weave-client-fields-labels (jiraFieldsConfig v1.1.0 client consolidation)
 
@@ -15,6 +19,10 @@ source: doc-specialist @ 2026-11-19
 - **385→0 (resilience):** Hardcoded field IDs/labels removed from client services — all resolved via SoT; badge contrast fix on status pills.
 - **P2 cache labels:** trainAsk/longTerm cache keys use taxonomy patterns (no inline strings).
 - **Live proof 3× HTTP200:** `/api/config/jira-fields`, project-status, and dependency-view all 200 on QA run.
+
+## Highlights — Shipped
+
+- **Shipped 2026-12-09** — lighthouse `releaseGateDates["NDB-2.12"]` marked `released:true` (`releasedAt 2026-12-09T15:53:40.017Z` by namratha.singh, `_jira ERA released:true`) per EXECUTION_PROMPT_RELEASE_NDB_2_12.md. GA3 2026-12-09 solid. JIRA live sync pending PAT (POST /api/config/releases/NDB-2.12/mark-released).
 
 ## Highlights
 

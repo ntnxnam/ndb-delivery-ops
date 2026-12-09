@@ -1,12 +1,16 @@
 ---
 product: NDB Delivery Ops
-lastUpdated: 2026-11-24
+lastUpdated: 2026-12-09
 source: doc-release-notes @ 2026-11-24
 ---
 
 # Release Notes
 
 > Rolling notes. Per-release files live under `docs/release-notes/<version>.md`. Maintained by `doc-specialist` via `doc-release-notes`.
+
+## NDB 2.12 — Shipped 2026-12-09
+
+See [NDB-2.12.md](./NDB-2.12.md) — lighthouse SoT `releaseGateDates["NDB-2.12"]` `released:true` `2026-12-09T15:53:40.017Z` by namratha.singh (`_jira ERA released:true`), GA3 2026-12-09 solid. JIRA PUT pending PAT. Defaults derived → NDB-3.0 on next JIRA sync per EXECUTION_PROMPT_RELEASE_NDB_2_12.md.
 
 ## NDB 2.11 — _TBD_
 

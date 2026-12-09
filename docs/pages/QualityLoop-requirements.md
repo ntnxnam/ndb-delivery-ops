@@ -1,7 +1,7 @@
 # Quality Loop — Requirements
 
-**Route**: `/quality-loop`  
-**Component**: `QualityLoopPage` (`apps/delivery-ops/client/src/components/QualityLoop/QualityLoopPage.js`)  
+**Route**: `/release-quality` (canonical) + aliases `/quality-loop`, `/engineering-release-quality` → `App.js:97-98` redirect  
+**Component**: `QualityLoopPage` (`apps/delivery-ops/client/src/components/QualityLoop/QualityLoopPage.js` + `QualityLoopPage.jsx` stub)  
 **Permission**: `kpi_view` (same gate as KPIs / CFD-CFI / OnCalls — `checkKpiViewAuthorization` + `validateJiraTokenMiddleware`)  
 **Audience**: `vp` (primary — SVP 10-second full circle), `director`, `tpm`, `rm`, `portfolio_mgr`  
 **Mode**: **read-only** + manual Salesforce override + Confluence publish (publish is any authenticated user — no extra role gate)
@@ -250,9 +250,22 @@ Confluence footer (Highlights textarea · Preview → storage HTML · Publish �
 
 ---
 
+## Hardcore Fix — 2026-12-05 (weave-release-quality-hardcore-fix)
+
+| Area | Requirement delta |
+|------|-------------------|
+| **Canonical route** | `/release-quality` is canonical; `/quality-loop` + `/engineering-release-quality` redirect via `App.js:97-98`; `sidebarNavConfig.js:163` lists Release Quality under Quality / KPIs. Docs + `aiAudit.config.json` still accept alias. |
+| **SvpPulse** | New 5-card stats-first beneath old 6-stage view on same page: `Shipped / Field Cases / Became CFD/CFI / Critical Open / Back in Product` via `deriveSvpCards(stages)` pure projection (no new JQL); one expand panel at a time, Esc closes; `ServiceabilityImage` paste `~/Downloads/Serviceability-NDB.png` → `client/public/assets/serviceability-ndb.png` under stats with fallback `Open in Salesforce ↗` + manual `PUT /api/quality-loop/manual/:month`. Old view delete deferred to post-approval `TODO(#post-approval)` — acceptance: both views co-exist, no JQL drift. |
+| **Shipped SoT** | Shipped GA via JIRA `GET /rest/api/2/project/{projectKey}/versions` filtered by `products[teamId].releasePrefix` (D1); QI via `tcmsService.fetchReleaseQI(release, teamTcmsCfg)` reused via `sharedQiByRelease` across shipped + releases strip + `last_release_qi`; future GA `gaDate > today` hidden. |
+| **CY/FY** | Year picker supports `CY YYYY` (Jan–Dec) and `FYyy` (Aug–Jul); quarter/month cascade maps `FYyy-Qn` → months via `fyEndingToStartingYear`; `getPeriodPills()` drives nav + picker Go; debounce 300ms; `TeamContext productId` respected. |
+| **Invariants** | Every count exposes `jql`+`jiraUrl`; product-agnostic via `qualityLoopConfig` + `kpiConfig` + `teamBoardConfig`; audit gated `QUALITY_LOOP_AUDIT_LOG=1` for `oncall_th` 0. |
+| **Perf** | `/release-quality` outside `ReleaseDataProvider` (avoids 30s release-dataset fetch); `qualityLoopCache` 300s; `toMonthList` capped at today. |
+
+---
+
 ## Acceptance Criteria
 
-- [ ] Route `/quality-loop` mounts `QualityLoopPage` for any authenticated token; default query is `period=overall` (no value) and returns `Overall` label with `start:null` and `end:today`
+- [ ] Route `/release-quality` (canonical, aliases `/quality-loop`, `/engineering-release-quality`) mounts `QualityLoopPage` for any authenticated token; default query is `period=overall` (no value) and returns `Overall` label with `start:null` and `end:today`
 - [ ] 6 stages render left→right in order: Shipped (GA+QI), Field (Salesforce+linked), OnCall+TH (in/resolved/open same scope as oncallDashboardV2), Became (conversion%), Critical (Top share split), Back in product (fixVersion released + outstanding + median days) — each with value, target, status dot, breakdown subline, Open in JIRA link; no raw JQL string on page
 - [ ] Status dots obey `targetStatus.ts` with `monitoringBandPct 25`: August examples: 102 vs <85 → Monitoring, 87 vs <70 → Monitoring, 120 vs <85 → Off Track, 3 vs <10 → Healthy, null target → Track Trend; verified via `apps/delivery-ops/server/__tests__/qualityLoop.unit.test.js:1`
 - [ ] Release drill-down 3 ways in: cohort card click, release picker, GA marker on trend — all set `?release=`; loop becomes cohort (`affectedVersion=…`) + trend becomes burndown from GA-month running open; `fixedIn` split bar appears; clearing release restores period scope
