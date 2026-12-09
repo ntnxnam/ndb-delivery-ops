@@ -400,10 +400,11 @@
     "weeksDiffBetweenOldestAndLatestFSDSDoneDate": 47.14,
     "codeCompleteDateFull": [
       "2026-06-30",
-      "2026-12-17"
+      "2026-12-17",
+      "2027-01-12"
     ],
-    "numberOfTimesCodeCompleteDateMoved": 1,
-    "weeksDiffBetweenOldestAndLatestCodeCompleteDate": 24.29,
+    "numberOfTimesCodeCompleteDateMoved": 2,
+    "weeksDiffBetweenOldestAndLatestCodeCompleteDate": 28,
     "statusUpdateDate": [
       "2026-12-04"
     ],
@@ -437,16 +438,23 @@
         "changedAt": "2026-10-26T06:01:00.966+0000",
         "from": "2025-10-07",
         "to": "2026-10-07"
+      },
+      {
+        "field": "codeComplete",
+        "changedAt": "2026-12-09T14:11:02.538+0000",
+        "from": "2026-12-17",
+        "to": "2027-01-12"
       }
     ]
   },
   {
     "key": "FEAT-19454",
     "codeCompleteDate": [
-      "2026-12-15"
+      "2026-12-15",
+      "2027-02-15"
     ],
-    "numberofTimesCCMDateMoved": 0,
-    "WeeksDiffbwOldestandLatestCCMDate": 0,
+    "numberofTimesCCMDateMoved": 1,
+    "WeeksDiffbwOldestandLatestCCMDate": 8.86,
     "PGCompleteDate": [
       "2027-02-23"
     ],
@@ -539,6 +547,12 @@
         "changedAt": "2026-11-04T13:22:27.284+0000",
         "from": "2026-11-17",
         "to": "2026-12-14"
+      },
+      {
+        "field": "commitGate",
+        "changedAt": "2026-12-09T08:53:33.718+0000",
+        "from": "2026-12-15",
+        "to": "2027-02-15"
       }
     ]
   },
@@ -637,12 +651,14 @@
   {
     "key": "FEAT-19178",
     "codeCompleteDate": [
-      "2026-12-15"
+      "2026-12-15",
+      "2027-02-15"
     ],
-    "numberofTimesCCMDateMoved": 0,
-    "WeeksDiffbwOldestandLatestCCMDate": 0,
+    "numberofTimesCCMDateMoved": 1,
+    "WeeksDiffbwOldestandLatestCCMDate": 8.86,
     "PGCompleteDate": [
-      "2027-02-02"
+      "2027-02-02",
+      "2027-03-15"
     ],
     "testPlanDate": [
       "2026-11-10",
@@ -753,6 +769,18 @@
         "changedAt": "2026-11-26T17:15:36.982+0000",
         "from": "2026-11-24",
         "to": "2026-11-30"
+      },
+      {
+        "field": "commitGate",
+        "changedAt": "2026-12-09T13:57:45.509+0000",
+        "from": "2026-12-15",
+        "to": "2027-02-15"
+      },
+      {
+        "field": "promotionGate",
+        "changedAt": "2026-12-09T13:58:06.630+0000",
+        "from": "2027-02-02",
+        "to": "2027-03-15"
       }
     ]
   },
@@ -1185,7 +1213,7 @@
     "numberOfTimesCodeCompleteDateMoved": 1,
     "weeksDiffBetweenOldestAndLatestCodeCompleteDate": 0.57,
     "statusUpdateDate": [
-      "2026-12-01"
+      "2026-12-09"
     ],
     "numberOfTimesStatusUpdateDateMoved": 0,
     "weeksDiffBetweenOldestAndLatestStatusUpdateDate": 0,
@@ -1695,7 +1723,7 @@
     "numberOfTimesCodeCompleteDateMoved": 1,
     "weeksDiffBetweenOldestAndLatestCodeCompleteDate": 6.86,
     "statusUpdateDate": [
-      "2026-12-01"
+      "2026-12-09"
     ],
     "numberOfTimesStatusUpdateDateMoved": 0,
     "weeksDiffBetweenOldestAndLatestStatusUpdateDate": 0,
@@ -1777,10 +1805,11 @@
   {
     "key": "ERA-62743",
     "codeCompleteDate": [
-      "2026-12-15"
+      "2026-12-15",
+      "2027-02-15"
     ],
-    "numberofTimesCCMDateMoved": 0,
-    "WeeksDiffbwOldestandLatestCCMDate": 0,
+    "numberofTimesCCMDateMoved": 1,
+    "WeeksDiffbwOldestandLatestCCMDate": 8.86,
     "PGCompleteDate": [
       "2027-02-02"
     ],
@@ -1873,6 +1902,12 @@
         "changedAt": "2026-12-08T17:20:09.694+0000",
         "from": "2026-11-17",
         "to": "2026-12-02"
+      },
+      {
+        "field": "commitGate",
+        "changedAt": "2026-12-09T08:52:59.407+0000",
+        "from": "2026-12-15",
+        "to": "2027-02-15"
       }
     ]
   },
@@ -1964,9 +1999,12 @@
     "numberofTimesCCMDateMoved": 0,
     "WeeksDiffbwOldestandLatestCCMDate": 0,
     "PGCompleteDate": [],
-    "testPlanDate": [],
-    "numberOfTimesTestPlanDateMoved": 0,
-    "weeksDiffBetweenOldestAndLatestTestPlanDate": 0,
+    "testPlanDate": [
+      "2026-12-15",
+      "2026-12-09"
+    ],
+    "numberOfTimesTestPlanDateMoved": 1,
+    "weeksDiffBetweenOldestAndLatestTestPlanDate": 0.86,
     "fsdsDoneDate": [
       "2026-08-31"
     ],
@@ -2020,6 +2058,18 @@
         "changedAt": "2026-11-24T16:15:59.566+0000",
         "from": "2026-11-20",
         "to": "2026-11-24"
+      },
+      {
+        "field": "testPlan",
+        "changedAt": "2026-12-09T11:01:05.363+0000",
+        "from": null,
+        "to": "2026-12-15"
+      },
+      {
+        "field": "testPlan",
+        "changedAt": "2026-12-09T11:21:22.693+0000",
+        "from": "2026-12-15",
+        "to": "2026-12-09"
       }
     ]
   },

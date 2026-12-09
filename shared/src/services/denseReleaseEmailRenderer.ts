@@ -344,13 +344,19 @@ function buildTicketCellHtml(item: Record<string,unknown>): string {
   const key = String((item as Record<string,unknown>).key ?? (item as Record<string,unknown>)['Issue Key'] ?? (item as Record<string,unknown>).issueKey ?? '');
   const summaryRaw = String((item.fields as Record<string,unknown> | undefined)?.['summary'] ?? (item as Record<string,unknown>)['summary'] ?? (item as Record<string,unknown>)['Summary'] ?? '');
   const summary = summaryRaw.length>80 ? summaryRaw.slice(0,77)+'…' : summaryRaw;
-  const priority = getPriority(item);
-  const prioLabel = priority && priority!=='Unknown' ? priority.split(' ')[0] : '';
   const href = key ? ticketUrl(key) : '#';
+  // Always show Assignee + TestLead + QA Contact only (per product requirement) — never TPM as primary owner
+  const assignee = (()=>{ const v=getFieldValue(item.fields as Record<string,unknown> | undefined, 'assignee'); if(v?.value) return String((v.value as Record<string,unknown>).displayName ?? (v.value as Record<string,unknown>).name ?? v.value); const raw=(item as Record<string,unknown>)['assignee'] ?? (item.fields as Record<string,unknown> | undefined)?.['assignee'] ?? (item as Record<string,unknown>)['Assignee'] ?? (item as Record<string,unknown>)['customfield_27764']; if(typeof raw==='string' && raw && raw!=='N/A') return raw; if(raw && typeof raw==='object' && 'displayName' in (raw as Record<string,unknown>)) return String((raw as Record<string,unknown>).displayName); if(raw && typeof raw==='object' && 'name' in (raw as Record<string,unknown>)) return String((raw as Record<string,unknown>).name); return ''; })();
+  const testLead = (()=>{ const v=getFieldValue(item.fields as Record<string,unknown> | undefined, 'testLead'); if(v?.value && String(v.value)!=='N/A') return String(v.value); const raw=(item as Record<string,unknown>)['customfield_11065'] ?? (item as Record<string,unknown>)['testLead'] ?? (item.fields as Record<string,unknown> | undefined)?.['testLead'] ?? ''; const s=String(raw||''); return s && s!=='N/A' ? s : ''; })();
+  const qaContact = (()=>{ const v=getFieldValue(item.fields as Record<string,unknown> | undefined, 'qaContact'); if(v?.value && String(v.value)!=='N/A') return String(v.value); const raw=(item as Record<string,unknown>)['customfield_10860'] ?? (item as Record<string,unknown>)['qaContact'] ?? (item.fields as Record<string,unknown> | undefined)?.['qaContact'] ?? ''; const s=String(raw||''); return s && s!=='N/A' ? s : ''; })();
   return `<div style="font-size:11px;line-height:1.35">`+
     `<a href="${escapeHtml(href)}" style="color:#0052cc;text-decoration:none;font-weight:700">${escapeHtml(key || '—')}</a>`+
     `<div style="font-weight:600;color:#212529;margin-top:2px">${escapeHtml(summary || '—')}</div>`+
-    `${prioLabel ? `<div style="font-size:10px;color:#6c757d;margin-top:2px">${escapeHtml(prioLabel)}</div>` : ''}`+
+    `<div style="font-size:10px;color:#6c757d;margin-top:3px;line-height:1.3">`+
+      `${assignee ? `<div>Assignee: ${escapeHtml(assignee)}</div>` : ''}`+
+      `${testLead ? `<div>Test Lead: ${escapeHtml(testLead)}</div>` : ''}`+
+      `${qaContact ? `<div>QA: ${escapeHtml(qaContact)}</div>` : ''}`+
+    `</div>`+
   `</div>`;
 }
 

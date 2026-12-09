@@ -544,7 +544,8 @@ function buildReleaseSummaryPrompt(intelligence) {
     if (!features || features.length === 0) return `${label}: none`;
     const capped = features.length > MAX_BUCKET_LINES ? features.slice(0, MAX_BUCKET_LINES) : features;
     const lines = capped.map(f => {
-      const owner = f.tpmOwner || f.assignee || 'Unassigned';
+      // Always show Assignee + TestLead/QA Contact only (per product requirement) — never TPM as primary owner
+      const owner = f.assignee || f.tpmOwner || 'Unassigned';
       const risks = (f.criticalRisks || []).slice(0, 2).join(' | ');
       const stale = f.statusUpdateAgeDays != null ? ` [status ${f.statusUpdateAgeDays}d old]` : '';
       const lpm = f.latestPassedMarker
