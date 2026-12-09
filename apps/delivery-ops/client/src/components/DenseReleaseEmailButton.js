@@ -12,6 +12,10 @@ export default function DenseReleaseEmailButton({
   emailRecipientsError,
   setEmailRecipientsError,
   onSuccess,
+  checkpointHistory,
+  breakdownDataMap,
+  gateDates,
+  aiAssessments,
 }) {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
@@ -22,15 +26,25 @@ export default function DenseReleaseEmailButton({
 
   const canSend = selectedVersion && intelligence && items && items.length > 0 && jiraToken && username;
 
-  const buildPayload = (previewOnly) => ({
-    selectedVersion,
-    aiSummary: aiSummary || '',
-    intelligence,
-    items,
-    emailRecipients: emailRecipients || '',
-    previewOnly,
-    emailOnlyToSelf: true, // safety default — leadership DLs not added until you explicitly opt in
-  });
+  const buildPayload = (previewOnly) => {
+    let bdMapPlain = null;
+    if (breakdownDataMap) {
+      bdMapPlain = breakdownDataMap instanceof Map ? Object.fromEntries(breakdownDataMap) : breakdownDataMap;
+    }
+    return {
+      selectedVersion,
+      aiSummary: aiSummary || '',
+      intelligence,
+      items,
+      emailRecipients: emailRecipients || '',
+      previewOnly,
+      emailOnlyToSelf: true, // safety default — leadership DLs not added until you explicitly opt in
+      checkpointHistory: checkpointHistory || null,
+      breakdownDataMap: bdMapPlain,
+      gateDates: gateDates || intelligence?.dateMetrics || null,
+      aiAssessments: aiAssessments || null,
+    };
+  };
 
   const headers = () => ({
     'Content-Type': 'application/json',
