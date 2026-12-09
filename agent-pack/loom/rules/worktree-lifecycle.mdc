@@ -1,0 +1,54 @@
+---
+description: Worktree lifecycle — inventory, safe-retirement, and harness-switch resilience (A4)
+alwaysApply: true
+---
+
+# Worktree Lifecycle (A4)
+
+> **See also:** `agent-pack/loom/rules/weave.mdc` Stage 0 (worktree isolation), `agent-pack/loom/context/architecture.md` § Resumption
+
+One tab = one feature/bugfix = one isolated branch + worktree. This rule extends Stage 0 with inventory and safe-retirement contracts to prevent silent work loss.
+
+## 1. Inventory — every weave and on-demand
+
+Run `bash scripts/loom/worktree/worktree-inventory.sh` to list all worktrees with branch, HEAD, last-commit age, dirty, base guess, ahead/behind origin/main, gh PR status (if gh CLI present), and classification (active / stale / prunable).
+
+- **Active:** recent commit (<30d) or OPEN PR or dirty — not a retirement candidate.
+- **Stale:** no commit in >60d, no OPEN PR, behind base — archival candidate, not auto-deletable. Discuss with user before retiring.
+- **Prunable:** `git worktree list --porcelain` reports `prunable` (stale path, e.g. sibling dir deleted outside git) — safe to `git worktree prune --dry-run` then `git worktree prune` (no --force).
+
+Main checkout on this host (`feat/dense-release-email` dirty preserved) is never a retirement target — it holds the current weave's uncommitted changes and audit artifacts.
+
+## 2. Safe-retirement rules (never violate)
+
+| Rule | Enforcement |
+|------|-------------|
+| **Never `rm -rf` a worktree directory** — always `git worktree remove <path>` (or `tools.opencode.worktree_remove` if created via `worktree_create` tool). Bare `rm` leaves stale git state that `git worktree prune` must clean, and loses safety checks. | `worktree-retire.sh` enforces — `rm -rf` path is BLOCKED. |
+| **Never `--force` delete if dirty** — commit (`WIP: paused at <stage>`) or stash first, or get explicit user `ok --force`. | `worktree-retire.sh --retire` checks `git status --porcelain` — BLOCKED without --force + ok. |
+| **Never `--force` delete if ahead of base** — branch has commits not in `origin/main` (or parent feature) — unmerged work. | `worktree-retire.sh` checks `git rev-list --count origin/main..branch` — BLOCKED without --force + ok. |
+| **Never retire a branch with OPEN PR** — gh CLI `gh pr list --state open --head <branch>` shows open PR. Close or merge PR first. | worktree-retire.sh checks gh — BLOCKED. |
+| **Never force-push** — retirement never pushes; master constraint forbids `git push --force` on any branch (D26 preservation, dirty preservation). | No force-push in any loom path; GHA checks.yml runs read-only checks. |
+| **Prune only prunable** — `git worktree prune` only removes entries git already marks prunable (directory gone). `git worktree prune --dry-run -v` previews. | inventory + retire dry-run show prunable preview. |
+
+`bash scripts/loom/worktree/worktree-retire.sh --dry-run` is the pre-delete gate — it lists candidates with BLOCKED vs safe classification and never deletes. Deletion requires `bash scripts/loom/worktree/worktree-retire.sh --retire <path> [--force]` after user `ok`.
+
+## 3. Lifecycle events
+
+| Event | Action |
+|-------|--------|
+| **Create** | `tools.opencode.worktree_create({name})` or `git worktree add ../ndb-delivery-ops-<slug> -b <type>/<slug> <base>` + `tools.opencode.session_move` — one GOAL per worktree, base per weave.mdc §0.2.1. |
+| **Checkpoint / pause** | `git add -A && git commit -m "WIP: paused at <stage>"` + append `Status: paused at <stage> — resume with weave <slug> resume` to both plan mirrors (`~/.opencode/plan/` + `docs/plans/`). |
+| **Resume** | `weave <slug> resume` — loads plan, cd to worktree, continues from Fix/QA — never re-ask scope. |
+| **Merge** | Stage 10 merges to contextual parent (feat/*→main, fix/* off feat/foo → feat/foo) per weave.mdc §10 + merge-rebase-policy.mdc. No force-push. |
+| **Retire (post-merge cleanup)** | After merge succeeds, `git worktree remove <path>` (or opencode tool) — worktree dir removed, branch deleted if merged. Stale worktrees after 60d → discuss archival, not auto-delete. |
+| **Prune (garbage)** | `git worktree prune --dry-run -v` preview, then `git worktree prune` — only for prunable entries (dir already gone). |
+
+## 4. Harness-switch resilience
+
+Plans mirrored to `docs/plans/weave-<slug>.md` (committed draft) survive harness switches; `~/.opencode/plan/weave-<slug>.md` is the primary token but outside repo. Worktrees are git-native and survive host switch (sibling dirs). Inventory via `git worktree list` works in any harness.
+
+## 5. What this rule does NOT do
+
+- Does not auto-delete stale worktrees on a cron — manual discussion required after 60d (prevents silent work loss).
+- Does not bypass D26 (`blocked_d26` stays) — worktree retirement is builder git cleanup, not product mutate.
+- Does not force-push or rewrite history — all removals are `git worktree remove`, not `push --force` or `reset --hard` on main.

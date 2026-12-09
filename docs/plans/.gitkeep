@@ -1,0 +1,4 @@
+# docs/plans — in-repo mirror of ~/.opencode/plan/weave-<slug>.md for harness switches (R-E03)
+# weave.mdc § Resumption: every weave writes to both locations; docs/plans is the durable fallback.
+# .gitignore should not ignore this dir — plans are committed drafts (unlike ephemeral ai-audit journals).
+# Keep only active weaves here; archive completed merges to git log, not deletion.

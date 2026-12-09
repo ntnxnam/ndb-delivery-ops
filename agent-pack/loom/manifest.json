@@ -43,7 +43,9 @@
     "rules/ai-audit-docs.mdc",
     "rules/weave-continuous-improvement.mdc",
     "rules/embed-fallback.mdc",
-    "rules/api-data-gate.mdc"
+    "rules/api-data-gate.mdc",
+    "rules/worktree-lifecycle.mdc",
+    "rules/semantic-ambiguity.mdc"
   ],
   "skills": [
     {
@@ -92,6 +94,30 @@
       "aliases": [
         "ndb-delivery-ops-deploy"
       ]
+    },
+    {
+      "name": "feedback",
+      "capabilityType": "deterministic",
+      "toolClass": "mutate",
+      "owner": "loom",
+      "path": "skills/feedback/SKILL.md",
+      "aliases": [
+        "learn",
+        "feedback-weave",
+        "learn-from-session",
+        "session-feedback"
+      ]
+    },
+    {
+      "name": "plan",
+      "capabilityType": "deterministic",
+      "toolClass": "read",
+      "owner": "loom",
+      "path": "skills/plan/SKILL.md",
+      "aliases": [
+        "plan-mode",
+        "natural-language-plan"
+      ]
     }
   ],
   "workflows": [],
@@ -110,6 +136,16 @@
       "name": "entity-drilldown-contract",
       "path": "context/entity-drilldown-contract.md",
       "kind": "contract"
+    },
+    {
+      "name": "plan-mode",
+      "path": "context/plan-mode.md",
+      "kind": "domain"
+    },
+    {
+      "name": "goal-kpi-card",
+      "path": "context/goal-kpi-card.md",
+      "kind": "domain"
     }
   ],
   "prompts": [

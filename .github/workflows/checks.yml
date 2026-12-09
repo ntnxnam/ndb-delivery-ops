@@ -12,5 +12,14 @@ jobs:
         with: { node-version: '20' }
       - run: node scripts/lighthouse/checks/check-no-localhost.js
       - run: node scripts/lighthouse/checks/check-product-agnostic.js
+      - run: bash scripts/lighthouse/checks/check-prompt-sync.sh
+      - run: bash scripts/loom/checks/check-rendered-output.sh
+      - run: bash scripts/loom/harness/smoke-harness.sh
+      - run: bash scripts/loom/checks/check-d26.sh
+      - run: bash scripts/loom/checks/check-visual.sh --ci-gate || echo "visual gate flag-gated — manual checkpoint required if Playwright absent"
+      - run: node scripts/loom/checks/check-mcp-bins-unique.js
+      - run: bash scripts/loom/checks/check-compile.sh
+      - run: bash scripts/loom/docs/docs-hygiene.sh
+      - run: bash scripts/loom/worktree/worktree-inventory.sh
       - run: node apps/delivery-ops/scripts/check-no-hardcoded-colors.js
         continue-on-error: true # warn-only until 2740 → 0

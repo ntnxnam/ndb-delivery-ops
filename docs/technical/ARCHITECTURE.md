@@ -364,6 +364,8 @@ per-capability ports is `CONSOLIDATION.md`.
 | **G. New gaps** | Sprint Planner, Status Page Auto-Publisher, Cross-team dependency map, Triage UI | ⏳ pending |
 | **H. D34 wiring sweep** | Replace remaining hardcoded `projectKey`/`labelPrefix`/`releasePrefix`/`sprintCalendar` with `productService` resolution at each call site | 🟡 productService exposes them all; only `/api/jira/issue-breakdown` exercises any of it today, and it intentionally omits `projectKey` to match legacy. Wire as each new consumer lands. |
 
+**B2 Discovery 2026-12-09 (Programme B):** Authoritative app map produced via read-only inspection (not invented) in `docs/plans/lighthouse-b1-b2-b3-discovery-2026-12-09.md` §B2 — 28 routes + 3 redirects (App.js), 38 client components, 23 server route modules, 45+ server services, 8 shared connectors, 30+ shared services, 9 prod prompts, domain SoT `release-gates.md` EC→CC/CCM→CG→PG→GA with field IDs via `productService` (D34, `jiraFieldsConfig.json` cf11067/35863/35864, not hardcoded), workflows `jira-workflows-and-resolutions.md` TERMINAL_STATUSES, `dependency_rule.md` 3-axis matrix. Master clarification ses_da89342b2ffe4 applied: PG date example was illustrative — no PG-specific page/component built; gate-date handling is generalised via `productService` + `domain/release-gates.md`; ambiguity flagged as AMBIG-01 with A/B/C/D options (release-level versions API vs per-issue fields).
+
 **Concrete recommended next slice** (per session-end review): #1b Phase 3
 (cache + sync + changelog) — unblocks every downstream analytics
 consumer. Alternative: #7 Team Exec report service + minimal React route,

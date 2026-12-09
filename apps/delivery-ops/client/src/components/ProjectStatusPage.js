@@ -13,7 +13,7 @@ import ReleaseVersionLegend from './ReleaseVersionLegend';
 import ReleaseVersionFilterBar from './ReleaseVersionFilterBar';
 import { GateChipStrip } from '../design-system';
 import ReleaseSummaryPanel from './ReleaseSummaryPanel';
-import ExecPageBriefing from './ExecPageBriefing';
+import DenseReleaseEmailButton from './DenseReleaseEmailButton';
 import { TeamRequiredGate } from '../layout/components/TeamRequiredGate';
 import { checkReleaseLevelMissingDates } from '../services/releaseVersionService';
 import './ProjectStatusPage.css';
@@ -58,8 +58,22 @@ function ProjectStatusPage({ releaseVersionsEmailSenders = [] }) {
       {!h.loadingItems && h.sectionMetadata.loadingLongTerm && h.items.commit?.length>0 && <div style={{backgroundColor:'#e7f3ff',padding:'0.5rem',marginBottom:'0.75rem',fontSize:'0.85rem',borderLeft:'4px solid #007bff'}}>Loading long-term funded items in background... ({h.items.commit.length} committed items already displayed)</div>}
       {!h.loadingItems && h.selectedVersion && ((h.items.commit?.length||0)>0 || (h.items.longTermFunded?.length||0)>0) && (
         <div ref={pdfContentRef} style={{marginBottom:'0.75rem',width:'100%',maxWidth:'100%',boxSizing:'border-box'}}>
-          <ExecPageBriefing state={h.execBriefState} summary={h.execBriefSummary} meta={h.execBriefMeta} error={h.execBriefError} onRetry={h.refreshExecBrief} jiraBase={h.jiraBaseUrl||'https://jira.nutanix.com'} />
           {h.briefingState!=='idle' && <ReleaseSummaryPanel state={h.briefingState} summary={h.briefingSummary} intelligence={h.briefingIntelligence} error={h.briefingError} />}
+          {!h.loadingItems && h.selectedVersion && ((h.items.commit?.length||0)>0 || (h.items.longTermFunded?.length||0)>0) && h.briefingIntelligence && (
+            <DenseReleaseEmailButton
+              selectedVersion={h.selectedVersion}
+              intelligence={h.briefingIntelligence}
+              items={[...(h.items.commit||[]), ...(h.items.longTermFunded||[])]}
+              aiSummary={h.briefingSummary}
+              jiraToken={h.jiraToken}
+              username={h.username}
+              emailRecipients={h.emailRecipients}
+              setEmailRecipients={h.setEmailRecipients}
+              emailRecipientsError={h.emailRecipientsError}
+              setEmailRecipientsError={h.setEmailRecipientsError}
+              onSuccess={()=>{}}
+            />
+          )}
           <ReleaseVersionFilterBar items={h.items} activeFilters={h.activeFilters} onFilterChange={h.handleFilterChange} activeSection={h.activeSection} onSectionChange={h.setActiveSection} totalCount={totalCount} filteredCount={filteredCount} />
           {h.selectedVersion && (h.gateTimelineGates.length>0 || h.gatesLoading) && <div className="ds-scope" style={{marginBottom:'0.5rem'}}><GateChipStrip gates={h.gateTimelineGates} /></div>}
           {h.ganttConfig && <div ref={ganttChartRef}><ReleaseVersionGantt ganttConfig={h.ganttConfig} selectedVersion={h.selectedVersion} items={h.filteredItems} checkpointHistory={h.checkpointHistory} sortItems={sortItems} sprintDates={h.sprintDates} allVersionsConfig={h.allVersionsConfig} statusesWithTick={h.columnsConfig?.statusesWithTick||[]} /></div>}

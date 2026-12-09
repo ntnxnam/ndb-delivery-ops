@@ -6,6 +6,7 @@ const express = require('express');
 const router = express.Router();
 
 require('./sendReleaseVersions').register(router);
+require('./sendDenseReleaseVersions').register(router);
 require('./sendEmail').register(router);
 require('./preview').register(router);
 require('./sendGenericReminder').register(router);
