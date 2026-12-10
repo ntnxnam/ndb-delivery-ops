@@ -2,6 +2,11 @@
  * POST /api/email/send-dense-release-versions
  * Dense format — matches 2026-03-19 NDB-2.11 .eml: Executive Summary (AI) + Breakdown + Highlights/Lowlights/Visibility Gaps.
  * No PNG. Review-before-send (previewOnly supported). Kept separate from legacy /send-release-versions per user request.
+ *
+ * IMPORTANT: This route MUST use the passed `aiSummary` from the client (already generated via POST /api/ai/release-summary
+ * and held in briefingState='done') and MUST NOT call generateReleaseSummary / POST /api/ai/release-summary internally.
+ * Duplicate LLM calls are forbidden — preview must be deterministic and instant. Per-project AI assessments may be fetched
+ * separately via POST /api/ai/project-assessments exactly once per version (client single-flight guard).
  */
 
 const allowedUsersConfig = require('../../config/allowedUsers.json');
@@ -48,11 +53,12 @@ function register(router) {
         }
         if (!intelligence) return res.status(400).json({ success: false, error: 'Missing intelligence — generate AI briefing first (or pass breakdown counts).' });
 
+        // Use passed aiSummary verbatim — never call generateReleaseSummary here (point 5 guard).
         const emailHtml = buildDenseReleaseEmailHtml({
           version: selectedVersion,
           intelligence,
           items,
-          aiSummary: aiSummary || null,
+          aiSummary: aiSummary || null, // null triggers fallback banner in renderer — no LLM regeneration
           checkpointHistory: req.body.checkpointHistory || null,
           breakdownDataMap: req.body.breakdownDataMap || null,
           gateDates: req.body.gateDates || req.body.dateMetrics || null,

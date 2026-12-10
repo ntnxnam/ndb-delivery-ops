@@ -16,6 +16,7 @@ export default function DenseReleaseEmailButton({
   breakdownDataMap,
   gateDates,
   aiAssessments,
+  briefingStatus,
 }) {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
@@ -25,8 +26,12 @@ export default function DenseReleaseEmailButton({
   const [meta, setMeta] = useState(null);
   const [generatedAssessments, setGeneratedAssessments] = useState(null);
   const [assessmentStatus, setAssessmentStatus] = useState('');
+  // single-flight guard: prevent duplicate concurrent POST /api/ai/project-assessments
+  const [assessmentsFetching, setAssessmentsFetching] = useState(false);
 
   const canSend = selectedVersion && intelligence && items && items.length > 0 && jiraToken && username;
+  const briefingReady = briefingStatus ? briefingStatus === 'done' : !!aiSummary; // guard: if briefingStatus provided, require 'done'; else fallback to aiSummary presence
+  const blockReason = !canSend ? 'Load a release and generate AI briefing first.' : !briefingReady ? 'Generate AI briefing first — briefing must be done before preview.' : '';
 
   const plainBreakdownDataMap = () => {
     if (!breakdownDataMap) return null;
@@ -56,28 +61,38 @@ export default function DenseReleaseEmailButton({
     if (existing && typeof existing === 'object' && Object.keys(existing).length > 0) {
       return existing;
     }
+    // Guard: do not call project-assessments concurrently; single-flight per version
+    if (assessmentsFetching) throw new Error('AI assessments already in progress — wait for current request.');
 
+    setAssessmentsFetching(true);
     setAssessmentStatus('Generating per-project AI assessments…');
-    const resp = await fetch('/api/ai/project-assessments', {
-      method: 'POST',
-      headers: headers(),
-      body: JSON.stringify({
-        version: selectedVersion,
-        items,
-        checkpointHistory: checkpointHistory || null,
-        breakdownDataMap: plainBreakdownDataMap(),
-        gateDates: gateDates || intelligence?.dateMetrics || null,
-        intelligence,
-      }),
-    });
-    const data = await resp.json();
-    if (!resp.ok) throw new Error(data.error || `AI assessments failed (${resp.status})`);
-    const assessments = data.aiAssessments || {};
-    if (Object.keys(assessments).length === 0) {
-      throw new Error('No AI assessments returned — retry preview before sending.');
+    try {
+      // NOTE: Preview must ONLY call POST /api/ai/project-assessments (if needed, once per version)
+      // and must NEVER trigger POST /api/ai/release-summary — briefing aiSummary is passed through from parent.
+      const resp = await fetch('/api/ai/project-assessments', {
+        method: 'POST',
+        headers: headers(),
+        body: JSON.stringify({
+          version: selectedVersion,
+          items,
+          checkpointHistory: checkpointHistory || null,
+          breakdownDataMap: plainBreakdownDataMap(),
+          gateDates: gateDates || intelligence?.dateMetrics || null,
+          intelligence,
+        }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || `AI assessments failed (${resp.status})`);
+      const assessments = data.aiAssessments || {};
+      if (Object.keys(assessments).length === 0) {
+        throw new Error('No AI assessments returned — retry preview before sending.');
+      }
+      setGeneratedAssessments({ version: selectedVersion, map: assessments });
+      return assessments;
+    } finally {
+      setAssessmentsFetching(false);
+      setAssessmentStatus('');
     }
-    setGeneratedAssessments({ version: selectedVersion, map: assessments });
-    return assessments;
   };
 
   const headers = () => ({
@@ -87,7 +102,8 @@ export default function DenseReleaseEmailButton({
   });
 
   const handlePreview = async () => {
-    if (!canSend) { setError('Load a release and generate AI briefing first.'); return; }
+    if (!canSend || !briefingReady) { setError(blockReason || 'Generate AI briefing first — briefing must be done before preview.'); return; }
+    if (assessmentsFetching) { setError('AI assessments already in progress — wait.'); return; }
     setError(''); setSending(true);
     try {
       const assessments = await ensureAiAssessments();
@@ -99,11 +115,12 @@ export default function DenseReleaseEmailButton({
       setPreviewHtml(data.htmlBody || '');
       setMeta({ to: data.to, cc: data.cc, subject: data.subject });
       setShowPreview(true);
-    } catch (e) { setError(e.message); } finally { setSending(false); setAssessmentStatus(''); }
+    } catch (e) { setError(e.message); } finally { setSending(false); }
   };
 
   const handleSend = async () => {
-    if (!canSend) { setError('Load a release and generate AI briefing first.'); return; }
+    if (!canSend || !briefingReady) { setError(blockReason || 'Generate AI briefing first — briefing must be done before preview.'); return; }
+    if (assessmentsFetching) { setError('AI assessments already in progress — wait.'); return; }
     setError(''); setSending(true);
     try {
       const assessments = await ensureAiAssessments();
@@ -116,7 +133,7 @@ export default function DenseReleaseEmailButton({
       setSuccess(`Dense email sent for ${selectedVersion} — ${data.messageId || 'ok'}`);
       if (onSuccess) onSuccess(`Dense email sent for ${selectedVersion}`);
       setTimeout(()=>setSuccess(''), 5000);
-    } catch (e) { setError(e.message); } finally { setSending(false); setAssessmentStatus(''); }
+    } catch (e) { setError(e.message); } finally { setSending(false); }
   };
 
   const copyToClipboard = async () => {
@@ -145,10 +162,10 @@ export default function DenseReleaseEmailButton({
           <small style={{ fontSize: '0.7rem', color: '#666' }}>Safety: Preview/Send goes <strong>only to you</strong> until approved. Leadership DLs disabled. Separate from legacy email — old way kept until you approve delete.</small>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
-          <button type="button" onClick={handlePreview} disabled={sending || !canSend} style={{ padding: '0.5rem 0.9rem', fontSize: '0.85rem', cursor: sending || !canSend ? 'not-allowed' : 'pointer', background: '#fff', border: '1px solid #1a1a1a', borderRadius: 4, opacity: sending || !canSend ? 0.6 : 1 }}>
+          <button type="button" onClick={handlePreview} disabled={sending || !canSend || !briefingReady || assessmentsFetching} style={{ padding: '0.5rem 0.9rem', fontSize: '0.85rem', cursor: sending || !canSend || !briefingReady ? 'not-allowed' : 'pointer', background: '#fff', border: '1px solid #1a1a1a', borderRadius: 4, opacity: sending || !canSend || !briefingReady ? 0.6 : 1 }} title={!briefingReady ? 'Generate AI briefing first' : ''}>
             {sending ? 'Loading…' : 'Preview dense email'}
           </button>
-          <button type="button" onClick={handleSend} disabled={sending || !canSend} style={{ padding: '0.5rem 0.9rem', fontSize: '0.85rem', cursor: sending || !canSend ? 'not-allowed' : 'pointer', background: '#1a1a1a', color: '#fff', border: '1px solid #1a1a1a', borderRadius: 4, opacity: sending || !canSend ? 0.6 : 1 }}>
+          <button type="button" onClick={handleSend} disabled={sending || !canSend || !briefingReady || assessmentsFetching} style={{ padding: '0.5rem 0.9rem', fontSize: '0.85rem', cursor: sending || !canSend || !briefingReady ? 'not-allowed' : 'pointer', background: '#1a1a1a', color: '#fff', border: '1px solid #1a1a1a', borderRadius: 4, opacity: sending || !canSend || !briefingReady ? 0.6 : 1 }} title={!briefingReady ? 'Generate AI briefing first' : ''}>
             {sending ? 'Sending…' : 'Send only to me'}
           </button>
         </div>
@@ -157,6 +174,7 @@ export default function DenseReleaseEmailButton({
       {error && <div style={{ marginTop: 8, padding: '6px 8px', background: '#fff5f5', borderLeft: '3px solid #c92a2a', color: '#721c24', fontSize: '0.8rem' }}>{error}</div>}
       {success && <div style={{ marginTop: 8, padding: '6px 8px', background: '#e6f4ea', borderLeft: '3px solid #137333', color: '#137333', fontSize: '0.8rem' }}>{success}</div>}
       {!canSend && <div style={{ marginTop: 6, fontSize: '0.75rem', color: '#856404' }}>Load a release and click <strong>✦ AI Briefing</strong> to enable dense email.</div>}
+      {canSend && !briefingReady && <div style={{ marginTop: 6, fontSize: '0.75rem', color: '#856404' }}>AI briefing not ready — click <strong>✦ AI Briefing</strong> (status must be done) before preview. Preview will not regenerate briefing.</div>}
 
       {showPreview && (
         <div style={{ marginTop: 12, border: '1px solid #dee2e6', borderRadius: 4, overflow: 'hidden' }}>

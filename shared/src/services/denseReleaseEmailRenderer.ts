@@ -13,7 +13,7 @@
  * from h.breakdownDataMap (taskBreakdownService) categorized (Open/IP/Review/Blocked).
  * Uses existing STATUS_SHORT mapping.
  *
- * Risk/Recovery: RI/RA/PTG/SU compact labels with legend at report level.
+ * Risk/Recovery: Risk Indicator (dot+word) + Assessment/Plan/Update plain-English labels with title a11y; legend at report level uses full names.
  * Email-compatible: outer 100% → 640px centered inner table, all inline styles,
  * Arial, safe escaping, no JS, images optional, no large graphs.
  *
@@ -357,9 +357,10 @@ function buildRiskRecoveryCellHtml(item: Record<string,unknown>): string {
   const ptgPresent = isPresent(ptgVal ?? ptgAlt);
   const suPresent = isPresent(suVal ?? suAlt);
   const check = (present: boolean) => present ? `<span style="color:#2e7d32;font-weight:700">✓</span>` : `<span style="color:#adb5bd">—</span>`;
+  // Option 1 plain-English: dot + word for Risk Indicator, second line Assessment/Plan/Update with title for a11y; Outlook fallback is readable plain text
   return `<div style="font-size:11px;line-height:1.35">`+
-    `<div style="color:${riColor};font-weight:700">RI ${escapeHtml(riDisplay)}</div>`+
-    `<div style="margin-top:3px;font-size:10px;color:#495057">RA ${check(raPresent)} · PTG ${check(ptgPresent)} · SU ${check(suPresent)}</div>`+
+    `<div style="color:${riColor};font-weight:700" title="Risk Indicator: ${escapeHtml(riDisplay)}"><span style="color:${riColor}">●</span> ${escapeHtml(riDisplay)}</div>`+
+    `<div style="margin-top:3px;font-size:10px;color:#495057"><span title="Risk Assessment — ${raPresent ? 'provided' : 'not set'}">Assessment: ${check(raPresent)}</span> <span style="color:#adb5bd">|</span> <span title="Path to Green — ${ptgPresent ? 'provided' : 'not set'}">Plan: ${check(ptgPresent)}</span> <span style="color:#adb5bd">|</span> <span title="Status Update — ${suPresent ? 'provided' : 'not set'}">Update: ${check(suPresent)}</span></div>`+
   `</div>`;
 }
 
@@ -385,40 +386,48 @@ function buildTicketCellHtml(item: Record<string,unknown>): string {
 }
 
 function buildStatusCellHtml(item: Record<string,unknown>): string {
+  // Single source: JIRA workflow status only. RI lives in Risk/Recovery column — no duplication.
   const status = getStatus(item);
-  const riRaw = getRiskIndicator(item);
-  let riWordRaw = '';
-  if (riRaw) riWordRaw = String(riRaw).split(/[\s-]/)[0].trim();
-  let riDisplay = 'Not Set';
-  let riColor = RAG_COLORS_HEX.NotSet;
-  if (riWordRaw) {
-    const low = riWordRaw.toLowerCase();
-    if (low==='green' || low==='on') { riDisplay='Green'; riColor=RAG_COLORS_HEX.Green; }
-    else if (low==='yellow' || low==='amber') { riDisplay='Amber'; riColor=RAG_COLORS_HEX.Yellow; }
-    else if (low==='red') { riDisplay='Red'; riColor=RAG_COLORS_HEX.Red; }
-    else if (low==='not') { riDisplay='Not Set'; riColor=RAG_COLORS_HEX.NotSet; }
-    else { riDisplay=riWordRaw.charAt(0).toUpperCase()+riWordRaw.slice(1).toLowerCase(); }
-    if (riRaw && String(riRaw).toLowerCase().includes('not set')) { riDisplay='Not Set'; riColor=RAG_COLORS_HEX.NotSet; }
-  }
-  // Also handle Green - On Track vs Amber etc
-  if (riRaw) {
-    const l = String(riRaw).toLowerCase();
-    if (l.includes('green')) { riDisplay='Green'; riColor=RAG_COLORS_HEX.Green; }
-    else if (l.includes('yellow')||l.includes('amber')) { riDisplay='Amber'; riColor=RAG_COLORS_HEX.Yellow; }
-    else if (l.includes('red')) { riDisplay='Red'; riColor=RAG_COLORS_HEX.Red; }
-    else if (l.includes('not set')||!l.trim()) { riDisplay='Not Set'; riColor=RAG_COLORS_HEX.NotSet; }
-  }
   const statusEsc = escapeHtml(status || '—');
-  return `<div style="font-size:11px;line-height:1.35;text-align:center">`+
-    `<div style="font-weight:700;color:${riColor}">● ${escapeHtml(riDisplay)}</div>`+
-    `<div style="font-size:10px;color:#495057;margin-top:3px">${statusEsc}</div>`+
-  `</div>`;
+  return `<div style="font-size:11px;line-height:1.35;text-align:center;color:#212529">${statusEsc}</div>`;
+}
+
+function sanitizeAiAssessmentText(raw: string): string {
+  if (!raw) return '';
+  let t = String(raw).replace(/\s+/g, ' ').trim();
+  // Remaining gates is authoritative (PG/CG/CC + 3m/+3w/5w). Strip any gate-date recapitulation
+  // that would duplicate that column — keep only risk/recovery narrative.
+  // Remove gate-heavy clauses (overdue/due/moves/slipped/mis-sequenced/GA) before escaping.
+  t = t.replace(/\s*\(remaining true\)\s*/gi, ' ');
+  t = t.replace(/\b(?:PG|CG|CC)\s+overdue[^.;]*[.;]?/gi, '');
+  t = t.replace(/\b(?:PG|CG|CC)\s+due in[^.;]*[.;]?/gi, '');
+  t = t.replace(/\bwith\s+(?:PG|CG|CC)\s+due[^.;]*[.;]?/gi, '');
+  t = t.replace(/after\s+\d+\s+moves?[^.;]*[.;]?/gi, '');
+  t = t.replace(/\(\+\d+d[^)]*net\/absolute[^)]*\)/gi, '');
+  t = t.replace(/\(\+\d+d\s+net\)/gi, '');
+  t = t.replace(/\b\d+\s+moves?\s*\([^)]*\)\.?/gi, '');
+  t = t.replace(/Gate dates mis-sequenced[^.;]*[.;]?/gi, '');
+  t = t.replace(/GA in \d+d on [^.;]*[.;]?/gi, '');
+  // Remove bare gate-lagging parenthetical but keep leading risk divergence sentence
+  t = t.replace(/\(\d+\s+gate-lagging\)\.?/gi, '');
+  t = t.replace(/\b(?:PG|CG|CC)\s+slipped[^.;]*[.;]?/gi, '');
+  t = t.replace(/\s*—\s*0 open tickets\.?/gi, ' — 0 open tickets.');
+  // Drop stray date fragments that remain (YYYY-MM-DD) and collapse spacing
+  t = t.replace(/\bon\s+\d{4}-\d{2}-\d{2}\b/gi, '');
+  t = t.replace(/\b\d{4}-\d{2}-\d{2}\b/g, '');
+  t = t.replace(/\s{2,}/g, ' ').trim();
+  t = t.replace(/^[.;·—\s]+/, '').replace(/[·—\s]+$/, '');
+  if (/^[.;\s]*$/.test(t)) return '';
+  return t.slice(0, 200).trim();
 }
 
 function buildAiAssessmentCellHtml(itemKey: string, aiAssessments: Record<string,string> | null | undefined): string {
   if (aiAssessments && typeof aiAssessments[itemKey] === 'string' && aiAssessments[itemKey].trim()) {
-    const txt = aiAssessments[itemKey].trim().slice(0,220);
-    return escapeHtml(txt);
+    const raw = aiAssessments[itemKey].trim();
+    const cleaned = sanitizeAiAssessmentText(raw);
+    const txt = (cleaned || raw).trim().slice(0, 90);
+    if (!txt) return `<div style="color:#adb5bd;text-align:center">—</div>`;
+    return `<div style="font-size:11px;line-height:1.4;color:#212529">${escapeHtml(txt)}</div>`;
   }
   return `<div style="color:#adb5bd;text-align:center">—</div>`;
 }
@@ -428,13 +437,16 @@ function buildBreakdownChip(selfReportedRisk: Record<string,number>, total: numb
   const y = selfReportedRisk.yellow ?? 0;
   const r = selfReportedRisk.red ?? 0;
   const n = selfReportedRisk.notSet ?? (selfReportedRisk as Record<string,number>).not_set ?? 0;
-  return `<div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#495057;margin:8px 0;padding:6px 10px;background:#f8f9fa;border:1px solid #e9ecef;border-radius:4px;text-align:center">`+
+  // Outlook-safe: padding on inner td, no margin on div, inline styles only, Arial
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin:0"><tr><td align="center" style="padding:8px 0;font-family:Arial,Helvetica,sans-serif">`+
+    `<div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#495057;padding:6px 10px;background:#f8f9fa;border:1px solid #e9ecef;text-align:center">`+
     `${total} projects · `+
     `<span style="color:${RAG_COLORS_HEX.Green};font-weight:700">● Green ${g}</span> · `+
     `<span style="color:${RAG_COLORS_HEX.Yellow};font-weight:700">● Amber ${y}</span> · `+
     `<span style="color:${RAG_COLORS_HEX.Red};font-weight:700">● Red ${r}</span> · `+
     `<span style="color:${RAG_COLORS_HEX.NotSet};font-weight:700">● Not Set ${n}</span>`+
-  `</div>`;
+    `</div>`+
+  `</td></tr></table>`;
 }
 
 function buildDenseTable(items: Record<string,unknown>[], opts: { checkpointHistory?: Record<string,unknown> | null; breakdownDataMap?: Record<string,unknown> | null; aiAssessments?: Record<string,string> | null }): string {
@@ -513,6 +525,14 @@ export function buildDenseReleaseEmailHtml(opts: {version:string; intelligence: 
     red: (selfRisk as Record<string,number>).red ?? 0,
     notSet: (selfRisk as Record<string,number>).notSet ?? (selfRisk as Record<string,number>).not_set ?? 0,
   };
+  // Invariant: Total == sum of RAG buckets (D10 citation: chip must match grouped buckets)
+  try {
+    const ragSum = (normalizedRisk.green ?? 0) + (normalizedRisk.yellow ?? 0) + (normalizedRisk.red ?? 0) + (normalizedRisk.notSet ?? 0);
+    if (total !== ragSum) {
+      console.warn(`[denseReleaseEmailRenderer] total-vs-RAG invariant: Total ${total} != sum(RAG) ${ragSum} (Green ${normalizedRisk.green} + Amber ${normalizedRisk.yellow} + Red ${normalizedRisk.red} + Not Set ${normalizedRisk.notSet}) — chip will not match sections`);
+    }
+  } catch {}
+
   const chipHtml = buildBreakdownChip(normalizedRisk, total);
   const execHtml = aiSummary
     ? `<div style="background:#f8f9fa;border-left:4px solid #0052cc;padding:10px 14px;margin:10px 0;font-size:12px;line-height:1.6;color:#212529;font-family:Arial,Helvetica,sans-serif">${escapeHtml(aiSummary).replace(/\n/g,'<br/>')}</div>`
@@ -537,16 +557,16 @@ export function buildDenseReleaseEmailHtml(opts: {version:string; intelligence: 
     aiAssessments: opts.aiAssessments as Record<string,string> | null,
   });
 
-  const legendHtml = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:10px;color:#6c757d;margin-top:10px;padding:8px 10px;background:#f8f9fa;border:1px solid #e9ecef;border-radius:4px;line-height:1.5">`+
+  // Outlook-safe legend: td padding carries spacing (no margin, no border-radius reliance)
+  const legendHtml = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%"><tr><td style="padding:10px 0 0 0;font-family:Arial,Helvetica,sans-serif">`+
+    `<div style="font-family:Arial,Helvetica,sans-serif;font-size:10px;color:#6c757d;padding:8px 10px;background:#f8f9fa;border:1px solid #e9ecef;line-height:1.5">`+
     `<strong>Legend:</strong> `+
-    `<span style="font-weight:600">RI</span>=Risk Indicator <span style="color:#adb5bd">·</span> `+
-    `<span style="font-weight:600">RA</span>=Risk Assessment <span style="color:#adb5bd">·</span> `+
-    `<span style="font-weight:600">PTG</span>=Path to Green <span style="color:#adb5bd">·</span> `+
-    `<span style="font-weight:600">SU</span>=Status Update &nbsp;|&nbsp; `+
+    `Risk Indicator <span style="color:#adb5bd">·</span> Risk Assessment <span style="color:#adb5bd">·</span> Path to Green <span style="color:#adb5bd">·</span> Status Update &nbsp;|&nbsp; `+
     `Gates: <span style="white-space:nowrap">PG 15 Apr · 3m / +3w / 5w</span> = date · movements / net shift / absolute churn (weeks) `+
     `&nbsp;|&nbsp; Outstanding: <span style="white-space:nowrap">Open 6 · IP 8 · Review 4</span> = `+
     `<span style="color:#6c757d">Open</span>=To Do, <span style="color:#007bff">IP</span>=In Progress, <span style="color:#fd7e14">Review</span>=To Be Verified, <span style="color:#dc3545">Blocked</span>=Blocked`+
-  `</div>`;
+    `</div>`+
+  `</td></tr></table>`;
 
   // Outer 100% → 640px centered inner table, all inline styles, Arial, email-compatible
   return `<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${escapeHtml(version)} — Release Status</title></head>`+
@@ -564,9 +584,9 @@ export function buildDenseReleaseEmailHtml(opts: {version:string; intelligence: 
 `${denseTableHtml}`+
 `${legendHtml}`+
 `</td></tr>`+
-`<tr><td style="padding:12px 16px">`+
-`<div style="font-family:Arial,Helvetica,sans-serif;font-size:10px;color:#868e96;text-align:center;border-top:1px solid #e9ecef;padding-top:10px;margin-top:12px">Dense format — no Gantt PNG attached. Add Gantt manually in Outlook if needed. Review before sending.</div>`+
-`<div style="font-family:Arial,Helvetica,sans-serif;font-size:10px;color:#868e96;text-align:center;margin-top:4px">This is an automated status update email &middot; ${escapeHtml(version)} &middot; ${escapeHtml(new Date().toLocaleDateString())}</div>`+
+`<tr><td style="padding:12px 16px;border-top:1px solid #e9ecef">`+
+`<div style="font-family:Arial,Helvetica,sans-serif;font-size:10px;color:#868e96;text-align:center;padding-top:6px">Dense format — no Gantt PNG attached. Add Gantt manually in Outlook if needed. Review before sending.</div>`+
+`<div style="font-family:Arial,Helvetica,sans-serif;font-size:10px;color:#868e96;text-align:center;padding-top:4px">This is an automated status update email &middot; ${escapeHtml(version)} &middot; ${escapeHtml(new Date().toLocaleDateString())}</div>`+
 `</td></tr>`+
 `</table>`+
 `</td></tr>`+
