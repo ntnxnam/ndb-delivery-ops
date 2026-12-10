@@ -415,9 +415,39 @@ router.post('/oncall-summary', validateJiraTokenMiddleware, async (req, res) => 
  */
 router.post('/project-assessments', validateJiraTokenMiddleware, async (req, res) => {
   const jiraToken = req.headers.authorization?.replace('Bearer ', '');
-  const { version, release, batch } = req.body || {};
+  const {
+    version,
+    release,
+    batch,
+    items,
+    checkpointHistory,
+    breakdownDataMap,
+    gateDates,
+    intelligence,
+  } = req.body || {};
   const effectiveVersion = (version || release || batch?.release || '').trim();
   let effectiveBatch = batch || null;
+
+  // Prefer the exact Project Status snapshot already loaded in the browser.
+  // This avoids a second JIRA fetch and keeps AI inputs in parity with the UI.
+  if (!effectiveBatch && Array.isArray(items) && items.length > 0) {
+    if (!effectiveVersion) return res.status(400).json({ error: 'version is required with items' });
+    try {
+      const { buildBatchFromSnapshot } = require('../services/releaseProjectAssessmentService');
+      effectiveBatch = await buildBatchFromSnapshot({
+        version: effectiveVersion,
+        items,
+        checkpointHistory,
+        breakdownDataMap,
+        gateDates,
+        intelligence,
+      });
+    } catch (err) {
+      logger.error(`[project-assessments] buildBatchFromSnapshot failed for ${effectiveVersion}`, err);
+      return res.status(400).json({ error: err.message || 'Failed to build project assessment batch from loaded items' });
+    }
+  }
+
   if (!effectiveBatch) {
     if (!effectiveVersion) return res.status(400).json({ error: 'version or batch is required' });
     try {

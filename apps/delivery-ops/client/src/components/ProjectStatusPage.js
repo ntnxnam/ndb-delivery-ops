@@ -75,7 +75,6 @@ function ProjectStatusPage({ releaseVersionsEmailSenders = [] }) {
               checkpointHistory={h.checkpointHistory}
               breakdownDataMap={h.breakdownDataMap}
               gateDates={h.briefingIntelligence?.dateMetrics || null}
-              aiAssessments={null}
             />
           )}
           <ReleaseVersionFilterBar items={h.items} activeFilters={h.activeFilters} onFilterChange={h.handleFilterChange} activeSection={h.activeSection} onSectionChange={h.setActiveSection} totalCount={totalCount} filteredCount={filteredCount} />

@@ -7,23 +7,33 @@ const { getLabelJql } = require('./jiraFieldsConfig');
 
 const DEFAULT_LABEL_PREFIX = 'ndb';
 
+// teamBoardConfig stores label prefixes with a trailing dash (e.g. "ndb-"),
+// while taxonomy templates add their own dash ("{prefix}-not-por"). Normalize
+// once here so every caller produces the same JQL and we never emit "ndb--not-por".
+function normalizeLabelPrefix(value) {
+  return String(value || '').trim().toLowerCase().replace(/-+$/, '');
+}
+
 function resolveLabelPrefix(arg) {
   if (!arg) return DEFAULT_LABEL_PREFIX;
   if (typeof arg === 'string') {
-    const v = arg.trim().toLowerCase();
-    return v || DEFAULT_LABEL_PREFIX;
+    return normalizeLabelPrefix(arg) || DEFAULT_LABEL_PREFIX;
   }
   if (typeof arg === 'object') {
-    if (typeof arg.labelPrefix === 'string' && arg.labelPrefix.trim()) return arg.labelPrefix.trim().toLowerCase();
+    if (typeof arg.labelPrefix === 'string' && arg.labelPrefix.trim()) {
+      return normalizeLabelPrefix(arg.labelPrefix) || DEFAULT_LABEL_PREFIX;
+    }
     // productId or team.id — try to resolve via teamBoardConfig labelPrefix
     const pid = arg.productId || arg.id;
     if (typeof pid === 'string' && pid.trim()) {
       try {
         const cfg = require('../config/teamBoardConfig.json');
         const t = (cfg.teams || []).find((x) => x.id === pid.trim().toLowerCase());
-        if (t && typeof t.labelPrefix === 'string' && t.labelPrefix.trim()) return t.labelPrefix.trim().toLowerCase();
+        if (t && typeof t.labelPrefix === 'string' && t.labelPrefix.trim()) {
+          return normalizeLabelPrefix(t.labelPrefix) || DEFAULT_LABEL_PREFIX;
+        }
       } catch {}
-      return pid.trim().toLowerCase();
+      return normalizeLabelPrefix(pid) || DEFAULT_LABEL_PREFIX;
     }
   }
   return DEFAULT_LABEL_PREFIX;

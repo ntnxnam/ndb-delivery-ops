@@ -12,6 +12,14 @@ const { getFieldId } = require('../utils/jiraFieldsConfig');
 const releaseVersionsEmailConfig = require('../config/releaseVersionsEmailConfig.json');
 const logger = require('../utils/logger');
 
+async function getAssessmentBuilder() {
+  const shared = await import('@portfolio-delivery-ops/shared/services');
+  if (typeof shared.buildProjectAssessmentBatch !== 'function') {
+    throw new Error('shared buildProjectAssessmentBatch export is unavailable');
+  }
+  return shared.buildProjectAssessmentBatch;
+}
+
 function buildGanttConfig(version) {
   try {
     const cfg = releaseVersionsEmailConfig.releaseGateDates?.[version];
@@ -88,30 +96,43 @@ async function buildBatch(version, jiraToken) {
   try { intelligence = await buildReleaseIntelligence(version, jiraToken); } catch (e) { logger.warn(`[projectAssessment] intelligence build failed for ${version}: ${e.message}`); }
 
   // Use shared pure builder via dynamic import (ESM)
-  const shared = await import('@portfolio-delivery-ops/shared');
-  // shared exposes buildProjectAssessmentBatch if available; otherwise build minimal batch inline
-  if (shared.buildProjectAssessmentBatch) {
-    return shared.buildProjectAssessmentBatch(version, items, {}, new Map(), gateDates, intelligence || { generatedAt: new Date().toISOString() });
-  }
-  // Fallback inline batch (thin)
-  return {
-    release: version,
-    generatedAt: (intelligence && intelligence.generatedAt) || new Date().toISOString(),
-    today: new Date().toISOString().slice(0, 10),
-    releaseGateTimeline: gateDates ? { ecDate: gateDates.ecDate || null, ccDate: gateDates.ccDate || null, cgDate: gateDates.cgDate || null, pgDate: gateDates.pgDate || null, gaDate: gateDates.gaDate || null, source: `ganttConfig ${version}` } : null,
-    items: items.map(it => ({
-      project: { key: it.key, summary: (it.summary || '').slice(0, 120), issueType: it['Issue Type'], status: it.Status, statusCategory: it['Status Category'], priority: it.Priority, assignee: it.Assignee, tpmOwner: it['TPM Owner'] || null, fixVersion: it['Fix Version'], release: version, componentsTag: it.Components },
-      reported: { riskIndicator: it['Risk Indicator'] || 'Not set', riskIndicatorBucket: 'not_set', riskAssessment: it['Risk Assessment'] || null, pathToGreen: it['Path to Green'] || null, statusUpdate: it['Status Update'] || null, hasNarrative: Boolean(it['Status Update']) },
-      gates: { all: [], remaining: [], nextGate: null, sequencingOk: true },
-      gateMovements: [],
-      outstanding: { trulyOpen: 0, awaitingQa: 0, total: 0, byStatusCategory: {}, byWorkType: {}, byIssueType: {}, closedPct: null },
-      calculatedRisk: { verdict: 'GREEN', reason: 'fallback', rule: 6, selfReportedBucket: 'not_set', health: { verdict: 'GREEN', reason: 'fallback', rule: 6 } },
-      freshness: { statusUpdateAgeDays: null, updatedAgeDays: null, lastGateMoveAgeDays: null, lastCommentAgeDays: null, snapshotGeneratedAt: new Date().toISOString(), dataGaps: [] },
-      teamRisk: { assessmentMissing: false, pathToGreenMissing: false, verdictFloor: null, gaps: [] },
-      validTicketKeys: [it.key],
-      citations: [],
-    })),
-  };
+  const buildProjectAssessmentBatch = await getAssessmentBuilder();
+  return buildProjectAssessmentBatch(
+    version,
+    items,
+    {},
+    new Map(),
+    gateDates,
+    intelligence || { generatedAt: new Date().toISOString() }
+  );
 }
 
-module.exports = { buildBatch };
+/**
+ * Build a ProjectAssessmentBatch from the exact snapshot already loaded by
+ * Project Status. This keeps AI inputs (gate history, outstanding, gate dates)
+ * in parity with the table the user is looking at — no second JIRA fetch.
+ */
+async function buildBatchFromSnapshot({
+  version,
+  items,
+  checkpointHistory,
+  breakdownDataMap,
+  gateDates,
+  intelligence,
+} = {}) {
+  if (!version) throw new Error('version is required');
+  if (!Array.isArray(items) || items.length === 0) {
+    throw new Error('items are required to build project assessments');
+  }
+  const buildProjectAssessmentBatch = await getAssessmentBuilder();
+  return buildProjectAssessmentBatch(
+    version,
+    items,
+    checkpointHistory || {},
+    breakdownDataMap || {},
+    gateDates || null,
+    intelligence || { generatedAt: new Date().toISOString() }
+  );
+}
+
+module.exports = { buildBatch, buildBatchFromSnapshot };

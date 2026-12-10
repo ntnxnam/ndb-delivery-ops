@@ -23,14 +23,17 @@ export default function DenseReleaseEmailButton({
   const [previewHtml, setPreviewHtml] = useState('');
   const [showPreview, setShowPreview] = useState(false);
   const [meta, setMeta] = useState(null);
+  const [generatedAssessments, setGeneratedAssessments] = useState(null);
+  const [assessmentStatus, setAssessmentStatus] = useState('');
 
   const canSend = selectedVersion && intelligence && items && items.length > 0 && jiraToken && username;
 
-  const buildPayload = (previewOnly) => {
-    let bdMapPlain = null;
-    if (breakdownDataMap) {
-      bdMapPlain = breakdownDataMap instanceof Map ? Object.fromEntries(breakdownDataMap) : breakdownDataMap;
-    }
+  const plainBreakdownDataMap = () => {
+    if (!breakdownDataMap) return null;
+    return breakdownDataMap instanceof Map ? Object.fromEntries(breakdownDataMap) : breakdownDataMap;
+  };
+
+  const buildPayload = (previewOnly, assessmentsOverride = null) => {
     return {
       selectedVersion,
       aiSummary: aiSummary || '',
@@ -40,10 +43,41 @@ export default function DenseReleaseEmailButton({
       previewOnly,
       emailOnlyToSelf: true, // safety default — leadership DLs not added until you explicitly opt in
       checkpointHistory: checkpointHistory || null,
-      breakdownDataMap: bdMapPlain,
+      breakdownDataMap: plainBreakdownDataMap(),
       gateDates: gateDates || intelligence?.dateMetrics || null,
-      aiAssessments: aiAssessments || null,
+      aiAssessments: assessmentsOverride || generatedAssessments?.map || aiAssessments || null,
     };
+  };
+
+  const ensureAiAssessments = async () => {
+    const existing = generatedAssessments?.version === selectedVersion
+      ? generatedAssessments.map
+      : aiAssessments;
+    if (existing && typeof existing === 'object' && Object.keys(existing).length > 0) {
+      return existing;
+    }
+
+    setAssessmentStatus('Generating per-project AI assessments…');
+    const resp = await fetch('/api/ai/project-assessments', {
+      method: 'POST',
+      headers: headers(),
+      body: JSON.stringify({
+        version: selectedVersion,
+        items,
+        checkpointHistory: checkpointHistory || null,
+        breakdownDataMap: plainBreakdownDataMap(),
+        gateDates: gateDates || intelligence?.dateMetrics || null,
+        intelligence,
+      }),
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error || `AI assessments failed (${resp.status})`);
+    const assessments = data.aiAssessments || {};
+    if (Object.keys(assessments).length === 0) {
+      throw new Error('No AI assessments returned — retry preview before sending.');
+    }
+    setGeneratedAssessments({ version: selectedVersion, map: assessments });
+    return assessments;
   };
 
   const headers = () => ({
@@ -56,23 +90,25 @@ export default function DenseReleaseEmailButton({
     if (!canSend) { setError('Load a release and generate AI briefing first.'); return; }
     setError(''); setSending(true);
     try {
+      const assessments = await ensureAiAssessments();
       const resp = await fetch('/api/email/send-dense-release-versions', {
-        method: 'POST', headers: headers(), body: JSON.stringify(buildPayload(true)),
+        method: 'POST', headers: headers(), body: JSON.stringify(buildPayload(true, assessments)),
       });
       const data = await resp.json();
       if (!resp.ok) throw new Error(data.error || `Preview failed (${resp.status})`);
       setPreviewHtml(data.htmlBody || '');
       setMeta({ to: data.to, cc: data.cc, subject: data.subject });
       setShowPreview(true);
-    } catch (e) { setError(e.message); } finally { setSending(false); }
+    } catch (e) { setError(e.message); } finally { setSending(false); setAssessmentStatus(''); }
   };
 
   const handleSend = async () => {
     if (!canSend) { setError('Load a release and generate AI briefing first.'); return; }
     setError(''); setSending(true);
     try {
+      const assessments = await ensureAiAssessments();
       const resp = await fetch('/api/email/send-dense-release-versions', {
-        method: 'POST', headers: headers(), body: JSON.stringify(buildPayload(false)),
+        method: 'POST', headers: headers(), body: JSON.stringify(buildPayload(false, assessments)),
       });
       const data = await resp.json();
       if (!resp.ok) throw new Error(data.error || `Send failed (${resp.status})`);
@@ -80,7 +116,7 @@ export default function DenseReleaseEmailButton({
       setSuccess(`Dense email sent for ${selectedVersion} — ${data.messageId || 'ok'}`);
       if (onSuccess) onSuccess(`Dense email sent for ${selectedVersion}`);
       setTimeout(()=>setSuccess(''), 5000);
-    } catch (e) { setError(e.message); } finally { setSending(false); }
+    } catch (e) { setError(e.message); } finally { setSending(false); setAssessmentStatus(''); }
   };
 
   const copyToClipboard = async () => {
@@ -117,6 +153,7 @@ export default function DenseReleaseEmailButton({
           </button>
         </div>
       </div>
+      {assessmentStatus && <div style={{ marginTop: 8, padding: '6px 8px', background: '#e7f3ff', borderLeft: '3px solid #0052cc', color: '#0c5460', fontSize: '0.8rem' }}>{assessmentStatus}</div>}
       {error && <div style={{ marginTop: 8, padding: '6px 8px', background: '#fff5f5', borderLeft: '3px solid #c92a2a', color: '#721c24', fontSize: '0.8rem' }}>{error}</div>}
       {success && <div style={{ marginTop: 8, padding: '6px 8px', background: '#e6f4ea', borderLeft: '3px solid #137333', color: '#137333', fontSize: '0.8rem' }}>{success}</div>}
       {!canSend && <div style={{ marginTop: 6, fontSize: '0.75rem', color: '#856404' }}>Load a release and click <strong>✦ AI Briefing</strong> to enable dense email.</div>}

@@ -254,7 +254,7 @@ function buildGateCellHtml(item: Record<string,unknown>, checkpointHistory: Reco
     lines.push(line);
   }
   if (!lines.length) return `<span style="color:#9e9e9e">—</span>`;
-  return lines.map(l => `<div style="font-size:11px;line-height:1.4;white-space:nowrap">${escapeHtml(l)}</div>`).join('');
+  return `<div style="font-size:11px;line-height:1.4">${lines.map(l => escapeHtml(l)).join('<br/>')}</div>`;
 }
 
 function buildOutstandingCellHtml(itemKey: string, breakdownDataMap: Record<string, unknown> | null | undefined): string {
@@ -325,7 +325,7 @@ function buildOutstandingCellHtml(itemKey: string, breakdownDataMap: Record<stri
   }
 
   const secondLine = parts.length ? escapeHtml(parts.join(' · ')) : '<span style="color:#9e9e9e">—</span>';
-  return `<div style="font-weight:700;font-size:12px;text-align:center">${escapeHtml(totalBold)}</div><div style="font-size:10px;color:#495057;text-align:center;white-space:nowrap">${secondLine}</div>`;
+  return `<div style="font-size:11px;text-align:center"><b style="font-size:12px">${escapeHtml(totalBold)}</b><br/><span style="font-size:10px;color:#495057">${secondLine}</span></div>`;
 }
 
 function buildRiskRecoveryCellHtml(item: Record<string,unknown>): string {
@@ -358,8 +358,8 @@ function buildRiskRecoveryCellHtml(item: Record<string,unknown>): string {
   const suPresent = isPresent(suVal ?? suAlt);
   const check = (present: boolean) => present ? `<span style="color:#2e7d32;font-weight:700">✓</span>` : `<span style="color:#adb5bd">—</span>`;
   return `<div style="font-size:11px;line-height:1.35">`+
-    `<div><span style="font-weight:700;font-size:10px;color:#495057">RI</span> <span style="color:${riColor};font-weight:700">${escapeHtml(riDisplay)}</span></div>`+
-    `<div style="margin-top:3px;white-space:nowrap"><span style="font-weight:600;font-size:10px;color:#495057">RA</span> ${check(raPresent)} <span style="font-weight:600;font-size:10px;color:#495057">PTG</span> ${check(ptgPresent)} <span style="font-weight:600;font-size:10px;color:#495057">SU</span> ${check(suPresent)}</div>`+
+    `<div style="color:${riColor};font-weight:700">RI ${escapeHtml(riDisplay)}</div>`+
+    `<div style="margin-top:3px;font-size:10px;color:#495057">RA ${check(raPresent)} · PTG ${check(ptgPresent)} · SU ${check(suPresent)}</div>`+
   `</div>`;
 }
 
@@ -372,14 +372,15 @@ function buildTicketCellHtml(item: Record<string,unknown>): string {
   const assignee = (()=>{ const v=getFieldValue(item.fields as Record<string,unknown> | undefined, 'assignee'); if(v?.value) return String((v.value as Record<string,unknown>).displayName ?? (v.value as Record<string,unknown>).name ?? v.value); const raw=(item as Record<string,unknown>)['assignee'] ?? (item.fields as Record<string,unknown> | undefined)?.['assignee'] ?? (item as Record<string,unknown>)['Assignee'] ?? (item as Record<string,unknown>)['customfield_27764']; if(typeof raw==='string' && raw && raw!=='N/A') return raw; if(raw && typeof raw==='object' && 'displayName' in (raw as Record<string,unknown>)) return String((raw as Record<string,unknown>).displayName); if(raw && typeof raw==='object' && 'name' in (raw as Record<string,unknown>)) return String((raw as Record<string,unknown>).name); return ''; })();
   const testLead = (()=>{ const v=getFieldValue(item.fields as Record<string,unknown> | undefined, 'testLead'); if(v?.value && String(v.value)!=='N/A') return String(v.value); const raw=(item as Record<string,unknown>)['customfield_11065'] ?? (item as Record<string,unknown>)['testLead'] ?? (item.fields as Record<string,unknown> | undefined)?.['testLead'] ?? ''; const s=String(raw||''); return s && s!=='N/A' ? s : ''; })();
   const qaContact = (()=>{ const v=getFieldValue(item.fields as Record<string,unknown> | undefined, 'qaContact'); if(v?.value && String(v.value)!=='N/A') return String(v.value); const raw=(item as Record<string,unknown>)['customfield_10860'] ?? (item as Record<string,unknown>)['qaContact'] ?? (item.fields as Record<string,unknown> | undefined)?.['qaContact'] ?? ''; const s=String(raw||''); return s && s!=='N/A' ? s : ''; })();
+  const contacts = [
+    assignee ? `Assignee: ${escapeHtml(assignee)}` : '',
+    testLead ? `Test Lead: ${escapeHtml(testLead)}` : '',
+    qaContact ? `QA: ${escapeHtml(qaContact)}` : '',
+  ].filter(Boolean).join('<br/>');
   return `<div style="font-size:11px;line-height:1.35">`+
     `<a href="${escapeHtml(href)}" style="color:#0052cc;text-decoration:none;font-weight:700">${escapeHtml(key || '—')}</a>`+
     `<div style="font-weight:600;color:#212529;margin-top:2px">${escapeHtml(summary || '—')}</div>`+
-    `<div style="font-size:10px;color:#6c757d;margin-top:3px;line-height:1.3">`+
-      `${assignee ? `<div>Assignee: ${escapeHtml(assignee)}</div>` : ''}`+
-      `${testLead ? `<div>Test Lead: ${escapeHtml(testLead)}</div>` : ''}`+
-      `${qaContact ? `<div>QA: ${escapeHtml(qaContact)}</div>` : ''}`+
-    `</div>`+
+    (contacts ? `<div style="font-size:10px;color:#6c757d;margin-top:3px;line-height:1.3">${contacts}</div>` : '')+
   `</div>`;
 }
 
@@ -409,7 +410,7 @@ function buildStatusCellHtml(item: Record<string,unknown>): string {
   }
   const statusEsc = escapeHtml(status || '—');
   return `<div style="font-size:11px;line-height:1.35;text-align:center">`+
-    `<div style="font-weight:700;color:${riColor}"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${riColor};margin-right:4px;vertical-align:middle"></span>${escapeHtml(riDisplay)}</div>`+
+    `<div style="font-weight:700;color:${riColor}">● ${escapeHtml(riDisplay)}</div>`+
     `<div style="font-size:10px;color:#495057;margin-top:3px">${statusEsc}</div>`+
   `</div>`;
 }
@@ -417,9 +418,9 @@ function buildStatusCellHtml(item: Record<string,unknown>): string {
 function buildAiAssessmentCellHtml(itemKey: string, aiAssessments: Record<string,string> | null | undefined): string {
   if (aiAssessments && typeof aiAssessments[itemKey] === 'string' && aiAssessments[itemKey].trim()) {
     const txt = aiAssessments[itemKey].trim().slice(0,220);
-    return `<div style="font-size:11px;line-height:1.4;color:#212529">${escapeHtml(txt)}</div>`;
+    return escapeHtml(txt);
   }
-  return `<div style="font-size:11px;color:#adb5bd;text-align:center">—</div>`;
+  return `<div style="color:#adb5bd;text-align:center">—</div>`;
 }
 
 function buildBreakdownChip(selfReportedRisk: Record<string,number>, total: number): string {
@@ -448,8 +449,9 @@ function buildDenseTable(items: Record<string,unknown>[], opts: { checkpointHist
     'Risk / Recovery',
     'AI assessment',
   ];
-  const thStyle = 'padding:6px 8px;text-align:left;font-size:10px;font-weight:700;color:#495057;background:#f1f3f5;border:1px solid #dee2e6;white-space:nowrap';
-  const headerHtml = headerCells.map(h=> `<th style="${thStyle}">${escapeHtml(h)}</th>`).join('');
+  const colWidths = ['24%','12%','22%','16%','13%','13%'];
+  const thStyle = 'padding:6px 8px;text-align:left;font-size:10px;font-weight:700;color:#495057;background:#f1f3f5;border:1px solid #dee2e6';
+  const headerHtml = headerCells.map((h,i)=> `<th width="${colWidths[i]}" style="${thStyle}">${escapeHtml(h)}</th>`).join('');
   const rowsHtml = items.map(item=>{
     const key = String((item as Record<string,unknown>).key ?? (item as Record<string,unknown>)['Issue Key'] ?? '');
     const ticketCell = buildTicketCellHtml(item as Record<string,unknown>);
@@ -460,15 +462,15 @@ function buildDenseTable(items: Record<string,unknown>[], opts: { checkpointHist
     const aiCell = buildAiAssessmentCellHtml(key, opts.aiAssessments);
     const tdBase = 'padding:6px 8px;vertical-align:top;border:1px solid #e9ecef;font-size:11px';
     return `<tr>`+
-      `<td style="${tdBase};width:24%">${ticketCell}</td>`+
-      `<td style="${tdBase};width:12%;text-align:center">${statusCell}</td>`+
-      `<td style="${tdBase};width:22%">${gateCell}</td>`+
-      `<td style="${tdBase};width:16%">${outstandingCell}</td>`+
-      `<td style="${tdBase};width:13%">${riskCell}</td>`+
-      `<td style="${tdBase};width:13%">${aiCell}</td>`+
+      `<td style="${tdBase}">${ticketCell}</td>`+
+      `<td style="${tdBase};text-align:center">${statusCell}</td>`+
+      `<td style="${tdBase}">${gateCell}</td>`+
+      `<td style="${tdBase}">${outstandingCell}</td>`+
+      `<td style="${tdBase}">${riskCell}</td>`+
+      `<td style="${tdBase}">${aiCell}</td>`+
     `</tr>`;
   }).join('');
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;background:#fff;font-family:Arial,Helvetica,sans-serif">`+
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;table-layout:fixed;border-collapse:collapse;background:#fff;font-family:Arial,Helvetica,sans-serif">`+
     `<thead><tr>${headerHtml}</tr></thead>`+
     `<tbody>${rowsHtml}</tbody>`+
   `</table>`;

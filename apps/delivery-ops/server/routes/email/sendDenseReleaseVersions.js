@@ -56,6 +56,7 @@ function register(router) {
           checkpointHistory: req.body.checkpointHistory || null,
           breakdownDataMap: req.body.breakdownDataMap || null,
           gateDates: req.body.gateDates || req.body.dateMetrics || null,
+          aiAssessments: req.body.aiAssessments || null,
         });
         const dateStr = formatDateForEmail();
         const toEmails = parseEmailRecipients(emailRecipients);

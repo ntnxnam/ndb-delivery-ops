@@ -752,13 +752,21 @@ async function generateProjectAssessments(batch) {
   if (!batch || !Array.isArray(batch.items) || batch.items.length === 0) {
     throw new Error('batch with items array is required for project assessments');
   }
-  // Batched N-in-1: 25 per call, uncapped tokens, T=0.25
-  const CHUNK = 25;
+  // NAI latency scales with output tokens. A single 25-project call exceeds
+// the 120s request timeout; even 10 can time out. Keep each call small and
+// run a few chunks concurrently so a 31-row email does not take 4× as long.
+  const CHUNK = 4;
+  const CONCURRENCY = 4;
   const allValidKeys = [...new Set(batch.items.flatMap(it => it.validTicketKeys || []))];
-  const results = [];
+  const chunks = [];
   for (let i = 0; i < batch.items.length; i += CHUNK) {
-    const slice = batch.items.slice(i, i + CHUNK);
-    const subBatch = { ...batch, items: slice };
+    chunks.push(batch.items.slice(i, i + CHUNK));
+  }
+
+  const chunkResults = new Array(chunks.length);
+  let cursor = 0;
+  const runChunk = async (index) => {
+    const subBatch = { ...batch, items: chunks[index] };
     const messages = [
       { role: 'system', content: PROJECT_ASSESSMENT_SYSTEM_PROMPT },
       { role: 'user', content: buildProjectAssessmentPrompt(subBatch) },
@@ -770,9 +778,19 @@ async function generateProjectAssessments(batch) {
     if (parsed.length === 0) {
       throw new Error('NAI returned no parseable project assessments');
     }
-    results.push(...parsed);
-  }
-  return results;
+    chunkResults[index] = parsed;
+  };
+  const worker = async () => {
+    while (cursor < chunks.length) {
+      const index = cursor;
+      cursor += 1;
+      await runChunk(index);
+    }
+  };
+  await Promise.all(
+    Array.from({ length: Math.min(CONCURRENCY, chunks.length) }, () => worker())
+  );
+  return chunkResults.flat();
 }
 
 // ── Release announcement draft (celebratory GA email) ────────────────────────

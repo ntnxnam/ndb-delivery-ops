@@ -111,9 +111,13 @@ export interface ReleaseIntelligence {
   selfReportedRisk: Record<'red' | 'yellow' | 'green' | 'notSet', number>;
   dateMetrics: {
     daysFromCutoff?: number | null;
+    currentCCDate?: string | null;
+    currentCGDate?: string | null;
+    currentPGDate?: string | null;
     ecDate?: string | null;
     gaDate?: string | null;
     schedulePressure?: SchedulePressure | null;
+    milestones?: Record<string, unknown> | null;
   } | null;
   buckets: Record<FeatureBucket, FeatureRecord[]>;
   health: ReleaseHealthResult;
@@ -230,9 +234,13 @@ export function assembleReleaseIntelligence(input: {
   mustFixTickets: TicketLite[];
   dateMetrics: {
     daysFromCutoff?: number | null;
+    currentCCDate?: string | null;
+    currentCGDate?: string | null;
+    currentPGDate?: string | null;
     ecDate?: string | null;
     gaDate?: string | null;
     schedulePressure?: SchedulePressure | null;
+    milestones?: Record<string, unknown> | null;
     [key: string]: unknown;
   } | null;
   generatedAt?: string;
@@ -283,9 +291,13 @@ export function assembleReleaseIntelligence(input: {
     dateMetrics: input.dateMetrics
       ? {
           daysFromCutoff: input.dateMetrics.daysFromCutoff ?? null,
+          currentCCDate: input.dateMetrics.currentCCDate ?? null,
+          currentCGDate: input.dateMetrics.currentCGDate ?? null,
+          currentPGDate: input.dateMetrics.currentPGDate ?? null,
           ecDate: (input.dateMetrics.ecDate as string | null | undefined) ?? null,
           gaDate: (input.dateMetrics.gaDate as string | null | undefined) ?? null,
           schedulePressure: (input.dateMetrics.schedulePressure as SchedulePressure | null | undefined) ?? null,
+          milestones: input.dateMetrics.milestones ?? null,
         }
       : null,
     buckets,
