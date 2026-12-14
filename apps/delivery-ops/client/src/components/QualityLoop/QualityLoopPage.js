@@ -227,6 +227,10 @@ export default function QualityLoopPage() {
         <div className="ql-publish-note">Publishing is available for a month or a quarter.</div>
       )}
 
+      <PastReleasesSection />
+
+      <hr className="ql-divider" aria-hidden="true" />
+
       {/* Story line */}
       <div className="ql-story">{data.storyLine}</div>
 
@@ -308,11 +312,7 @@ export default function QualityLoopPage() {
       />
 
       <hr className="ql-divider" aria-hidden="true" />
-      {/* TODO(weave-svp-pulse-stat-expand#post-approval): delete old view on same page — keep beneath until SVP approved */}
       <SvpPulseSection data={data} windowLabel={windowLabel} period={period} value={value} release={release} onSaveManual={handleSaveManual} />
-
-      <hr className="ql-divider" aria-hidden="true" />
-      <PastReleasesSection />
 
       <div className="ql-window-foot">
         window: {data.window.start || '—'} → {data.window.end} · period: {period} {value} {release ? `· release=${release}` : ''}
