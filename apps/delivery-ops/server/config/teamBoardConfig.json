@@ -51,7 +51,7 @@
         "s1StartIso": "2022-12-06",
         "sprintDays": 21
       },
-      "defaultReleaseVersion": "NDB-2.12",
+      "defaultReleaseVersion": "NDB-3.0",
       "featureComponents": {
         "NDB": [
           "DB Migration",
