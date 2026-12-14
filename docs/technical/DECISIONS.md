@@ -1169,12 +1169,14 @@ Cursor prompt and not a second user-facing chatbot.
 - `runAgentTurn` loads the prepared primary pack unless `AGENT_PACK_ROOT` is
   explicitly set; selected skills/specialists are enforced by `createPackTools`.
 - Web chat is wired end-to-end: `useChat` keeps clarification state and sends
-  `clarificationAnswers` + `clarificationDraft`; `/api/ai/chat` and
-  `chatService` merge the answer into the contract and re-resolve snapshot scope.
+  cumulative `clarificationAnswers` + `clarificationDraft`; `/api/ai/chat` and
+  `chatService` merge the answers into the contract and re-resolve snapshot
+  scope. `clarificationDraft.sourceMessage` preserves the original request so
+  the next round does not mistake enriched answer text for raw input.
 - Clarification predicates use raw input + structured answers. Enriched text is
   for the resulting contract only. Deploy requires both target and artifact;
-  work-type options are Question / Code change / Documentation change /
-  Production operation.
+  work-type options are validated as Question / Code change / Documentation
+  change / Production operation.
 
 **Implications.**
 - Hosts call `prepareExecution` or `prepareExecutionFromPacks`; they do not

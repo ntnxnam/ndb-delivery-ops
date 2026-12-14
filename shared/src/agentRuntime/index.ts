@@ -40,6 +40,8 @@ export {
 export type {
   AcceptanceCriterion,
   ArtifactKind,
+  ClarificationDraft,
+  ClarificationRound,
   ClarifyingQuestion,
   ContextArtifact,
   ContextPack,

@@ -131,23 +131,79 @@ function acceptanceFor(intent: WorkIntent, outcome: string, mutating: boolean): 
   return criteria;
 }
 
-function hasDeployArtifact(rawMessage: string): boolean {
-  const remainder = rawMessage
-    .replace(
-      /\b(deploy|release|ship|promote|to|production|prod|staging|stage|server|environment|please)\b/gi,
-      ' '
-    )
-    .replace(/[^a-z0-9._-]/gi, ' ')
-    .trim();
-  if (!remainder || /^(it|this|that|now)$/i.test(remainder)) return false;
+const WORK_TYPE_OPTIONS = [
+  'Question',
+  'Code change',
+  'Documentation change',
+  'Production operation',
+] as const;
 
-  return remainder.split(/\s+/).some(
-    (token) =>
-      /\d/.test(token) ||
-      token.includes('/') ||
-      token.includes('-') ||
-      /^(main|master|develop|trunk)$/i.test(token)
+const WORK_TYPE_INTENTS = new Map<string, WorkIntent>([
+  ['question', 'answer'],
+  ['code change', 'build'],
+  ['documentation change', 'docs'],
+  ['production operation', 'deploy'],
+]);
+
+const DEPLOY_WORDS = new Set([
+  'deploy',
+  'release',
+  'ship',
+  'promote',
+  'to',
+  'production',
+  'prod',
+  'staging',
+  'stage',
+  'server',
+  'environment',
+  'please',
+  'the',
+  'artifact',
+  'it',
+  'this',
+  'that',
+  'now',
+]);
+
+function resolveWorkTypeIntent(value: unknown): WorkIntent | null {
+  const normalized = String(value || '').trim().toLowerCase();
+  return WORK_TYPE_INTENTS.get(normalized) || null;
+}
+
+function workTypeQuestion(): ClarifyingQuestion {
+  return {
+    id: 'work-type',
+    question: 'Is this a question, a code/documentation change, or a production operation?',
+    why: 'The work type determines which agent, context, permissions, and tests are needed.',
+    options: [...WORK_TYPE_OPTIONS],
+  };
+}
+
+function sanitizeAnswers(answers: IntakeInput['answers']): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(answers || {})
+      .map(([id, value]) => [id, String(value || '').trim()])
+      .filter(([, value]) => value)
   );
+}
+
+function hasDeployArtifact(rawMessage: string): boolean {
+  return rawMessage
+    .split(/\s+/)
+    .map((token) =>
+      token
+        .replace(/^[("'`[\]{]+/, '')
+        .replace(/[)"'`\],.;:!?]+$/, '')
+    )
+    .filter((token) => token && !DEPLOY_WORDS.has(token.toLowerCase()))
+    .some((token) => {
+      if (!/[a-z0-9]/i.test(token)) return false;
+      if (/^(main|master|develop|trunk)$/i.test(token)) return true;
+      if (/^[^\s/]+\/[^\s/]+$/.test(token)) return true;
+      if (/\d/.test(token)) return true;
+      return /^[a-z0-9]+(?:[._-][a-z0-9]+)+$/i.test(token);
+    });
 }
 
 function clarificationQuestions(input: IntakeInput, intent: WorkIntent): ClarifyingQuestion[] {
@@ -170,10 +226,20 @@ function clarificationQuestions(input: IntakeInput, intent: WorkIntent): Clarify
   );
 
   const ask = (question: ClarifyingQuestion) => {
-    if (!answered[question.id]) questions.push(question);
+    const answer = String(answered[question.id] || '').trim();
+    if (!answer) {
+      questions.push(question);
+      return;
+    }
+    if (question.id === 'work-type' && !resolveWorkTypeIntent(answer)) {
+      questions.push(question);
+    }
   };
 
   if (/^remember\b/i.test(message)) return [];
+  if (answered['work-type'] && !resolveWorkTypeIntent(answered['work-type'])) {
+    return [workTypeQuestion()];
+  }
 
   const genericVague =
     /^(make|improve|fix|clean|update|change)(\s+(it|this|that))?[.!?]*$/i.test(message) ||
@@ -194,12 +260,7 @@ function clarificationQuestions(input: IntakeInput, intent: WorkIntent): Clarify
   }
 
   if (intent === 'unknown') {
-    ask({
-      id: 'work-type',
-      question: 'Is this a question, a code/documentation change, or a production operation?',
-      why: 'The work type determines which agent, context, permissions, and tests are needed.',
-      options: ['Question', 'Code change', 'Documentation change', 'Production operation'],
-    });
+    ask(workTypeQuestion());
   }
 
   if (/\b(it|this|that)\b/i.test(message) && !hasHistory && !hasClarifiedScope && !extractScope(message).length) {
@@ -254,31 +315,27 @@ function clarificationQuestions(input: IntakeInput, intent: WorkIntent): Clarify
 
 export function createGoalContract(input: IntakeInput): IntakeResult {
   const rawMessage = String(input.message || '').trim();
-  const answers = input.answers || {};
-  const answerText = Object.values(answers)
-    .map((answer) => String(answer || '').trim())
-    .filter(Boolean)
-    .join(' — ');
+  const answers = sanitizeAnswers(input.answers);
+  const answerText = Object.values(answers).join(' — ');
   const message = answerText ? `${rawMessage} — ${answerText}` : rawMessage;
-  const workType = String(answers['work-type'] || '').toLowerCase();
+  const workTypeAnswer = answers['work-type'];
+  const workTypeIntent = resolveWorkTypeIntent(workTypeAnswer);
   let intent = detectIntent(message);
-  if (workType.includes('question')) intent = 'answer';
-  else if (workType.includes('production')) intent = 'deploy';
-  else if (workType.includes('documentation') || workType.includes('doc')) intent = 'docs';
-  else if (workType.includes('code')) intent = 'build';
+  if (workTypeAnswer) intent = workTypeIntent || 'unknown';
   const risk = detectRisk(intent, message);
   const mutating = isMutating(intent, message);
   const clarifiedOutcome = answers['outcome-scope'] || answers.referent;
   const outcome = clarifiedOutcome
     ? `The clarified outcome is met: ${clarifiedOutcome}`
     : defaultOutcome(intent);
-  const questions = clarificationQuestions(input, intent);
+  const questions = clarificationQuestions({ ...input, answers }, intent);
 
   if (questions.length) {
     return {
       status: 'needs_clarification',
       questions,
       draft: {
+        sourceMessage: rawMessage,
         goal: message,
         outcome,
         intent,
@@ -288,6 +345,7 @@ export function createGoalContract(input: IntakeInput): IntakeResult {
         risk,
         mutating,
       },
+      answers,
     };
   }
 

@@ -183,9 +183,10 @@ Two parallel surfaces over the services:
   `runAgentTurn` behind `POST /api/ai/chat` (intake → contract → context
   routing → perceive/memory → pack bootstrap → tool loop; mutate is
   HITL-queued). Clarification answers round-trip through `useChat` and
-  `clarificationAnswers`/`clarificationDraft`; they are not new conversations.
-  Not a mailbox LLM. Available to every user. Reduces reactive pings to the
-  Portfolio Manager (D8).
+  `clarificationAnswers`/`clarificationDraft`; answers are cumulative and
+  `clarificationDraft.sourceMessage` keeps the original request for slot checks.
+  They are not new conversations. Not a mailbox LLM. Available to every user.
+  Reduces reactive pings to the Portfolio Manager (D8).
 - **Pages organised by domain, not by old-app** (see directory structure
   below).
 - **Product picker** (D1, D5): top-level dropdown selects active product set

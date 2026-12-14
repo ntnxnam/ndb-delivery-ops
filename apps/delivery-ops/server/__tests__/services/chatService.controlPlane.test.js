@@ -120,6 +120,49 @@ describe('chatService control-plane integration', () => {
     );
   });
 
+test('uses the raw clarification source and returns cumulative answers', async () => {
+    const answers = {
+      'work-type': 'Production operation',
+      'deploy-target': 'Production',
+    };
+    host.__shared.prepareExecution.mockReturnValue({
+      status: 'needs_clarification',
+      questions: [
+        {
+          id: 'deploy-artifact',
+          question: 'Which release, branch, or artifact should be deployed?',
+          why: 'The deployment target alone does not identify what will ship.',
+        },
+      ],
+      draft: {
+        sourceMessage: 'do the needful',
+        goal: 'do the needful — Production operation — Production',
+        intent: 'deploy',
+      },
+      answers,
+    });
+
+    const result = await answerChat({
+      message: 'Production',
+      productId: 'ndb',
+      userId: 'alice',
+      clarificationAnswers: answers,
+      clarificationDraft: {
+        sourceMessage: 'do the needful',
+        goal: 'do the needful — Production operation',
+        intent: 'deploy',
+      },
+    });
+
+    expect(host.__shared.prepareExecution).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: 'do the needful',
+        answers,
+      })
+    );
+    expect(result.clarification.answers).toEqual(answers);
+  });
+
 test('clarified release scope is used for the snapshot', async () => {
     extractScope.mockImplementation(async ({ message }) => {
       const releases = /NDB-\d+(?:\.\d+)?/.test(message) ? ['NDB-2.12'] : [];

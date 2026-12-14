@@ -164,7 +164,7 @@ DON'T:
 - Moved `program-management-pov` to routed context; shared invariants now have
   one canonical source; `weave.mdc` is 12,447 bytes and Lighthouse always-on
   rules are 16,444 bytes.
-- `npm run test:control-plane`: **53 tests passing**, including real-pack
+- `npm run test:control-plane`: **56 tests passing**, including real-pack
   routing, loader, alias, chunking, and control-plane behavior.
 
 ### Phase 1 — Make the control plane the default path (complete)
@@ -267,11 +267,11 @@ RETURN FORMAT
 
 ## Verification evidence (2026-12-11)
 
-- `npm run test:control-plane`: 53 tests PASS (intake, clarification enrichment,
+- `npm run test:control-plane`: 56 tests PASS (intake, clarification enrichment,
   context routing, aliases, real-pack routing, verification runner, Goal KPI card).
-- Server: 153 tests PASS across skill contract/functional, chat control-plane,
+- Server: 154 tests PASS across skill contract/functional, chat control-plane,
   and HITL suites.
-- Client clarification utility: 4 tests PASS (answer mapping, explicit retry,
+- Client clarification utility: 6 tests PASS (answer mapping, explicit retry,
   response/draft handling).
 - `smoke:agent-pack`, `smoke:skills` (30 canonical skills), and
   `smoke:agent-runtime`: PASS.

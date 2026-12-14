@@ -34,6 +34,7 @@ export function prepareExecution(input: PrepareExecutionInput): ExecutionPrepara
       status: 'needs_clarification',
       questions: intake.questions,
       draft: intake.draft,
+      answers: intake.answers,
     };
   }
 
@@ -67,6 +68,8 @@ export { runVerificationPlan } from './verificationRunner.js';
 export type {
   AcceptanceCriterion,
   ArtifactKind,
+  ClarificationDraft,
+  ClarificationRound,
   ClarifyingQuestion,
   ContextArtifact,
   ContextPack,

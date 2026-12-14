@@ -190,9 +190,11 @@ async function answerChat({
     ? shared.safeMemoryId(rawSessionId, `s_${Date.now()}`)
     : String(rawSessionId || `s_${Date.now()}`).replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 80);
   const actor = String(userId || '').trim() || 'anonymous';
-  const baseMessage = clarificationDraft?.goal
-    ? String(clarificationDraft.goal)
-    : String(message).trim();
+  const draftSource = String(clarificationDraft?.sourceMessage || '').trim();
+  const draftGoal = String(clarificationDraft?.goal || '').trim();
+  // Slot predicates must see the original request. `goal` is enriched with
+  // answer text and is only a fallback for older in-flight clarification state.
+  const baseMessage = draftSource || draftGoal || String(message).trim();
 
   const scope = await extractScope({
     message: baseMessage,
@@ -248,6 +250,7 @@ async function answerChat({
       clarification: {
         questions: preparation.questions,
         draft: preparation.draft,
+        answers: preparation.answers || clarificationAnswers || {},
       },
     };
   }
