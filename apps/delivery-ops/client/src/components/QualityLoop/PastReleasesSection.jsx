@@ -122,14 +122,32 @@ export default function PastReleasesSection() {
     setPeriod(pickerType, v);
   };
 
-  console.log('[PastReleases] render', { period, value, loading, hasData: !!data, error });
-  if (loading && !data) return <div className="prs-loading">Loading past releases — {period}{value ? ` ${value}` : ''}… <button type="button" className="ql-btn-ghost" onClick={refresh}>Retry</button></div>;
-  if (error) return <div className="prs-error">Failed to load past releases: {error} <button type="button" className="ql-btn-ghost" onClick={refresh}>Retry</button> <span style={{fontSize:10}}>({period}/{value})</span></div>;
-  if (!data) return <div className="prs-loading">No past-releases data — {period} {value} loading={String(loading)} error={String(error)} <button type="button" className="ql-btn-ghost" onClick={refresh}>Retry</button></div>;
+  // auto-fetch handled by usePastReleases; no manual retry needed now but keep for error case
+  if (loading && !data) return <div className="prs-loading">Loading past releases — {period}{value ? ` ${value}` : ''}…</div>;
+  if (error) return <div className="prs-error">Failed to load past releases: {error} <button type="button" className="ql-btn-ghost" onClick={refresh}>Retry</button></div>;
+  if (!data) return <div className="prs-loading">No past-releases data</div>;
 
   const releases = data.releases || [];
   const byRelease = data.byRelease || {};
   const jiraBaseUrl = data.jiraBaseUrl || 'https://jira.nutanix.com';
+
+  // Filtering layer on top: search + hide-empty is default per user ask "if a release does not have features, then dont show that box"
+  const [releaseFilter, setReleaseFilter] = useState('');
+  const [hideEmpty] = useState(true);
+  const visibleReleases = useMemo(() => {
+    let list = releases;
+    if (releaseFilter.trim()) {
+      const q = releaseFilter.trim().toLowerCase();
+      list = list.filter((r) => r.name.toLowerCase().includes(q));
+    }
+    if (hideEmpty) {
+      list = list.filter((r) => {
+        const b = byRelease[r.name];
+        return b && (b.count || 0) > 0;
+      });
+    }
+    return list;
+  }, [releases, byRelease, releaseFilter, hideEmpty]);
 
   return (
     <section className="prs-section" aria-label="Past Releases">
@@ -162,13 +180,20 @@ export default function PastReleasesSection() {
         </div>
       </div>
 
-      <div className="prs-window-note">window: {data.window?.start || '—'} → {data.window?.end} · period: {data.window?.period} {data.window?.value || ''} · {releases.length} release(s) · {data.teamId} · <a href={jiraBaseUrl + '/projects/' + (data.projectKey || 'ERA') + '/versions'} target="_blank" rel="noreferrer">{data.projectKey || 'ERA'} versions ↗</a></div>
+      <div className="prs-filter-bar" style={{display:'flex', gap:12, alignItems:'center', flexWrap:'wrap', margin:'12px 0', padding:'8px 12px', background:'#f8f9fa', border:'1px solid #e9ecef', borderRadius:6}}>
+        <span style={{fontSize:11, fontWeight:600, color:'#555'}}>Filter:</span>
+        <input className="ql-input" style={{minWidth:180}} placeholder="Release e.g. NDB-2.11" value={releaseFilter} onChange={(e)=>setReleaseFilter(e.target.value)} aria-label="Filter releases" />
+        {releaseFilter && <button type="button" onClick={()=>setReleaseFilter('')} style={{fontSize:10, border:'none', background:'none', color:'#888', cursor:'pointer'}}>✕ clear</button>}
+        <span style={{fontSize:11, color:'#888', marginLeft:'auto'}}>{visibleReleases.length} of {releases.length} releases {hideEmpty ? '(empty hidden)' : ''}</span>
+      </div>
 
-      {releases.length === 0 && (
-        <div className="prs-empty-state">No released versions found in this period. Try Overall or a broader year/quarter.</div>
+      <div className="prs-window-note">window: {data.window?.start || '—'} → {data.window?.end} · period: {data.window?.period} {data.window?.value || ''} · {visibleReleases.length} release(s) shown · {data.teamId} · <a href={jiraBaseUrl + '/projects/' + (data.projectKey || 'ERA') + '/versions'} target="_blank" rel="noreferrer">{data.projectKey || 'ERA'} versions ↗</a></div>
+
+      {visibleReleases.length === 0 && (
+        <div className="prs-empty-state">No released versions match filters in this period. Try Overall or clear filter.</div>
       )}
 
-      {releases.map((rel) => {
+      {visibleReleases.map((rel) => {
         const bucket = byRelease[rel.name] || { pmAsks: [], engInitiatives: [], all: [] };
         const pmAsks = bucket.pmAsks || [];
         const eng = bucket.engInitiatives || [];
