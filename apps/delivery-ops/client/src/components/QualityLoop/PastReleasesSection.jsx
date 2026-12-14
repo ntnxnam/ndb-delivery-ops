@@ -15,7 +15,7 @@ function formatDateShort(iso) {
 function GateStrip({ gates }) {
   if (!gates || gates.length === 0) return null;
   return (
-    <div className="prs-gate-strip" aria-label="Team gate dates">
+    <div className="prs-gate-strip" aria-label="Release gate timeline — single source of truth">
       {gates.map((g) => (
         <span key={`${g.key}-${g.date}`} className="prs-gate-chip" title={`${g.label}: ${g.date}`}>
           <strong>{g.label}</strong> {formatDateShort(g.date)}
@@ -63,13 +63,6 @@ function ReleaseTicketsTable({ items, jiraBaseUrl }) {
                   {it.promotionGate && <span><strong>PG:</strong> {formatDateShort(it.promotionGate)}</span>}
                   {!it.codeComplete && !it.commitGate && !it.promotionGate && <span className="prs-muted">—</span>}
                 </div>
-                {it.releaseGates && it.releaseGates.length > 0 && (
-                  <div className="prs-gate-cell prs-gate-cell--release" title="Team gate dates for this release">
-                    {it.releaseGates.map((g) => (
-                      <span key={g.key}>{g.label}: {formatDateShort(g.date)}</span>
-                    ))}
-                  </div>
-                )}
               </td>
             </tr>
           ))}
