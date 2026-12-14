@@ -101,12 +101,33 @@ export default function PastReleasesSection() {
   const { data, loading, error, period, value, setPeriod, refresh } = usePastReleases();
   const [pickerType, setPickerType] = useState('month');
   const [pickerValue, setPickerValue] = useState('');
+  const [releaseFilter, setReleaseFilter] = useState('');
+  const [hideEmpty] = useState(true);
 
   const pills = useMemo(() => {
     try {
       return getPeriodPills('FY');
     } catch { return [{ period: 'overall', value: '', label: 'Overall' }]; }
   }, []);
+
+  const releases = useMemo(() => data?.releases || [], [data]);
+  const byRelease = useMemo(() => data?.byRelease || {}, [data]);
+  const jiraBaseUrl = data?.jiraBaseUrl || 'https://jira.nutanix.com';
+
+  const visibleReleases = useMemo(() => {
+    let list = releases;
+    if (releaseFilter.trim()) {
+      const q = releaseFilter.trim().toLowerCase();
+      list = list.filter((r) => r.name.toLowerCase().includes(q));
+    }
+    if (hideEmpty) {
+      list = list.filter((r) => {
+        const b = byRelease[r.name];
+        return b && (b.count || 0) > 0;
+      });
+    }
+    return list;
+  }, [releases, byRelease, releaseFilter, hideEmpty]);
 
   const handlePill = (p) => {
     setPeriod(p.period, p.value);
@@ -122,32 +143,9 @@ export default function PastReleasesSection() {
     setPeriod(pickerType, v);
   };
 
-  // auto-fetch handled by usePastReleases; no manual retry needed now but keep for error case
   if (loading && !data) return <div className="prs-loading">Loading past releases — {period}{value ? ` ${value}` : ''}…</div>;
   if (error) return <div className="prs-error">Failed to load past releases: {error} <button type="button" className="ql-btn-ghost" onClick={refresh}>Retry</button></div>;
   if (!data) return <div className="prs-loading">No past-releases data</div>;
-
-  const releases = data.releases || [];
-  const byRelease = data.byRelease || {};
-  const jiraBaseUrl = data.jiraBaseUrl || 'https://jira.nutanix.com';
-
-  // Filtering layer on top: search + hide-empty is default per user ask "if a release does not have features, then dont show that box"
-  const [releaseFilter, setReleaseFilter] = useState('');
-  const [hideEmpty] = useState(true);
-  const visibleReleases = useMemo(() => {
-    let list = releases;
-    if (releaseFilter.trim()) {
-      const q = releaseFilter.trim().toLowerCase();
-      list = list.filter((r) => r.name.toLowerCase().includes(q));
-    }
-    if (hideEmpty) {
-      list = list.filter((r) => {
-        const b = byRelease[r.name];
-        return b && (b.count || 0) > 0;
-      });
-    }
-    return list;
-  }, [releases, byRelease, releaseFilter, hideEmpty]);
 
   return (
     <section className="prs-section" aria-label="Past Releases">
