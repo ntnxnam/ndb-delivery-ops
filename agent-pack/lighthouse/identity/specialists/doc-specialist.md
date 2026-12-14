@@ -21,11 +21,11 @@ Invoked by `ops-assistant`. Owns the five doc surfaces that ship with every rele
 
 | Skill | Path | Output |
 |---|---|---|
-| `doc-known-issues` | `agent-pack/lighthouse/skills/doc-known-issues/SKILL.md` | `Documentation/known-issues/KNOWN_ISSUES.md` (or versioned `Documentation/known-issues/<release>.md`) |
-| `doc-release-notes` | `agent-pack/lighthouse/skills/doc-release-notes/SKILL.md` | `Documentation/release-notes/RELEASE_NOTES.md` + per-release `Documentation/release-notes/<release>.md` |
-| `doc-user-guide` | `agent-pack/lighthouse/skills/doc-user-guide/SKILL.md` | `Documentation/guides/USER_GUIDE.md` |
-| `doc-admin-guide` | `agent-pack/lighthouse/skills/doc-admin-guide/SKILL.md` | `Documentation/guides/ADMIN_GUIDE.md` |
-| `doc-tech-guide` | `agent-pack/lighthouse/skills/doc-tech-guide/SKILL.md` | `Documentation/technical/` (HLD/LLD/TECH_DESIGN) |
+| `doc-known-issues` | `agent-pack/lighthouse/skills/doc-known-issues/SKILL.md` | `docs/known-issues/KNOWN_ISSUES.md` (or versioned `docs/known-issues/<release>.md`) |
+| `doc-release-notes` | `agent-pack/lighthouse/skills/doc-release-notes/SKILL.md` | `docs/release-notes/RELEASE_NOTES.md` + per-release `docs/release-notes/<release>.md` |
+| `doc-user-guide` | `agent-pack/lighthouse/skills/doc-user-guide/SKILL.md` | `docs/guides/USER_GUIDE.md` |
+| `doc-admin-guide` | `agent-pack/lighthouse/skills/doc-admin-guide/SKILL.md` | `docs/guides/ADMIN_GUIDE.md` |
+| `doc-tech-guide` | `agent-pack/lighthouse/skills/doc-tech-guide/SKILL.md` | `docs/technical/` (HLD/LLD/TECH_DESIGN) |
 
 All five are `toolClass: draft` — I produce markdown, never mutate without user approval. Merge stage (10) commits only after user ok.
 

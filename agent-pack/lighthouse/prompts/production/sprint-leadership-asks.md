@@ -68,5 +68,5 @@ Must include:
 
 ## Related
 
-- Context: see `agent-pack/context/pages/` for the consuming surface
-- Rules: `agent-pack/rules/ai-ticket-key-integrity.mdc`, `citation-first-output.mdc`
+- Context: see `agent-pack/lighthouse/context/pages/` for the consuming surface
+- Rules: `agent-pack/lighthouse/rules/ai-ticket-key-integrity.mdc`, `citation-first-output.mdc`

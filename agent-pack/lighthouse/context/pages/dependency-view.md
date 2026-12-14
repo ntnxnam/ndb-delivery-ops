@@ -45,8 +45,8 @@ None dedicated. Skill: `dependency-walk` (ticket walk; UI uses release-level Q1�
 
 ## Engineering docs
 
-`Documentation/pages/` → DependencyView-requirements.md, DependencyView-data-layer.md  
-`Documentation/api/dependency.md`
+`docs/pages/` → DependencyView-requirements.md, DependencyView-data-layer.md
+`docs/api/dependency.md`
 
 ## Agent notes
 

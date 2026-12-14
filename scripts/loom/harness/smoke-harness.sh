@@ -68,7 +68,7 @@ else
 fi
 
 # 4. No localhost in app code (spot check)
-if grep -rq "localhost:8899\|localhost:8001" "$ROOT/apps/delivery-ops/client/src" --exclude="setupProxy.js" 2>/dev/null; then
+if grep -rq "localhost:8899\|localhost:8001" "$ROOT/apps/delivery-ops/client/src" --exclude="setupProxy.js" --exclude="*.md" --exclude-dir="ai-audit-docs" 2>/dev/null; then
   echo "✗ hardcoded localhost in client/src — violates no-localhost.mdc"
   FAIL=1
 else

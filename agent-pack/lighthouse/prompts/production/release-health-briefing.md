@@ -68,6 +68,6 @@ Must include:
 
 ## Related
 
-- Context: see `agent-pack/context/pages/` for the consuming surface
-- Rules: `agent-pack/rules/ai-ticket-key-integrity.mdc`, `citation-first-output.mdc`
+- Context: see `agent-pack/lighthouse/context/pages/` for the consuming surface
+- Rules: `agent-pack/lighthouse/rules/ai-ticket-key-integrity.mdc`, `citation-first-output.mdc`
 - Dense email: `apps/delivery-ops/server/utils/denseReleaseEmailHtml.js` + `routes/email/sendDenseReleaseVersions.js` (no PNG, separate from legacy `/send-release-versions`)

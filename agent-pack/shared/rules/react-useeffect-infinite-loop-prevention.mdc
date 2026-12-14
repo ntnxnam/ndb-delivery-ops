@@ -1,8 +1,8 @@
 ---
 description: Prevent unstable callback identities from causing useEffect fetch storms
-alwaysApply: true
+alwaysApply: false
 ---
-<!-- Shared with loom — keep in sync. See agent-pack/loom/rules/react-useeffect-infinite-loop-prevention.mdc -->
+<!-- Canonical shared rule. Pack paths are symlinks to this file. -->
 
 # React useEffect Infinite-Loop Prevention
 

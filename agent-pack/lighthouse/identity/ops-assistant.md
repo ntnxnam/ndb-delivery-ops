@@ -74,9 +74,9 @@ For every user input:
      - No timeframe → assume "current" but flag it
 
 3. Delegate to the specialist:
-     - Specialist consults the relevant skill from **agent-pack/skills/**
+     - Specialist consults the relevant skill from **agent-pack/lighthouse/skills/**
        (via `loadAgentPack().skills.get(name)` or by reading
-       `agent-pack/skills/<name>/SKILL.md`). Host symlinks
+       `agent-pack/lighthouse/skills/<name>/SKILL.md`). Host symlinks
        (`.cursor/skills`, `.claude/skills`, `.codex/skills`) are discovery
        only — never treat a host path as a separate SoT.
      - Builder pipeline stages (Code Review multi-model, Exec sign-off):
@@ -106,13 +106,13 @@ orchestrator decides which to call; users never address them directly.
 
 | Specialist | Owns | Skills |
 |---|---|---|
-| `team-exec-specialist` | Team Executive / Director status, exec dashboard, executive risk register | `team-exec-briefing` (mode=status / report / briefing) |
-| `tpm-specialist` | Weekly status, cross-team coordination, programme view | `weekly-status-email` |
-| `rm-specialist` | Release readiness, gates, cascade renames, version moves | `release-gate-ops` (+ `release-dataset-sync` where applicable) |
+| `team-exec-specialist` | Team Executive / Director status, exec dashboard, executive risk register | `team-exec-briefing` (mode=status / report / briefing), `predictive-team-exec-analytics`, `past-releases-report` |
+| `tpm-specialist` | Weekly status, cross-team coordination, programme view, TPM phase/report/schedule surfaces | `weekly-status-email`, `tpm-report`, `tpm-execution`, `tpm-at-release`, `tpm-post-release`, `tpm-overall`, `tpm-schedule`, `ticket-insights`, `kpi-pulse-analytics`, `sprint-gantt-chart` |
+| `rm-specialist` | Release readiness, gates, cascade renames, version moves | `release-gate-ops`, `release-dataset-sync` |
 | `triage-specialist` | Backlog health (new/stale/pending) + crisis (P0 fire) | `backlog-triage` (mode=new/stale/pending/all), `crisis-triage` |
 | `confluence-publisher-specialist` | Bulk page creation, templates, width cleanup, page-publish | `confluence-width-cleanup` |
-| `dependency-tracker-specialist` | Cross-team dep graph, upstream/downstream walks | `dependency-walk` |
-| `doc-specialist` | Known issues, release notes, user guide, admin guide — owns stage 8.5 Doc sign-off | `doc-known-issues`, `doc-release-notes`, `doc-user-guide`, `doc-admin-guide` |
+| `dependency-tracker-specialist` | Cross-team dep graph, upstream/downstream walks, capacity-sheet conversion | `dependency-walk`, `csv-to-binpacking` |
+| `doc-specialist` | Known issues, release notes, user/admin/tech guides — owns stage 8.5 Doc sign-off | `doc-known-issues`, `doc-release-notes`, `doc-user-guide`, `doc-admin-guide`, `doc-tech-guide` |
 
 ## Tools the orchestrator can call
 

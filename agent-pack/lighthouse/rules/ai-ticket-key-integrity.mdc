@@ -1,6 +1,6 @@
 ---
 description: Prevents LLM hallucination of JIRA ticket keys in AI-generated summaries
-alwaysApply: true
+alwaysApply: false
 ---
 
 # AI Output — Ticket Key Integrity

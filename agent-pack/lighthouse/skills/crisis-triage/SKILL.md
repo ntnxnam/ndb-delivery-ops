@@ -10,7 +10,7 @@ audience: tpm, portfolio_mgr, rm
 - An exec ping arrives: "[release] is at risk" / "this customer is blocked"
 - A production incident maps to a JIRA ticket needing immediate response
 - The user invokes `crisis-triage` for a specific ticket
-- Escalated from `bug-triage` when severity=sev1 / priority=P0 is detected
+- Escalated from `backlog-triage` when severity=sev1 / priority=P0 is detected
 
 ## Quick Start
 

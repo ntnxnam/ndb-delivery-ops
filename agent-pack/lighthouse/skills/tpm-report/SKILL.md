@@ -20,7 +20,7 @@ Output: TpmReport { mode, scope, sections: TpmFetchResult[], gateDeadlines?, def
 ## Procedure
 
 1. Validate mode->scopeKind per contract tpm-report.json (my-focus->me, release->release, digest->team, rollup->org).
-2. Fan out to all 4 phase skills in parallel via contract input { scope, jqlExtra } — never invent JQL here.
+2. Fan out to `tpm-phase-fetch` in parallel for phases `execution`, `release`, `postRelease`, and `overall` via contract input { scope, jqlExtra } — never invent JQL here. Public phase IDs remain valid aliases.
 3. Stitch results: aggregate totals, byAssignee, trend, cited JQLs. Digest adds gate deadlines (next 7d).
 4. Deferral tagging: only tickets moved after Promotion Gate of live release need deferral tag; pending included in digest.
 5. If send: D26 auth check, To=assignee-or-qa CC=manager, preview-flagged in demo, rate-limited.

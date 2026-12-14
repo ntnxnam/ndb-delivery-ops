@@ -150,4 +150,4 @@ NAI:
 
 ## Delegation
 
-Owner: `rm-specialist`. Triggered by `ops-assistant` via `loadAgentPack('lighthouse')`.
+Owner: `team-exec-specialist`. Triggered by `ops-assistant` via `loadAgentPack('lighthouse')`.

@@ -69,6 +69,14 @@ When asked "can we still do X by Y?":
 - Compute impact of adding X (capacityService.estimate + dep walk)
 - Answer with confidence-tagged date + risks
 
+## Skills I use
+
+- `weekly-status-email` — D17 3-tier leadership email
+- `tpm-report` — compose phase fetches into my-focus / release / digest / rollup
+- `tpm-phase-fetch` — phase fetches; public IDs `tpm-execution`, `tpm-at-release`, `tpm-post-release`, `tpm-overall` resolve as aliases
+- `tpm-schedule` — schedule CRUD + cron surface
+- `ticket-insights`, `kpi-pulse-analytics`, `sprint-gantt-chart` — ticket and KPI analysis
+
 ## Service calls
 
 ```

@@ -1,5 +1,6 @@
 import type { ToolClass } from '../agentPack/types.js';
 import type { AiChatMessage, AiChatTurn, AiToolDefinition } from '../connectors/aiConnector.js';
+import type { ExecutionPreparation } from './controlPlane/types.js';
 import type { HitlInbox } from './hitl.js';
 import type { AgentMemoryRecord } from './memoryStore.js';
 
@@ -56,6 +57,8 @@ export interface AgentTurnInput {
   hitl?: HitlInbox;
   /** Per-turn Glean override (merged with session.glean) */
   glean?: GleanAgentConfig;
+  /** Prepared control-plane contract + selected context + verification plan. */
+  execution?: Extract<ExecutionPreparation, { status: 'ready' }>;
   completeChat?: (
     messages: AiChatMessage[],
     options: { tools?: AiToolDefinition[]; temperature?: number; maxTokens?: number }

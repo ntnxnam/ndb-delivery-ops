@@ -2,6 +2,11 @@ import { useCallback, useMemo, useState } from 'react';
 import { authenticatedPost } from '../shared/services/apiService';
 import { useSelectedRelease } from '../contexts/SelectedReleaseContext';
 import { useTeam } from '../contexts/TeamContext';
+import {
+  buildClarificationAnswers,
+  clarificationDraftForRequest,
+  clarificationFromResponse,
+} from '../utils/chatClarification';
 
 function readOrCreateSessionId() {
   try {
@@ -33,6 +38,7 @@ export function useChat() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [scope, setScope] = useState(null);
+  const [clarification, setClarification] = useState(null);
   const [sessionId, setSessionId] = useState(readOrCreateSessionId);
 
   const knownTeams = useMemo(() => {
@@ -65,6 +71,16 @@ export function useChat() {
           knownTeams,
           sessionId,
         };
+        // Clarification round-trip: answer the pending question and send the
+        // original draft so the server can enrich the same contract.
+        const clarificationAnswers = buildClarificationAnswers(
+          clarification,
+          text,
+          opts.clarificationAnswers
+        );
+        if (clarificationAnswers) payload.clarificationAnswers = clarificationAnswers;
+        const clarificationDraft = clarificationDraftForRequest(clarification);
+        if (clarificationDraft) payload.clarificationDraft = clarificationDraft;
         // Slice 3: digging — pass datasetId/jqlHash when chatMode==digging and dataset ready
         if (opts.datasetId) payload.datasetId = String(opts.datasetId);
         if (opts.jqlHash) payload.jqlHash = String(opts.jqlHash);
@@ -77,6 +93,7 @@ export function useChat() {
           writeSessionId(data.sessionId);
           setSessionId(data.sessionId);
         }
+        const nextClarification = clarificationFromResponse(data);
         const assistantMessage = {
           role: 'assistant',
           content: String(data.reply || 'No reply received.'),
@@ -84,7 +101,9 @@ export function useChat() {
           runtime: data.runtime || 'agent',
           provenanceId: data.provenanceId || null,
           pendingApprovals: Array.isArray(data.pendingApprovals) ? data.pendingApprovals : [],
+          clarification: nextClarification,
         };
+        setClarification(nextClarification);
         setMessages((prev) => [...prev, assistantMessage]);
         setScope(data.scope || null);
         return assistantMessage;
@@ -102,7 +121,7 @@ export function useChat() {
         setLoading(false);
       }
     },
-    [availableReleases, knownTeams, loading, messages, productId, selectedRelease, sessionId]
+    [availableReleases, clarification, knownTeams, loading, messages, productId, selectedRelease, sessionId]
   );
 
   const decideApproval = useCallback(
@@ -137,6 +156,7 @@ export function useChat() {
     setMessages([]);
     setError('');
     setScope(null);
+    setClarification(null);
   }, []);
 
   return {
@@ -144,6 +164,7 @@ export function useChat() {
     loading,
     error,
     scope,
+    clarification,
     sessionId,
     sendMessage,
     clearChat,

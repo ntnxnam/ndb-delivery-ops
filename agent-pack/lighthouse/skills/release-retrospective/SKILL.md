@@ -106,4 +106,4 @@ PgToGaWindow:
 
 ## Delegation
 
-Owner: `rm-specialist`. Triggered by `ops-assistant` via `loadAgentPack('lighthouse')`.
+Owner: `tpm-specialist`. Triggered by `ops-assistant` via `loadAgentPack('lighthouse')`.

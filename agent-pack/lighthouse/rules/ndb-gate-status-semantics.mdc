@@ -1,6 +1,6 @@
 ---
 description: Release gate bug-status semantics — gate-ready vs QA verification lifecycle (D1 product-agnostic, D34)
-alwaysApply: true
+alwaysApply: false
 ---
 
 # Release Gate — Bug Status Semantics

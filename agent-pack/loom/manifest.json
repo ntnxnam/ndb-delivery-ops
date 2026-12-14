@@ -1,6 +1,8 @@
 {
   "name": "loom",
   "version": "3.0.0",
+  "decision": "D44",
+  "description": "Loom — builder agent pack",
   "orchestrator": "loom",
   "identities": [
     {
@@ -22,17 +24,43 @@
       "name": "connector-dev",
       "role": "specialist",
       "path": "identity/specialists/connector-dev.md"
+    },
+    {
+      "name": "pm-lead",
+      "role": "specialist",
+      "path": "identity/specialists/pm-lead.md"
+    },
+    {
+      "name": "goal-agent",
+      "role": "specialist",
+      "path": "identity/specialists/goal-agent.md"
+    },
+    {
+      "name": "arch-lead",
+      "role": "specialist",
+      "path": "identity/specialists/arch-lead.md"
+    },
+    {
+      "name": "merge-lead",
+      "role": "specialist",
+      "path": "identity/specialists/merge-lead.md"
     }
   ],
+  "identity": {
+    "orchestrator": "identity/loom.md",
+    "specialistsDir": "identity/specialists"
+  },
   "constitutionalRules": [
     "rules/merge-rebase-policy.mdc",
     "rules/weave.mdc",
     "rules/no-localhost.mdc",
     "rules/no-hardcoding.mdc",
     "rules/no-defensive-statements.mdc",
+    "rules/product-agnostic.mdc",
     "rules/no-broken-links.mdc",
     "rules/one-shot.mdc",
     "rules/minimal-architecture.mdc",
+    "rules/react-useeffect-infinite-loop-prevention.mdc",
     "rules/gerrit-push-for-review.mdc",
     "rules/confluence-cleanup-clarification.mdc",
     "rules/mcp-tenancy.mdc",
@@ -156,5 +184,224 @@
       "area": "loom"
     }
   ],
-  "memorySchema": "memory/schema.json"
+  "memorySchema": "memory/schema.json",
+  "routing": {
+    "identities": {
+      "frontend-dev": {
+        "intents": ["build", "fix"],
+        "keywords": ["react", "ui", "component", "css", "hook"],
+        "fileGlobs": ["apps/delivery-ops/client/**"],
+        "priority": 75
+      },
+      "backend-dev": {
+        "intents": ["build", "fix"],
+        "keywords": ["api", "server", "service", "route", "mcp"],
+        "fileGlobs": ["apps/delivery-ops/server/**", "shared/**", "mcp/**"],
+        "priority": 75
+      },
+      "connector-dev": {
+        "intents": ["build", "fix"],
+        "keywords": ["connector", "jira", "confluence", "github", "slack", "email"],
+        "fileGlobs": ["shared/connectors/**"],
+        "priority": 75
+      },
+      "pm-lead": {
+        "intents": ["build", "fix", "cleanup"],
+        "keywords": ["product", "scope", "goal", "acceptance"],
+        "priority": 70
+      },
+      "goal-agent": {
+        "intents": ["build", "fix", "cleanup"],
+        "keywords": ["goal", "acceptance", "smart", "kpi"],
+        "priority": 65
+      },
+      "arch-lead": {
+        "intents": ["build", "fix", "cleanup"],
+        "keywords": ["architecture", "impact", "layer", "consumer"],
+        "priority": 70
+      },
+      "merge-lead": {
+        "intents": ["build", "fix", "deploy"],
+        "keywords": ["merge", "git", "pr", "push"],
+        "priority": 60
+      }
+    },
+    "rules": {
+      "minimal-architecture": {
+        "always": true,
+        "priority": 95
+      },
+      "no-hardcoding": {
+        "always": true,
+        "priority": 90
+      },
+      "no-localhost": {
+        "always": true,
+        "priority": 89
+      },
+      "no-defensive-statements": {
+        "always": true,
+        "priority": 88
+      },
+      "product-agnostic": {
+        "always": true,
+        "priority": 87
+      },
+      "react-useeffect-infinite-loop-prevention": {
+        "intents": ["build", "fix"],
+        "keywords": ["react", "useeffect", "hook", "effect"],
+        "fileGlobs": ["apps/delivery-ops/client/**"],
+        "priority": 85
+      },
+      "weave": {
+        "intents": ["build", "fix", "cleanup"],
+        "keywords": ["weave", "feature", "refactor", "cleanup", "build"],
+        "priority": 80
+      },
+      "one-shot": {
+        "intents": ["build", "fix", "cleanup", "docs"],
+        "keywords": ["scope", "clarify", "ambiguous"],
+        "priority": 60
+      },
+      "semantic-ambiguity": {
+        "intents": ["build", "fix", "cleanup", "docs"],
+        "keywords": ["scope", "clarify", "ambiguous", "terminology"],
+        "priority": 60
+      },
+      "merge-rebase-policy": {
+        "intents": ["build", "fix", "cleanup", "deploy"],
+        "keywords": ["merge", "rebase", "main"],
+        "priority": 55
+      },
+      "worktree-lifecycle": {
+        "intents": ["build", "fix", "cleanup"],
+        "keywords": ["worktree", "branch", "resume", "cleanup"],
+        "priority": 55
+      },
+      "api-docs-required": {
+        "intents": ["build", "fix", "docs"],
+        "keywords": ["api", "route", "endpoint"],
+        "priority": 50
+      },
+      "page-docs-required": {
+        "intents": ["build", "fix", "docs"],
+        "keywords": ["page", "route", "ui"],
+        "priority": 50
+      },
+      "documentation-consistency": {
+        "intents": ["docs", "cleanup"],
+        "keywords": ["docs", "skill", "report", "frontmatter"],
+        "priority": 50
+      },
+      "ai-audit-docs": {
+        "intents": ["build", "fix", "cleanup"],
+        "keywords": ["audit", "learning", "journal"],
+        "priority": 45
+      },
+      "api-data-gate": {
+        "intents": ["build", "fix", "deploy"],
+        "keywords": ["api", "data", "live", "qa"],
+        "priority": 45
+      },
+      "embed-fallback": {
+        "intents": ["build", "fix"],
+        "keywords": ["embed", "iframe", "fallback"],
+        "priority": 45
+      },
+      "gerrit-push-for-review": {
+        "intents": ["build", "fix", "deploy"],
+        "keywords": ["gerrit", "push", "review"],
+        "priority": 45
+      },
+      "mcp-tenancy": {
+        "intents": ["build", "fix", "cleanup"],
+        "keywords": ["mcp", "tenancy", "lighthouse", "loom"],
+        "priority": 45
+      },
+      "port-and-env-contracts": {
+        "intents": ["build", "fix", "deploy"],
+        "keywords": ["port", "env", "nai", "config"],
+        "priority": 45
+      },
+      "no-broken-links": {
+        "intents": ["docs", "build", "fix"],
+        "keywords": ["docs", "link", "href"],
+        "priority": 45
+      },
+      "confluence-cleanup-clarification": {
+        "intents": ["docs", "build"],
+        "keywords": ["confluence", "cleanup", "xml"],
+        "priority": 45
+      },
+      "weave-continuous-improvement": {
+        "intents": ["build", "fix", "cleanup"],
+        "keywords": ["retro", "checkpoint", "mock", "learning"],
+        "priority": 40
+      }
+    },
+    "skills": {
+      "plan": {
+        "intents": ["build", "fix", "cleanup", "docs", "answer"],
+        "keywords": ["plan", "goal", "scope", "cleanup", "build", "fix"],
+        "priority": 90
+      },
+      "weave": {
+        "intents": ["build", "fix", "cleanup"],
+        "keywords": ["weave", "feature", "build", "implement"],
+        "priority": 85
+      },
+      "review": {
+        "intents": ["build", "fix", "cleanup"],
+        "keywords": ["review", "code review", "multi-model"],
+        "priority": 75
+      },
+      "exec": {
+        "intents": ["build", "fix", "cleanup"],
+        "keywords": ["exec", "ux", "ui", "dashboard", "narrative"],
+        "priority": 65
+      },
+      "csv-import": {
+        "intents": ["build"],
+        "keywords": ["csv", "excel", "jira", "import"],
+        "priority": 55
+      },
+      "deploy": {
+        "intents": ["deploy"],
+        "keywords": ["deploy", "production", "pm2", "nginx"],
+        "priority": 90
+      },
+      "feedback": {
+        "intents": ["cleanup", "docs", "answer"],
+        "keywords": ["feedback", "learn", "retro", "correction"],
+        "priority": 60
+      }
+    },
+    "context": {
+      "goal-kpi-card": {
+        "intents": ["build", "fix", "cleanup", "docs"],
+        "keywords": ["goal", "kpi", "acceptance", "plan"],
+        "priority": 80
+      },
+      "plan-mode": {
+        "intents": ["build", "fix", "cleanup", "docs", "answer"],
+        "keywords": ["plan", "intake", "clarify", "contract"],
+        "priority": 80
+      },
+      "architecture": {
+        "intents": ["build", "fix", "cleanup"],
+        "keywords": ["architecture", "layer", "connector", "service"],
+        "priority": 70
+      },
+      "story-loop-pattern": {
+        "intents": ["build", "fix"],
+        "keywords": ["story", "layout", "why", "where"],
+        "priority": 50
+      },
+      "entity-drilldown-contract": {
+        "intents": ["build", "fix"],
+        "keywords": ["drill", "entity", "metric", "click"],
+        "priority": 50
+      }
+    }
+  }
 }

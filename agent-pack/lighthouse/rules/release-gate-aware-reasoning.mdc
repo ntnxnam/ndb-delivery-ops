@@ -1,6 +1,6 @@
 ---
 description: Per-feature gate feasibility — 4 questions, signal priority, maintenance/patch cadence
-alwaysApply: true
+alwaysApply: false
 ---
 
 # Release Gate-Aware Reasoning

@@ -146,6 +146,8 @@ status.
 | `nlpQueryService` *(D4, not built)* | ○ | Natural language → dedicated query-plan object. **Wave 1 does not wait on this.** Web chat uses `agentRuntime` (perceive + tool loop). Keep this row for a future structured planner if intents outgrow tool-calling. | future planner, not the current chat path |
 | `agentPack` (`loadAgentPack`, D38) | ● | Load portable identity / skills / workflows / constitutional rules from `agent-pack/`. Host-agnostic. | web chat, Cursor adapter, future hosts |
 | `agentRuntime` (`runAgentTurn`, D39, D42) | ● | Perceive–plan–act loop + session/user/org memory, provenance, HITL pause for mutate. D26 open: approve does not execute writes. | `POST /api/ai/chat`, `GET/POST /api/ai/approvals` |
+| `agentRuntime/controlPlane` (`prepareExecution`, D47) | ● | Harness-independent intake → Goal Contract → intent-routed context → verification plan. Clarification is one question per round; answers enrich the contract. | Web chat, Loom, Cursor/Claude/Codex/OpenCode adapters, future hosts |
+| `verificationPlanner` + `runVerificationPlan` (D49) | ● | Select focused tests/smoke/system gates by changed files; execute them and fail closed on missing targets, unsafe paths, empty required stages, or failures. | Loom pipeline, CI, pre-merge gates |
 | `riskIndicator` | ● | `classifyRiskIndicator`, `computeReleaseHealthVerdict`, `countSelfReportedRisk`, `bucketCounts`. One RAG/risk implementation for every host. | briefing, chat snapshot, MCP `get_release_status` / gantt |
 | `releaseIntelligence` (D41) | ● | `classifyFeature`, `buildFeatureRecord`, `assembleReleaseIntelligence`. Buckets + health for a release briefing. | `releaseAiSummaryService` (fetch stays in app), chat snapshot |
 | `sprintMetrics` (D41) | ● | `getSprintMetrics` — completion / pending-QA / carryover / scope-creep rates. | `sprintService`, Sprint Report |
@@ -177,20 +179,23 @@ Two parallel surfaces over the services:
 - **Role lens dropdown** in the header (D6): "Show me this page as Team Executive / EM /
   IC". Re-renders the current data using the audience preset, never hides
   data.
-- **Embedded chat panel** (D7, D39, D42): the Ops Assistant runs as
-  `runAgentTurn` behind `POST /api/ai/chat` (perceive → memory → pack
-  bootstrap → tool loop; mutate is HITL-queued). Not a mailbox LLM. Available
-  to every user. Reduces reactive pings to the Portfolio Manager (D8).
+- **Embedded chat panel** (D7, D39, D42, D47): the Ops Assistant runs as
+  `runAgentTurn` behind `POST /api/ai/chat` (intake → contract → context
+  routing → perceive/memory → pack bootstrap → tool loop; mutate is
+  HITL-queued). Clarification answers round-trip through `useChat` and
+  `clarificationAnswers`/`clarificationDraft`; they are not new conversations.
+  Not a mailbox LLM. Available to every user. Reduces reactive pings to the
+  Portfolio Manager (D8).
 - **Pages organised by domain, not by old-app** (see directory structure
   below).
 - **Product picker** (D1, D5): top-level dropdown selects active product set
   (NDB / DataLens / NCM / …) for the user's view.
 
-**Agent pack** (`agent-pack/`, D38, D44) — portable cookbook
-- Source of truth for identity, skills, workflows, constitutional rules, and memory schema. Product pack in `agent-pack/lighthouse/`, builder pack in `agent-pack/loom/`, adapter registry in `agent-pack/harness/`. Loaded by `loadAgentPack('lighthouse'|'loom')` in `shared/`.
-- One product orchestrator (`ops-assistant` in lighthouse) delegates to 6 product specialists — D16; one builder orchestrator (`loom` in loom) delegates to 3 builder specialists — D44.
+**Agent pack** (`agent-pack/`, D38, D44, D47–D49) — portable cookbook
+- Source of truth for identity, skills, workflows, rules, context, prompts, routing metadata, and memory schema. Product pack in `agent-pack/lighthouse/`, builder pack in `agent-pack/loom/`, shared invariants in `agent-pack/shared/rules/`, adapter registry in `agent-pack/harness/`. Loaded by `loadAgentPack('lighthouse'|'loom')` in `shared/`.
+- One product orchestrator (`ops-assistant`) delegates to 7 product specialists; one builder orchestrator (`loom`) delegates to 7 builder specialists. The control plane selects the relevant specialists per request; users do not address them directly.
 - Cursor is an adapter: `.cursor/agents|skills|workflows` are symlinks into the pack via `agent-pack/harness/`. Web chat and any future host must load the same pack.
-- Capability type + tool class live in `agent-pack/{lighthouse,loom}/manifest.json` (umbrella `agent-pack/manifest.json` for backward compat).
+- Capability type, tool class, and intent routing live in `agent-pack/{lighthouse,loom}/manifest.json`. The umbrella `agent-pack/manifest.json` is a thin `extends` pointer to Lighthouse, not a second registry.
 - "VP" terminology is dropped everywhere per D33 — use "team-exec".
 
 **Static-mounted legacy apps (D37).** Mature standalone web apps that
@@ -283,24 +288,26 @@ blanket project filter on the fetch.
 │   ├── connectors/                      jiraConnector, confluenceConnector, githubConnector, aiConnector, emailConnector
 │   ├── domain/                          derives (D41): execSummarySignals.cjs, execSummaryAnalytics.cjs, sprintMetrics.cjs (CJS for Node), bundleDerive.js (ESM browser-safe) — see shared/src/domain/README.md
 │   ├── services/                        business logic (releaseIntelligence, sprintMetrics typed wrapper, etc.)
-│   ├── agentPack/                       loadAgentPack (D38)
+│   ├── agentPack/                       loadAgentPack (D38) + aliases + tenancy routing
 │   ├── agentRuntime/                    runAgentTurn (D39) + memory/HITL (D42)
+│   │   └── controlPlane/                intake + context router + verification planner/runner + Goal KPI renderer (D47–D49)
 │   ├── types/                           Release, Ticket, Persona, RAG, …
 │   └── utils/                           date logic, JQL builders, ID maps
 │
 ├── crystalball-i/                       archived to ~/NDB-Ops-Tools/_archive/ per D0.4 (no active path; was AI prediction engine)
 │
-├── agent-pack/                          portable cookbook (D38, D44) — SoT for every host
-│   ├── lighthouse/                      product pack — D44 (ops-assistant orchestrator, 7 specialists, 19 skills, context/prompts/rules/workflows)
+├── agent-pack/                          portable cookbook (D38, D44, D47–D49) — SoT for every host
+│   ├── lighthouse/                      product pack — ops-assistant + 7 specialists, 23 canonical skills, context/prompts/rules/workflows
 │   │   ├── identity/                    orchestrator + product specialists
-│   │   ├── skills/                      SKILL.md per product capability
+│   │   ├── skills/                      SKILL.md per product capability (TPM phase IDs are aliases)
 │   │   ├── context/ + prompts/ + rules/ + workflows/ + memory/
-│   │   └── manifest.json                types, tool classes, paths (lighthouse)
-│   ├── loom/                            builder pack — D44 (loom orchestrator, 3 builder specialists, weave skill)
-│   │   ├── identity/ + skills/ + rules/ + memory/ + manifest.json
+│   │   └── manifest.json                types, tool classes, paths, intent routing
+│   ├── loom/                            builder pack — loom + 7 specialists, 7 skills, weave pipeline
+│   │   ├── identity/ + skills/ + rules/ + context/ + memory/ + manifest.json
 │   │   └── (builder-only)
-│   ├── harness/                         adapter registry — mcp.json (lighthouse-mcp + loom-mcp bins), cursor/claude/codex/opencode configs
-│   └── manifest.json                    umbrella — prefer per-tenancy manifest.json
+│   ├── shared/rules/                    canonical shared invariants (symlinked into both packs)
+│   ├── harness/                         adapter registry — mcp.json, cursor/claude/codex/opencode configs
+│   └── manifest.json                    thin compatibility pointer → lighthouse/manifest.json
 │
 ├── .cursor/                             Cursor adapter only — not the cookbook home
 │   ├── AGENTS.md                        Cursor-specific bootstrap

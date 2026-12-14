@@ -21,5 +21,5 @@ You are a technical program analyst creating executive Team Executive reports us
 
 ## Related
 
-- Skill: `agent-pack/skills/team-exec-release-report/SKILL.md`
+- Skill: `agent-pack/lighthouse/skills/team-exec-briefing/SKILL.md`
 - Specialist: `team-exec-specialist`

@@ -66,6 +66,29 @@ function compactPerceive(snapshot) {
   };
 }
 
+function formatClarificationReply(questions = []) {
+  const lines = questions.map((question, index) => `${index + 1}. ${question.question}`);
+  return ['I need a little more context before I start:', ...lines].join('\n');
+}
+
+function uniqueStrings(...lists) {
+  return [...new Set(lists.flat().filter(Boolean).map(String))];
+}
+
+function mergeScope(base, extra) {
+  const current = base || {};
+  const added = extra || {};
+  return {
+    ...current,
+    releases: uniqueStrings(current.releases || [], added.releases || []),
+    ticketKeys: uniqueStrings(current.ticketKeys || [], added.ticketKeys || []),
+    teams: uniqueStrings(current.teams || [], added.teams || []),
+    sprints: uniqueStrings(current.sprints || [], added.sprints || []),
+    intent: added.intent && added.intent !== 'unknown' ? added.intent : current.intent,
+    assumedFocus: Boolean(current.assumedFocus && added.assumedFocus),
+  };
+}
+
 function createHostTools(snapshot) {
   return [
     {
@@ -154,6 +177,8 @@ async function answerChat({
   audience = 'tpm',
   sessionId: rawSessionId,
   userId,
+  clarificationAnswers = null,
+  clarificationDraft = null,
 }) {
   if (!message || !String(message).trim()) {
     throw new Error('message is required');
@@ -165,16 +190,82 @@ async function answerChat({
     ? shared.safeMemoryId(rawSessionId, `s_${Date.now()}`)
     : String(rawSessionId || `s_${Date.now()}`).replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 80);
   const actor = String(userId || '').trim() || 'anonymous';
+  const baseMessage = clarificationDraft?.goal
+    ? String(clarificationDraft.goal)
+    : String(message).trim();
 
   const scope = await extractScope({
-    message,
+    message: baseMessage,
     defaultRelease,
     availableReleases,
     knownTeams,
   });
 
+  const {
+    loadAgentPack,
+    runAgentTurn,
+    provenanceFromTurn,
+    prepareExecution,
+    createContextCatalog,
+  } = shared;
+  const pack = loadAgentPack();
+  const catalog = createContextCatalog ? createContextCatalog(pack) : [];
+  const preparation = prepareExecution
+    ? prepareExecution({
+        message: baseMessage,
+        history: sanitizeHistory(history),
+        audience: audience || 'tpm',
+        productId,
+        catalog,
+        resolvedScope: [
+          ...(scope?.releases || []),
+          ...(scope?.ticketKeys || []),
+          ...(scope?.teams || []),
+        ],
+        answers: clarificationAnswers || undefined,
+        allowedPacks: ['lighthouse'],
+      })
+    : null;
+
+  if (preparation?.status === 'needs_clarification') {
+    return {
+      reply: formatClarificationReply(preparation.questions),
+      scope,
+      snapshotMeta: {
+        generatedAt: null,
+        releaseCount: 0,
+        validTicketKeyCount: 0,
+      },
+      trace: [],
+      runtime: 'agent',
+      sessionId,
+      provenanceId: null,
+      pendingApprovals: [],
+      memoryMeta: {
+        sessionEntities: 0,
+        userCorrections: 0,
+      },
+      clarification: {
+        questions: preparation.questions,
+        draft: preparation.draft,
+      },
+    };
+  }
+
+  const execution = preparation?.status === 'ready' ? preparation : undefined;
+  let effectiveScope = scope;
+  if (execution) {
+    const clarifiedScope = await extractScope({
+      message: execution.contract.goal,
+      defaultRelease,
+      availableReleases,
+      knownTeams,
+    });
+    effectiveScope = mergeScope(scope, clarifiedScope);
+  }
+
   const snapshot = await buildSnapshot({
-    scope,
+    scope: effectiveScope,
     defaultRelease,
     productId,
     buildReleaseIntelligence,
@@ -182,7 +273,7 @@ async function answerChat({
   });
 
   maybeRememberFromMessage(shared, stores.memory, {
-    message: String(message).trim(),
+    message: baseMessage,
     userId: actor,
     productId,
   });
@@ -190,17 +281,16 @@ async function answerChat({
     sessionId,
     userId: actor,
     productId,
-    scope,
+    scope: effectiveScope,
   });
   const userMemory = stores.memory.load({ tier: 'user', userId: actor, productId });
   const orgMemory = stores.memory.load({ tier: 'org', productId });
 
-  const { loadAgentPack, runAgentTurn, provenanceFromTurn } = shared;
-  const pack = loadAgentPack();
   const result = await runAgentTurn(
     {
-      message: String(message).trim(),
+      message: baseMessage,
       history: sanitizeHistory(history),
+      execution,
       session: {
         productId,
         audience: audience || 'tpm',
@@ -226,7 +316,7 @@ async function answerChat({
           session: { productId, audience: audience || 'tpm', userId: actor, sessionId },
           trace: result.trace || [],
           reply: String(result.reply || ''),
-          dataScopes: scope.releases || [],
+          dataScopes: effectiveScope.releases || [],
           validTicketKeys: snapshot.validTicketKeys || [],
           pendingApprovalIds: pendingApprovals.map((p) => p.id),
         })
@@ -235,7 +325,7 @@ async function answerChat({
 
   return {
     reply: String(result.reply || '').trim(),
-    scope,
+    scope: effectiveScope,
     snapshotMeta: {
       generatedAt: snapshot.generatedAt,
       releaseCount: Object.keys(snapshot.releaseContext || {}).length,

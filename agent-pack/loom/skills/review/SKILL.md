@@ -11,7 +11,7 @@ disable-model-invocation: true
 
 # Multi-Model Review
 
-**Portable SoT:** `agent-pack/skills/multi-model-review/` (D38). Hosts
+**Portable SoT:** `agent-pack/loom/skills/review/` (D38). Hosts
 (Cursor, Claude Code, Codex, web) adapt — do not fork this file per surface.
 
 **Invoke:** `pack.skills.get('multi-model-review')` or read this path.
@@ -188,5 +188,5 @@ here as they are learned):
 
 ## Related pipeline skills
 
-- Stage 5 Exec sign-off → `agent-pack/skills/exec-perspective/`
+- Stage 5 Exec sign-off → `agent-pack/loom/skills/exec/`
 - Stage 2 Code Review → this skill or Bugbot (Cursor)

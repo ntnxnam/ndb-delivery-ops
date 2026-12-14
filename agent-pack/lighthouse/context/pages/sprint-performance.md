@@ -19,7 +19,7 @@ Say/do by team, leader, manager + leadership asks.
 
 ## Engineering docs
 
-`Documentation/pages/` → SprintPerformance-requirements.md, SprintPerformance-data-layer.md
+`docs/pages/` → SprintPerformance-requirements.md, SprintPerformance-data-layer.md
 
 ## Agent notes
 

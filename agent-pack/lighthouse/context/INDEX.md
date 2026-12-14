@@ -6,9 +6,10 @@
 ## 1. Bootstrap (always)
 
 1. `../identity/ops-assistant.md` — orchestrator
-2. `../manifest.json` — skills, prompts, context registry
-3. Constitutional rules listed in manifest (`../rules/`)
-4. This file + `domain/app-surface-map.md`
+2. `../manifest.json` — skills, prompts, context registry, and routing metadata
+3. `prepareExecution()` / `createContextCatalog()` — select only the rules,
+   context, skills, and specialists relevant to the request
+4. This file + `domain/app-surface-map.md` when a host needs the full map
 
 ## 2. Domain primers (read on demand)
 
@@ -16,6 +17,7 @@
 |---|---|
 | `domain/app-surface-map.md` | Need route → job → prompt map |
 | `domain/release-gates.md` | Gate dates, RAG floors, phase language |
+| `domain/program-management-pov.md` | Portfolio patterns, capacity math, RAG elevation, cross-team health |
 | `domain/jira-workflows-and-resolutions.md` | Status / resolution authenticity |
 | `domain/jira-hygiene-and-collaterals.md` | Hygiene, links, stale status |
 | `domain/deferral-tracking.md` | fixVersion kicks, chronic deferral |
@@ -58,7 +60,7 @@ See `../prompts/INDEX.md`.
 
 ## 5. Engineering contracts (not duplicated here)
 
-- Page requirements / data layer: `Documentation/pages/`
-- API contracts: `Documentation/api/`
-- AI LLD: `Documentation/technical/LLD-ai-layer.md`
+- Page requirements / data layer: `docs/pages/`
+- API contracts: `docs/api/`
+- AI LLD: `docs/technical/LLD-ai-layer.md`
 - Architecture: repo root `ARCHITECTURE.md`, `DECISIONS.md`, `FEATURE_CATALOG.md`

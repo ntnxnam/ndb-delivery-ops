@@ -1,3 +1,9 @@
+---
+name: tpm-schedule
+description: Manage TPM schedule CRUD, cron execution, and SchedulePage. Use when creating, editing, or troubleshooting scheduled TPM reports and phase fetches.
+audience: tpm, portfolio_mgr, rm
+---
+
 # tpm-schedule
 
 TPM schedule surface — CRUD for schedules + cron runner + SchedulePage.

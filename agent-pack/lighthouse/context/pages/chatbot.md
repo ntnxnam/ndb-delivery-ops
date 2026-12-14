@@ -20,7 +20,7 @@ Conversational release/ticket Q&A via agent runtime.
 
 ## Engineering docs
 
-`Documentation/pages/` → ChatbotPage-requirements.md, ChatbotPage-data-layer.md
+`docs/pages/` → ChatbotPage-requirements.md, ChatbotPage-data-layer.md
 
 ## Agent notes
 

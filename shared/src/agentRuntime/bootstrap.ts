@@ -1,4 +1,5 @@
 import type { AgentPack } from '../agentPack/types.js';
+import type { ContextSelection, GoalContract } from './controlPlane/types.js';
 import { compactMemoryForPrompt } from './memoryStore.js';
 import type { AgentSession } from './types.js';
 
@@ -18,6 +19,7 @@ export function gleanEnabled(session: AgentSession, gleanOverride?: AgentSession
 
 const IDENTITY_CHAR_CAP = 8000;
 const PERCEIVE_CHAR_CAP = 18000;
+const SELECTED_CONTEXT_CHAR_CAP = 32000;
 
 function clip(text: string, cap: number): string {
   if (text.length <= cap) return text;
@@ -28,14 +30,48 @@ export function buildBootstrapPrompt(
   pack: AgentPack,
   session: AgentSession,
   perceive?: unknown,
-  validTicketKeys: string[] = []
+  validTicketKeys: string[] = [],
+  selection?: ContextSelection,
+  contract?: GoalContract
 ): string {
   const identity = clip(pack.identity.orchestrator.body.trim(), IDENTITY_CHAR_CAP);
-  const specialists = pack.identity.specialists.map((s) => s.name).join(', ');
+  const selectedSpecialistIds = selection
+    ? new Set(
+        selection.artifacts
+          .filter((artifact) => artifact.kind === 'identity')
+          .map((artifact) => artifact.id)
+      )
+    : null;
+  const specialists = pack.identity.specialists
+    .filter((specialist) => !selectedSpecialistIds || selectedSpecialistIds.has(specialist.name))
+    .map((s) => s.name)
+    .join(', ');
+  const selectedSkillIds = selection
+    ? new Set(selection.artifacts.filter((artifact) => artifact.kind === 'skill').map((artifact) => artifact.id))
+    : null;
+  const selectedRuleIds = selection
+    ? new Set(selection.artifacts.filter((artifact) => artifact.kind === 'rule').map((artifact) => artifact.id))
+    : null;
   const skills = [...pack.skills.values()]
+    .filter((skill) => !selectedSkillIds || selectedSkillIds.has(skill.name))
     .map((s) => `- ${s.name} (${s.capabilityType}/${s.toolClass}) owner=${s.owner}`)
     .join('\n');
-  const rules = pack.constitutionalRules.map((r) => r.name).join(', ');
+  const rules = pack.constitutionalRules
+    .filter((rule) => !selectedRuleIds || selectedRuleIds.has(rule.name))
+    .map((r) => r.name)
+    .join(', ');
+  const selectedContext = selection
+    ? selection.artifacts
+        .filter((artifact) => artifact.kind !== 'identity' && artifact.body)
+        .map((artifact) => `[${artifact.kind}: ${artifact.id}]\n${artifact.body}`)
+        .join('\n\n')
+    : '';
+  const selectedContextBlock = selectedContext
+    ? `\n\nSELECTED CONTEXT\n${clip(selectedContext, SELECTED_CONTEXT_CHAR_CAP)}`
+    : '';
+  const contractBlock = contract
+    ? `\n\nGOAL CONTRACT\n- Goal: ${contract.goal}\n- Outcome: ${contract.outcome}\n- Scope: ${contract.scope.join(' | ') || '(to be discovered)'}\n- Non-goals: ${contract.nonGoals.join('; ')}\n- Guardrails: ${contract.constraints.join('; ')}\n- Acceptance: ${contract.acceptanceCriteria.map((criterion) => criterion.description).join('; ')}`
+    : '';
   const perceiveJson = perceive
     ? clip(JSON.stringify(perceive), PERCEIVE_CHAR_CAP)
     : '(none — call get_release_snapshot)';
@@ -53,7 +89,18 @@ export function buildBootstrapPrompt(
     ? `\n\nGLEAN WORKPLACE GROUNDING (enabled for this agent)\n${GLEAN_SYSTEM_INSTRUCTION}\n- Grounding: requireCitations=${session.glean?.grounding?.requireCitations ?? true}, maxSources=${session.glean?.grounding?.maxSources ?? 5}`
     : '';
 
-  return `You are the Ops Assistant for portfolio-delivery-ops. Load identity from the portable agent pack (D38). Hosts are adapters; this protocol is the product.
+  const isBuilder = pack.manifest.name === 'loom';
+  const roleLine = isBuilder
+    ? 'You are Loom, the builder agent for portfolio-delivery-ops. Load identity from the portable agent pack (D38). Hosts are adapters; this protocol is the product.'
+    : 'You are the Ops Assistant for portfolio-delivery-ops. Load identity from the portable agent pack (D38). Hosts are adapters; this protocol is the product.';
+  const domainConstitution = isBuilder
+    ? `- Follow the Goal KPI Card, selected context, and verification plan.
+- Test first; run focused smoke before check-in and system/regression gates before production.
+- Work in the assigned worktree; do not merge without explicit user approval.`
+    : `- Release health RAG is computed by computeReleaseHealthVerdict (includes Path-to-Green gaps on Yellow/Red features). If PERCEIVE includes health.verdict, copy it. Never invent GREEN when P0s, must-fix, or attested Yellow/Red without Path to Green exist.
+- Feature-level team risk uses Risk Indicator + Risk Assessment + Path to Green (evaluateTeamRiskContext). Cite Assessment/Path text when present; do not invent a recovery path.`;
+
+  return `${roleLine}
 
 SESSION
 - productId: ${session.productId}
@@ -72,12 +119,11 @@ ${skills}
 
 CONSTITUTION — CODE, NOT OPTIONAL
 - Rule files in this pack: ${rules}
-- Release health RAG is computed by computeReleaseHealthVerdict (includes Path-to-Green gaps on Yellow/Red features). If PERCEIVE includes health.verdict, copy it. Never invent GREEN when P0s, must-fix, or attested Yellow/Red without Path to Green exist.
-- Feature-level team risk uses Risk Indicator + Risk Assessment + Path to Green (evaluateTeamRiskContext). Cite Assessment/Path text when present; do not invent a recovery path.
+${domainConstitution}
 - Cite ticket keys only from VALID TICKET KEYS. If unsure, omit the key.
 - Mutate tools pause for HITL. They do not write to JIRA. D26 (who may approve which action) is still open — do not claim a write happened.
 - Use remember_correction to persist a human preference or correction.
-- Every numeric claim needs a [source: …] path from PERCEIVE or a tool result.${gleanBlock}
+- Every numeric claim needs a [source: …] path from PERCEIVE or a tool result.${contractBlock}${selectedContextBlock}${gleanBlock}
 
 MEMORY (session / user / org)
 ${memoryJson}

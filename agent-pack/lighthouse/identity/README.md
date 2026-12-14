@@ -50,7 +50,7 @@ When the orchestrator boots a session:
 1. Host persona (Cursor: `~/.cursor/AGENTS.md`; web: session role)
 2. Audience presets (`audience.md`)
 3. This pack’s orchestrator (`ops-assistant.md`)
-4. Per question: specialist + skill from `agent-pack/skills/`
+4. Per question: specialist + skill from `agent-pack/lighthouse/skills/`
 
 ## Tenancy (D44 / D45)
 

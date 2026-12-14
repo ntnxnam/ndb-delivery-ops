@@ -1,5 +1,10 @@
 # Architecture — NDB-Delivery-Ops
 
+> **Canonical source:** the repository root [`ARCHITECTURE.md`](../../ARCHITECTURE.md)
+> is the maintained architecture map, including the intent control plane
+> (D47–D49). This technical snapshot is retained for historical detail and may
+> lag the current pack layout.
+
 This document describes **how the platform is structured** to support the
 features defined in `FEATURE_CATALOG.md`. The architecture is layered so that
 each external system (JIRA, Confluence, GitHub, AI) has exactly one connector,
@@ -147,6 +152,8 @@ status.
 | `nlpQueryService` *(D4, not built)* | ○ | Natural language → dedicated query-plan object. **Wave 1 does not wait on this.** Web chat uses `agentRuntime` (perceive + tool loop). Keep this row for a future structured planner if intents outgrow tool-calling. | future planner, not the current chat path |
 | `agentPack` (`loadAgentPack`, D38) | ● | Load portable identity / skills / workflows / constitutional rules from `agent-pack/`. Host-agnostic. | web chat, Cursor adapter, future hosts |
 | `agentRuntime` (`runAgentTurn`, D39, D42) | ● | Perceive–plan–act loop + session/user/org memory, provenance, HITL pause for mutate. D26 open: approve does not execute writes. | `POST /api/ai/chat`, `GET/POST /api/ai/approvals` |
+| `agentRuntime/controlPlane` (`prepareExecution`, D47) | ● | Harness-independent intake, Goal Contract, intent-based context routing, and verification planning. Clarification is one question per round; answers enrich the contract. | Web chat, Loom, all host adapters |
+| `verificationPlanner` + `runVerificationPlan` (D49) | ● | Select focused tests and system/regression gates by changed files; execute them and fail closed on missing targets, unsafe paths, empty required stages, or failures. | Loom pipeline, CI, pre-merge gates |
 | `riskIndicator` | ● | `classifyRiskIndicator`, `computeReleaseHealthVerdict`, `countSelfReportedRisk`, `bucketCounts`. One RAG/risk implementation for every host. | briefing, chat snapshot, MCP `get_release_status` / gantt |
 | `releaseIntelligence` (D41) | ● | `classifyFeature`, `buildFeatureRecord`, `assembleReleaseIntelligence`. Buckets + health for a release briefing. | `releaseAiSummaryService` (fetch stays in app), chat snapshot |
 | `sprintMetrics` (D41) | ● | `getSprintMetrics` — completion / pending-QA / carryover / scope-creep rates. | `sprintService`, Sprint Report |

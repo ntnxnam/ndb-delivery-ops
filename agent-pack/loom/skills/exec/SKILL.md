@@ -12,7 +12,7 @@ disable-model-invocation: true
 
 # Exec Perspective (sign-off)
 
-**Portable SoT:** `agent-pack/skills/exec-perspective/` (D38). Hosts
+**Portable SoT:** `agent-pack/loom/skills/exec/` (D38). Hosts
 (Cursor, Claude Code, Codex, web) adapt — do not fork this file per surface.
 
 **Invoke:** `pack.skills.get('exec-perspective')` or read this path.
@@ -114,6 +114,6 @@ Return: Exec punch list (Blocking / High / Medium / Nit) — not a rewrite
 
 ## Related
 
-- Status **answers** for live releases → `agent-pack/skills/team-exec-briefing/` (mode=status / report / briefing)
+- Status **answers** for live releases → `agent-pack/lighthouse/skills/team-exec-briefing/` (mode=status / report / briefing)
 - Pipeline ownership → `.cursor/rules/multi-agent-delivery-pipeline.mdc` stage 5
-- Multi-model Code Review → `agent-pack/skills/multi-model-review/`
+- Multi-model Code Review → `agent-pack/loom/skills/review/`

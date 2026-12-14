@@ -62,7 +62,9 @@ function naiFailureResponse(res, err, fallback) {
  *   audience?: string,
  *   sessionId?: string,
  *   availableReleases?: string[],
- *   knownTeams?: string[]
+ *   knownTeams?: string[],
+ *   clarificationAnswers?: Record<string, string>,
+ *   clarificationDraft?: { goal?: string, intent?: string }
  * }
  */
 router.post('/chat', validateJiraTokenMiddleware, async (req, res) => {
@@ -77,6 +79,8 @@ router.post('/chat', validateJiraTokenMiddleware, async (req, res) => {
     knownTeams = [],
     datasetId = null,
     jqlHash = null,
+    clarificationAnswers = null,
+    clarificationDraft = null,
   } = req.body || {};
 
   if (!message || !String(message).trim()) {
@@ -153,6 +157,8 @@ router.post('/chat', validateJiraTokenMiddleware, async (req, res) => {
       jiraToken,
       availableReleases,
       knownTeams,
+      clarificationAnswers,
+      clarificationDraft,
     });
 
     return res.json({
@@ -165,6 +171,7 @@ router.post('/chat', validateJiraTokenMiddleware, async (req, res) => {
       provenanceId: result.provenanceId,
       pendingApprovals: result.pendingApprovals || [],
       memoryMeta: result.memoryMeta || null,
+      clarification: result.clarification || null,
     });
   } catch (err) {
     logger.error('[ai/chat] failed', err, { naiDebug: err.naiDebug });

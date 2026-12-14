@@ -137,5 +137,5 @@ Owner: `tpm-specialist`. Triggered by `ops-assistant` via `loadAgentPack('lighth
 
 - `agent-pack/lighthouse/identity/specialists/tpm-specialist.md`
 - `agent-pack/lighthouse/skills/confluence-width-cleanup/SKILL.md` (for Confluence variant)
-- `agent-pack/lighthouse/context/audience.md` (harness mirror: `~/.cursor/context/audience.md`) — multi-section broad_leadership rendering
+- `~/.cursor/context/audience.md` — canonical multi-section `broad_leadership` rendering
 - `DECISIONS.md` — D8, D9, D17, D15d
