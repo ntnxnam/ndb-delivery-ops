@@ -8,8 +8,10 @@ import Scorecard from './Scorecard';
 import SalesforceSection from './SalesforceSection';
 import PublishPreview from './PublishPreview';
 import SvpPulseSection from './SvpPulse/SvpPulseSection';
+import PastReleasesSection from './PastReleasesSection';
 import './QualityLoop.css';
 import './SvpPulse/SvpPulse.css';
+import './PastReleasesSection.css';
 
 function monthLabel(value) {
   if (!value) return '';
@@ -291,6 +293,9 @@ export default function QualityLoopPage() {
       <hr className="ql-divider" aria-hidden="true" />
       {/* TODO(weave-svp-pulse-stat-expand#post-approval): delete old view on same page — keep beneath until SVP approved */}
       <SvpPulseSection data={data} windowLabel={windowLabel} period={period} value={value} release={release} onSaveManual={handleSaveManual} />
+
+      <hr className="ql-divider" aria-hidden="true" />
+      <PastReleasesSection />
 
       <div className="ql-window-foot">
         window: {data.window.start || '—'} → {data.window.end} · period: {period} {value} {release ? `· release=${release}` : ''}

@@ -1264,6 +1264,40 @@ commands executed and passed.
 
 ---
 
+## Round 9 — Past Releases on /release-quality (2026-12-14)
+
+### D50 — Past Releases lives on /release-quality with period-filtered ERA versions
+
+**Statement.** The exec-facing "releases in last two years and what actually shipped" question is served by a dedicated **Past Releases** section on `/release-quality` (canonical; aliases `/quality-loop` redirect). The section reuses Release Loop's period semantics (Overall / month / quarter / year / date) and the existing ERA project version source. It fetches live JIRA versions once per period change via the single `JiraConnector` and derives the displayed releases from that list, not from a hard-coded release table.
+
+**What's done.**
+
+| Piece | Location | Responsibility |
+|---|---|---|
+| Service | `apps/delivery-ops/server/services/pastReleasesService.js` | `getPastReleases({token,period,value,teamId})` — `listFixVersionsForTeam(team,jira,{includeReleased:true})` one call, `effectiveReleaseDate` (JIRA `releaseDate` \|\| gate solid GA from `releaseVersionsEmailConfig.json`), window filter via `qualityLoopPeriod.resolvePeriodWindow`, released-flag gate for "actually shipped", then batched `searchAll(buildPastReleasesJql(ver,team), fields)` with `fixVersion="VER" AND issuetype in (Feature,Initiative) AND status!=Cancelled AND <porExclude>` |
+| Route | `apps/delivery-ops/server/routes/pastReleases.js` | Thin `GET /api/past-releases?period=&value=&teamId=&productId=` via `validateJiraTokenMiddleware` + `apiLimiter`; no new connector, no mutation |
+| Hook | `apps/delivery-ops/client/src/hooks/usePastReleases.js` | `prPeriod/prValue` query params (isolated from QualityLoop's `period/value`), `authenticatedGet('/api/past-releases')`, abort-safe, 300ms-debounced via route remount |
+| Component | `apps/delivery-ops/client/src/components/QualityLoop/PastReleasesSection.jsx` | Per-release card with `GateStrip` (team gate dates from `releaseGateDates`), then two SOS-pattern sections: **PM Asks** (Feature) and **Engineering Initiatives** (Initiative). Columns: JIRA ticket (linked), Summary, Assignee, Test Lead + QA Contact, Gate Dates (item CC/CG/PG + release gates). Own pills/picker reusing `getPeriodPills()` |
+| Page | `apps/delivery-ops/client/src/components/QualityLoop/QualityLoopPage.js` | Mounts `PastReleasesSection` beneath `SvpPulseSection`; owns no JIRA fetch itself — one feature, one place |
+
+**Decision details.**
+
+- **Release source is ERA, resolved via team config.** `ERA` is not hard-coded in shared logic; `team.projectKey` from `teamBoardConfig.json` (NDB → ERA) supplies `getProjectVersions` target. This preserves D1 product-agnostic.
+- **Date filter reuses QualityLoop's FY calendar.** Period windows come from `qualityLoopPeriod` (Nutanix FY Aug–Jul). A version belongs to the window iff its `effectiveDate` (JIRA `releaseDate` \|\| latest solid GA from `releaseGateDates`) lies in `[window.start, window.end]`. Undated/placeholder versions (`master`, `Era Future` with null effective date) are excluded.
+- **Shipped means `released:true` in JIRA.** The service filters `released!==true` out of Past Releases. `releaseDate` alone is not sufficient — this corrects stale-bundle counts and matches the live ERA audit (NDB-2.12 now `released:true` in both JIRA and `_jira` SoT; pre-fix it was `released:false` in JIRA despite a gate date).
+- **JQL reuses central taxonomy.** `buildPastReleasesJql` resolves `labelPrefix` via team config and central `porExclude` (`labels not in ("<prefix>-not-por")`) through `getLabelJql`. No parallel POR string.
+- **Grouping mirrors SOS Summary.** Feature vs Initiative split follows `SosSummaryPage`'s `ReleaseSection` classification. PM Asks ← Feature, Eng Initiatives ← Initiative. No new classification rule.
+
+**Implications.**
+
+- `/release-quality` is now the single place for the past-release inventory. SOS Summary stays the live SoS view; no duplicate past-release page is added.
+- Adding a product only requires a team entry with `projectKey`/`labelPrefix`/`releasePrefix`; no code change to Past Releases.
+- Future NAI grouping or KPI matrix can layer on `pastReleasesService.getPastReleases` without re-fetching versions.
+
+**What this is NOT.** A second release-dataset cache, a new JIRA connector, or an executive narrative/Confluence export. Those remain in `past-releases-report` skill and `releaseDatasetService` if needed.
+
+---
+
 ## Pending decisions (open)
 
 | ID | Decision needed | Blocked on | Status |
