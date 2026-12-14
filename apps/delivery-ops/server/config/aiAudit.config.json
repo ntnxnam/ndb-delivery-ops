@@ -195,8 +195,8 @@
       "kind": "folder-page"
     },
     "QualityLoop": {
-      "route": "/quality-loop",
-      "title": "Quality Loop",
+      "route": "/release-quality",
+      "title": "Release Quality",
       "source": "apps/delivery-ops/client/src/components/QualityLoop",
       "auditPath": "apps/delivery-ops/client/src/components/QualityLoop/ai-audit-docs",
       "kind": "folder-page"

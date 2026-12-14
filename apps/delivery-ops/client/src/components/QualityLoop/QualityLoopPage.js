@@ -164,8 +164,8 @@ export default function QualityLoopPage() {
       {/* Header row */}
       <div className="ql-header">
         <div>
-          <h1 className="ql-title">Quality Loop</h1>
-          <p className="ql-subtitle">{productName} · from release to field and back into the product</p>
+          <h1 className="ql-title">Release Quality</h1>
+          <p className="ql-subtitle">{productName} · Quality Loop — from release to field and back into the product</p>
         </div>
         <div className="ql-header-actions">
           <div className="ql-pills" role="tablist" aria-label="Period">

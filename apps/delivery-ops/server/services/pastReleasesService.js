@@ -156,7 +156,21 @@ async function getPastReleases({ token, period = 'overall', value = null, teamId
   // For Past Releases, default to shipped (released:true) unless includeUnreleased explicitly?
   // Requirement: Past releases = actually shipped; use released=true flag.
   // Keep JIRA released semantics; do not infer from date alone.
-  const pastVersions = filtered.filter((v) => v.released === true);
+  let pastVersions = filtered.filter((v) => v.released === true);
+
+  // Product scope: only releases that belong to the selected product/team.
+  // User clarified: "we care about releases that start with NDB" — exclude Era 1.x/2.x, NDB Cloud, etc.
+  // Generic: team.releasePrefixes (array) or team.releasePrefix (string); e.g. NDB → ["NDB-"].
+  const prefixes = (() => {
+    if (Array.isArray(team.releasePrefixes) && team.releasePrefixes.length) return team.releasePrefixes;
+    if (team.releasePrefix) return [team.releasePrefix];
+    if (team.releasePrefixes) return [team.releasePrefixes];
+    return null;
+  })();
+  if (prefixes && prefixes.length) {
+    const lower = (s) => String(s || '').toLowerCase();
+    pastVersions = pastVersions.filter((v) => prefixes.some((p) => lower(v.name).startsWith(lower(p))));
+  }
 
   // For each version, fetch issues batched with concurrency limit
   const FIELDS = ['key','summary','status','issuetype','fixVersions','labels','assignee', getFieldId('testLead'), getFieldId('qaContact'), getFieldId('codeComplete'), getFieldId('commitGate'), getFieldId('promotionGate')].filter(Boolean).join(',');

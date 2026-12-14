@@ -137,7 +137,7 @@ export default function PastReleasesSection() {
       <div className="prs-header">
         <div>
           <h2 className="prs-title">Past Releases</h2>
-          <p className="prs-subtitle">Releases in the selected period with PM Asks and Engineering Initiatives actually shipped — sourced from ERA fixVersions.</p>
+          <p className="prs-subtitle">Releases in the selected period with PM Asks and Engineering Initiatives actually shipped — sourced from team fixVersions (NDB → ERA).</p>
         </div>
         <div className="prs-actions">
           <div className="ql-pills" role="tablist" aria-label="Past releases period">
@@ -163,7 +163,7 @@ export default function PastReleasesSection() {
         </div>
       </div>
 
-      <div className="prs-window-note">window: {data.window?.start || '—'} → {data.window?.end} · period: {data.window?.period} {data.window?.value || ''} · {releases.length} release(s) · <a href={jiraBaseUrl + '/projects/' + (data.projectKey || 'ERA') + '/versions'} target="_blank" rel="noreferrer">ERA versions ↗</a></div>
+      <div className="prs-window-note">window: {data.window?.start || '—'} → {data.window?.end} · period: {data.window?.period} {data.window?.value || ''} · {releases.length} release(s) · {data.teamId} · <a href={jiraBaseUrl + '/projects/' + (data.projectKey || 'ERA') + '/versions'} target="_blank" rel="noreferrer">{data.projectKey || 'ERA'} versions ↗</a></div>
 
       {releases.length === 0 && (
         <div className="prs-empty-state">No released versions found in this period. Try Overall or a broader year/quarter.</div>
