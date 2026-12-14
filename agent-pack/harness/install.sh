@@ -20,6 +20,21 @@ install_one() {
       ln -sfn ../agent-pack/loom/skills "$REPO_ROOT/.cursor/loom-skills"
       echo "cursor: agents/skills/workflows/rules/context/mcp.json + loom-rules/loom-skills linked" ;;
     opencode) mkdir -p "$REPO_ROOT/.opencode"; echo "opencode: uses AGENT_PACK_ROOT directly" ;;
+    claude)
+      mkdir -p "$REPO_ROOT/.claude"
+      ln -sfn ../agent-pack/lighthouse/skills "$REPO_ROOT/.claude/skills"
+      ln -sfn ../agent-pack/loom/skills "$REPO_ROOT/.claude/loom-skills"
+      echo "claude: product + builder skills linked" ;;
+    codex)
+      mkdir -p "$REPO_ROOT/.codex"
+      ln -sfn ../agent-pack/lighthouse/skills "$REPO_ROOT/.codex/skills"
+      ln -sfn ../agent-pack/loom/skills "$REPO_ROOT/.codex/loom-skills"
+      echo "codex: product + builder skills linked" ;;
+    agents)
+      mkdir -p "$REPO_ROOT/.agents"
+      ln -sfn ../agent-pack/lighthouse/skills "$REPO_ROOT/.agents/skills"
+      ln -sfn ../agent-pack/loom/skills "$REPO_ROOT/.agents/loom-skills"
+      echo "agents: product + builder skills linked" ;;
     *) echo "$h: packs at agent-pack/lighthouse + agent-pack/loom" ;;
   esac
 }

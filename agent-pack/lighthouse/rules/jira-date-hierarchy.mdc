@@ -1,6 +1,6 @@
 ---
 description: JIRA date field mapping by issue type (Nutanix hierarchy)
-alwaysApply: true
+alwaysApply: false
 ---
 
 # JIRA Date Management — Issue Type Hierarchy

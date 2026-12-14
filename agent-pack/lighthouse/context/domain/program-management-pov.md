@@ -1,6 +1,7 @@
 ---
-description: Program management POV — portfolio patterns, capacity math, RAG elevation
-alwaysApply: true
+name: program-management-pov
+intent: Assess portfolio-level delivery health across features
+description: Portfolio risk patterns, capacity math, RAG elevation, and program-level actions
 ---
 
 # Program Management Point of View

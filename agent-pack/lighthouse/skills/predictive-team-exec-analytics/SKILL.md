@@ -92,4 +92,4 @@ inline CSS).
 
 ## Delegation
 
-Owner: `tpm-specialist`. Triggered by `ops-assistant` via `loadAgentPack('lighthouse')`.
+Owner: `team-exec-specialist`. Triggered by `ops-assistant` via `loadAgentPack('lighthouse')`.

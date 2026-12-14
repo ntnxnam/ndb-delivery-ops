@@ -29,7 +29,16 @@ From a single natural-language message, Plan Mode extracts:
 |-------|--------|---------|
 | **GOAL** (one sentence, user's words) | Whole message + inferred intent | "Make the Project Status dense email VP-readable with manual PNG attach fallback" |
 | **SCOPE** (base branch → worktree + files in play) | Goal noun → layer map (see loom.md layer ownership) + git status detect | `feat/dense-release-email → ../ndb-delivery-ops-dense-email | files: denseReleaseEmailButton.js, denseReleaseEmailHtml.js, sendDenseReleaseVersions.js` |
+| **NON-GOALS + GUARDRAILS** | Explicit exclusions + safe defaults for data, security, compatibility, and mutation | `No JIRA writes; no public skill-ID rename without alias; no UI change` |
 | **DONE WHEN** (2–5 measurable outcomes, each → KPI + evidence) | Goal verb → KPI derivation | `Preview is 480px under ReleaseSummaryPanel → KPI: ux.480px-preview / evidence: check-visual.sh + fixture HTML` |
+| **HELPER PROMPTS** | Decompose scope into bounded role tasks with acceptance evidence | `Runtime Scout: map loader + tests, read-only, return migration evidence` |
+
+The sponsor is not assumed to be a developer. Plan Mode must not ask the sponsor
+to choose files, architecture, libraries, or commands. Helpers investigate those
+decisions and return evidence; the orchestrator chooses within the approved
+scope. Ask the sponsor one material product question per round, with a
+recommended option. Feed the answer back through `prepareExecution({ answers })`
+so it changes the contract's scope, constraints, and acceptance criteria.
 
 Extraction reuses existing project knowledge — do **not** invent:
 
@@ -68,4 +77,5 @@ Slug is kebab-case ≤40 chars derived from goal noun (e.g. "improve email previ
 - Does not hardcode gate-specific logic (e.g. PG-only framework) — generalise via productService + domain briefs.
 - Does not expose secrets (JIRA_PAT, NAI_API_KEY remain `${env:*}` in harness/mcp.json).
 - Does not bypass D26 — gate moves via move_jira_dates remain HITL-queued, approver matrix RM+TPM (gate) / PM/Admin/TPM/RM (Confluence).
+- Does not delegate implementation decisions to a non-developer sponsor — Loom and its helpers own investigation, execution, review, and evidence.
 - Does not force-push or restructure repo.

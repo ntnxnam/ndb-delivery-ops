@@ -22,12 +22,26 @@ function parseFrontmatter(raw: string): { frontmatter: Record<string, string>; b
     return { frontmatter: {}, body: raw };
   }
   const frontmatter: Record<string, string> = {};
-  for (const line of match[1].split(/\r?\n/)) {
+  const lines = match[1].split(/\r?\n/);
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i];
     const idx = line.indexOf(':');
     if (idx === -1) continue;
     const key = line.slice(0, idx).trim();
-    const value = line.slice(idx + 1).trim().replace(/^["']|["']$/g, '');
-    if (key) frontmatter[key] = value;
+    if (!key) continue;
+
+    const rawValue = line.slice(idx + 1).trim();
+    if (rawValue === '>-' || rawValue === '>' || rawValue === '|') {
+      const collected: string[] = [];
+      while (i + 1 < lines.length && /^\s+/.test(lines[i + 1])) {
+        collected.push(lines[i + 1].trim());
+        i += 1;
+      }
+      frontmatter[key] = rawValue === '|' ? collected.join('\n') : collected.join(' ');
+      continue;
+    }
+
+    frontmatter[key] = rawValue.replace(/^["']|["']$/g, '');
   }
   return { frontmatter, body: match[2] };
 }
@@ -54,12 +68,22 @@ function readMarkdown(root: string, relativePath: string): MarkdownDocument {
   return { path, body, frontmatter };
 }
 
-function findPackRootFrom(startDir: string): string | null {
+const TENANCY_DIRS: Record<string, string> = {
+  lighthouse: 'lighthouse',
+  product: 'lighthouse',
+  loom: 'loom',
+  builder: 'loom',
+};
+
+function findRepoRootFrom(startDir: string): string | null {
   let current = resolve(startDir);
   for (let i = 0; i < 8; i += 1) {
-    const candidate = join(current, PACK_DIRNAME, MANIFEST_NAME);
-    if (existsSync(candidate)) {
-      return join(current, PACK_DIRNAME);
+    if (
+      existsSync(join(current, PACK_DIRNAME, 'lighthouse', MANIFEST_NAME)) ||
+      existsSync(join(current, PACK_DIRNAME, 'loom', MANIFEST_NAME)) ||
+      existsSync(join(current, PACK_DIRNAME, MANIFEST_NAME))
+    ) {
+      return current;
     }
     const parent = dirname(current);
     if (parent === current) break;
@@ -68,16 +92,43 @@ function findPackRootFrom(startDir: string): string | null {
   return null;
 }
 
+function defaultPackRoot(repoRoot: string): string {
+  const lighthouse = join(repoRoot, PACK_DIRNAME, 'lighthouse');
+  if (existsSync(join(lighthouse, MANIFEST_NAME))) return lighthouse;
+  return join(repoRoot, PACK_DIRNAME);
+}
+
+function resolveExplicitRoot(explicitRoot: string, repoRoot: string | null): string {
+  const alias = TENANCY_DIRS[explicitRoot.trim().toLowerCase()];
+  if (alias && repoRoot) return join(repoRoot, PACK_DIRNAME, alias);
+
+  const direct = isAbsolute(explicitRoot) ? explicitRoot : resolve(explicitRoot);
+  if (existsSync(join(direct, MANIFEST_NAME))) return direct;
+
+  if (repoRoot) {
+    const fromRepo = join(repoRoot, explicitRoot);
+    if (existsSync(join(fromRepo, MANIFEST_NAME))) return fromRepo;
+  }
+  return direct;
+}
+
 /**
  * Resolve the portable pack. Order:
- * 1. explicit argument
- * 2. AGENT_PACK_ROOT
- * 3. walk from cwd
- * 4. walk from this module (monorepo checkout)
+ * 1. explicit tenancy name (`lighthouse`/`loom`) or path
+ * 2. AGENT_PACK_ROOT (tenancy name or path)
+ * 3. canonical Lighthouse pack discovered from cwd
+ * 4. canonical Lighthouse pack discovered from this module
+ *
+ * The deprecated umbrella agent-pack/manifest.json is never the default when a
+ * canonical Lighthouse manifest exists.
  */
 export function resolveAgentPackRoot(explicitRoot?: string): string {
+  const repoRoot =
+    findRepoRootFrom(process.cwd()) ||
+    findRepoRootFrom(dirname(fileURLToPath(import.meta.url)));
+
   if (explicitRoot) {
-    const root = isAbsolute(explicitRoot) ? explicitRoot : resolve(explicitRoot);
+    const root = resolveExplicitRoot(explicitRoot, repoRoot);
     if (!existsSync(join(root, MANIFEST_NAME))) {
       throw new Error(`Agent pack manifest not found at ${join(root, MANIFEST_NAME)}`);
     }
@@ -85,15 +136,9 @@ export function resolveAgentPackRoot(explicitRoot?: string): string {
   }
 
   const fromEnv = process.env.AGENT_PACK_ROOT?.trim();
-  if (fromEnv) {
-    return resolveAgentPackRoot(fromEnv);
-  }
+  if (fromEnv) return resolveAgentPackRoot(fromEnv);
 
-  const fromCwd = findPackRootFrom(process.cwd());
-  if (fromCwd) return fromCwd;
-
-  const fromModule = findPackRootFrom(dirname(fileURLToPath(import.meta.url)));
-  if (fromModule) return fromModule;
+  if (repoRoot) return defaultPackRoot(repoRoot);
 
   throw new Error(
     'Agent pack not found. Set AGENT_PACK_ROOT or run from the repo that contains agent-pack/.'
@@ -101,10 +146,17 @@ export function resolveAgentPackRoot(explicitRoot?: string): string {
 }
 
 export function loadAgentPack(explicitRoot?: string): AgentPack {
-  const root = resolveAgentPackRoot(explicitRoot);
-  const manifest = JSON.parse(
+  let root = resolveAgentPackRoot(explicitRoot);
+  let manifest = JSON.parse(
     readFileSync(join(root, MANIFEST_NAME), 'utf8')
   ) as AgentPackManifest;
+
+  if (manifest.extends) {
+    const target = resolve(root, manifest.extends);
+    const targetFile = target.endsWith('.json') ? target : join(target, MANIFEST_NAME);
+    root = dirname(targetFile);
+    manifest = JSON.parse(readFileSync(targetFile, 'utf8')) as AgentPackManifest;
+  }
 
   const identities = manifest.identities.map((entry) => {
     const doc = readMarkdown(root, entry.path);
@@ -122,6 +174,7 @@ export function loadAgentPack(explicitRoot?: string): AgentPack {
   }
 
   const skills = new Map<string, LoadedSkill>();
+  const skillAliases = new Map<string, string>();
   for (const entry of manifest.skills) {
     const doc = readMarkdown(root, entry.path);
     skills.set(entry.name, {
@@ -130,7 +183,11 @@ export function loadAgentPack(explicitRoot?: string): AgentPack {
       capabilityType: entry.capabilityType,
       toolClass: entry.toolClass,
       owner: entry.owner,
+      aliases: entry.aliases || [],
     });
+    for (const alias of entry.aliases || []) {
+      if (!skillAliases.has(alias)) skillAliases.set(alias, entry.name);
+    }
   }
 
   const workflows = new Map<string, LoadedWorkflow>();
@@ -183,6 +240,7 @@ export function loadAgentPack(explicitRoot?: string): AgentPack {
       specialists: identities.filter((id) => id.role === 'specialist'),
     },
     skills,
+    skillAliases,
     workflows,
     constitutionalRules,
     context,

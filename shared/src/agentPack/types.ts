@@ -6,6 +6,35 @@ export type CapabilityType =
 
 export type ToolClass = 'read' | 'draft' | 'mutate';
 
+export type RoutingIntent =
+  | 'answer'
+  | 'build'
+  | 'fix'
+  | 'cleanup'
+  | 'release'
+  | 'triage'
+  | 'docs'
+  | 'deploy'
+  | 'unknown';
+
+/** Routing metadata is separate from Cursor's alwaysApply flag. */
+export interface ArtifactRouting {
+  intents?: RoutingIntent[];
+  keywords?: string[];
+  fileGlobs?: string[];
+  always?: boolean;
+  priority?: number;
+  estimatedTokens?: number;
+}
+
+export interface PackRouting {
+  identities?: Record<string, ArtifactRouting>;
+  rules?: Record<string, ArtifactRouting>;
+  context?: Record<string, ArtifactRouting>;
+  skills?: Record<string, ArtifactRouting>;
+  workflows?: Record<string, ArtifactRouting>;
+}
+
 export type IdentityRole = 'orchestrator' | 'specialist';
 
 export interface ManifestContextDoc {
@@ -24,6 +53,8 @@ export interface ManifestPrompt {
 export interface AgentPackManifest {
   name: string;
   version: string;
+  /** Optional compatibility redirect to another manifest (legacy umbrella). */
+  extends?: string;
   decision: string;
   description: string;
   orchestrator: string;
@@ -40,6 +71,8 @@ export interface AgentPackManifest {
   context?: ManifestContextDoc[];
   /** Canonical LLM system prompts (production + draft). */
   prompts?: ManifestPrompt[];
+  /** Intent-based runtime routing. Cursor alwaysApply remains a host concern. */
+  routing?: PackRouting;
 }
 
 export interface ManifestIdentity {
@@ -54,6 +87,8 @@ export interface ManifestSkill {
   toolClass: ToolClass;
   owner: string;
   path: string;
+  /** Backward-compatible names resolved by the runtime, not separate skills. */
+  aliases?: string[];
 }
 
 export interface ManifestWorkflow {
@@ -79,6 +114,7 @@ export interface LoadedSkill extends MarkdownDocument {
   capabilityType: CapabilityType;
   toolClass: ToolClass;
   owner: string;
+  aliases?: string[];
 }
 
 export interface LoadedWorkflow extends MarkdownDocument {
@@ -110,6 +146,8 @@ export interface AgentPack {
     specialists: LoadedIdentity[];
   };
   skills: Map<string, LoadedSkill>;
+  /** Alias → canonical skill name. Aliases are not separate catalog entries. */
+  skillAliases: Map<string, string>;
   workflows: Map<string, LoadedWorkflow>;
   constitutionalRules: LoadedRule[];
   /** Domain + page context docs (empty Map if manifest omits context). */

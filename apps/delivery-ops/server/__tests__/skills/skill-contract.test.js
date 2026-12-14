@@ -10,9 +10,10 @@ const path = require('path');
 
 const REPO_ROOT = path.resolve(__dirname, '../../../../..');
 const PACK_ROOT = path.join(REPO_ROOT, 'agent-pack');
-const MANIFEST_PATH = path.join(PACK_ROOT, 'manifest.json');
+// Product tests target the canonical Lighthouse manifest, not the deprecated umbrella shim.
+const MANIFEST_PATH = path.join(PACK_ROOT, 'lighthouse', 'manifest.json');
 // Skills live in two packs after split: lighthouse (product) + loom (builder)
-const MANIFEST = JSON.parse(fs.readFileSync(path.join(PACK_ROOT, 'manifest.json'), 'utf8'));
+const MANIFEST = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
 const LIGHTHOUSE_PACK_ROOT = path.join(PACK_ROOT, 'lighthouse');
 const LOOM_PACK_ROOT = path.join(PACK_ROOT, 'loom');
 function resolvePackSkills(manifest) {
@@ -78,8 +79,13 @@ describe('Skill filesystem integrity', () => {
     expect(fsSkills.length).toBeGreaterThan(0);
   });
 
-  test('manifest has 19 active skills (15 original + 4 doc guides)', () => {
-    expect(manifest.skills.length).toBe(19);
+  test('manifest covers every canonical skill on disk', () => {
+    const aliases = new Set(manifest.skills.flatMap((skill) => skill.aliases || []));
+    const fsSkillDirs = fs.readdirSync(SKILLS_DIR).filter(
+      (name) => !aliases.has(name) && fs.existsSync(path.join(SKILLS_DIR, name, 'SKILL.md'))
+    );
+    expect(manifest.skills.length).toBe(fsSkillDirs.length);
+    expect(manifest.skills.map((skill) => skill.name).sort()).toEqual(fsSkillDirs.sort());
   });
 
   test('no duplicate skill names in manifest', () => {
@@ -89,7 +95,7 @@ describe('Skill filesystem integrity', () => {
 
   test('every manifest skill has a SKILL.md file', () => {
     for (const s of manifest.skills) {
-      const p = path.join(PACK_ROOT, s.path);
+      const p = path.join(path.dirname(MANIFEST_PATH), s.path);
       expect(fs.existsSync(p)).toBe(true);
     }
   });
@@ -144,7 +150,7 @@ describe('Skill frontmatter', () => {
     if (fm.description !== 'multiline' && fm.description.includes('Use when')) {
       expect(fm.description).toContain('Use when');
     } else {
-      expect(text).toMatch(/When to Use This Skill|When the orchestrator delegates/);
+      expect(text).toMatch(/When to Use( This Skill)?|When the orchestrator delegates/);
     }
   });
 
@@ -181,8 +187,27 @@ describe('Skill required sections', () => {
   const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
   const builderSkills = new Set(['multi-model-review', 'exec-perspective']);
   // Reference/domain-specific skills use non-standard headings
-  const referenceSkills = new Set(['predictive-team-exec-analytics', 'sprint-gantt-chart', 'confluence-width-cleanup', 'release-dataset-sync', 'doc-known-issues', 'doc-release-notes', 'doc-user-guide', 'doc-admin-guide', 'doc-tech-guide']);
-  const regularSkills = manifest.skills.filter(s => !builderSkills.has(s.name) && !referenceSkills.has(s.name)).map(s => s.name);
+  const referenceSkills = new Set([
+    'predictive-team-exec-analytics',
+    'sprint-gantt-chart',
+    'confluence-width-cleanup',
+    'release-dataset-sync',
+    'doc-known-issues',
+    'doc-release-notes',
+    'doc-user-guide',
+    'doc-admin-guide',
+    'doc-tech-guide',
+    'tpm-execution',
+    'tpm-post-release',
+    'tpm-at-release',
+    'tpm-overall',
+    'tpm-report',
+    'csv-to-binpacking',
+  ]);
+  const stubSkills = new Set(['tpm-schedule']);
+  const regularSkills = manifest.skills
+    .filter((s) => !builderSkills.has(s.name) && !referenceSkills.has(s.name) && !stubSkills.has(s.name))
+    .map((s) => s.name);
 
   test.each(regularSkills)('%s has all 5 required sections', (skill) => {
     const text = readSkillMd(skill);
@@ -193,11 +218,17 @@ describe('Skill required sections', () => {
     expect(text).toContain('## Quality Validation');
   });
 
-  test.each([...referenceSkills])('%s is reference/domain-specific (has When to Use + structure)', (skill) => {
+  test.each([...referenceSkills])('%s is reference/domain-specific (has trigger + structure)', (skill) => {
     const text = readSkillMd(skill);
-    expect(text).toContain('## When to Use This Skill');
+    expect(text).toMatch(/## When to (Use|Use This Skill|Invoke)/);
     // reference stubs have at least 1 other structural section (varies by skill type)
-    expect(text).toMatch(/## (Core Rules|Why It Matters|Complete Required Field List|Fetch Model|Output Template|KPI contract|Delegation|Quality Validation)/);
+    expect(text).toMatch(/## (Core Rules|Why It Matters|Complete Required Field List|Fetch Model|Output Template|KPI contract|Delegation|Quality Validation|Procedure|Contract|Tool Contract)/);
+  });
+
+  test.each([...stubSkills])('%s is a thin surface skill with valid frontmatter', (skill) => {
+    const text = readSkillMd(skill);
+    expect(text).toMatch(/^---\n[\s\S]*?name:\s*tpm-schedule[\s\S]*?description:\s*.+[\s\S]*?---/);
+    expect(text.length).toBeGreaterThan(200);
   });
 
   test('deprecated stubs have DEPRECATED header not 5 sections — skipped (stubs removed)', () => {

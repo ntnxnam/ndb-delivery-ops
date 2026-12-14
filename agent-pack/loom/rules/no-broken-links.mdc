@@ -41,7 +41,7 @@ to a file that exists in the repo. Broken links erode trust and block onboarding
 | Broken | Fix |
 |---|---|
 | `[x](./STREAMLIT_PARITY.md)` (file doesn't exist) | Remove link or create the file |
-| `[x](../../agent-pack/context/domain/dependency_rule.md)` (deleted) | Update to new path or remove |
+| `[x](../../agent-pack/lighthouse/context/domain/dependency_rule.md)` (deleted) | Update to new path or remove |
 | `[x](../../AGENTS.md)` that 404s at `/docs/` | Keep for GitHub, or use `` `AGENTS.md` `` if HTML-only |
 
 ## Enforcement

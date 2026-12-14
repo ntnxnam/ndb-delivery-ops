@@ -1131,7 +1131,7 @@ no longer exists (except `open-pr.sh`, which is repo-wide).
 
 **Implications.**
 - `npm run check` runs `check:no-localhost` + `check:product-agnostic`
-  (Lighthouse) + `check:mcp` (Loom) — see `package.json:14-17`.
+  (Lighthouse) + `check:mcp` + `check:compile` + `check:api-data` (Loom) — see `package.json:14-21`.
 - A new product check/doc/jira/report script goes in
   `scripts/lighthouse/<area>/`; a new builder/archive/check script goes
   in `scripts/loom/<area>/`. Do not recreate a top-level `scripts/`
@@ -1142,6 +1142,123 @@ no longer exists (except `open-pr.sh`, which is repo-wide).
 
 **What this is NOT.** A ban on repo-wide scripts. `open-pr.sh` remains at
 `scripts/open-pr.sh` because it serves both tenancies equally.
+
+---
+
+## Round 8 — Intent control plane + verification (2026-12-14)
+
+### D47 — A harness-independent control plane prepares every non-trivial request
+
+**Statement.** Before an agent executes, a shared control plane turns the
+user's request into a Goal Contract, selects the minimum relevant context, and
+selects the verification plan. This is a shared runtime capability, not a
+Cursor prompt and not a second user-facing chatbot.
+
+**What's done.**
+
+| Piece | Location | Responsibility |
+|---|---|---|
+| Intake | `shared/src/agentRuntime/controlPlane/intake.ts` | One material question per round; raw input + structured answers; outcome/scope/non-goals/constraints/acceptance criteria |
+| Context router | `controlPlane/contextRouter.ts` | Loom vs Lighthouse selection by intent, keywords, changed files, and token budget |
+| Catalog | `controlPlane/catalog.ts` | Build routable artifacts from pack manifests; skill bodies are summaries, full SOPs load on demand |
+| Verification planner | `controlPlane/verificationPlanner.ts` | Pick focused tests, pre-check-in smoke, and pre-production system/regression commands |
+| Verification runner | `controlPlane/verificationRunner.ts` | Execute the selected stage; fail closed on missing test targets, unsafe paths, empty required stages, or command failure |
+| Goal card renderer | `controlPlane/goalCard.ts` | Emit the Loom Goal KPI Card shape from the runtime contract |
+| Composition | `controlPlane/index.ts` | `prepareExecution`, `prepareExecutionFromPacks`, `renderGoalKpiCard`, `runVerificationPlan` |
+
+- `runAgentTurn` loads the prepared primary pack unless `AGENT_PACK_ROOT` is
+  explicitly set; selected skills/specialists are enforced by `createPackTools`.
+- Web chat is wired end-to-end: `useChat` keeps clarification state and sends
+  `clarificationAnswers` + `clarificationDraft`; `/api/ai/chat` and
+  `chatService` merge the answer into the contract and re-resolve snapshot scope.
+- Clarification predicates use raw input + structured answers. Enriched text is
+  for the resulting contract only. Deploy requires both target and artifact;
+  work-type options are Question / Code change / Documentation change /
+  Production operation.
+
+**Implications.**
+- Hosts call `prepareExecution` or `prepareExecutionFromPacks`; they do not
+  invent their own context-loading or clarification protocol.
+- `alwaysApply` is a Cursor/host concern. Runtime selection uses manifest
+  `routing` metadata and the request contract.
+- The control plane is not an LLM planner. It is deterministic, testable, and
+  replaceable by a future planner only if it preserves the same contract.
+
+**What this is NOT.** A new user-facing agent, a second chatbot, or permission
+to load the whole pack because it is convenient.
+
+### D48 — Rules and context are split by intent, with shared invariants canonicalized
+
+**Statement.** Loom owns builder practice, Lighthouse owns product reasoning and
+output policy, and shared invariants have one canonical source. File size alone
+is not a reason to split or merge; intent, consumer, trigger, owner, and loading
+mode are.
+
+**What's done.**
+
+- `agent-pack/shared/rules/` holds canonical `no-hardcoding`, `no-localhost`,
+  `no-defensive-statements`, `confluence-cleanup-clarification`,
+  `react-useeffect-infinite-loop-prevention`, and `product-agnostic`.
+  Lighthouse/Loom paths are symlinks to those files.
+- `program-management-pov` moved from an always-on rule to
+  `agent-pack/lighthouse/context/domain/program-management-pov.md` with routing
+  metadata. It remains one coherent document.
+- `tpm-phase-fetch` replaces four duplicated phase SOPs. The public IDs
+  `tpm-execution`, `tpm-at-release`, `tpm-post-release`, and `tpm-overall`
+  remain manifest aliases, so schedules, routes, and saved configs keep working.
+- The deprecated umbrella `agent-pack/manifest.json` is now a thin `extends`
+  pointer to Lighthouse, not a second registry.
+- `csv-to-binpacking` is registered. `read_skill` returns explicit chunks with
+  `offset`, `limit`, `totalChars`, `truncated`, and `nextOffset`.
+- Lighthouse `alwaysApply` content fell from 60,327 to 16,444 bytes;
+  `weave.md` fell from 71,689 to 12,447 bytes. Frozen Weave learnings moved to
+  `docs/ai-audit/weave-learnings-archive-2026-11.md`.
+
+**Implications.**
+- A new rule/skill declares its intent, consumer, trigger, owner, and loading
+  mode. Every `alwaysApply` rule needs a written global justification.
+- Do not create one file per heading or merge unrelated intents for a metric.
+  Keep coherent content together; split only when consumers or triggers differ.
+- Public skill IDs used by schedules, routes, or tests require an alias or a
+  compatibility path before renaming.
+
+**What this is NOT.** A file-count target or permission to delete product
+knowledge because it is long.
+
+### D49 — Verification is executable, risk-tiered, and fail-closed
+
+**Statement.** Test-first is the default for code and docs changes. Focused
+smoke runs before every check-in; system/regression gates run before production
+or merge. A planned command is not evidence — the runner must execute it and
+return `ok: true`.
+
+**What's done.**
+
+- `planVerification()` maps changed files to focused test files, pre-check-in
+  commands, and pre-production commands. It covers `shared/`, `apps/*`,
+  `agent-pack/`, `mcp/*`, `scripts/*`, and docs.
+- `runVerificationPlan()` executes the selected stage and blocks when:
+  - a code change has no safe, runnable test target (`missingTestTarget`);
+  - a required stage has no commands (`requiresPreCheckIn` /
+    `requiresPreProduction`);
+  - any command exits non-zero.
+- Paths are validated before entering shell commands; unsafe paths are rejected.
+- MCP changes get workspace typecheck/build commands; script changes get syntax
+  checks plus the compile/check pipeline; docs get `docs-verify` and
+  `docs-build`.
+- Read-only `answer`, `release`, and `triage` intents do not require code tests.
+
+**Implications.**
+- `runVerificationPlan(plan, { stage: 'pre-check-in' })` is required before
+  check-in; `stage: 'pre-production'` is required before merge/production.
+- `ok: false` blocks delivery. Callers must recalculate the plan after the
+  actual diff exists and pass `changedFiles` + `availableTests`.
+- `check:api-data` still requires a live server on `8001`; it is not part of the
+  offline focused gate.
+
+**What this is NOT.** Proof that a test was written first. Red → green evidence
+is still recorded by the implementing agent; the runner proves the selected
+commands executed and passed.
 
 ---
 
@@ -1171,3 +1288,6 @@ These are non-negotiables baked into all future design:
 7. **Role lens is a presenter, not a filter; action auth is the boundary** — never hide capability from a user; only re-frame the output. Mutations are gated by action-level authorization, not tab visibility (D6, D25, D26, D30).
 8. **Agent pack is portable** — cookbook lives in `agent-pack/`; every host is an adapter. Do not lock SOPs to Cursor; Lighthouse (`lighthouse`) and Loom (`loom`) are separate packs sharing one repo (D38, D44, D46).
 9. **Tenancy is organisational, not a repo split** — Lighthouse (product) and Loom (builder) share one repo and one `workspaces` graph; `mcp/shared` and `shared/` are the only cross-tenancy code. Scope `@portfolio-delivery-ops/*` is the tenanted scope — new packages use it, legacy `ndb-status-sender` remains only until the D2 filesystem/GH rename (D2, D44, D45, D46).
+10. **Intent before context** — load only the artifacts the request needs. Rules, skills, and context declare intent/consumer/trigger/owner; `alwaysApply` is a host concern, not a runtime default (D47, D48).
+11. **Clarification is state, not a dead end** — one material question per round; answers enrich the contract and are never re-asked. Slot predicates use raw input + structured answers (D47).
+12. **Verification is a gate, not advice** — test-first, focused smoke before check-in, system/regression before production, and `ok: false` blocks delivery (D49).

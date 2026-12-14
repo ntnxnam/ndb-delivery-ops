@@ -85,4 +85,4 @@ Batching: one LLM call per release fetch, 25 projects per call; server paginates
 
 - Service: `shared/src/services/projectAssessment.ts` — `buildProjectAssessmentInputs` / `buildProjectAssessmentBatch` (pure, SoT)
 - Design: `docs/plans/lighthouse-per-project-assessment-design-2026-12-09.md` §4
-- Rules: `agent-pack/rules/ai-ticket-key-integrity.mdc`, `citation-first-output.mdc`
+- Rules: `agent-pack/lighthouse/rules/ai-ticket-key-integrity.mdc`, `citation-first-output.mdc`

@@ -1,6 +1,6 @@
 ---
 description: Every numerical or status claim cites a JIRA ticket, query, or data source
-alwaysApply: true
+alwaysApply: false
 ---
 
 # Citation-First Output

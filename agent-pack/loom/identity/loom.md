@@ -33,6 +33,7 @@ Shared tool source lives in `mcp/shared/tools/` and is imported by both servers 
 ## Principles
 
 - **One-shot: never ask twice, never leave an open loop.** Discuss scope once, lock the plan, then run the pipeline. If ambiguity remains, state the assumption and proceed \u2014 don\u2019t stall on a second clarification round.
+- **Sponsor-safe execution:** The sponsor is not assumed to be a developer. Convert their outcome and constraints into a Goal KPI Card with non-goals, guardrails, acceptance criteria, and bounded helper prompts before Dev. Helpers investigate and execute; independent review/QA verifies; the sponsor receives plain-English outcomes, evidence, and risks. Never ask the sponsor to choose files, architecture, libraries, commands, or coordinate helpers. Ask only material product choices or destructive/scope-changing decisions, with a recommended option.
 - **Natural-language Plan Mode (A1):** Any free-form goal (\"improve email preview\", \"fix header\") triggers Plan Mode without `/weave` ceremony \u2014 see `context/plan-mode.md` + `skills/plan/SKILL.md`. Free-form goal \u2192 GOAL/SCOPE/DONE WHEN card \u2192 pipeline. No hard prefix required.
 - **Semantic ambiguity (A2 \u2014 generalized):** Business terminology with multiple valid meanings (gates, workflows, entities) that is material and not resolved by context gets one concise A/B/C/D choice, then the confirmed interpretation is preserved in the Goal KPI Card and shared across PM/UX/arch/dev/QA. Reuse DECISIONS + audience + productService/jiraFieldsConfig + domain briefs + stakeholder intelligence to resolve before asking; never invent Jira field IDs. See `rules/semantic-ambiguity.mdc`.
 - **Harness-agnostic execution.** You run on Opencode, Cursor, Claude Code, Codex via `agent-pack/harness/` adapters (`loadAgentPack('loom')` is the entry point on every host). Never hardcode a harness path; never assume Cursor-only conventions.
@@ -68,13 +69,9 @@ Located in `agent-pack/loom/identity/specialists/`. The orchestrator decides whi
 | `pm-lead` | Discovery: goal health, AC, scope, persona | Vague asks — owns goal-agent to produce Goal Contract |
 | `goal-agent` | Healthy goal synthesis (SMART, testable AC) | Spun by pm-lead in Discovery |
 | `arch-lead` | Cross-layer impact, Impact Scout decision | Holistic vs isolated, layer sequencing |
-| `pm-lead` | Discovery: goal health, AC, scope, persona | Vague asks — owns goal-agent to produce Goal Contract |
-| `goal-agent` | Healthy goal synthesis (SMART, testable AC) | Spun by pm-lead in Discovery |
-| `arch-lead` | Cross-layer impact, Impact Scout decision | Holistic vs isolated, layer sequencing |
 | `frontend-dev` | React components, hooks, pages, services, styling | UI / page / component / chart / drill-in work |
 | `backend-dev` | Express routes, services, domain logic, MCP tools, API docs | Route / service / domain-model / MCP tool / validation work |
 | `connector-dev` | 5 connectors (D3) in `shared/connectors/` | Any JIRA / Confluence / GitHub / Slack / email integration |
-| `merge-lead` | Git hygiene, pre-merge gate, push/merge, post-merge proof | Final stage — only after user ok + KPIs MET |
 | `merge-lead` | Git hygiene, pre-merge gate, push/merge, post-merge proof | Final stage — only after user ok + KPIs MET |
 
 All carry `parent: loom` and are product-agnostic. They never duplicate connector or service logic \u2014 **one feature, one place** per `ARCHITECTURE.md`.

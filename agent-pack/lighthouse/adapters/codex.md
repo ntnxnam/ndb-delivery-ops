@@ -4,9 +4,9 @@ Codex is a **host**, not the cookbook home (D38).
 
 ## Skills discovery
 
-Project-level: `.codex/skills` → symlink to `agent-pack/skills`.
+Project-level: `.codex/skills` → symlink to `agent-pack/lighthouse/skills`.
 
-When adding a skill: create it under `agent-pack/skills/`, register in
+When adding a skill: create it under `agent-pack/lighthouse/skills/`, register in
 `manifest.json`. Do not author a Codex-only long-form copy under `.codex/`.
 
 ## Load order
@@ -14,7 +14,7 @@ When adding a skill: create it under `agent-pack/skills/`, register in
 1. Point at this pack (`AGENT_PACK_ROOT` or repo-relative `agent-pack/`).
 2. Prefer `loadAgentPack()` when the Node shared package is available.
 3. Otherwise read `manifest.json` + skill paths directly.
-4. Constitutional product rules: `agent-pack/rules/`.
+4. Constitutional product rules: `agent-pack/lighthouse/rules/`.
 
 ## Builder pipeline skills
 

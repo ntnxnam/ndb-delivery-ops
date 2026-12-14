@@ -190,6 +190,6 @@ Must include:
 
 ## Related
 
-- Context: see `agent-pack/context/pages/` for the consuming surface
-- Domain: `agent-pack/context/domain/dependency_rule.md` (I wait / They wait)
-- Rules: `agent-pack/rules/release-gate-aware-reasoning.mdc`, `ai-ticket-key-integrity.mdc`, `citation-first-output.mdc`
+- Context: see `agent-pack/lighthouse/context/pages/` for the consuming surface
+- Domain: `agent-pack/lighthouse/context/domain/dependency_rule.md` (I wait / They wait)
+- Rules: `agent-pack/lighthouse/rules/release-gate-aware-reasoning.mdc`, `ai-ticket-key-integrity.mdc`, `citation-first-output.mdc`

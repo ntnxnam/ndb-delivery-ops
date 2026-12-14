@@ -30,16 +30,27 @@ Scan the user's latest message(s) for:
 
 If intent is low-confidence (no clear verb+noun, e.g. "looks odd"), delegate to `semantic-ambiguity.mdc` check: is terminology materially ambiguous? If yes, ask one A/B/C/D question then proceed per `one-shot.mdc`. Do not invent field IDs.
 
-### 2. Extract GOAL / SCOPE / DONE WHEN (reuse existing knowledge)
+### 2. Extract sponsor outcome, GOAL / SCOPE / DONE WHEN (reuse existing knowledge)
 
 Use `plan-mode.md` §2 contract — extract:
 
 ```
 GOAL: <one sentence in user's words — what "done" means>
 SCOPE: <base → worktree dir | files: X, Y, Z | product: ndb|prism-infra|ncn via teamBoardConfig.json + productService D1>
+NON-GOALS: <what must not change>
+GUARDRAILS: <data/security/mutation/compatibility/rollback constraints>
 DONE WHEN (2–5 measurable outcomes, each → KPI + evidence):
   - [ ] <outcome> → KPI: <stage.kpi-id> / evidence: <file:line or command>
+HELPER PROMPTS: <role → bounded task + do/don't + acceptance evidence>
+HANDOFF: <plain-English outcome + evidence + remaining risk>
 ```
+
+The sponsor is not assumed to be a developer. Do not ask the sponsor to choose
+files, architecture, libraries, or commands. Helpers investigate those decisions;
+Loom selects the implementation within the approved scope. Ask one material
+product question per round, with a recommended option and plain-English
+trade-offs. Feed the answer back through `prepareExecution({ answers })`; the
+next contract must reflect it in scope, constraints, and acceptance criteria.
 
 Reuse — do not invent:
 
@@ -62,8 +73,9 @@ Record chosen base in SCOPE (e.g. `SCOPE: fix on feat/tpm-report-sender → base
 
 Per `weave.mdc` §0.5 Shape Check + `goal-kpi-card.md`:
 
-- Card has GOAL, SCOPE (base → worktree + files), DONE WHEN 2–5 bullets each → KPI + evidence.
+- Card has GOAL, SCOPE (base → worktree + files), NON-GOALS, GUARDRAILS, DONE WHEN 2–5 bullets each → KPI + evidence, HELPER PROMPTS, and plain-English HANDOFF.
 - Every DONE WHEN bullet maps to one stage KPI — **BLOCKING** if unbound (`BLOCKING: unbound DONE WHEN — <bullet> has no KPI`).
+- Every helper has one bounded task, do/don't guardrails, acceptance criteria, and required evidence. The sponsor is never assigned a code-level decision.
 - `N/A` only when stage omitted for this ask; `WAIVED` only with explicit user quote; `none — reason` cannot waive a MISS.
 - Handover `UNVERIFIED` must list synthetic-only evidence (e.g. live NAI outstanding) — never empty on first synthetic PASS.
 
@@ -78,9 +90,16 @@ Write card to both mirrors per `weave.mdc` § Resumption:
 
 Both contain `Status: <stage>` + exact continuation line `Run: /weave <slug> resume — worktree at ../ndb-delivery-ops-<slug> continues from <stage>`.
 
-### 6. Hand off to pipeline
+### 6. Hand off to helpers and pipeline
 
-Hand off to `agent-pack/loom/rules/weave.mdc` pipeline (Mock-first 0.5 if new page → Dev → Impact Scout → Compile Gate → ... → Merge). This skill's job is done — pipeline owns KPIs + evidence + merge.
+Create bounded helper prompts from the card: intent mappers/scouts first when the
+territory is unclear, then implementation, independent review, QA, and Exec. Each
+prompt includes the goal, its one task, do/don't guardrails, acceptance criteria,
+and required evidence. Helpers execute; the sponsor does not coordinate them.
+`renderGoalKpiCard(execution)` renders the runtime contract into the card shape.
+`runVerificationPlan` is the check-in/merge gate; `ok: false` blocks.
+
+Hand off to `agent-pack/loom/rules/weave.mdc` pipeline (Mock-first 0.5 if new page → Dev → Impact Scout → Compile Gate → ... → Merge). This skill's job is done — pipeline owns KPIs + evidence + merge. Final handoff is plain-English outcomes, evidence, remaining risks, and next action.
 
 ## What this skill does NOT do
 
@@ -88,3 +107,4 @@ Hand off to `agent-pack/loom/rules/weave.mdc` pipeline (Mock-first 0.5 if new pa
 - Does not expose secrets or bypass D26 — gate moves stay HITL-queued, approver matrix RM+TPM / PM/Admin/TPM/RM.
 - Does not force-push or restructure repo.
 - Does not ask two rounds — one question max (one-shot.mdc + semantic-ambiguity.mdc), then proceed with stated assumption.
+- Does not make the sponsor act as developer, coordinator, or reviewer of code-level detail.

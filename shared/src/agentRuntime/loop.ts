@@ -119,11 +119,12 @@ export async function runAgentTurn(
   pack?: AgentPack
 ): Promise<AgentTurnResult> {
   const envPackRoot = process.env.AGENT_PACK_ROOT?.trim() || undefined;
-  const loaded = pack ?? loadAgentPack(envPackRoot);
+  const preparedPack = input.execution?.context.primaryPack;
+  const loaded = pack ?? loadAgentPack(envPackRoot || preparedPack);
   const hostTools = input.tools || [];
   // Inject Glean tools when session requests grounding — per-session isolation
   const gleanTools = await getGleanToolsForSession(input.session, input.glean).catch(() => [] as AgentTool[]);
-  const tools = [...createPackTools(loaded), ...hostTools, ...gleanTools];
+  const tools = [...createPackTools(loaded, input.execution?.context), ...hostTools, ...gleanTools];
   const byName = new Map(tools.map((t) => [t.name, t]));
   const maxSteps = Math.min(Math.max(input.maxSteps ?? DEFAULT_MAX_STEPS, 1), 8);
 
@@ -139,7 +140,9 @@ export async function runAgentTurn(
         loaded,
         input.session,
         input.perceive,
-        input.validTicketKeys || []
+        input.validTicketKeys || [],
+        input.execution?.context,
+        input.execution?.contract
       ),
     },
     ...history,

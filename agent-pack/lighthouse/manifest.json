@@ -21,7 +21,6 @@
     "rules/no-hardcoding.mdc",
     "rules/persona-aware-output.mdc",
     "rules/product-agnostic.mdc",
-    "rules/program-management-pov.mdc",
     "rules/release-gate-aware-reasoning.mdc",
     "rules/concise-comms.mdc",
     "rules/kpi-config-driven.mdc",
@@ -168,6 +167,13 @@
       "path": "skills/release-dataset-sync/SKILL.md"
     },
     {
+      "name": "csv-to-binpacking",
+      "capabilityType": "agentic",
+      "toolClass": "draft",
+      "owner": "dependency-tracker-specialist",
+      "path": "skills/csv-to-binpacking/SKILL.md"
+    },
+    {
       "name": "doc-known-issues",
       "capabilityType": "deterministic",
       "toolClass": "draft",
@@ -210,37 +216,22 @@
       "path": "skills/past-releases-report/SKILL.md"
     },
     {
-      "name": "tpm-execution",
+      "name": "tpm-phase-fetch",
       "capabilityType": "deterministic",
       "toolClass": "read",
       "owner": "tpm-specialist",
-      "path": "skills/tpm-execution/SKILL.md"
-    },
-    {
-      "name": "tpm-post-release",
-      "capabilityType": "deterministic",
-      "toolClass": "read",
-      "owner": "tpm-specialist",
-      "path": "skills/tpm-post-release/SKILL.md"
-    },
-    {
-      "name": "tpm-at-release",
-      "capabilityType": "deterministic",
-      "toolClass": "read",
-      "owner": "tpm-specialist",
-      "path": "skills/tpm-at-release/SKILL.md"
-    },
-    {
-      "name": "tpm-overall",
-      "capabilityType": "deterministic",
-      "toolClass": "read",
-      "owner": "tpm-specialist",
-      "path": "skills/tpm-overall/SKILL.md"
+      "path": "skills/tpm-phase-fetch/SKILL.md",
+      "aliases": [
+        "tpm-execution",
+        "tpm-at-release",
+        "tpm-post-release",
+        "tpm-overall"
+      ]
     },
     {
       "name": "tpm-report",
       "capabilityType": "deterministic",
-      "toolClass": "read",
+      "toolClass": "draft",
       "owner": "tpm-specialist",
       "path": "skills/tpm-report/SKILL.md"
     },
@@ -277,6 +268,11 @@
       "name": "index",
       "path": "context/INDEX.md",
       "kind": "index"
+    },
+    {
+      "name": "program-management-pov",
+      "path": "context/domain/program-management-pov.md",
+      "kind": "domain"
     },
     {
       "name": "app-surface-map",
@@ -468,5 +464,243 @@
       "status": "production",
       "area": "release-config"
     }
-  ]
+  ],
+  "routing": {
+    "identities": {
+      "team-exec-specialist": {
+        "intents": ["release", "answer"],
+        "keywords": ["team", "exec", "director", "briefing"],
+        "priority": 70
+      },
+      "tpm-specialist": {
+        "intents": ["release", "docs"],
+        "keywords": ["tpm", "weekly", "status", "sprint", "kpi"],
+        "priority": 70
+      },
+      "rm-specialist": {
+        "intents": ["release"],
+        "keywords": ["release", "gate", "rm", "date"],
+        "priority": 75
+      },
+      "triage-specialist": {
+        "intents": ["triage", "fix"],
+        "keywords": ["triage", "backlog", "stale", "p0"],
+        "priority": 70
+      },
+      "confluence-publisher-specialist": {
+        "intents": ["docs"],
+        "keywords": ["confluence", "page", "publish"],
+        "priority": 60
+      },
+      "dependency-tracker-specialist": {
+        "intents": ["release", "triage", "build"],
+        "keywords": ["dependency", "blocked", "csv", "capacity"],
+        "priority": 65
+      },
+      "doc-specialist": {
+        "intents": ["docs", "build"],
+        "keywords": ["docs", "guide", "release notes", "known issues"],
+        "priority": 60
+      }
+    },
+    "rules": {
+      "ai-config-sync": {
+        "intents": ["build", "fix"],
+        "keywords": ["ai", "env", "config", "nai"]
+      },
+      "ai-ticket-key-integrity": {
+        "intents": ["release", "answer"],
+        "keywords": ["ai", "summary", "briefing", "ticket"]
+      },
+      "citation-first-output": {
+        "always": true,
+        "priority": 90
+      },
+      "concise-comms": {
+        "always": true,
+        "priority": 80
+      },
+      "confluence-cleanup-clarification": {
+        "intents": ["docs", "build"],
+        "keywords": ["confluence", "cleanup", "xml"]
+      },
+      "jira-date-hierarchy": {
+        "intents": ["build", "fix", "release"],
+        "keywords": ["jira", "date", "gantt", "sprint"]
+      },
+      "kpi-config-driven": {
+        "intents": ["build", "fix"],
+        "keywords": ["kpi", "config"]
+      },
+      "kpi-pulse-analytics": {
+        "intents": ["build", "fix", "release"],
+        "keywords": ["kpi", "pulse", "mttr"]
+      },
+      "metric-click-dual-action": {
+        "intents": ["build", "fix"],
+        "keywords": ["metric", "count", "click", "jira"]
+      },
+      "ndb-gate-status-semantics": {
+        "intents": ["release"],
+        "keywords": ["gate", "status", "qa"]
+      },
+      "no-defensive-statements": {
+        "always": true,
+        "priority": 80
+      },
+      "no-hardcoding": {
+        "intents": ["build", "fix", "cleanup", "docs"],
+        "keywords": ["code", "config", "hardcode", "localhost"]
+      },
+      "no-localhost": {
+        "intents": ["build", "fix", "deploy"],
+        "keywords": ["localhost", "host", "port"]
+      },
+      "persona-aware-output": {
+        "always": true,
+        "priority": 89
+      },
+      "product-agnostic": {
+        "intents": ["build", "fix", "cleanup", "docs"],
+        "keywords": ["product", "config", "jira", "report"]
+      },
+      "release-gate-aware-reasoning": {
+        "intents": ["release", "answer"],
+        "keywords": ["release", "gate", "health", "cadence"],
+        "priority": 95
+      },
+      "release-outstanding-work-order": {
+        "intents": ["build", "fix", "release"],
+        "keywords": ["outstanding", "deferred", "mustfix"]
+      }
+    },
+    "context": {
+      "release-gates": {
+        "intents": ["release", "answer"],
+        "keywords": ["release", "gate", "cadence"],
+        "priority": 88
+      },
+      "program-management-pov": {
+        "intents": ["release", "answer"],
+        "keywords": ["portfolio", "program", "cross-team", "capacity"],
+        "priority": 85
+      },
+      "cross-team-dependencies": {
+        "intents": ["release", "triage", "answer"],
+        "keywords": ["dependency", "dependencies", "cross-team", "blocked"]
+      },
+      "velocity-and-sprints": {
+        "intents": ["release", "answer"],
+        "keywords": ["sprint", "velocity"]
+      },
+      "jira-workflows-and-resolutions": {
+        "intents": ["release", "triage", "answer"],
+        "keywords": ["jira", "workflow", "resolution", "status"]
+      },
+      "jira-hygiene-and-collaterals": {
+        "intents": ["triage", "answer"],
+        "keywords": ["jira", "hygiene", "stale"]
+      },
+      "deferral-tracking": {
+        "intents": ["release", "triage", "answer"],
+        "keywords": ["deferral", "deferred", "outstanding"]
+      }
+    },
+    "skills": {
+      "team-exec-briefing": {
+        "intents": ["release", "answer"],
+        "keywords": ["team", "exec", "director", "briefing", "release"]
+      },
+      "predictive-team-exec-analytics": {
+        "intents": ["release", "answer"],
+        "keywords": ["forecast", "predict", "monte carlo", "probability"]
+      },
+      "weekly-status-email": {
+        "intents": ["release", "docs"],
+        "keywords": ["weekly", "status", "email", "digest"]
+      },
+      "release-retrospective": {
+        "intents": ["release", "answer"],
+        "keywords": ["retrospective", "gate", "release"]
+      },
+      "ticket-insights": {
+        "intents": ["release", "triage", "answer"],
+        "keywords": ["ticket", "breakdown", "status"]
+      },
+      "kpi-pulse-analytics": {
+        "intents": ["build", "fix", "release"],
+        "keywords": ["kpi", "pulse", "mttr"]
+      },
+      "sprint-gantt-chart": {
+        "intents": ["build", "fix", "release"],
+        "keywords": ["sprint", "gantt", "timeline"]
+      },
+      "backlog-triage": {
+        "intents": ["triage", "release"],
+        "keywords": ["backlog", "stale", "bug", "pending"]
+      },
+      "crisis-triage": {
+        "intents": ["triage", "fix"],
+        "keywords": ["p0", "crisis", "blocker", "incident"]
+      },
+      "dependency-walk": {
+        "intents": ["release", "triage", "answer"],
+        "keywords": ["dependency", "blocked", "blocks", "critical path"]
+      },
+      "release-gate-ops": {
+        "intents": ["release"],
+        "keywords": ["gate", "date", "move", "cc", "cg", "pg"]
+      },
+      "confluence-width-cleanup": {
+        "intents": ["docs", "build"],
+        "keywords": ["confluence", "width", "cleanup"]
+      },
+      "release-dataset-sync": {
+        "intents": ["release", "build"],
+        "keywords": ["sync", "dataset", "release", "jira"]
+      },
+      "csv-to-binpacking": {
+        "intents": ["build", "answer"],
+        "keywords": ["csv", "bin-packing", "capacity", "convert", "xlsx", "pdf"],
+        "priority": 40
+      },
+      "doc-known-issues": {
+        "intents": ["docs"],
+        "keywords": ["known issues", "deferred", "workaround"]
+      },
+      "doc-release-notes": {
+        "intents": ["docs", "release"],
+        "keywords": ["release notes", "shipped", "upgrade"]
+      },
+      "doc-user-guide": {
+        "intents": ["docs"],
+        "keywords": ["user guide", "how to", "flow"]
+      },
+      "doc-admin-guide": {
+        "intents": ["docs", "deploy"],
+        "keywords": ["admin", "install", "rbac", "deploy"]
+      },
+      "doc-tech-guide": {
+        "intents": ["docs", "build"],
+        "keywords": ["architecture", "technical", "hld", "lld"]
+      },
+      "past-releases-report": {
+        "intents": ["release", "answer"],
+        "keywords": ["past", "release", "report", "comparison"]
+      },
+      "tpm-phase-fetch": {
+        "intents": ["release"],
+        "keywords": ["tpm", "execution", "post-release", "overall", "regression", "sla", "cve", "p0", "p1"],
+        "priority": 60
+      },
+      "tpm-report": {
+        "intents": ["release"],
+        "keywords": ["tpm", "report", "digest", "rollup"]
+      },
+      "tpm-schedule": {
+        "intents": ["release", "build"],
+        "keywords": ["tpm", "schedule", "cron"]
+      }
+    }
+  }
 }

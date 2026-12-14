@@ -71,31 +71,36 @@ Host-agnostic domain briefs and canonical LLM system prompts. Start at `agent-pa
 
 ## Skills (`agent-pack/lighthouse/skills/` + `agent-pack/loom/skills/`)
 
-Reusable capabilities the agent reads on demand. Each one is task-specific and references the specialist that owns it. Hosts discover the same pack via `.cursor/skills`, `.claude/skills`, `.codex/skills`, `.agents/skills` (symlinks via `agent-pack/harness/` — D38, D44). Product skills: `team-exec-status-answer` etc.; Builder pipeline skills: `weave`, `multi-model-review`, `exec-perspective`.
+Reusable capabilities the agent reads on demand. Each one is task-specific and
+references the specialist that owns it. The runtime resolves aliases; hosts do
+not fork skill copies.
 
-- `team-exec-status-answer/` — D15 protocol
-- `weekly-status-email/` — D17 3-tier structure
-- `bug-triage/`, `crisis-triage/`, `stale-ticket-sweep/`, `pending-response-chase/` — D19
-- `dependency-walk/` — D18
-- `confluence-width-cleanup/` — pre-existing, kept
+- **Product:** `team-exec-briefing`, `weekly-status-email`, `tpm-report`,
+  `tpm-phase-fetch` (aliases `tpm-execution`, `tpm-at-release`,
+  `tpm-post-release`, `tpm-overall`), `tpm-schedule`, `backlog-triage`,
+  `crisis-triage`, `dependency-walk`,
+  `release-gate-ops`, `release-dataset-sync`, `ticket-insights`,
+  `kpi-pulse-analytics`, `sprint-gantt-chart`, `past-releases-report`,
+  `csv-to-binpacking`, `confluence-width-cleanup`, and the five `doc-*` skills.
+- **Builder:** `weave`, `plan`, `review` (alias `multi-model-review`), `exec`
+  (alias `exec-perspective`), `feedback`, `csv-import`, and `deploy`.
+- Deprecated names such as `bug-triage`, `team-exec-status-answer`,
+  `move-gate-date`, and `fetch-project-tickets` are merged into the canonical
+  skills above; do not recreate them.
 
-## Rules (`agent-pack/rules/` + builder-only `.cursor/rules/`)
+## Rules + context
 
-Recovered + new:
+Rules are split by intent, not by whichever host happens to load them:
 
-| File | Purpose |
+| Location | Owns |
 |---|---|
-| `no-localhost.mdc` | No hardcoded localhost in production code |
-| `jira-date-hierarchy.mdc` | Issue-type-aware date field mapping |
-| `minimal-architecture.mdc` | Components render, hooks fetch, services transform |
-| `documentation-consistency.mdc` | Report naming + skill structure |
-| `confluence-cleanup-clarification.mdc` | Always clarify before Confluence cleanup |
-| `gerrit-push-for-review.mdc` | Use `refs/for/<branch>` |
-| `persona-aware-output.mdc` | Declare audience, use presenter (D6) |
-| `citation-first-output.mdc` | Every claim cites a source (D10) |
-| `no-defensive-statements.mdc` | No defensive / self-justifying UI or chat copy |
-| `product-agnostic.mdc` | No hardcoded product strings (D1) |
-| `metric-click-dual-action.mdc` | Count → in-app drill; Open in JIRA → exact JQL (all pages) |
+| `agent-pack/loom/rules/` | Builder practice: `weave`, `minimal-architecture`, React safety, API/page docs, worktree and merge policy |
+| `agent-pack/lighthouse/rules/` | Product output policy: `citation-first-output`, `persona-aware-output`, AI/JIRA/release-specific constraints |
+| `agent-pack/lighthouse/context/` | Product knowledge: release gates, portfolio reasoning, JIRA workflows, page briefs |
+| Shared invariants | `no-hardcoding`, `no-localhost`, `no-defensive-statements`, `concise-comms`, `product-agnostic` — canonicalize once, do not fork |
+
+Cursor's `alwaysApply` is a host concern. Runtime routing uses each manifest's
+`routing` metadata. Do not make a rule global without a written justification.
 
 ## Recipient roles (audience tiers)
 
@@ -130,10 +135,30 @@ team_lead | team_mgr | ic | qa_lead | architect`.
 
 ## When you start a task in this repo
 
-1. Follow **`multi-agent-delivery-pipeline.mdc`** (primary, alwaysApply): Dev → Code Review → QA → UX → Exec → JIRA query check → Fix → Merge → hand back to user. <!-- PAUSED: Security stage / `security-review` sub-agent — skip until re-enabled --> Code Review may use `/multi-model-review`; Exec sign-off uses `/exec-perspective` (high-level first, then drill-down). Neither replaces the pipeline.
-2. Read `DECISIONS.md` — every architectural decision has an ID
-3. Read `ARCHITECTURE.md` for layer model
-4. Read `~/.cursor/context/audience.md` for persona detail
-5. Pick the workspace (`apps/*`, `mcp/*`, `shared`)
-6. Identify the right layer (Connector, Domain Model, Service, API/MCP, UI/AI) — product code in `mcp/lighthouse` + `agent-pack/lighthouse`, builder tooling in `mcp/loom` + `agent-pack/loom`, deduplicated tools in `mcp/shared` (D44)
-7. Follow rules — never duplicate existing services or connectors
+1. **Intake before execution.** For non-trivial work, use
+   `agent-pack/loom/skills/plan/SKILL.md` or `prepareExecution()` to turn the
+   user's request into a Goal Contract: outcome, scope, non-goals, guardrails,
+   acceptance criteria, and bounded helper prompts. Ask one material product
+   question per round; the answer must enrich the next contract. The sponsor is
+   not expected to make code-level decisions.
+2. **Route context by intent.** `prepareExecution()` (single pack) or
+   `prepareExecutionFromPacks()` (Loom + Lighthouse catalog) selects the right
+   artifacts and a verification plan. Do not load every rule, skill, and context
+   file. Read `DECISIONS.md`, `ARCHITECTURE.md`, and `audience.md` only for the
+   sections relevant to the task.
+3. **Test first.** Add or update the focused test, watch it fail for the right
+   reason, implement, then capture the pass. Before each check-in run
+   `runVerificationPlan(plan, { stage: 'pre-check-in' })`; before
+   production/merge run the `pre-production` stage. `ok: false` or
+   `missingTestTarget: true` blocks check-in/merge.
+4. **Execute through the pipeline.** For non-trivial builder work, follow
+   `agent-pack/loom/rules/weave.mdc` (alias `multi-agent-delivery-pipeline`):
+   Dev → Review → QA → UX → PM → Exec → JIRA check → Fix → Merge → handoff.
+   Code Review may use `review`; Exec sign-off uses `exec`.
+   <!-- PAUSED: Security stage / `security-review` sub-agent — skip until re-enabled -->
+5. Pick the workspace (`apps/*`, `mcp/*`, `shared`) and layer (Connector,
+   Domain Model, Service, API/MCP, UI/AI). Product code lives in
+   `mcp/lighthouse` + `agent-pack/lighthouse`; builder tooling in `mcp/loom` +
+   `agent-pack/loom`; deduplicated tools in `mcp/shared` (D44).
+6. Never duplicate existing services or connectors. Record durable lessons in
+   `docs/ai-audit/LEARNINGS.md`, not as new historical sections in `weave.mdc`.

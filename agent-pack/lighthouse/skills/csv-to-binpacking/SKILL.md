@@ -1,6 +1,6 @@
 ---
 name: csv-to-binpacking
-description: Convert any user-supplied file (PDF / XLSX / DOCX / JIRA export / pasted TSV) into the canonical bin-packing Sheet1 CSV so apps/bin-packing can render it. Product-agnostic alias resolution, sizing ceiling, dependency syntax, duration priority, and RowNumber fallback per shared services.
+description: Convert any user-supplied file (PDF / XLSX / DOCX / JIRA export / pasted TSV) into the canonical bin-packing Sheet1 CSV so apps/bin-packing can render it. Use when converting capacity-planning sheets, normalizing headers, or preparing a JIRA export for bin-packing. Product-agnostic alias resolution, sizing ceiling, dependency syntax, duration priority, and RowNumber fallback per shared services.
 version: 1.0.0
 owner: dependency-tracker-specialist
 audience: portfolio_mgr

@@ -4,7 +4,7 @@ area: oncalls
 audience: tpm, team
 status: production
 runtime: apps/delivery-ops/server/services/naiService.js#ONCALL_SUMMARY_SYSTEM_PROMPT
-learning: agent-pack/context/domain/oncall-outcome-taxonomy.md
+learning: agent-pack/lighthouse/context/domain/oncall-outcome-taxonomy.md
 ---
 
 # oncall-ops-briefing

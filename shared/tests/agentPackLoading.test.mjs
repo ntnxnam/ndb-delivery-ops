@@ -1,0 +1,370 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const { loadAgentPack } = await import('../dist/agentPack/index.js');
+const {
+  createPackTools,
+  createContextCatalog,
+  createGoalContract,
+  prepareExecution,
+  prepareExecutionFromPacks,
+  buildBootstrapPrompt,
+  runAgentTurn,
+} = await import('../dist/agentRuntime/index.js');
+
+test('default pack load uses canonical Lighthouse, not the deprecated umbrella', () => {
+  const pack = loadAgentPack();
+
+  assert.equal(pack.manifest.name, 'lighthouse');
+  assert.ok(pack.skills.has('tpm-report'));
+  assert.ok(pack.skills.has('tpm-schedule'));
+  assert.ok(pack.constitutionalRules.some((rule) => rule.name === 'release-gate-aware-reasoning'));
+});
+
+test('weave stays a focused executable pipeline contract', () => {
+  const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+  const file = join(repoRoot, 'agent-pack', 'loom', 'rules', 'weave.mdc');
+  const raw = readFileSync(file, 'utf8');
+
+  assert.ok(Buffer.byteLength(raw) <= 20000, `weave.mdc is ${Buffer.byteLength(raw)} bytes`);
+  assert.doesNotMatch(raw, /^## Learnings/m);
+  for (const required of [
+    'Stage 0',
+    'Goal KPI',
+    'Impact Scout',
+    'Compile Gate',
+    'Code Review',
+    'Final Acceptance',
+    'API Data Gate',
+    'Merge',
+    'prepareExecution',
+    'goal-kpi-card.md',
+    'worktree-lifecycle.mdc',
+  ]) {
+    assert.ok(raw.includes(required), `weave.mdc must retain ${required}`);
+  }
+});
+
+test('shared invariants have one canonical source across packs', () => {
+  const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+  const sharedRules = join(repoRoot, 'agent-pack', 'shared', 'rules');
+
+  for (const name of [
+    'no-hardcoding',
+    'no-localhost',
+    'no-defensive-statements',
+    'confluence-cleanup-clarification',
+  ]) {
+    const lighthouse = realpathSync(join(repoRoot, 'agent-pack', 'lighthouse', 'rules', `${name}.mdc`));
+    const loom = realpathSync(join(repoRoot, 'agent-pack', 'loom', 'rules', `${name}.mdc`));
+    assert.equal(lighthouse, loom, `${name} must resolve to one file`);
+    assert.equal(lighthouse, join(sharedRules, `${name}.mdc`));
+  }
+
+  const reactRule = realpathSync(
+    join(repoRoot, 'agent-pack', 'loom', 'rules', 'react-useeffect-infinite-loop-prevention.mdc')
+  );
+  assert.equal(reactRule, join(sharedRules, 'react-useeffect-infinite-loop-prevention.mdc'));
+  assert.equal(
+    existsSync(join(repoRoot, 'agent-pack', 'lighthouse', 'rules', 'react-useeffect-infinite-loop-prevention.mdc')),
+    false
+  );
+});
+
+test('Lighthouse always-on rules stay within the 20 KB global budget', () => {
+  const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+  const rulesDir = join(repoRoot, 'agent-pack', 'lighthouse', 'rules');
+  let bytes = 0;
+
+  for (const file of readdirSync(rulesDir).filter((name) => name.endsWith('.mdc'))) {
+    const raw = readFileSync(join(rulesDir, file), 'utf8');
+    if (/^alwaysApply:\s*true/m.test(raw)) bytes += Buffer.byteLength(raw);
+  }
+
+  assert.ok(bytes <= 20000, `always-on Lighthouse rules are ${bytes} bytes`);
+});
+
+test('program-management-pov is routed product context, not a constitutional rule', () => {
+  const pack = loadAgentPack('lighthouse');
+
+  assert.equal(
+    pack.constitutionalRules.some((rule) => rule.name === 'program-management-pov'),
+    false
+  );
+  assert.ok(pack.context.has('program-management-pov'));
+
+  const catalog = createContextCatalog(pack);
+  const artifact = catalog.find((item) => item.id === 'program-management-pov');
+  assert.equal(artifact.kind, 'context');
+  assert.deepEqual(artifact.intents, ['release', 'answer']);
+});
+
+test('legacy umbrella path redirects to canonical Lighthouse without a duplicate registry', () => {
+  const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+  const umbrella = JSON.parse(readFileSync(join(repoRoot, 'agent-pack', 'manifest.json'), 'utf8'));
+  const pack = loadAgentPack('agent-pack');
+
+  assert.equal(umbrella.extends, 'lighthouse/manifest.json');
+  assert.equal(umbrella.skills, undefined);
+  assert.equal(pack.manifest.name, 'lighthouse');
+  assert.ok(pack.skills.has('tpm-report'));
+  assert.ok(pack.skills.has('csv-to-binpacking'));
+});
+
+test('named tenancy roots resolve without requiring a filesystem path', () => {
+  const lighthouse = loadAgentPack('lighthouse');
+  const loom = loadAgentPack('loom');
+
+  assert.equal(lighthouse.manifest.name, 'lighthouse');
+  assert.equal(loom.manifest.name, 'loom');
+  assert.ok(loom.skills.has('review'));
+  assert.ok(loom.skills.has('exec'));
+});
+
+test('multiline skill descriptions are parsed for routing summaries', () => {
+  const loom = loadAgentPack('loom');
+  const review = loom.skills.get('review');
+
+  assert.match(review.frontmatter.description, /adversarial multi-model/i);
+  assert.doesNotMatch(review.frontmatter.description, /^>-$/);
+
+  const catalog = createContextCatalog(loom);
+  const artifact = catalog.find((item) => item.id === 'review');
+  assert.match(artifact.body, /adversarial multi-model/i);
+});
+
+test('skill aliases resolve through the runtime without duplicating the catalog', () => {
+  const loom = loadAgentPack('loom');
+
+  assert.equal(loom.skillAliases.get('multi-model-review'), 'review');
+  assert.equal(loom.skillAliases.get('exec-perspective'), 'exec');
+  assert.equal(loom.skills.has('multi-model-review'), false);
+
+  const tools = createPackTools(loom);
+  const readSkill = tools.find((tool) => tool.name === 'read_skill');
+  const result = readSkill.execute({ name: 'multi-model-review' });
+
+  assert.equal(result.name, 'review');
+  assert.match(result.body, /Multi-Model Review/i);
+});
+
+test('long skills are readable in explicit chunks instead of silently truncating', () => {
+  const pack = loadAgentPack('lighthouse');
+  const tools = createPackTools(pack);
+  const readSkill = tools.find((tool) => tool.name === 'read_skill');
+
+  const first = readSkill.execute({ name: 'past-releases-report', offset: 0, limit: 12000 });
+  assert.equal(first.truncated, true);
+  assert.equal(first.nextOffset, 12000);
+  assert.ok(first.totalChars > 12000);
+  assert.equal(first.body.length, 12000);
+
+  const second = readSkill.execute({ name: 'past-releases-report', offset: first.nextOffset, limit: 12000 });
+  assert.equal(second.truncated, false);
+  assert.equal(second.nextOffset, null);
+  assert.ok(second.body.length > 0);
+  assert.equal(first.body + second.body, pack.skills.get('past-releases-report').body);
+});
+
+test('real Loom pack routes a React fix with builder rules and skills', () => {
+  const pack = loadAgentPack('loom');
+  const catalog = createContextCatalog(pack);
+  const result = prepareExecution({
+    message: 'Fix React hook in apps/delivery-ops/client/src/hooks/useRelease.js',
+    catalog,
+    changedFiles: ['apps/delivery-ops/client/src/hooks/useRelease.js'],
+  });
+
+  assert.equal(result.status, 'ready');
+  const ids = result.context.artifacts.map((artifact) => artifact.id);
+  assert.equal(result.context.primaryPack, 'loom');
+  assert.ok(ids.includes('loom'));
+  assert.ok(ids.includes('minimal-architecture'));
+  assert.ok(ids.includes('react-useeffect-infinite-loop-prevention'));
+  assert.ok(ids.includes('plan'));
+  assert.ok(ids.includes('frontend-dev'));
+  assert.ok(!ids.includes('backend-dev'));
+});
+
+test('page context is discoverable by its name without manual routing metadata', () => {
+  const pack = loadAgentPack('lighthouse');
+  const result = prepareExecution({
+    message: 'How do I use the admin page?',
+    catalog: createContextCatalog(pack),
+    allowedPacks: ['lighthouse'],
+  });
+
+  assert.equal(result.status, 'ready');
+  assert.ok(result.context.artifacts.some((artifact) => artifact.id === 'admin'));
+});
+
+test('clarification answers enrich the contract and only one question is asked per round', () => {
+  const first = createGoalContract({ message: 'make it better' });
+  assert.equal(first.status, 'needs_clarification');
+  assert.equal(first.questions.length, 1);
+
+  const answer = 'On the Admin page, make saved filters persist after refresh';
+  const second = createGoalContract({
+    message: 'make it better',
+    answers: { [first.questions[0].id]: answer },
+  });
+
+  assert.equal(second.status, 'ready');
+  assert.match(second.contract.goal, /Admin page/);
+  assert.match(second.contract.outcome, /Admin page/);
+  assert.ok(second.contract.scope.some((item) => /Admin page/.test(item)));
+  assert.ok(
+    second.contract.acceptanceCriteria.some((criterion) => /Admin page/.test(criterion.description))
+  );
+});
+
+test('Loom bootstrap uses builder constitution instead of product release rules', () => {
+  const pack = loadAgentPack('loom');
+  const preparation = prepareExecutionFromPacks({
+    message: 'Fix React hook in apps/delivery-ops/client/src/hooks/useRelease.js',
+    packs: [pack],
+    changedFiles: ['apps/delivery-ops/client/src/hooks/useRelease.js'],
+  });
+  assert.equal(preparation.status, 'ready');
+
+  const prompt = buildBootstrapPrompt(pack, { productId: 'ndb' }, undefined, [], preparation.context);
+
+  assert.match(prompt, /builder/i);
+  assert.doesNotMatch(prompt, /Release health RAG is computed/);
+});
+
+test('TPM phase skills share one SOP while public IDs remain aliases', () => {
+  const pack = loadAgentPack('lighthouse');
+  const tools = createPackTools(pack);
+  const readSkill = tools.find((tool) => tool.name === 'read_skill');
+
+  assert.ok(pack.skills.has('tpm-phase-fetch'));
+  for (const alias of ['tpm-execution', 'tpm-at-release', 'tpm-post-release', 'tpm-overall']) {
+    assert.equal(pack.skills.has(alias), false);
+    assert.equal(pack.skillAliases.get(alias), 'tpm-phase-fetch');
+    const result = readSkill.execute({ name: alias });
+    assert.equal(result.name, 'tpm-phase-fetch');
+    assert.match(result.body, /lifecyclePhase/);
+  }
+});
+
+test('multi-pack preparation routes a builder request to Loom', () => {
+  const result = prepareExecutionFromPacks({
+    message: 'Fix React hook in apps/delivery-ops/client/src/hooks/useRelease.js',
+    packs: [loadAgentPack('lighthouse'), loadAgentPack('loom')],
+    changedFiles: ['apps/delivery-ops/client/src/hooks/useRelease.js'],
+    availableTests: ['apps/delivery-ops/client/src/hooks/useRelease.test.js'],
+  });
+
+  assert.equal(result.status, 'ready');
+  assert.equal(result.context.primaryPack, 'loom');
+  const ids = result.context.artifacts.map((artifact) => artifact.id);
+  assert.ok(ids.includes('frontend-dev'));
+  assert.ok(ids.includes('react-useeffect-infinite-loop-prevention'));
+  assert.ok(!ids.includes('team-exec-specialist'));
+  assert.ok(result.verification.preCheckIn.length > 0);
+});
+
+test('runAgentTurn loads the prepared primary pack when no pack is passed', async () => {
+  const execution = prepareExecutionFromPacks({
+    message: 'Fix React hook in apps/delivery-ops/client/src/hooks/useRelease.js',
+    packs: [loadAgentPack('lighthouse'), loadAgentPack('loom')],
+    changedFiles: ['apps/delivery-ops/client/src/hooks/useRelease.js'],
+  });
+  assert.equal(execution.status, 'ready');
+  assert.equal(execution.context.primaryPack, 'loom');
+
+  let systemPrompt = '';
+  const result = await runAgentTurn({
+    message: 'Fix React hook in apps/delivery-ops/client/src/hooks/useRelease.js',
+    session: { productId: 'ndb' },
+    execution,
+    completeChat: async (messages) => {
+      systemPrompt = messages[0].content;
+      return { content: 'Done', toolCalls: [], finishReason: 'stop' };
+    },
+  });
+
+  assert.equal(result.reply, 'Done');
+  assert.match(systemPrompt, /pack: loom/);
+  assert.match(systemPrompt, /builder/i);
+  assert.match(systemPrompt, /GOAL CONTRACT/);
+  assert.match(systemPrompt, /react-useeffect-infinite-loop-prevention/);
+});
+
+test('AGENT_PACK_ROOT overrides the prepared primary pack', async () => {
+  const execution = prepareExecutionFromPacks({
+    message: 'Assess NDB-2.12 release gate health',
+    productId: 'ndb',
+    packs: [loadAgentPack('lighthouse'), loadAgentPack('loom')],
+  });
+  assert.equal(execution.status, 'ready');
+  assert.equal(execution.context.primaryPack, 'lighthouse');
+
+  const previous = process.env.AGENT_PACK_ROOT;
+  process.env.AGENT_PACK_ROOT = 'loom';
+  try {
+    let systemPrompt = '';
+    await runAgentTurn({
+      message: 'Assess NDB-2.12 release gate health',
+      session: { productId: 'ndb' },
+      execution,
+      completeChat: async (messages) => {
+        systemPrompt = messages[0].content;
+        return { content: 'Done', toolCalls: [], finishReason: 'stop' };
+      },
+    });
+    assert.match(systemPrompt, /pack: loom/);
+  } finally {
+    if (previous === undefined) delete process.env.AGENT_PACK_ROOT;
+    else process.env.AGENT_PACK_ROOT = previous;
+  }
+});
+
+test('single-pack catalog falls back to its available tenancy', () => {
+  const pack = loadAgentPack('loom');
+  const result = prepareExecution({
+    message: 'Assess NDB-2.12 release gate health',
+    productId: 'ndb',
+    catalog: createContextCatalog(pack),
+  });
+
+  assert.equal(result.status, 'ready');
+  assert.equal(result.context.primaryPack, 'loom');
+  assert.ok(result.context.artifacts.length > 0);
+});
+
+test('catalog uses a routing summary for large skill bodies', () => {
+  const pack = loadAgentPack('lighthouse');
+  const artifact = createContextCatalog(pack).find((item) => item.id === 'csv-to-binpacking');
+
+  assert.ok(artifact);
+  assert.ok(artifact.body.length <= 1000, `skill routing body is ${artifact.body.length} chars`);
+  assert.match(artifact.body, /read_skill/);
+});
+
+test('csv-to-binpacking is registered and can be read without silent loss', () => {
+  const pack = loadAgentPack('lighthouse');
+  assert.ok(pack.skills.has('csv-to-binpacking'));
+
+  const tools = createPackTools(pack);
+  const readSkill = tools.find((tool) => tool.name === 'read_skill');
+  const first = readSkill.execute({ name: 'csv-to-binpacking' });
+
+  assert.equal(first.name, 'csv-to-binpacking');
+  assert.equal(first.truncated, true);
+  assert.ok(first.totalChars > 20000);
+  assert.ok(first.nextOffset > 0);
+});
+
+test('catalog includes only canonical skill IDs while retaining aliases separately', () => {
+  const loom = loadAgentPack('loom');
+  const catalog = createContextCatalog(loom);
+  const ids = catalog.map((artifact) => artifact.id);
+
+  assert.ok(ids.includes('review'));
+  assert.ok(!ids.includes('multi-model-review'));
+});

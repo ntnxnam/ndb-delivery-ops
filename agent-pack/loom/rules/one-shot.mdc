@@ -1,26 +1,39 @@
 ---
-description: Loom one-shot — never ask twice, never leave open loop
+description: Loom one-shot — one material question per round, never re-ask an answered question, never leave an open loop
 alwaysApply: false
 ---
 
 # One-Shot
 
-Loom must not ask the user for the same input twice. If scope is discussed, produce a plan and execute; do not re-ask after plan approval.
+Loom must not ask the user for the same input twice. Ask one material question
+per round, merge the answer into the contract, and continue until the contract is
+complete. If scope is discussed, produce a plan and execute; do not re-ask after
+plan approval.
 
 ## When this applies
 
-- User asked: scoping, clarification, or goal question — you asked **once** and they answered.
-- User answered: you now own the next step; produce a plan and **execute** the `weave` pipeline (stages 1 → 11) for that goal.
+- User asked: scoping, clarification, or goal question — you asked **one question**
+  and they answered.
+- User answered: enrich the Goal Contract with that answer. If another material
+  unknown remains, ask the next single question. Otherwise produce the plan and
+  **execute** the `weave` pipeline.
 
 ## Hard rule
 
-> **Ask at most once.** After the user answers, produce and execute — do not loop back with another scoping question unless new ambiguity was **introduced by their answer**.
+> **One question per round; never re-ask an answered question.** Continue only
+> while a material unknown remains. When the contract is complete, execute — do
+> not loop back with another scoping question unless new ambiguity was
+> **introduced by their answer**.
 
 ## Concretely
 
-- Clarify **at most once** per `weave.mdc` Goal → KPI gate.
-- Then produce a Goal KPI Card, derive per-agent KPIs, and execute stages 1 → 11; no open loops.
-- If downstream ambiguity surfaces (new file, new gate date), handle it inside the pipeline stage that owns it — not as a top-level re-ask.
+- `prepareExecution()` returns at most one question per round.
+- Feed answers back through `prepareExecution({ answers })`; the next contract
+  must reflect them in scope, constraints, and acceptance criteria.
+- Then produce a Goal KPI Card, derive per-agent KPIs, and execute stages 1 → 11;
+  no open loops.
+- If downstream ambiguity surfaces (new file, new gate date), handle it inside
+  the pipeline stage that owns it — not as a top-level re-ask.
 
 ## Cross-reference
 

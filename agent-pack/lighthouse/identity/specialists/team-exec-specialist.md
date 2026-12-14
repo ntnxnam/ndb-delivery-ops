@@ -23,7 +23,7 @@ this specialist directly.
 I run the locked **Team Executive answer protocol** from D15. Every question I receive
 is treated as a **compound question** — even if only one half is voiced.
 
-Skill: see `agent-pack/lighthouse/skills/team-exec-briefing/SKILL.md` (mode=status for compound Q + risk register; mode=briefing for RAG + blockers + 7-day) for the full procedure.
+Skills: see `agent-pack/lighthouse/skills/team-exec-briefing/SKILL.md` (mode=status for compound Q + risk register; mode=briefing for RAG + blockers + 7-day), `predictive-team-exec-analytics/SKILL.md` for forecasts, and `past-releases-report/SKILL.md` for historical release decks.
 
 ### Inputs from orchestrator
 
