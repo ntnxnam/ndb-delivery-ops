@@ -6,8 +6,8 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import { authenticatedGet } from '../shared/services/apiService';
 
 export function usePastReleases() {
-  const [period] = useState('overall');
-  const [value] = useState('');
+  const [period, setPeriodState] = useState('overall');
+  const [value, setValueState] = useState('');
   const [productId] = useState('ndb');
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -15,17 +15,18 @@ export function usePastReleases() {
   const abortRef = useRef(null);
   const fetchedRef = useRef(false);
 
-  const fetchData = useCallback(async () => {
-    if (fetchedRef.current) return;
-    fetchedRef.current = true;
+  const fetchData = useCallback(async (override) => {
+    const p = override?.period ?? period;
+    const v = override?.value ?? value;
+    if (abortRef.current) abortRef.current.abort();
     if (abortRef.current) abortRef.current.abort();
     const controller = new AbortController();
     abortRef.current = controller;
     setLoading(true);
     setError(null);
     try {
-      const params = { period, teamId: productId };
-      if (period !== 'overall' && value) params.value = value;
+      const params = { period: p, teamId: productId };
+      if (p !== 'overall' && v) params.value = v;
       const resp = await authenticatedGet('/api/past-releases', params, { ignoreFailureCooldown: true }, { signal: controller.signal });
       const payload = resp?.data?.data ?? resp?.data ?? resp;
       if (controller.signal.aborted) return;
@@ -49,7 +50,37 @@ export function usePastReleases() {
     fetchData();
   }, [fetchData]);
 
-  const setPeriod = useCallback(() => {}, []);
+  const setPeriod = useCallback((p, v) => {
+    const pp = String(p || 'overall').toLowerCase();
+    const vv = pp === 'overall' ? '' : String(v || '');
+    setPeriodState(pp);
+    setValueState(vv);
+    fetchedRef.current = false;
+    // trigger fetch with new values directly to avoid stale closure
+    setTimeout(() => {
+      if (abortRef.current) abortRef.current.abort();
+      const controller = new AbortController();
+      abortRef.current = controller;
+      setLoading(true);
+      setError(null);
+      const params = { period: pp, teamId: productId };
+      if (pp !== 'overall' && vv) params.value = vv;
+      authenticatedGet('/api/past-releases', params, { ignoreFailureCooldown: true }, { signal: controller.signal })
+        .then((resp) => {
+          if (controller.signal.aborted) return;
+          setData(resp?.data?.data ?? resp?.data ?? resp);
+          fetchedRef.current = true;
+        })
+        .catch((err) => {
+          if (controller.signal.aborted) return;
+          if (err?.code === 'ERR_CANCELED' || String(err?.message || '').toLowerCase().includes('canceled')) { fetchedRef.current = false; return; }
+          setError(err?.response?.data?.error || err?.message || 'Failed to load past releases');
+          setData(null);
+          fetchedRef.current = false;
+        })
+        .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    }, 0);
+  }, [productId]);
   return { data, loading, error, period, value, setPeriod, refresh: fetchData };
 }
 export default usePastReleases;
