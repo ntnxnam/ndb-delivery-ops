@@ -161,8 +161,6 @@ export default function QualityLoopPage() {
   );
   if (!data) return (
     <div className="ql-page">
-      <div className="ql-loading">No data</div>
-      <hr className="ql-divider" aria-hidden="true" />
       <PastReleasesSection />
     </div>
   );
