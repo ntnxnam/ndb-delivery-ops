@@ -27,7 +27,7 @@ export function usePastReleases() {
     try {
       const params = { period, teamId: productId };
       if (period !== 'overall' && value) params.value = value;
-      const resp = await authenticatedGet('/api/past-releases', params, {}, { signal: controller.signal });
+      const resp = await authenticatedGet('/api/past-releases', params, { ignoreFailureCooldown: true }, { signal: controller.signal });
       const payload = resp?.data?.data ?? resp?.data ?? resp;
       if (controller.signal.aborted) return;
       setData(payload);
