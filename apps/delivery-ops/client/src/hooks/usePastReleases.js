@@ -16,9 +16,8 @@ export function usePastReleases() {
   const fetchedRef = useRef(false);
 
   const fetchData = useCallback(async () => {
-    if (fetchedRef.current && !loading) {
-      // allow retry via refresh
-    }
+    if (fetchedRef.current) return;
+    fetchedRef.current = true;
     if (abortRef.current) abortRef.current.abort();
     const controller = new AbortController();
     abortRef.current = controller;
@@ -31,24 +30,22 @@ export function usePastReleases() {
       const payload = resp?.data?.data ?? resp?.data ?? resp;
       if (controller.signal.aborted) return;
       setData(payload);
-      fetchedRef.current = true;
     } catch (err) {
       if (controller.signal.aborted) return;
-      if (err?.code === 'ERR_CANCELED' || String(err?.message || '').toLowerCase().includes('canceled')) return;
+      if (err?.code === 'ERR_CANCELED' || String(err?.message || '').toLowerCase().includes('canceled')) {
+        fetchedRef.current = false;
+        return;
+      }
       const msg = err?.response?.data?.error || err?.message || 'Failed to load past releases';
       setError(msg);
       setData(null);
+      fetchedRef.current = false;
     } finally {
       if (!controller.signal.aborted) setLoading(false);
     }
-  }, [period, value, productId, loading]);
+  }, [period, value, productId]);
 
   useEffect(() => {
-    const token = localStorage.getItem('jiraToken');
-    if (!token) {
-      const t = setTimeout(fetchData, 800);
-      return () => clearTimeout(t);
-    }
     fetchData();
   }, [fetchData]);
 
