@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { usePastReleases } from '../../hooks/usePastReleases';
+import { getPeriodPills } from '../../hooks/useQualityLoop';
 import './PastReleasesSection.css';
 
 function formatDateShort(iso) {
@@ -93,9 +94,7 @@ function CollapsibleSection({ title, count, defaultOpen = true, children }) {
 }
 
 export function getPeriodPillsReexport(yearMode = 'FY') {
-  // Re-export for test parity with QualityLoop
-  const { getPeriodPills: qp } = require('../../hooks/useQualityLoop');
-  return qp(yearMode);
+  return getPeriodPills(yearMode);
 }
 
 export default function PastReleasesSection() {
@@ -105,8 +104,7 @@ export default function PastReleasesSection() {
 
   const pills = useMemo(() => {
     try {
-      const { getPeriodPills: qp } = require('../../hooks/useQualityLoop');
-      return qp('FY');
+      return getPeriodPills('FY');
     } catch { return [{ period: 'overall', value: '', label: 'Overall' }]; }
   }, []);
 
