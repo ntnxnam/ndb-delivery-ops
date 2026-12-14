@@ -195,6 +195,35 @@ async function fetchFeatureMetrics(featKey, milestone) {
 }
 
 /**
+ * Release-level QI for a TCMS milestone (milestone = release name, e.g. "NDB-2.11").
+ * Returns { qi, date } or null when TCMS has no quality_index for the milestone.
+ */
+async function fetchReleaseQI(milestone) {
+  if (!milestone) return null;
+  const cacheKey = `release-qi:${milestone}`;
+  const cached = tcmsCache.get(cacheKey);
+  if (cached) return cached.none ? null : cached;
+  try {
+    const response = await axios.get(`${TCMS_API_BASE}${TCMS_QI_PATH}`, {
+      params: { milestone },
+      timeout: TCMS_TIMEOUT_MS,
+    });
+    const data = response.data;
+    const qi = data && !Array.isArray(data) && data.QI != null ? Number(data.QI) : null;
+    if (qi == null || Number.isNaN(qi)) {
+      tcmsCache.set(cacheKey, { none: true });
+      return null;
+    }
+    const result = { qi, date: data.date || null };
+    tcmsCache.set(cacheKey, result);
+    return result;
+  } catch (err) {
+    console.warn(`[tcmsService] fetchReleaseQI failed for ${milestone}:`, err.message);
+    return null;
+  }
+}
+
+/**
  * Enrich a single item with TCMS data.
  * - Attaches item.tcmsQueryUrl (constructed URL)
  * - Attaches item.tcmsQI = { master, branch? }
@@ -327,43 +356,10 @@ async function enrichLongTermItemsWithQI(items, fixVersion, tcmsConfig) {
   return enrichWithConcurrency(items, item => enrichItemWithTCMS(item, fixVersion, true, tcmsConfig));
 }
 
-async function fetchReleaseQI(milestone, tcmsConfig) {
-  if (!milestone) return null;
-  const cacheKey = `releaseQI:${milestone}`;
-  if (tcmsCache.cache.has(cacheKey)) {
-    const hit = tcmsCache.get(cacheKey);
-    if (hit !== null) return hit;
-    // cached null (previous miss) — respect TTL but allow retry after expiry (get returns null on expiry)
-    const entry = tcmsCache.cache.get(cacheKey);
-    if (entry) return null;
-  }
-  try {
-    const baseUrl = tcmsConfig?.baseUrl || TCMS_API_BASE;
-    const resp = await axios.get(`${baseUrl}${TCMS_QI_PATH}`, { params: { milestone }, timeout: TCMS_TIMEOUT_MS });
-    const qi = resp.data?.QI ?? resp.data?.qi ?? null;
-    if (qi != null) { tcmsCache.set(cacheKey, qi); return qi; }
-    tcmsCache.set(cacheKey, null, 60000);
-    return null;
-  } catch (e) {
-    tcmsCache.set(cacheKey, null, 60000);
-    return null;
-  }
-}
-async function sharedQiByRelease(releases, tcmsConfig) {
-  const out = {};
-  for (const r of releases) {
-    const qi = await fetchReleaseQI(r, tcmsConfig);
-    if (qi != null) out[r] = qi;
-  }
-  return out;
-}
-}
-
 module.exports = {
-  fetchReleaseQI,
-  sharedQiByRelease,
   buildTcmsQueryUrl,
   fetchFeatureMetrics,
+  fetchReleaseQI,
   fetchMilestoneMetrics,
   fetchMergedMetrics,
   enrichItemWithTCMS,

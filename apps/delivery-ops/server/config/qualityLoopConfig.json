@@ -7,16 +7,22 @@
     "healthy": "Healthy",
     "monitoring": "Monitoring",
     "off_track": "Off Track",
-    "track_trend": "Track Trend"
+    "track_trend": "Track Trend",
+    "unavailable": "Unavailable"
   },
   "statusColors": {
     "healthy": "#79f2c0",
     "monitoring": "#ffe380",
     "off_track": "#ff8b8b",
-    "track_trend": "#dfe1e6"
+    "track_trend": "#dfe1e6",
+    "unavailable": "#dfe1e6"
   },
-  "salesforceDashboardUrl": "https://nutanix.lightning.force.com/lightning/r/Dashboard/01Z7V000001SOGxUAO/view",
+  "salesforceDashboardUrl": "https://nutanix.lightning.force.com/lightning/r/Dashboard/01Z7V000001SOGxUAO/view?queryScope=userFolders",
+  "embedOrigins": ["https://nutanix.lightning.force.com"],
   "jiraBaseUrl": "https://jira.nutanix.com",
+  "fields": {
+    "salesforceCaseCount": "customfield_12364"
+  },
   "products": {
     "ndb": {
       "displayName": "NDB",
@@ -41,8 +47,9 @@
       "id": "field",
       "order": 2,
       "label": "Field cases",
+      "linkedLabel": "Cases linked to defects",
       "shortLabel": "2 Field",
-      "description": "Salesforce support cases (manual month-end) + cases linked to product defects (sum of Number of Salesforce Cases on CFD/CFI created in period).",
+      "description": "Salesforce support cases (manual month-end, target applies) or, without a manual value, the sum of Number of Salesforce Cases on CFD/CFI created in the period (no target).",
       "source": "salesforce",
       "kpiRefs": ["Top-CFD", "Non-Top-CFD", "Top-CFI", "Non-Top-CFI"],
       "metric": "manualSalesforce",
@@ -105,8 +112,7 @@
       "source": "manual",
       "manualKey": "supportCases",
       "target": { "value": 85, "operator": "<" },
-      "breakdown": "Salesforce month-end (manual) · linked {linkedCases}",
-      "salesforceUrl": "https://nutanix.lightning.force.com/lightning/r/Dashboard/01Z7V000001SOGxUAO/view"
+      "breakdown": "Salesforce month-end (manual) · linked {linkedCases}"
     },
     {
       "id": "tech_help",
@@ -187,7 +193,8 @@
       "healthy": "#79f2c0",
       "monitoring": "#ffe380",
       "off_track": "#ff5630",
-      "track_trend": "#dfe1e6"
+      "track_trend": "#dfe1e6",
+      "unavailable": "#dfe1e6"
     }
   },
   "releaseCohort": {

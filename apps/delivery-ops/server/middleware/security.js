@@ -42,6 +42,10 @@ const isLocalConfigGet = (req) => {
   return path === '/api/config' || path.startsWith('/api/config/');
 };
 
+const embedFrameOrigins = (() => {
+  try { return require('../config/qualityLoopConfig.json').embedOrigins || []; } catch { return []; }
+})();
+
 // Security headers middleware
 const securityHeaders = helmet({
   contentSecurityPolicy: {
@@ -54,7 +58,7 @@ const securityHeaders = helmet({
       fontSrc: ["'self'"],
       objectSrc: ["'none'"],
       mediaSrc: ["'self'"],
-      frameSrc: ["'none'"],
+      frameSrc: embedFrameOrigins.length ? embedFrameOrigins : ["'none'"],
     },
   },
   hsts: {

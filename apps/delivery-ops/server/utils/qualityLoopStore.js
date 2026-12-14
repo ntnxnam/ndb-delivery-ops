@@ -1,8 +1,8 @@
 const fs = require('fs');
 const path = require('path');
 
-const dataDir = path.join(__dirname, '..', 'data');
-const dbPath = path.join(dataDir, 'quality-loop.json');
+const dbPath = process.env.QUALITY_LOOP_DB_PATH || path.join(__dirname, '..', 'data', 'quality-loop.json');
+const dataDir = path.dirname(dbPath);
 
 function ensureDir() {
   if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });

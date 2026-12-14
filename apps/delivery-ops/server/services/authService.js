@@ -239,6 +239,19 @@ function checkFeatureAccess(username, feature, options = {}) {
       };
     }
 
+    case 'teamAdminStrict': {
+      // Named admins of the team (kpiAdminUsers[teamId]) or super admins; no list means no team admins.
+      const config = getConfig();
+      const teamAdmins = (config.kpiAdminUsers || {})[options.teamId];
+      const authorized = role.isSuperAdmin || (Array.isArray(teamAdmins) && isInList(username, teamAdmins));
+      return {
+        authorized,
+        normalizedUsername,
+        userEmail,
+        error: authorized ? undefined : 'Only admins of this team can do this.'
+      };
+    }
+
     case 'emailHistory':
       return {
         authorized: role.isAdmin || role.specialAccess.emailHistory || role.isUser,
