@@ -4,20 +4,16 @@
  * Reuses QualityLoop period semantics (getPeriodPills + picker).
  */
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { useSearchParams } from 'react-router-dom';
 import { authenticatedGet } from '../shared/services/apiService';
 import { useTeam } from '../contexts/TeamContext';
 
 export function usePastReleases() {
-  const [searchParams, setSearchParams] = useSearchParams();
   const teamCtx = useTeam();
   const selectedTeamId = teamCtx?.selectedTeamId || '';
-
-  // Reuse same query keys as QualityLoop but namespaced to avoid collision?
-  // We use prPeriod / prValue to keep QualityLoop filters independent.
-  const period = searchParams.get('prPeriod') || 'overall';
-  const value = searchParams.get('prValue') || '';
-  const productId = (searchParams.get('productId') || selectedTeamId || '').trim().toLowerCase();
+  const urlParams = new URLSearchParams(window.location.search);
+  const period = urlParams.get('prPeriod') || 'overall';
+  const value = urlParams.get('prValue') || '';
+  const productId = (urlParams.get('productId') || selectedTeamId || 'ndb').trim().toLowerCase();
 
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -25,18 +21,20 @@ export function usePastReleases() {
   const abortRef = useRef(null);
 
   const setPeriod = useCallback((p, v) => {
-    const next = new URLSearchParams(searchParams);
+    const url = new URL(window.location.href);
     const pp = String(p || 'overall').toLowerCase();
     if (pp === 'overall') {
-      next.delete('prValue');
-      next.set('prPeriod', 'overall');
+      url.searchParams.delete('prValue');
+      url.searchParams.set('prPeriod', 'overall');
     } else {
-      next.set('prPeriod', pp);
-      if (v) next.set('prValue', v);
-      else next.delete('prValue');
+      url.searchParams.set('prPeriod', pp);
+      if (v) url.searchParams.set('prValue', v);
+      else url.searchParams.delete('prValue');
     }
-    setSearchParams(next, { replace: false });
-  }, [searchParams, setSearchParams]);
+    window.history.pushState({}, '', url.toString());
+    // force reload so useEffect sees new URL
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  }, []);
 
   const fetchData = useCallback(async () => {
     console.log('[PastReleases] fetchData', { period, value, productId });
