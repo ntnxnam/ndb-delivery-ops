@@ -64,9 +64,18 @@ export function usePastReleases() {
   }, [period, value, productId]);
 
   useEffect(() => {
+    const token = localStorage.getItem('jiraToken');
+    if (!token) {
+      const t = setTimeout(() => fetchData(), 600);
+      return () => clearTimeout(t);
+    }
     fetchData();
-    return () => { if (abortRef.current) abortRef.current.abort(); };
-  }, [fetchData]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (selectedTeamId) fetchData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedTeamId]);
 
   return { data, loading, error, period, value, setPeriod, refresh: fetchData };
 }
