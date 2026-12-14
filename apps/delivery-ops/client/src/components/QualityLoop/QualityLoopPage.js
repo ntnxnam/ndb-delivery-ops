@@ -38,7 +38,7 @@ export default function QualityLoopPage() {
     preview, previewLoading, previewError, publishResult, publishLoading, publishError, fetchPreview, publish, resetPreview,
     saveManual, saveHighlight,
     refresh,
-  } = useQualityLoop();
+  } = useQualityLoop({ autoFetch: true });
 
   const [selectedStage, setSelectedStage] = useState(null);
   const [showPublish, setShowPublish] = useState(false);
@@ -144,9 +144,28 @@ export default function QualityLoopPage() {
     await saveManual(monthKey, num);
   }, [saveManual]);
 
-  if (loading && !data) return <div className="ql-loading">Loading Quality Loop — {period}{value ? ` ${value}` : ''}… <button type="button" className="ql-btn-ghost" onClick={refresh}>Retry</button></div>;
-  if (error) return <div className="ql-page"><div className="ql-error">Failed to load Quality Loop: {error} <button type="button" className="ql-btn-ghost" onClick={refresh}>Retry</button></div><div className="ql-route-note">Route: /api/quality-loop?period={period}{value ? `&value=${value}` : ''}{release ? `&release=${release}` : ''}</div></div>;
-  if (!data) return <div className="ql-loading">No data</div>;
+  if (loading && !data) return (
+    <div className="ql-page">
+      <div className="ql-loading">Loading Quality Loop — {period}{value ? ` ${value}` : ''}… <button type="button" className="ql-btn-ghost" onClick={refresh}>Retry</button></div>
+      <hr className="ql-divider" aria-hidden="true" />
+      <PastReleasesSection />
+    </div>
+  );
+  if (error) return (
+    <div className="ql-page">
+      <div className="ql-error">Failed to load Quality Loop: {error} <button type="button" className="ql-btn-ghost" onClick={refresh}>Retry</button></div>
+      <div className="ql-route-note">Route: /api/quality-loop?period={period}{value ? `&value=${value}` : ''}{release ? `&release=${release}` : ''}</div>
+      <hr className="ql-divider" aria-hidden="true" />
+      <PastReleasesSection />
+    </div>
+  );
+  if (!data) return (
+    <div className="ql-page">
+      <div className="ql-loading">No data</div>
+      <hr className="ql-divider" aria-hidden="true" />
+      <PastReleasesSection />
+    </div>
+  );
 
   const trend = data.trend;
   const burndown = data.burndown;
