@@ -122,9 +122,10 @@ export default function PastReleasesSection() {
     setPeriod(pickerType, v);
   };
 
+  console.log('[PastReleases] render', { period, value, loading, hasData: !!data, error });
   if (loading && !data) return <div className="prs-loading">Loading past releases — {period}{value ? ` ${value}` : ''}… <button type="button" className="ql-btn-ghost" onClick={refresh}>Retry</button></div>;
-  if (error) return <div className="prs-error">Failed to load past releases: {error} <button type="button" className="ql-btn-ghost" onClick={refresh}>Retry</button></div>;
-  if (!data) return <div className="prs-loading">No past-releases data</div>;
+  if (error) return <div className="prs-error">Failed to load past releases: {error} <button type="button" className="ql-btn-ghost" onClick={refresh}>Retry</button> <span style={{fontSize:10}}>({period}/{value})</span></div>;
+  if (!data) return <div className="prs-loading">No past-releases data — {period} {value} loading={String(loading)} error={String(error)} <button type="button" className="ql-btn-ghost" onClick={refresh}>Retry</button></div>;
 
   const releases = data.releases || [];
   const byRelease = data.byRelease || {};

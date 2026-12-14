@@ -39,6 +39,7 @@ export function usePastReleases() {
   }, [searchParams, setSearchParams]);
 
   const fetchData = useCallback(async () => {
+    console.log('[PastReleases] fetchData', { period, value, productId });
     if (abortRef.current) abortRef.current.abort();
     const controller = new AbortController();
     abortRef.current = controller;
@@ -48,6 +49,7 @@ export function usePastReleases() {
       const params = { period };
       if (period !== 'overall' && value) params.value = value;
       if (productId) params.teamId = productId;
+      console.log('[PastReleases] GET /api/past-releases', params);
       const resp = await authenticatedGet('/api/past-releases', params, {}, { signal: controller.signal });
       const payload = resp?.data?.data ?? resp?.data ?? resp;
       if (controller.signal.aborted) return;
