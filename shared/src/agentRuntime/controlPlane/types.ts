@@ -52,12 +52,21 @@ export interface IntakeInput {
   answers?: Record<string, string>;
 }
 
+export type ClarificationDraft = Partial<GoalContract> & {
+  /** Original request without answer text; used for stable slot predicates. */
+  sourceMessage: string;
+};
+
+export interface ClarificationRound {
+  status: 'needs_clarification';
+  questions: ClarifyingQuestion[];
+  draft: ClarificationDraft;
+  /** Every answer accepted so far, keyed by ClarifyingQuestion.id. */
+  answers: Record<string, string>;
+}
+
 export type IntakeResult =
-  | {
-      status: 'needs_clarification';
-      questions: ClarifyingQuestion[];
-      draft: Partial<GoalContract>;
-    }
+  | ClarificationRound
   | {
       status: 'ready';
       contract: GoalContract;
@@ -172,11 +181,7 @@ export interface PrepareExecutionInput extends IntakeInput {
 }
 
 export type ExecutionPreparation =
-  | {
-      status: 'needs_clarification';
-      questions: ClarifyingQuestion[];
-      draft: Partial<GoalContract>;
-    }
+  | ClarificationRound
   | {
       status: 'ready';
       contract: GoalContract;

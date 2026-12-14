@@ -31,4 +31,58 @@ describe('chat clarification loop', () => {
     expect(clarificationFromResponse({ clarification: { questions: [] } })).toBeNull();
     expect(clarificationDraftForRequest(clarification)).toEqual(clarification.draft);
   });
+
+  test('accumulates answers across clarification rounds without losing earlier slots', () => {
+    let round = {
+      questions: [{ id: 'work-type', question: 'What kind of work is this?' }],
+      answers: {},
+      draft: { sourceMessage: 'do the needful', goal: 'do the needful' },
+    };
+
+    const workType = buildClarificationAnswers(round, 'Production operation');
+    expect(workType).toEqual({ 'work-type': 'Production operation' });
+
+    round = {
+      questions: [{ id: 'deploy-target', question: 'Which environment?' }],
+      answers: workType,
+      draft: {
+        sourceMessage: 'do the needful',
+        goal: 'do the needful — Production operation',
+      },
+    };
+    const target = buildClarificationAnswers(round, 'Production');
+    expect(target).toEqual({
+      'work-type': 'Production operation',
+      'deploy-target': 'Production',
+    });
+
+    round = {
+      questions: [{ id: 'deploy-artifact', question: 'Which artifact?' }],
+      answers: target,
+      draft: {
+        sourceMessage: 'do the needful',
+        goal: 'do the needful — Production operation — Production',
+      },
+    };
+    const artifact = buildClarificationAnswers(round, 'NDB-2.12');
+    expect(artifact).toEqual({
+      'work-type': 'Production operation',
+      'deploy-target': 'Production',
+      'deploy-artifact': 'NDB-2.12',
+    });
+    expect(clarificationDraftForRequest(round).sourceMessage).toBe('do the needful');
+  });
+
+  test('programmatic overrides merge with previously collected answers', () => {
+    const round = {
+      questions: [{ id: 'deploy-target', question: 'Which environment?' }],
+      answers: { 'work-type': 'Production operation' },
+      draft: { sourceMessage: 'do the needful' },
+    };
+
+    expect(buildClarificationAnswers(round, 'ignored', { 'deploy-target': 'Staging' })).toEqual({
+      'work-type': 'Production operation',
+      'deploy-target': 'Staging',
+    });
+  });
 });

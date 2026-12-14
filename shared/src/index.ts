@@ -483,6 +483,8 @@ export type {
   GleanGrounding,
   AcceptanceCriterion,
   ArtifactKind,
+  ClarificationDraft,
+  ClarificationRound,
   ClarifyingQuestion,
   ContextArtifact,
   ContextPack,

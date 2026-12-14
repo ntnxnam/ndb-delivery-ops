@@ -201,6 +201,60 @@ test('production work-type answers still require deploy slots', () => {
   assert.equal(fourth.status, 'ready');
 });
 
+test('clarification rounds preserve the raw request and cumulative answers', () => {
+  const first = createGoalContract({ message: 'do the needful' });
+  assert.equal(first.status, 'needs_clarification');
+  assert.equal(first.questions[0].id, 'work-type');
+  assert.equal(first.draft.sourceMessage, 'do the needful');
+  assert.deepEqual(first.answers, {});
+
+  const answer = (round, id, value) =>
+    createGoalContract({
+      message: round.draft.sourceMessage,
+      answers: { ...round.answers, [id]: value },
+    });
+
+  const second = answer(first, 'work-type', 'Production operation');
+  assert.equal(second.status, 'needs_clarification');
+  assert.equal(second.questions[0].id, 'deploy-target');
+  assert.equal(second.draft.sourceMessage, 'do the needful');
+  assert.deepEqual(second.answers, { 'work-type': 'Production operation' });
+
+  const third = answer(second, 'deploy-target', 'Production');
+  assert.equal(third.status, 'needs_clarification');
+  assert.equal(third.questions[0].id, 'deploy-artifact');
+  assert.deepEqual(third.answers, {
+    'work-type': 'Production operation',
+    'deploy-target': 'Production',
+  });
+
+  const fourth = answer(third, 'deploy-artifact', 'NDB-2.12');
+  assert.equal(fourth.status, 'ready');
+  assert.equal(fourth.contract.intent, 'deploy');
+  assert.deepEqual(fourth.contract.scope, ['Production', 'NDB-2.12']);
+});
+
+test('invalid work-type answers are asked again instead of bypassing intake', () => {
+  for (const message of ['do the needful', 'fix it']) {
+    const result = createGoalContract({
+      message,
+      answers: { 'work-type': 'NDB-2.12' },
+    });
+
+    assert.equal(result.status, 'needs_clarification');
+    assert.equal(result.questions[0].id, 'work-type');
+  }
+});
+
+test('deploy artifact detection rejects punctuation and accepts branch paths', () => {
+  const punctuation = createGoalContract({ message: 'deploy to production -' });
+  assert.equal(punctuation.status, 'needs_clarification');
+  assert.equal(punctuation.questions[0].id, 'deploy-artifact');
+
+  const branch = createGoalContract({ message: 'deploy feature/clarification to production' });
+  assert.equal(branch.status, 'ready');
+});
+
 test('documentation work-type overrides fix wording in the original request', () => {
   const result = createGoalContract({
     message: 'fix the docs',

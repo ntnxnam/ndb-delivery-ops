@@ -64,7 +64,7 @@ function naiFailureResponse(res, err, fallback) {
  *   availableReleases?: string[],
  *   knownTeams?: string[],
  *   clarificationAnswers?: Record<string, string>,
- *   clarificationDraft?: { goal?: string, intent?: string }
+ *   clarificationDraft?: { sourceMessage?: string, goal?: string, intent?: string }
  * }
  */
 router.post('/chat', validateJiraTokenMiddleware, async (req, res) => {
