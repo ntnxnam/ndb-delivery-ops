@@ -44,6 +44,11 @@
       "name": "merge-lead",
       "role": "specialist",
       "path": "identity/specialists/merge-lead.md"
+    },
+    {
+      "name": "test-lead",
+      "role": "specialist",
+      "path": "identity/specialists/test-lead.md"
     }
   ],
   "identity": {
@@ -224,6 +229,12 @@
         "intents": ["build", "fix", "deploy"],
         "keywords": ["merge", "git", "pr", "push"],
         "priority": 60
+      },
+      "test-lead": {
+        "intents": ["build", "fix", "cleanup"],
+        "keywords": ["test", "verify", "bouquet", "qa", "acceptance", "coverage"],
+        "fileGlobs": ["**/__tests__/**", "shared/**/__tests__/**", "apps/**/__tests__/**", "scripts/**/check-*.sh"],
+        "priority": 75
       }
     },
     "rules": {
