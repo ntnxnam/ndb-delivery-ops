@@ -16,7 +16,11 @@
     "./execSummarySignals": "./src/domain/execSummarySignals.cjs",
     "./execSummaryAnalytics": "./src/domain/execSummaryAnalytics.cjs",
     "./sprintMetrics": "./src/domain/sprintMetrics.cjs",
-    "./bundleDerive": "./src/domain/bundleDerive.js"
+    "./bundleDerive": "./src/domain/bundleDerive.js",
+    "./dist/services/oncallJqlService.js": "./dist/services/oncallJqlService.js",
+    "./dist/services/cfdcfiJqlService.js": "./dist/services/cfdcfiJqlService.js",
+    "./dist/services/kpiJqlService.js": "./dist/services/kpiJqlService.js",
+    "./dist/*": "./dist/*"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",

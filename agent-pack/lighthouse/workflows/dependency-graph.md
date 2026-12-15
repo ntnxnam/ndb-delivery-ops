@@ -86,7 +86,13 @@ Deterministic flow: **JQL + issuelinks → BFS(teamGraph) + cycle detection + tr
    a. For each edge, resolve team via productService.getTeamForTicket(productId, ticket) using components → team mapping; aggregate edges by (fromTeam → toTeam) with weight = count of blocker edges between those teams.
    b. Return { nodes: team names, edges: {from,to,weight}[], citations } with citation to the underlying DepGraph + payloadJql.
 
-6. Return Outputs per §6 mapping — DepGraph { startKey, direction, nodes, edges, teams, maxDepth, actualDepth, truncated, cycles, inferredCount, refreshedAt, citations } + TeamGraph when release-scoped + provenance row (tools called, dataScope, timestamp, truncated warning). No extra fields, no rewording by judgement.
+6. Compute Critical path — longest chain (deterministic graph math owned by this workflow, not agent judgement):
+   a. Agent only interprets; math lives here: `dependencyService.criticalPath(productId, release)` computes longest dependency chain (landing-blocking; any slip propagates to RTM, surfaced to `team-exec` risk register). Deterministic: longest path in DAG after BFS; cycles already detected in step 4.
+   b. Return as `criticalPath: TicketNode[]` ordered by depth with `length` + `citations`; if cycle present, longest acyclic path excluding cycle edge. Included in release-scoped Outputs when requested (via `includeCriticalPath` or when `productId+release` present).
+
+7. Return Outputs per §6 mapping — DepGraph { root, startKey, direction, nodes, edges, teams, maxDepth, actualDepth, truncated, cycles, inferredCount, refreshedAt, citations } + TeamGraph when release-scoped + criticalPath when release-scoped + provenance row (tools called, dataScope, timestamp, truncated warning). No extra fields, no rewording by judgement.
+
+**Performance considerations (D11):** `maxDepth` 5 default (cap 20); cache walks per `(ticketKey,walkType,refreshTimestamp)` per D11; use `jiraConnector.bulkGetIssues(keys, fields)` batching for many tickets (pageSize 100, `perPageDelayMs` 200ms) instead of N×`getIssue` when frontier > 10. Respect 429 `Retry-After`. **Never mix lanes:** JIRA-link vs inferred edges visually distinct in rendered output — this workflow emits only JIRA edges (`inferred: false`, `inferredCount: 0`); inferred edges belong to `untrackedSuggestions` service and must be rendered dashed / `inferred: true` badge in separate section when merged by the agent.
 ```
 
 **Rules:**
@@ -113,6 +119,8 @@ Deterministic flow: **JQL + issuelinks → BFS(teamGraph) + cycle detection + tr
 | `dependencyService.upstreamOf(startKey, maxDepth)` | `read` | BFS upstream (is blocked by) via shared service — pure graph math | `shared/services/dependencyService` |
 | `dependencyService.downstreamOf(startKey, maxDepth)` | `read` | BFS downstream (blocks) via shared service | `shared/services/dependencyService` |
 | `dependencyService.teamGraph(productId, release)` | `read` | Team-aggregated graph (stub → real per Phase 2) — via dependencyViewService | `shared/services/dependencyService` + `shared/services/dependencyViewService` |
+| `dependencyService.criticalPath(productId, release)` | `read` | Longest dependency chain — landing-blocking, any slip propagates to RTM; deterministic graph math owned by workflow (agent only surfaces to `team-exec` risk register) | `shared/services/dependencyService` |
+| `jiraConnector.bulkGetIssues(keys, fields)` | `read` | Batch fetch for many tickets — preferred over N×`getIssue` when frontier > 10; `maxDepth` 5 default, cache per `(ticketKey,walkType,refreshTimestamp)` per D11 | `shared/connectors/jiraConnector` |
 | `productService.getTeamForTicket(productId, ticket)` | `read` | Resolve team via components → team mapping (teamBoardConfig) — product-agnostic | `shared/services/productService` |
 | `payloadJqlService.buildReleasePayloadJql(productId, release)` | `read` | Build Group 1 JQL (6-bucket union) for release seed set | `shared/services/payloadJqlService` |
 | `payloadJqlService.getMovedOutQuery(release)` | `read` | Group 2 JQL (fixVersion was X AND not in X) when includeBuckets includes group2 | `shared/services/payloadJqlService` |
@@ -201,6 +209,30 @@ Deterministic flow: **JQL + issuelinks → BFS(teamGraph) + cycle detection + tr
 ```
 
 > Exactly one of `startKey` or (`productId` + `release`) must be present. Ticket-scoped walk uses `startKey`; release-scoped walk uses `productId` + `release` (and may accept `startKey` as an additional filter within the release — but the primary key is productId+release per plan §2.2).
+
+**Output shapes (canonical — from retired `dependency-tracker-specialist.md` § Output shapes):**
+
+```typescript
+interface DepGraph {
+  root: TicketNode;          // startKey node — always present; alias of startKey expanded via getIssue
+  edges: Array<{
+    from: string,            // ticket key
+    to: string,
+    linkType: 'blocks' | 'is blocked by' | 'depends on', // core D18 dependency types; workflow also emits informational lane types Relates to/Cloners/Duplicate in same field when catalog present (agent splits lanes)
+    inferred: boolean        // always false in this workflow — true only in untrackedSuggestions overlay (Confluence/Slack scan)
+    sourceLink?: string      // issuelink#<id> — every JIRA edge has this; inferred edges use confluencePage URL + phrase instead
+  }>;
+  teams: Set<string>;        // distinct teams touched — serialized as string[] in JSON (D1 via productService.getTeamForTicket)
+  maxDepth: number;
+  actualDepth: number;
+  truncated: boolean;        // true iff maxDepth or maxNodes hit with frontier remaining → provenance.warning required
+  cycles: Array<{from: string, to: string}>;
+  inferredCount: number;     // always 0 here; inferred edges counted only in agent-owned untrackedSuggestions
+  refreshedAt: string;       // ISO timestamp — proves live status per D11
+}
+```
+
+> `teams` is `Set<string>` in TS service (`shared/src/services/dependencyService.ts`) and `string[]` in JSON wire. `edges.inferred: boolean` distinguishes JIRA-link (false) from inferred (true) — never mix lanes without visual distinction (dashed / badge). `truncated` always accompanied by `provenance.warning` when true. `root` is the `TicketNode` for `startKey` (or release label node for release-scoped). Performance: `maxDepth` 5 default per D11, cache per `(ticketKey,walkType,refreshTimestamp)`, `jiraConnector.bulkGetIssues` batching for many tickets (see §3 step 7 performance note).
 
 **Outputs (JSON Schema):**
 
@@ -414,14 +446,15 @@ No judgement words (`risky`, `healthy`, `good`, `concerning`) — only `PASS`/`F
 - Request to do anything outside §4 Tools — not reachable, refuse.
 - Request to invent a ticket key, owner name, count, or date — never invent; return `FAIL_CLOSED` citing "no source".
 - Request to bypass `productService` and use hardcoded product literals (`NDB`, `ERA`, `customfield_*`) — refuse (product-agnostic rule D1).
-- Request to auto-create JIRA links for inferred deps — this workflow never writes links; queue as suggestion for `dependency` agent only.
+- Request to auto-create JIRA links for inferred deps — this workflow never writes links; queue as suggestion for `dependency` agent only (read-only propose phase, user confirm required per D18).
+- Request to render JIRA-link and inferred edges without visual distinction — refuse; inferred edges must be dashed / `inferred: true` badge in separate "🔍 Untracked suggestions" section — never mix lanes.
 
 **Budget — hard limits, fail closed on exceed:**
 
 | Guardrail | Limit | On exceed |
 |---|---|---|
-| Max tool calls / run | `8` JIRA calls (1 getIssueLinkTypes + 1 searchAll for release-scoped + up to 6 fan-out getIssue for BFS frontier) + N bounded by `maxNodes` (see below) | stop, return `FAIL_CLOSED` with `reason: budget_exceeded` |
-| Max BFS `maxDepth` | `20` (default 5; higher requires explicit `maxDepth` — but must set `truncated:true` + warning when hit) | truncate with `truncated:true` + warning — never exceed maxDepth even by one |
+| Max tool calls / run | `8` JIRA calls (1 getIssueLinkTypes + 1 searchAll for release-scoped + up to 6 fan-out getIssue for BFS frontier) + N bounded by `maxNodes` (see below); prefer `jiraConnector.bulkGetIssues` batching for many tickets (page 100, `perPageDelayMs` 200ms) per D11 | stop, return `FAIL_CLOSED` with `reason: budget_exceeded` |
+| Max BFS `maxDepth` | `20` (default 5; higher requires explicit `maxDepth` — but must set `truncated:true` + warning when hit) — default 5 per D11, cache per `(ticketKey,walkType,refreshTimestamp)` | truncate with `truncated:true` + warning — never exceed maxDepth even by one |
 | Max BFS `maxNodes` (nodes visited cap) | `1000` (default 500; configurable up to 1000) | stop walk, `truncated:true` + `provenance.warning: maxNodes N hit — M nodes truncated` |
 | Max wall-clock / run (ticket-scoped) | `30s` | abort, `FAIL_CLOSED` citing which `getIssue` timed out |
 | Max wall-clock / run (release-scoped) | `120s` | abort, `FAIL_CLOSED` or return partial graph with `truncated:true` if caller prefers partial — default FAIL_CLOSED |

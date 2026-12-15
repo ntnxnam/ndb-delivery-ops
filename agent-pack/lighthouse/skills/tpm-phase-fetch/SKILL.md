@@ -1,13 +1,13 @@
 ---
 name: tpm-phase-fetch
-description: Fetch every KPI tagged lifecyclePhase execution, release, postRelease, or overall for the caller's scope with optional 3-bucket breakdown. Use for TPM execution health, release-time readiness, post-release KPIs, overall SLA/CVE/deferral health, or a scheduled phase tick.
-whenToUse: Use when TPM asks for execution/at-release/post-release/overall KPIs for a release, team, or org — or when tpm-report fans out to phases, or a scheduled TPM phase tick fires.
+description: Fetch every KPI tagged lifecyclePhase execution, release, postRelease, or overall for the caller's scope with optional 3-bucket breakdown. Use for TPM execution health, release-time readiness, post-release KPIs, overall SLA/CVE/deferral health, or a scheduled phase tick. Also maps oncall-pulse/kpi-pulse to overall + jqlExtra (VP dash parity).
+whenToUse: Use when TPM asks for execution/at-release/post-release/overall KPIs for a release, team, or org — or when tpm-report fans out to phases, or a scheduled TPM phase tick fires. Also use when user asks oncall-pulse/kpi-pulse (MTTR/throughput/aged-share) — map to lifecyclePhase=overall + jqlExtra='priority in ("Blocker - P0","Critical - P1")' via shared kpiJqlService (reuse overall, do not create new phase enum).
 audience: tpm
 pack: lighthouse
-version: "1.1.0"
+version: "1.2.0"
 owner: tpm-specialist
 status: active
-decisions: [D1, D3, D10, D13, D36]
+decisions: [D1, D3, D10, D13, D36, D41]
 ---
 
 # TPM Phase Fetch — Generic Lifecycle-Phase KPI Fetch
@@ -19,14 +19,14 @@ One SOP for all four TPM phase fetches. The public skill IDs remain valid aliase
 ```yaml
 ---
 name: tpm-phase-fetch
-description: Fetch every KPI tagged lifecyclePhase execution, release, postRelease, or overall for the caller's scope with optional 3-bucket breakdown. Use for TPM execution health, release-time readiness, post-release KPIs, overall SLA/CVE/deferral health, or a scheduled phase tick.
-whenToUse: Use when TPM asks for execution/at-release/post-release/overall KPIs for a release, team, or org — or when tpm-report fans out to phases, or a scheduled TPM phase tick fires.
+description: Fetch every KPI tagged lifecyclePhase execution, release, postRelease, or overall for the caller's scope with optional 3-bucket breakdown. Use for TPM execution health, release-time readiness, post-release KPIs, overall SLA/CVE/deferral health, or a scheduled phase tick. Also maps oncall-pulse/kpi-pulse to overall + jqlExtra (VP dash parity).
+whenToUse: Use when TPM asks for execution/at-release/post-release/overall KPIs for a release, team, or org — or when tpm-report fans out to phases, or a scheduled TPM phase tick fires. Also use when user asks oncall-pulse/kpi-pulse (MTTR/throughput/aged-share) — map to lifecyclePhase=overall + jqlExtra='priority in ("Blocker - P0","Critical - P1")' via shared kpiJqlService (reuse overall, do not create new phase enum).
 audience: tpm
 pack: lighthouse
-version: "1.1.0"
+version: "1.2.0"
 owner: tpm-specialist
 status: active
-decisions: [D1, D3, D10, D13, D36]
+decisions: [D1, D3, D10, D13, D36, D41]
 ---
 ```
 
@@ -40,18 +40,20 @@ decisions: [D1, D3, D10, D13, D36]
 |---|---|
 | **SOP name** | TPM Phase Fetch |
 | **One-liner** | Fetch lifecyclePhase-tagged KPIs for a scope and return cited totals with optional per-bucket breakdown. |
-| **When to use** | `tpm-execution` / `tpm-at-release` / `tpm-post-release` / `tpm-overall` alias invoked, `tpm-report` fans out, or scheduled phase tick fires |
+| **When to use** | `tpm-execution` / `tpm-at-release` / `tpm-post-release` / `tpm-overall` alias invoked, `tpm-report` fans out, or scheduled phase tick fires; also `oncall-pulse`/`kpi-pulse` (VP dashboard) → `lifecyclePhase=overall` + `jqlExtra='priority in ("Blocker - P0","Critical - P1")'` (no new phase enum) |
 | **When NOT to use** | For release-gate date mutation (`release-gate-ops`), full dataset sync (`release-dataset-sync`), or report composition (`tpm-report`) |
 | **Pack / tenancy** | `lighthouse` — product pack; shared source `mcp/shared/tools/` + `shared/` (`@portfolio-delivery-ops/*`) |
 
 Public aliases resolve here:
 
-| Public alias | `lifecyclePhase` | Service entry point | Phase contract |
-|---|---|---|---|
-| `tpm-execution` | `execution` | `fetchExecutionKpis` / `fetchKpisForPhase` | `tpm-contracts/contracts/tpm-execution.json` |
-| `tpm-at-release` | `release` | `fetchAtRelease` | `tpm-contracts/contracts/tpm-at-release.json` |
-| `tpm-post-release` | `postRelease` | `fetchPostReleaseKpis` / `fetchPhaseKpis` | `tpm-contracts/contracts/tpm-post-release.json` |
-| `tpm-overall` | `overall` | `getOverallKpis` / `fetchKpisForPhase` | `tpm-contracts/contracts/tpm-overall.json` |
+| Public alias | `lifecyclePhase` | Service entry point | Phase contract | Notes |
+|---|---|---|---|---|
+| `tpm-execution` | `execution` | `fetchExecutionKpis` / `fetchKpisForPhase` | `tpm-contracts/contracts/tpm-execution.json` | — |
+| `tpm-at-release` | `release` | `fetchAtRelease` | `tpm-contracts/contracts/tpm-at-release.json` | — |
+| `tpm-post-release` | `postRelease` | `fetchPostReleaseKpis` / `fetchPhaseKpis` | `tpm-contracts/contracts/tpm-post-release.json` | — |
+| `tpm-overall` | `overall` | `getOverallKpis` / `fetchKpisForPhase` | `tpm-contracts/contracts/tpm-overall.json` | — |
+| `oncall-pulse` | `overall` + `jqlExtra=priority in (Blocker…)` | `fetchKpisForPhase` with `jqlExtra` | `tpm-contracts/contracts/tpm-overall.json` | Reuse `overall` + KPI filter; no new `lifecyclePhase` enum (D41) |
+| `kpi-pulse` | `overall` + `jqlExtra=priority in (Blocker…)` | `fetchKpisForPhase` with `jqlExtra` | `tpm-contracts/contracts/tpm-overall.json` | Same — VP pulse via overall SLA/CVE filter |
 
 ✓ Check: trigger is testable — given `phase=execution` + `scope=release`, this skill fires; given a gate-move request, it does not.
 

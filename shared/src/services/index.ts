@@ -56,3 +56,6 @@ export * from './tpmKpiService.js';
 export * from './tpmExecutionService.js';
 export { fetchPhaseKpis, buildTpmKpiJql, fetchPostReleaseKpis } from './tpmFetchService.js';
 export * from './tpmReportService.js';
+export * as oncallJqlService from './oncallJqlService.js';
+export * as cfdcfiJqlService from './cfdcfiJqlService.js';
+export * as kpiJqlService from './kpiJqlService.js';

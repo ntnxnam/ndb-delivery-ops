@@ -18,7 +18,7 @@ function detectIntent(message: string): WorkIntent {
   if (/\b(add|build|create|implement|feature|support|make|improve)\b/.test(text)) return 'build';
   if (/\b(docs?|documentation|guide|readme)\b/.test(text)) return 'docs';
   if (/\b(triage|stale tickets?|backlog|blockers?|p0|p1|bugs?)\b/.test(text)) return 'triage';
-  if (/\b(release|gate|sprint|portfolio|tpm|health|status)\b/.test(text)) return 'release';
+  if (/\b(release|gate|sprint|portfolio|tpm|health|status|mttr|oncall|kpi|cfdcfi|cfd|cfi|boomerang|throughput|component|leader|pulse)\b/.test(text)) return 'release';
   if (text.includes('?') || /^(what|why|how|who|when|explain|show|list|summari[sz]e|give)\b/.test(text)) return 'answer';
   return 'unknown';
 }

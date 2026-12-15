@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const path = require('path');
 const fs = require('fs');
+const crypto = require('crypto');
 const { validateJiraTokenMiddleware } = require('../middleware/auth/jira');
 const { getUserPermissions } = require('../services/authService');
 const { checkKpiViewAuthorization, checkKpiTabAuthorization, checkKpiAdminAuthorization } = require('../services/userService');
@@ -22,6 +23,106 @@ const KPI_CONFIG_PATH = path.join(__dirname, '../config/kpiConfig.json');
 const RELEASE_VERSIONS_COLUMNS_CONFIG_PATH = path.join(__dirname, '../config/releaseVersionsColumnsConfig.json');
 const RELEASE_VERSIONS_EMAIL_CONFIG_PATH = path.join(__dirname, '../config/releaseVersionsEmailConfig.json');
 const releaseVersionsEmailConfig = require('../config/releaseVersionsEmailConfig.json');
+
+// ── Release-config HITL (D30) — preview → approve with audit ─────────────────
+const HITL_PENDING = new Map(); // approvalToken -> pending payload
+const HITL_SECRET = process.env.HITL_SECRET || process.env.JIRA_TOKEN?.slice(0, 32) || 'release-config-hitl-secret-v1';
+const GATE_MOVE_ROLES = new Set(['rm', 'tpm', 'release_manager', 'tpm_owner', 'super_admin', 'portfolio_manager', 'portfolio_mgr']);
+const REPORTS_AUDIT_DIR = path.join(__dirname, '..', '..', '..', '..', 'reports', 'audit');
+
+function getHitlSecret() {
+  return HITL_SECRET;
+}
+
+function normalizeRole(raw) {
+  return String(raw || '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '_');
+}
+
+function resolveActorRole(username) {
+  if (!username) return 'ic';
+  const raw = String(username).trim().toLowerCase().replace(/@.*$/, '');
+  try {
+    const allowedUsers = require('../config/allowedUsers.json');
+    const norm = (arr) => Array.isArray(arr) ? arr.map((u) => String(u).toLowerCase().replace(/@.*$/, '')) : [];
+    if (norm(allowedUsers.superAdminUsers).includes(raw)) return 'portfolio_manager';
+    if (norm(allowedUsers.releaseConfigAllowedUsers).includes(raw) || norm(allowedUsers.releaseSetupAllowedUsers).includes(raw)) return 'rm';
+    if (norm(allowedUsers.tpmPulseAllowedUsers).includes(raw)) return 'tpm';
+    if (norm(allowedUsers.adminUsers).includes(raw)) return 'admin';
+    if (norm(allowedUsers.execAudienceUsers).includes(raw)) return 'team_exec';
+  } catch {}
+  return 'ic';
+}
+
+function isGateMoveAuthorized(username, explicitRole) {
+  const role = explicitRole ? normalizeRole(explicitRole) : normalizeRole(resolveActorRole(username));
+  return GATE_MOVE_ROLES.has(role);
+}
+
+function isBypassHITLAuthorized(username) {
+  // bypass escape only for rm / portfolio_mgr per spec
+  const role = normalizeRole(resolveActorRole(username));
+  return new Set(['rm', 'portfolio_manager', 'portfolio_mgr', 'super_admin']).has(role);
+}
+
+function buildAuditPath(release, isoTs) {
+  const safeRelease = String(release).replace(/[^A-Za-z0-9._-]/g, '_');
+  const safeTs = String(isoTs).replace(/[:.]/g, '-');
+  return `reports/audit/${safeRelease}-gate-config-${safeTs}.json`;
+}
+
+function resolveAuditFsPath(auditPath) {
+  // auditPath is repo-relative like reports/audit/<file>.json
+  return path.join(__dirname, '..', '..', '..', '..', auditPath);
+}
+
+function ensureAuditDir() {
+  try { fs.mkdirSync(REPORTS_AUDIT_DIR, { recursive: true }); } catch {}
+}
+
+function generateApprovalToken(diff, ts) {
+  const payload = JSON.stringify({ diff, ts });
+  return crypto.createHmac('sha256', getHitlSecret()).update(payload).digest('hex');
+}
+
+function computeReleaseDiff(previousConfig, nextConfig) {
+  const diffs = [];
+  const allKeys = new Set([...Object.keys(previousConfig || {}), ...Object.keys(nextConfig || {})]);
+  for (const key of allKeys) {
+    const prev = previousConfig ? previousConfig[key] : undefined;
+    const next = nextConfig ? nextConfig[key] : undefined;
+    const prevStr = prev === undefined ? undefined : JSON.stringify(prev);
+    const nextStr = next === undefined ? undefined : JSON.stringify(next);
+    if (prevStr !== nextStr) {
+      diffs.push({ fieldLabel: key, previousValue: prev ?? null, newValue: next ?? null });
+    }
+  }
+  // For spec compliance, primary diff is first changed field or version-level
+  const primary = diffs[0] || { fieldLabel: 'release', previousValue: previousConfig || null, newValue: nextConfig || null };
+  return { primary, all: diffs };
+}
+
+function writeAuditFile(auditFsPath, record) {
+  ensureAuditDir();
+  try { fs.mkdirSync(path.dirname(auditFsPath), { recursive: true }); } catch {}
+  fs.writeFileSync(auditFsPath, JSON.stringify(record, null, 2), 'utf8');
+}
+
+function getDisplayName(username) {
+  // Best-effort: use username as displayName if no lookup
+  return String(username || 'unknown').trim() || 'unknown';
+}
+
+function setReleaseDatesHeaders(res, versionOrFilter) {
+  // Parity headers for chat vs page number matching (D41 parity gate)
+  const ts = new Date().toISOString();
+  res.setHeader('X-Refreshed-At', ts);
+  res.setHeader('X-Refreshed-At-Timestamp', ts);
+  // X-JQL is a best-effort parity fingerprint: baseFilter / version-derived JQL
+  // For release-config, the underlying data is file-backed, not JQL, but we expose a stable fingerprint
+  // so chat parity can cite jql+ts+jiraUrl shape uniformly.
+  const jql = versionOrFilter ? `filter=${String(versionOrFilter).trim()}-All releaseGateDates` : 'releaseGateDates:all';
+  res.setHeader('X-JQL', jql);
+}
 
 function generateKpiId() {
   return 'kpi_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
@@ -613,6 +714,7 @@ router.get('/release-dates/:version', (req, res) => {
   }
   
   try {
+    setReleaseDatesHeaders(res, version);
     const config = loadReleaseDatesConfig();
     const releaseConfig = config.releases[version];
     
@@ -737,9 +839,93 @@ async function sendGaChangedEmail({ version, oldGaDate, newGaDate, reason, chang
 }
 
 /**
- * Create or update release dates configuration
+ * Helper: build releaseConfig from gateFields + previousConfig (shared between preview + approve)
+ */
+function buildReleaseConfigFromGateFields(gateFields, previousConfig) {
+  function normaliseGate(val) {
+    if (!val) return null;
+    if (Array.isArray(val)) {
+      const filtered = val.filter(x => x?.date);
+      return filtered.length > 0 ? filtered[filtered.length - 1] : null;
+    }
+    return val.date ? val : null;
+  }
+  const EXTRA_PERSISTED_KEYS = new Set(['notes', 'releaseNotes', 'info', '_jira', '_source', '_syncedAt', 'jiraMeta']);
+  const SKIP_KEYS = new Set(['version', 'reason', 'dateHistory']);
+  const releaseConfig = { ...previousConfig };
+  for (const [key, val] of Object.entries(gateFields)) {
+    if (SKIP_KEYS.has(key)) continue;
+    if (EXTRA_PERSISTED_KEYS.has(key)) {
+      if (key === 'notes' || key === 'releaseNotes' || key === 'info') {
+        releaseConfig.notes = String(val ?? '').slice(0, 2000);
+        if (key !== 'notes') releaseConfig[key] = String(val ?? '').slice(0, 2000);
+      } else if (key === '_jira' || key === 'jiraMeta') {
+        if (val && typeof val === 'object') {
+          const sanitized = {};
+          if (val.projectKey) sanitized.projectKey = String(val.projectKey);
+          if (val.name) sanitized.name = String(val.name);
+          if (val.released != null) sanitized.released = !!val.released;
+          if (val.archived != null) sanitized.archived = !!val.archived;
+          if (val.releaseDate && /^\d{4}-\d{2}-\d{2}$/.test(String(val.releaseDate))) sanitized.releaseDate = String(val.releaseDate);
+          if (val.id) sanitized.id = String(val.id);
+          if (val.syncedAt) sanitized.syncedAt = String(val.syncedAt);
+          if (val.description) sanitized.description = String(val.description).slice(0, 2000);
+          releaseConfig._jira = sanitized;
+          if (key === 'jiraMeta') releaseConfig.jiraMeta = sanitized;
+        }
+      } else if (key === '_source' || key === '_syncedAt') {
+        releaseConfig[key] = String(val ?? '').slice(0, 500);
+      }
+      continue;
+    }
+    if (key === 'ccm1Gate' || key === 'ccm2Gate') {
+      releaseConfig[key] = normaliseGate(val);
+    } else {
+      releaseConfig[key] = val ?? null;
+    }
+  }
+  if (gateFields.releaseNotes != null && releaseConfig.notes === undefined) {
+    releaseConfig.notes = String(gateFields.releaseNotes ?? '').slice(0, 2000);
+  }
+  if (gateFields.info != null && releaseConfig.notes === undefined) {
+    releaseConfig.notes = String(gateFields.info ?? '').slice(0, 2000);
+  }
+  const prevDateHistory = previousConfig.dateHistory || {};
+  const newDateHistory = { ...prevDateHistory };
+  function recordHistory(fieldKey, prevVal, nextVal) {
+    if (prevVal && nextVal && prevVal !== nextVal) {
+      if (!newDateHistory[fieldKey]) newDateHistory[fieldKey] = [];
+      if (!newDateHistory[fieldKey].includes(prevVal)) {
+        newDateHistory[fieldKey] = [...newDateHistory[fieldKey], prevVal];
+      }
+    }
+  }
+  const { ecDate } = gateFields;
+  recordHistory('ecDate', previousConfig.ecDate, ecDate);
+  Object.keys(gateFields).filter(k => k !== 'ecDate').forEach(key => {
+    recordHistory(key, previousConfig[key]?.date, releaseConfig[key]?.date);
+  });
+  releaseConfig.dateHistory = newDateHistory;
+  if (Object.prototype.hasOwnProperty.call(gateFields, 'devDRIs')) {
+    releaseConfig.devDRIs = normalizeDriList(gateFields.devDRIs);
+  } else if (!Array.isArray(releaseConfig.devDRIs)) {
+    releaseConfig.devDRIs = normalizeDriList(previousConfig.devDRIs);
+  }
+  if (Object.prototype.hasOwnProperty.call(gateFields, 'qaDRIs')) {
+    releaseConfig.qaDRIs = normalizeDriList(gateFields.qaDRIs);
+  } else if (!Array.isArray(releaseConfig.qaDRIs)) {
+    releaseConfig.qaDRIs = normalizeDriList(previousConfig.qaDRIs);
+  }
+  return releaseConfig;
+}
+
+/**
+ * Create or update release dates configuration — HITL preview only (D30/D42).
  * POST /api/config/release-dates
  * Body: { version, ecDate, ccm1Gate[], ccm2Gate[], codeFreeze, commitGate1, commitGate2, promotionGate1, promotionGate2, ga1, ga2, reason, ...anyExtraGateFields }
+ * Returns 200 { preview, diff, auditPath, approvalToken, blocked_d26? } WITHOUT writing.
+ * Use POST /api/config/release-dates/approve { approvalToken } to commit.
+ * Escape: POST /api/config/release-dates?bypassHITL=true&reason=... with rm/portfolio_mgr role writes directly + audit.
  */
 router.post('/release-dates', express.json(), (req, res) => {
   const username = getUsername(req);
@@ -748,145 +934,261 @@ router.post('/release-dates', express.json(), (req, res) => {
     return res.status(403).json({ error: 'Access denied. You are not authorized to manage release configuration.' });
   }
 
-  // Pull out non-gate fields; everything else in the body is treated as a gate/date field.
-  const { version, reason, dateHistory: _ignoreClientHistory, ...gateFields } = req.body || {};
-
+  const { version, reason, dateHistory: _ignoreClientHistory, bypassHITL: _bypassBody, ...gateFields } = req.body || {};
   if (!version) {
     return res.status(400).json({ error: 'Release version is required' });
   }
+  // reason required for audit (D30)
+  const effectiveReason = reason != null ? String(reason).trim() : (req.query.reason != null ? String(req.query.reason).trim() : '');
+  if (!effectiveReason) {
+    return res.status(400).json({ error: 'reason is required (D30: every gate-config change must be justified)' });
+  }
 
-  // Destructure known gates for validation/side-effects — still accept any unknown ones below.
-  const { ecDate, ccm1Gate, ccm2Gate, ga1, ga2, ga3 } = gateFields;
+  const bypassQuery = String(req.query.bypassHITL || '').toLowerCase() === 'true';
+  // Direct-write escape hatch for rm/portfolio_mgr (audit still written)
+  if (bypassQuery) {
+    if (!isBypassHITLAuthorized(username)) {
+      return res.status(403).json({ error: 'bypassHITL requires rm or portfolio_mgr role (D26)', blocked_d26: true });
+    }
+    try {
+      const config = loadReleaseDatesConfig();
+      const previousConfig = config.releases[version] || {};
+      const releaseConfig = buildReleaseConfigFromGateFields(gateFields, previousConfig);
+      const { primary: diff, all: diffs } = computeReleaseDiff(previousConfig, releaseConfig);
+      const ts = new Date().toISOString();
+      const auditPath = buildAuditPath(version, ts);
+      const auditFsPath = resolveAuditFsPath(auditPath);
+      config.releases[version] = releaseConfig;
+      saveReleaseDatesConfig(config);
+      syncVersionDrisFromReleaseConfig(version, releaseConfig.devDRIs);
+      const blocked_d26 = false;
+      writeAuditFile(auditFsPath, { ts, actor: { ldap: String(username).toLowerCase(), displayName: getDisplayName(username) }, release: version, diff, diffs, reason: effectiveReason, blocked_d26, previousConfig, newConfig: releaseConfig, bypassHITL: true });
+      const ga1 = gateFields.ga1; const ga2 = gateFields.ga2;
+      const oldGaDate = previousConfig.ga1?.date || previousConfig.ga2?.date || null;
+      const newGaDate = (ga1 && typeof ga1 === 'object' ? ga1.date : null) || (ga2 && typeof ga2 === 'object' ? ga2.date : null) || releaseConfig.ga1?.date || releaseConfig.ga2?.date || null;
+      if (newGaDate && newGaDate !== oldGaDate) {
+        Promise.all([triggerGaJiraUpdate(version, newGaDate), sendGaChangedEmail({ version, oldGaDate, newGaDate, reason: effectiveReason, changedBy: username })]).catch(e => console.warn('[config] GA side-effects error:', e.message));
+      }
+      return res.json({ success: true, ok: true, version, config: releaseConfig, auditPath, bypassHITL: true, blocked_d26 });
+    } catch (error) {
+      console.error('Error saving release dates config (bypass):', error);
+      return res.status(500).json({ error: 'Failed to save release dates configuration' });
+    }
+  }
 
   try {
     const config = loadReleaseDatesConfig();
     const previousConfig = config.releases[version] || {};
+    const releaseConfig = buildReleaseConfigFromGateFields(gateFields, previousConfig);
+    const { primary: diff, all: diffs } = computeReleaseDiff(previousConfig, releaseConfig);
+    const ts = new Date().toISOString();
+    const auditPath = buildAuditPath(version, ts);
+    const approvalToken = generateApprovalToken(diff, ts);
+    const actorRole = resolveActorRole(username);
+    const authorizedGateMove = isGateMoveAuthorized(username, actorRole);
+    const blocked_d26 = !authorizedGateMove;
 
-    // Normalise a gate value: accept either an object or a single-element array from legacy callers.
-    function normaliseGate(val) {
-      if (!val) return null;
-      if (Array.isArray(val)) {
-        const filtered = val.filter(x => x?.date);
-        return filtered.length > 0 ? filtered[filtered.length - 1] : null;
-      }
-      return val.date ? val : null;
-    }
-
-    // Persisted extra keys that are not gates but per-release metadata
-    const EXTRA_PERSISTED_KEYS = new Set(['notes', 'releaseNotes', 'info', '_jira', '_source', '_syncedAt', 'jiraMeta']);
-
-    // Build release config:
-    // 1. Start from the existing saved config so unknown fields (ga4, ccm3Gate, overflow, etc.) survive.
-    // 2. Apply all gate fields sent by the client on top (null-safe).
-    // 3. Normalise ccm* which may arrive as arrays from legacy callers.
-    const SKIP_KEYS = new Set(['version', 'reason', 'dateHistory']);
-    const releaseConfig = { ...previousConfig };
-    for (const [key, val] of Object.entries(gateFields)) {
-      if (SKIP_KEYS.has(key)) continue;
-      if (EXTRA_PERSISTED_KEYS.has(key)) {
-        if (key === 'notes' || key === 'releaseNotes' || key === 'info') {
-          releaseConfig.notes = String(val ?? '').slice(0, 2000);
-          // Keep alias keys in sync so either read path works
-          if (key !== 'notes') releaseConfig[key] = String(val ?? '').slice(0, 2000);
-        } else if (key === '_jira' || key === 'jiraMeta') {
-          // Validate shape before persisting — only known fields
-          if (val && typeof val === 'object') {
-            const sanitized = {};
-            if (val.projectKey) sanitized.projectKey = String(val.projectKey);
-            if (val.name) sanitized.name = String(val.name);
-            if (val.released != null) sanitized.released = !!val.released;
-            if (val.archived != null) sanitized.archived = !!val.archived;
-            if (val.releaseDate && /^\d{4}-\d{2}-\d{2}$/.test(String(val.releaseDate))) sanitized.releaseDate = String(val.releaseDate);
-            if (val.id) sanitized.id = String(val.id);
-            if (val.syncedAt) sanitized.syncedAt = String(val.syncedAt);
-            if (val.description) sanitized.description = String(val.description).slice(0, 2000);
-            releaseConfig._jira = sanitized;
-            if (key === 'jiraMeta') releaseConfig.jiraMeta = sanitized;
-          }
-        } else if (key === '_source' || key === '_syncedAt') {
-          releaseConfig[key] = String(val ?? '').slice(0, 500);
-        }
-        continue;
-      }
-      if (key === 'ccm1Gate' || key === 'ccm2Gate') {
-        releaseConfig[key] = normaliseGate(val);
-      } else {
-        releaseConfig[key] = val ?? null;
-      }
-    }
-    // Normalize notes alias — ensure `notes` is canonical even if client sent releaseNotes/info
-    if (gateFields.releaseNotes != null && releaseConfig.notes === undefined) {
-      releaseConfig.notes = String(gateFields.releaseNotes ?? '').slice(0, 2000);
-    }
-    if (gateFields.info != null && releaseConfig.notes === undefined) {
-      releaseConfig.notes = String(gateFields.info ?? '').slice(0, 2000);
-    }
-
-    // Carry forward existing date history and append any dates that changed
-    const prevDateHistory = previousConfig.dateHistory || {};
-    const newDateHistory = { ...prevDateHistory };
-
-    function recordHistory(fieldKey, prevVal, nextVal) {
-      if (prevVal && nextVal && prevVal !== nextVal) {
-        if (!newDateHistory[fieldKey]) newDateHistory[fieldKey] = [];
-        if (!newDateHistory[fieldKey].includes(prevVal)) {
-          newDateHistory[fieldKey] = [...newDateHistory[fieldKey], prevVal];
-        }
-      }
-    }
-
-    // Record history for all gate fields present in the incoming payload
-    recordHistory('ecDate', previousConfig.ecDate, ecDate);
-    Object.keys(gateFields).filter(k => k !== 'ecDate').forEach(key => {
-      recordHistory(key, previousConfig[key]?.date, releaseConfig[key]?.date);
-    });
-
-    releaseConfig.dateHistory = newDateHistory;
-
-    // Release DRIs (Dev / QA) — main release setup; usernames without domain
-    if (Object.prototype.hasOwnProperty.call(gateFields, 'devDRIs')) {
-      releaseConfig.devDRIs = normalizeDriList(gateFields.devDRIs);
-    } else if (!Array.isArray(releaseConfig.devDRIs)) {
-      releaseConfig.devDRIs = normalizeDriList(previousConfig.devDRIs);
-    }
-    if (Object.prototype.hasOwnProperty.call(gateFields, 'qaDRIs')) {
-      releaseConfig.qaDRIs = normalizeDriList(gateFields.qaDRIs);
-    } else if (!Array.isArray(releaseConfig.qaDRIs)) {
-      releaseConfig.qaDRIs = normalizeDriList(previousConfig.qaDRIs);
-    }
-
-    config.releases[version] = releaseConfig;
-    saveReleaseDatesConfig(config);
-    syncVersionDrisFromReleaseConfig(version, releaseConfig.devDRIs);
-
-    // Detect GA date change and fire side-effects asynchronously
-    const oldGaDate = previousConfig.ga1?.date || previousConfig.ga2?.date || null;
-    const newGaDate = ga1?.date || ga2?.date || null;
-    if (newGaDate && newGaDate !== oldGaDate) {
-      const changedBy = getUsername(req);
-      // Fire and forget — don't block the response
-      Promise.all([
-        triggerGaJiraUpdate(version, newGaDate),
-        sendGaChangedEmail({ version, oldGaDate, newGaDate, reason, changedBy }),
-      ]).catch(e => console.warn('[config] GA side-effects error:', e.message));
-    }
-    
-    res.json({
-      success: true,
+    // Store pending approval for later /approve call (in-memory, HMAC token)
+    HITL_PENDING.set(approvalToken, {
       version,
-      config: releaseConfig
+      releaseConfig,
+      previousConfig,
+      diff,
+      diffs,
+      reason: effectiveReason,
+      actor: username,
+      actorRole,
+      ts,
+      auditPath,
+      blocked_d26,
     });
+    // Prune old entries beyond 200
+    if (HITL_PENDING.size > 200) {
+      const first = HITL_PENDING.keys().next().value;
+      HITL_PENDING.delete(first);
+    }
+
+    const response = {
+      success: true,
+      preview: releaseConfig,
+      diff,
+      diffs,
+      auditPath,
+      approvalToken,
+      ts,
+      version,
+      previousConfig,
+    };
+    if (blocked_d26) response.blocked_d26 = true;
+    return res.json(response);
   } catch (error) {
-    console.error('Error saving release dates config:', error);
-    res.status(500).json({ error: 'Failed to save release dates configuration' });
+    console.error('Error previewing release dates config:', error);
+    return res.status(500).json({ error: 'Failed to preview release dates configuration' });
   }
 });
 
 /**
- * Delete a release configuration
- * DELETE /api/config/release-dates/:version
+ * Approve a pending release-config change — writes config + audit (D30).
+ * POST /api/config/release-dates/approve  body: { approvalToken, reason? }  or query ?bypassHITL=true&reason=
  */
-router.delete('/release-dates/:version', (req, res) => {
+router.post('/release-dates/approve', express.json(), (req, res) => {
+  const username = getUsername(req);
+  const { authorized } = checkKpiTabAuthorization(username);
+  if (!authorized) {
+    return res.status(403).json({ error: 'Access denied. You are not authorized to manage release configuration.' });
+  }
+
+  // Escape hatch: bypassHITL query param for rm/portfolio_mgr — direct write with audit
+  const bypassQuery = String(req.query.bypassHITL || '').toLowerCase() === 'true';
+  if (bypassQuery) {
+    if (!isBypassHITLAuthorized(username)) {
+      return res.status(403).json({ error: 'bypassHITL requires rm or portfolio_mgr role (D26)', blocked_d26: true });
+    }
+    const bodyReason = req.body?.reason != null ? String(req.body.reason).trim() : '';
+    const queryReason = req.query.reason != null ? String(req.query.reason).trim() : '';
+    const effectiveReason = bodyReason || queryReason || (req.body?.approvalToken ? '' : '');
+    if (!effectiveReason) {
+      return res.status(400).json({ error: 'reason is required for bypassHITL (D30)' });
+    }
+    // For bypass, we expect the full release payload in body (version + gates) OR a pending token still present
+    const { version, approvalToken: maybeToken, dateHistory: _ignore, ...gateFields } = req.body || {};
+    if (maybeToken && HITL_PENDING.has(maybeToken)) {
+      // Approve existing pending via bypass (audit as bypass)
+      const pending = HITL_PENDING.get(maybeToken);
+      const auditFsPath = resolveAuditFsPath(pending.auditPath);
+      const config = loadReleaseDatesConfig();
+      const curPrev = config.releases[pending.version] || {};
+      const blocked_d26 = !isGateMoveAuthorized(username);
+      // D26 still blocks write for non-gate roles even on bypass? Spec says bypass only for rm/portfolio_mgr — already checked
+      config.releases[pending.version] = pending.releaseConfig;
+      saveReleaseDatesConfig(config);
+      syncVersionDrisFromReleaseConfig(pending.version, pending.releaseConfig.devDRIs);
+      writeAuditFile(auditFsPath, { ts: new Date().toISOString(), actor: { ldap: String(username).toLowerCase(), displayName: getDisplayName(username) }, release: pending.version, diff: pending.diff, diffs: pending.diffs, reason: effectiveReason || pending.reason, blocked_d26, previousConfig: curPrev, newConfig: pending.releaseConfig, bypassHITL: true, approvalToken: maybeToken });
+      HITL_PENDING.delete(maybeToken);
+      return res.json({ success: true, ok: true, auditPath: pending.auditPath, version: pending.version, bypassHITL: true, blocked_d26 });
+    }
+    if (!version) {
+      return res.status(400).json({ error: 'Release version is required for bypassHITL' });
+    }
+    try {
+      const config = loadReleaseDatesConfig();
+      const previousConfig = config.releases[version] || {};
+      const releaseConfig = buildReleaseConfigFromGateFields(gateFields, previousConfig);
+      const { primary: diff, all: diffs } = computeReleaseDiff(previousConfig, releaseConfig);
+      const ts = new Date().toISOString();
+      const auditPath = buildAuditPath(version, ts);
+      const auditFsPath = resolveAuditFsPath(auditPath);
+      config.releases[version] = releaseConfig;
+      saveReleaseDatesConfig(config);
+      syncVersionDrisFromReleaseConfig(version, releaseConfig.devDRIs);
+      writeAuditFile(auditFsPath, { ts, actor: { ldap: String(username).toLowerCase(), displayName: getDisplayName(username) }, release: version, diff, diffs, reason: effectiveReason, blocked_d26: false, previousConfig, newConfig: releaseConfig, bypassHITL: true });
+      return res.json({ success: true, ok: true, auditPath, version, bypassHITL: true });
+    } catch (e) {
+      console.error('Error bypass approve:', e);
+      return res.status(500).json({ error: 'Failed to bypass approve release dates configuration' });
+    }
+  }
+
+  const { approvalToken } = req.body || {};
+  if (!approvalToken || typeof approvalToken !== 'string') {
+    return res.status(400).json({ error: 'approvalToken is required' });
+  }
+  const pending = HITL_PENDING.get(approvalToken);
+  if (!pending) {
+    return res.status(404).json({ error: 'approvalToken not found or expired — please re-preview' });
+  }
+
+  // Verify HMAC integrity (re-derive token from stored diff+ts)
+  const expectedToken = generateApprovalToken(pending.diff, pending.ts);
+  if (expectedToken !== approvalToken) {
+    return res.status(403).json({ error: 'approvalToken verification failed' });
+  }
+
+  try {
+    const config = loadReleaseDatesConfig();
+    const currentPrevious = config.releases[pending.version] || pending.previousConfig;
+    const auditFsPath = resolveAuditFsPath(pending.auditPath);
+    const actorRoleNow = resolveActorRole(username);
+    const blocked_d26_now = !isGateMoveAuthorized(username, actorRoleNow);
+    // Even if preview was blocked_d26, approve can proceed but audit records blocked_d26 flag per D26
+    config.releases[pending.version] = pending.releaseConfig;
+    saveReleaseDatesConfig(config);
+    syncVersionDrisFromReleaseConfig(pending.version, pending.releaseConfig.devDRIs);
+    // Handle delete op vs upsert — delete removes key, upsert sets key
+    if (pending.op === 'delete') {
+      delete config.releases[pending.version];
+      saveReleaseDatesConfig(config);
+      // Clean up DRI map entry for deleted version
+      try {
+        const ccRaw = fs.readFileSync(RELEASE_VERSIONS_CC_CONFIG_PATH, 'utf8');
+        const cc = ccRaw && ccRaw.trim() ? JSON.parse(ccRaw) : { defaultCC: [], versionDRIs: {} };
+        if (cc.versionDRIs && cc.versionDRIs[pending.version]) {
+          delete cc.versionDRIs[pending.version];
+          fs.writeFileSync(RELEASE_VERSIONS_CC_CONFIG_PATH, JSON.stringify(cc, null, 2), 'utf8');
+        }
+      } catch {}
+      writeAuditFile(auditFsPath, {
+        ts: new Date().toISOString(),
+        actor: { ldap: String(username).toLowerCase(), displayName: getDisplayName(username) },
+        release: pending.version,
+        diff: pending.diff,
+        diffs: pending.diffs,
+        reason: pending.reason,
+        blocked_d26: blocked_d26_now, // current actor decides — do not OR with preview's blocked_d26
+        previousConfig: currentPrevious,
+        newConfig: undefined,
+        approvalToken,
+        actorRole: actorRoleNow,
+        op: 'delete',
+      });
+      HITL_PENDING.delete(approvalToken);
+      return res.json({ success: true, ok: true, auditPath: pending.auditPath, version: pending.version, blocked_d26: blocked_d26_now, op: 'delete' });
+    }
+
+    config.releases[pending.version] = pending.releaseConfig;
+    saveReleaseDatesConfig(config);
+    syncVersionDrisFromReleaseConfig(pending.version, pending.releaseConfig.devDRIs);
+    writeAuditFile(auditFsPath, {
+      ts: new Date().toISOString(),
+      actor: { ldap: String(username).toLowerCase(), displayName: getDisplayName(username) },
+      release: pending.version,
+      diff: pending.diff,
+      diffs: pending.diffs,
+      reason: pending.reason,
+      blocked_d26: blocked_d26_now, // current actor decides — do not OR with preview's blocked_d26
+      previousConfig: currentPrevious,
+      newConfig: pending.releaseConfig,
+      approvalToken,
+      actorRole: actorRoleNow,
+    });
+
+    // GA side-effects based on new vs previous
+    const ga1 = pending.releaseConfig.ga1; const ga2 = pending.releaseConfig.ga2;
+    const oldGaDate = currentPrevious.ga1?.date || currentPrevious.ga2?.date || null;
+    const newGaDate = ga1?.date || ga2?.date || null;
+    if (newGaDate && newGaDate !== oldGaDate) {
+      Promise.all([
+        triggerGaJiraUpdate(pending.version, newGaDate),
+        sendGaChangedEmail({ version: pending.version, oldGaDate, newGaDate, reason: pending.reason, changedBy: username }),
+      ]).catch(e => console.warn('[config] GA side-effects error:', e.message));
+    }
+
+    HITL_PENDING.delete(approvalToken);
+    return res.json({ success: true, ok: true, auditPath: pending.auditPath, version: pending.version, blocked_d26: blocked_d26_now });
+  } catch (error) {
+    console.error('Error approving release dates config:', error);
+    return res.status(500).json({ error: 'Failed to approve release dates configuration' });
+  }
+});
+
+/**
+ * Delete a release configuration — HITL preview (D30, D26).
+ * DELETE /api/config/release-dates/:version  body: { reason } or ?reason=
+ * Returns 200 { preview, diff, auditPath, approvalToken, blocked_d26? } WITHOUT writing.
+ * Use POST /api/config/release-dates/approve { approvalToken } to commit deletion.
+ * Note: bypassHITL is not supported for delete — preview→approve is required (goal card non-goal: no bypass escape for delete).
+ */
+router.delete('/release-dates/:version', express.json(), (req, res) => {
   const username = getUsername(req);
   const { authorized } = checkKpiTabAuthorization(username);
   if (!authorized) {
@@ -894,28 +1196,70 @@ router.delete('/release-dates/:version', (req, res) => {
   }
 
   const { version } = req.params;
-  
+
   if (!version) {
     return res.status(400).json({ error: 'Release version is required' });
   }
 
+  // reason required for audit (D30) — same as POST preview
+  const bodyReason = req.body?.reason != null ? String(req.body.reason).trim() : '';
+  const queryReason = req.query.reason != null ? String(req.query.reason).trim() : '';
+  const effectiveReason = bodyReason || queryReason;
+  if (!effectiveReason) {
+    return res.status(400).json({ error: 'reason is required (D30: every gate-config change must be justified)' });
+  }
+
   try {
     const config = loadReleaseDatesConfig();
-    
+
     if (!config.releases[version]) {
       return res.status(404).json({ error: `Release version ${version} not found` });
     }
-    
-    delete config.releases[version];
-    saveReleaseDatesConfig(config);
-    
-    res.json({
-      success: true,
-      message: `Release configuration for version ${version} deleted`
+
+    const previous = config.releases[version];
+    const diff = { key: version, previous, next: undefined, op: 'delete' };
+    const diffs = [diff];
+    const ts = new Date().toISOString();
+    const auditPath = buildAuditPath(version, ts);
+    const approvalToken = generateApprovalToken(diff, ts);
+    const actorRole = resolveActorRole(username);
+    const blocked_d26 = !isGateMoveAuthorized(username, actorRole);
+    const preview = null;
+
+    HITL_PENDING.set(approvalToken, {
+      version,
+      previousConfig: previous,
+      diff,
+      diffs,
+      reason: effectiveReason,
+      actor: username,
+      actorRole,
+      ts,
+      auditPath,
+      blocked_d26,
+      op: 'delete',
     });
+    if (HITL_PENDING.size > 200) {
+      const first = HITL_PENDING.keys().next().value;
+      HITL_PENDING.delete(first);
+    }
+
+    const response = {
+      success: true,
+      preview,
+      diff,
+      diffs,
+      auditPath,
+      approvalToken,
+      ts,
+      version,
+      previousConfig: previous,
+    };
+    if (blocked_d26) response.blocked_d26 = true;
+    return res.json(response);
   } catch (error) {
-    console.error('Error deleting release dates config:', error);
-    res.status(500).json({ error: 'Failed to delete release dates configuration' });
+    console.error('Error previewing delete release dates config:', error);
+    return res.status(500).json({ error: 'Failed to preview delete release dates configuration' });
   }
 });
 
@@ -927,6 +1271,9 @@ router.delete('/release-dates/:version', (req, res) => {
 router.get('/release-dates', (req, res) => {
   try {
     const { version } = req.query;
+    
+    // Parity headers for all variants (D41)
+    setReleaseDatesHeaders(res, version || 'all');
     
     // If no version parameter, return all configurations (for ReleaseConfigPage)
     if (!version) {
