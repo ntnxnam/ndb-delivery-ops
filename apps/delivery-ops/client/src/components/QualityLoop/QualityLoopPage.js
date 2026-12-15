@@ -275,10 +275,10 @@ export default function QualityLoopPage() {
   const renderQualityLoopSection = () => {
     if (loading && !data) return <div className="ql-quality-loop-header ql-header-gap-top" role="status" aria-live="polite"><h1 className="ql-title">Quality Loop</h1><p className="ql-subtitle">Shipped → field → OnCall → became CFD/CFI → critical → back in product</p><div className="ql-loading">Loading Quality Loop — {period}{value ? ` ${value}` : ''}… <button type="button" className="ql-btn-ghost" onClick={refresh}>Retry</button></div></div>;
     if (error) return <div className="ql-quality-loop-header ql-header-gap-top" role="alert"><h1 className="ql-title">Quality Loop</h1><p className="ql-subtitle">Shipped → field → OnCall → became CFD/CFI → critical → back in product</p><div className="ql-error">Failed to load Quality Loop: {error} <button type="button" className="ql-btn-ghost" onClick={refresh}>Retry</button></div></div>;
+    if (!data) return <div className="ql-quality-loop-header ql-header-gap-top" role="status"><h1 className="ql-title">Quality Loop</h1><p className="ql-subtitle">Shipped → field → OnCall → became CFD/CFI → critical → back in product</p><div className="ql-loading">Loading… <button type="button" className="ql-btn-ghost" onClick={refresh}>Retry</button></div></div>;
     return null;
   };
   const qualityLoopFallback = renderQualityLoopSection();
-  // Per requirement, data is never fully null when period is valid — Overall always has past releases (ERA versions released:true). Even with no GA in window, server returns 6 stages with Shipped 0 + "No GA in window" + track_trend, not null. The !data case is unreachable; soft-fail per stage via safeCount handles empties.
 
   return (
     <div className="ql-page">
@@ -306,9 +306,9 @@ export default function QualityLoopPage() {
             <h1 className="ql-title">Quality Loop</h1>
             <p className="ql-subtitle">Shipped → field → OnCall → became CFD/CFI → critical → back in product</p>
           </div>
-          <div className="ql-story" role="note" aria-label="Story line">{data.storyLine}</div>
+          <div className="ql-story" role="note" aria-label="Story line">{data?.storyLine || ''}</div>
 
-      <LoopHero stages={data.stages} selectedStage={selectedStage} onSelect={handleStageSelect} />
+      <LoopHero stages={data?.stages || []} selectedStage={selectedStage} onSelect={handleStageSelect} />
 
       {(selectedStageObj || scorecardDrill) && (
         <StageDrill
