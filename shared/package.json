@@ -17,6 +17,7 @@
     "./execSummaryAnalytics": "./src/domain/execSummaryAnalytics.cjs",
     "./sprintMetrics": "./src/domain/sprintMetrics.cjs",
     "./bundleDerive": "./src/domain/bundleDerive.js",
+    "./componentReportDerive": "./src/domain/componentReportDerive.js",
     "./dist/services/oncallJqlService.js": "./dist/services/oncallJqlService.js",
     "./dist/services/cfdcfiJqlService.js": "./dist/services/cfdcfiJqlService.js",
     "./dist/services/kpiJqlService.js": "./dist/services/kpiJqlService.js",

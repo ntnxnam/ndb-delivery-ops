@@ -1316,3 +1316,16 @@ export function derivePastSprintReportFromBundle(bundle, startDate, endDate, com
 
   return { success: true, sprints, reports, aggregatedIssues, jiraBaseUrl: 'https://jira.nutanix.com' };
 }
+
+// ── One-feature-one-place: component report derives live in componentReportDerive.ts
+// Re-export so bundle consumers have single import surface (D41).
+export {
+  resolveComponentOwner,
+  buildComponentKpiJql,
+  buildComponentKpiJqlAsync,
+  deriveComponentHealth,
+  deriveComponentProjectBreakdown,
+  classifyIssueType,
+  hasMismatch,
+  hasAffectedVersionAnomaly,
+} from './componentReportDerive.js';

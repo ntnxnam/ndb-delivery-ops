@@ -275,3 +275,82 @@ export async function buildReleaseKpiResolutionJql(
   if (bucket === 'open') return `${base} and status not in (Resolved, Closed)`;
   return base;
 }
+
+// ---------------------------------------------------------------------------
+// Component-scoped KPI JQL — browser-safe SoT in componentReportDerive
+// Re-export + productService-aware wrapper for labelPrefix (*-deferred)
+// ---------------------------------------------------------------------------
+
+export {
+  buildComponentKpiJql,
+  buildComponentKpiJqlAsync,
+  resolveComponentOwner,
+  deriveComponentHealth,
+  deriveComponentProjectBreakdown,
+  classifyIssueType as classifyComponentIssueType,
+  hasMismatch as hasComponentMismatch,
+} from '../domain/componentReportDerive.js';
+
+/**
+ * Product-aware component KPI JQL: resolves product labelPrefix (*-deferred) + filter.
+ * Uses resolveKpiJql + productService.getLabelPrefix for release-agnostic deferred chip.
+ */
+export async function buildComponentKpiJqlForProduct(
+  params: {
+    component: string;
+    kpiBaseQuery: string | null | undefined;
+    productId: string;
+    fixVersionScope?: string | null;
+    teamBaseFilter?: string | null;
+    deferredLabels?: string[] | null;
+  },
+  productService: Pick<ProductService, 'getBaseFilter' | 'getLabelPrefix'>,
+  filterClient?: JiraFilterClient | null,
+): Promise<string | null> {
+  const { component, kpiBaseQuery, productId, fixVersionScope, teamBaseFilter, deferredLabels } = params;
+  let teamFilter = teamBaseFilter ?? null;
+  if (!teamFilter) {
+    try {
+      teamFilter = productService.getBaseFilter(productId);
+    } catch {
+      teamFilter = null;
+    }
+  }
+  let labelPrefix: string | null = null;
+  try {
+    labelPrefix = productService.getLabelPrefix(productId);
+  } catch {
+    labelPrefix = null;
+  }
+  let resolved = kpiBaseQuery ?? null;
+  if (resolved) {
+    resolved = await resolveKpiJql(resolved, filterClient ?? null);
+  }
+  const esc = String(component || '').replace(/"/g, '\\"');
+  const componentClause = `(component = "${esc}" OR "Primary Component" = "${esc}")`;
+  let kpiClause: string | null = null;
+  const raw = String(resolved || '').trim();
+  if (raw) {
+    const low = raw.toLowerCase();
+    if (low === 'deferred' || low === '*_deferred' || low === '*-deferred') {
+      if (Array.isArray(deferredLabels)) {
+        if (deferredLabels.length > 0) {
+          const quoted = deferredLabels.map((l) => `"${String(l).replace(/"/g, '\\"')}"`).join(',');
+          kpiClause = `labels in (${quoted})`;
+        } else {
+          kpiClause = `labels = "__no_deferred_labels__"`;
+        }
+      } else {
+        const prefix = labelPrefix ? String(labelPrefix).trim().replace(/-+$/, '') : null;
+        kpiClause = prefix ? `labels = "${prefix}-deferred"` : `labels ~ "*-deferred"`;
+      }
+    } else {
+      kpiClause = `(${raw.replace(/\btype\s*=/gi, 'issuetype=')})`;
+    }
+  }
+  const parts: string[] = [componentClause];
+  if (teamFilter && String(teamFilter).trim()) parts.push(`(${String(teamFilter).trim()})`);
+  if (kpiClause) parts.push(kpiClause);
+  if (fixVersionScope && String(fixVersionScope).trim()) parts.push(`(${String(fixVersionScope).trim()})`);
+  return parts.join(' AND ');
+}

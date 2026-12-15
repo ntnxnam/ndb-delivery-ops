@@ -362,11 +362,19 @@ function groupFeatureComponents(issues, pcField) {
 async function listProjectComponents(jira, projectKey) {
   const key = String(projectKey || '').trim().toUpperCase();
   const res = await jira.get(`/rest/api/2/project/${encodeURIComponent(key)}/components`, { timeout: 15000 });
-  const components = (Array.isArray(res.data) ? res.data : [])
-    .map((component) => String(component?.name || '').trim())
-    .filter(Boolean)
-    .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }))
-    .map((name) => ({ name, count: null, primaryComponents: [], suggested: true }));
+  const raw = Array.isArray(res.data) ? res.data : [];
+  if (raw.length > 0) {
+    const s = raw[0];
+    console.log('[teamInspectService] raw component sample:', JSON.stringify({ name: s.name, lead: s.lead?.displayName || s.lead?.name || null, isAssigneeTypeValid: s.isAssigneeTypeValid }));
+  }
+  const components = raw
+    .filter((c) => c.archived !== true && c.deleted !== true)
+    .map((c) => ({
+      id: c.id, name: String(c.name || '').trim(), description: c.description || '', lead: c.lead || null, assigneeType: c.assigneeType || null, isAssigneeTypeValid: c.isAssigneeTypeValid, project: c.project || c.projectId || key,
+      count: null, primaryComponents: [], suggested: true
+    }))
+    .filter((c) => c.name)
+    .sort((a, b) => a.name.localeCompare(b, undefined, { sensitivity: 'base' }));
   return {
     projectKey: key,
     components,

@@ -240,6 +240,52 @@ function getTeamSosBaseFilter(teamId) {
   return getTeamField(teamId, 'sosBaseFilter');
 }
 
+/**
+ * ProductConfig extension — leadership + componentOwnership (weave/component-report-redo).
+ * @typedef {object} LeadershipNode
+ * @property {string} displayName
+ * @property {string} handle — JIRA username (e.g. ramesh.velureunni)
+ * @property {string} orgGroup — Outlook DL (e.g. Team-Ramesh-Velureunni-Org)
+ * @property {string} [responsibility]
+ * @property {LeadershipNode[]} [children]
+ *
+ * @typedef {object} ProductConfigExt
+ * @property {{depth:number, root:LeadershipNode}} [leadership] — dev leadership tree, root is exec (Ramesh V)
+ * @property {Record<string,{owner:string,ownerDisplayName:string}>} [componentOwnership] — component → owner override, keys may be regex
+ */
+
+function getTeamLeadership(teamId) {
+  const team = getTeamById(teamId);
+  return team && team.leadership ? team.leadership : null;
+}
+
+function getComponentOwnership(teamId) {
+  const team = getTeamById(teamId);
+  if (!team || !team.componentOwnership || typeof team.componentOwnership !== 'object') return {};
+  return team.componentOwnership;
+}
+
+function getComponentOwnerForComponent(teamId, componentName) {
+  const ownership = getComponentOwnership(teamId);
+  const comp = String(componentName || '').trim();
+  if (!comp) return null;
+  if (ownership[comp]) return ownership[comp];
+  for (const [pattern, val] of Object.entries(ownership)) {
+    let re = null;
+    if (pattern.startsWith('/') && pattern.endsWith('/') && pattern.length > 2) {
+      try { re = new RegExp(pattern.slice(1, -1)); } catch {}
+    } else if (/[*+?^${}()|[\]\\]/.test(pattern)) {
+      try { re = new RegExp(pattern); } catch {}
+    }
+    if (re && re.test(comp)) return val;
+  }
+  const lc = comp.toLowerCase();
+  for (const [k, v] of Object.entries(ownership)) {
+    if (k.toLowerCase() === lc) return v;
+  }
+  return null;
+}
+
 module.exports = {
   normalizeTeamId,
   normalizeTeamsList,
@@ -255,4 +301,7 @@ module.exports = {
   getTeamBaseFilter,
   getTeamSprintBaseFilter,
   getTeamSosBaseFilter,
+  getTeamLeadership,
+  getComponentOwnership,
+  getComponentOwnerForComponent,
 };

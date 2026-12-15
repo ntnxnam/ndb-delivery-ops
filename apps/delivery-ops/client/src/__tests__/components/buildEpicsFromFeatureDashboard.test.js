@@ -1,5 +1,5 @@
-import {
 import { getFieldId, getFieldValue } from '../../utils/jiraFields';
+import {
   buildEpicsFromFeatureDashboard,
   buildTotalEpicsJql,
   toStatusSenderEpicRow,
