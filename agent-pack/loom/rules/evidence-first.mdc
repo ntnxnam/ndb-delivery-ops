@@ -1,0 +1,70 @@
+---
+description: Evidence-first — every header literal/owner/director and KPI count must cite file:line or cited[].jql or JIRA API response; no invention
+alwaysApply: true
+---
+
+# Evidence-First
+
+> **Scope:** Component Report and any page that invents owners, directors, or counts without JIRA proof.
+> **Prevention source:** `docs/ai-audit/LEARNINGS.md` 2026-12-15 — Component Report mock invented owner/director names.
+
+## Hard rule
+
+**Don't invent owners/directors — every header literal must cite `file:line` or `cited[].jql` or JIRA API response; if lead null show `Unassigned`.**
+
+No owner, director, exec, or KPI count may appear in a header, mock, fixture, or doc example without evidence.
+
+## What must be cited
+
+| Claim | Required evidence |
+|---|---|
+| Component owner (e.g. `Akshay Chandak`) | `teamBoardConfig.json:211` `componentOwnership[Storage]` **or** `GET /rest/api/2/project/{key}/components` `lead.displayName` via `componentReportService.js:64` `fetchComponentsFromERA` |
+| Director (e.g. `Naveen Kumar`) | `teamBoardConfig.json:164-210` `leadership.root.children[Naveen]` + `componentReportDerive.ts:63-76` `findDirectorForOwner` **or** `ndbLeaderOrgConfig.json:44-49` `leaders[naveen].managers[Akshay Chandak]` |
+| Exec (e.g. `Ramesh Velureunni`) | `teamBoardConfig.json:164-169` `leadership.root {displayName:"Ramesh Velureunni", handle:"ramesh.velureunni"}` **or** `teamBoardConfig.json:15,134` `Team-Ramesh-Velureunni-Org` |
+| KPI count chip (e.g. `12`) | `cited[].jql` from `GET /api/component/kpi-breakdown` → `componentReportService.js:172-198` `getComponentKpiBreakdown` → `componentReportDerive.ts:191-217` `buildComponentKpiJql` — JQL must contain `(component = "X" OR "Primary Component" = "X")` and `cited.jql` is rendered as `Open in JIRA` link |
+| Health RAG / verdict | `deriveComponentHealth` payload with `cited` or `GET /api/component/health` response |
+
+## Ownership chain (canonical)
+
+```
+JIRA lead (GET /rest/api/2/project/{key}/components lead) 
+  → componentOwnership override (teamBoardConfig.json:211 componentOwnership[Storage] = {owner:"akshay", ownerDisplayName:"Akshay"} → Akshay Chandak via ndbLeaderOrgConfig.json:49)
+  → leadership tree (teamBoardConfig.json:164 leadership.root.children → Naveen Kumar / Pranay Ega / Jovan Cukalovic)
+  → exec Ramesh Velureunni (teamBoardConfig.json:166-167 leadership.root.displayName)
+```
+
+- Implementation: `shared/src/domain/componentReportDerive.ts:135-171` `resolveComponentOwner` + `matchComponentOwnership` + `findDirectorForOwner` + `findExec`.
+- Server: `apps/delivery-ops/server/services/componentReportService.js:134-137` `resolveOwner` delegates to derive with `meta.componentOwnership` / `meta.leadership`.
+- Server lead enrichment: `componentReportService.js:49-68` `fetchComponentsFromERA` maps `raw[].lead` (displayName/name/key/active) — never discards `lead`.
+- **If `lead == null` and no `componentOwnership` match → render `Unassigned` with cite `fetchComponentsFromERA lead=null` (per `componentReportDerive.ts:164-170`).** Do not invent a fallback name.
+
+## KPI JQL contract
+
+- KPI chips use live JQL via `buildComponentKpiJql` (`shared/src/domain/componentReportDerive.ts:191-217`):
+  ```
+  (component = "X" OR "Primary Component" = "X") AND (teamBaseFilter) AND (kpiBaseQuery) AND (fixVersionScope)
+  ```
+  where `teamBaseFilter` is `teamBoardConfig.json:15` `baseFilter` (e.g. NDB `(project in (ERA, NDBECO) OR ...)`) and `fixVersionScope` is `fixVersion = "NDB-2.12"` from query param `?fixVersion=`.
+- Deferred KPI (`*-deferred`): release-agnostic — `isDeferred = kpi.name includes "deferr" OR baseQuery includes "deferred"` → `labels = "{labelPrefix}-deferred"` where `labelPrefix` is `teamBoardConfig.json:17` `labelPrefix` (`ndb-` → `ndb-deferred`, trimmed trailing `-`). For deferred, `teamBaseFilter` and `fixVersionScope` are **null** (not scoped to release). See `componentReportService.js:182-188` and `componentReportDerive.ts:201-206`, `shared/src/services/kpiJqlService.ts:331-335`.
+- `cited: { jql }` must accompany every count; `check:api-data` verifies `cited[].jql` parses and `searchCount` matches.
+
+## Never do
+
+- Invent owner/director/exec not in `teamBoardConfig.json:leadership` / `componentOwnership` / live `GET .../components` `lead`.
+- Show example header `Priya Nair / Rajesh Kumar / Anil Madan` without `file:line` cite — `grep -r "Priya Nair\|Rajesh Kumar" mock/` must be `0`.
+- Render KPI chip without `cited.jql` or with hardcoded `project=ERA AND component = "..." AND status ...` — must use `buildComponentKpiJql`.
+- Hide `Unassigned` case — always handle `lead=null` explicitly.
+
+## Enforcement
+
+- **Mock fixture table** must have `source` column (`JIRA lead` / `componentOwnership[Storage]` / `leadership tree`).
+- **Code Review** must grep header literals against `teamBoardConfig.json` `leadership` + `componentOwnership` + live `GET /rest/api/2/project/ERA/components` `lead`.
+- **Pre-merge:** `grep -r "Priya Nair\|Rajesh Kumar" apps/delivery-ops/client/src/components/ComponentReport/mock/` must be `0`.
+- **API Data Gate:** `GET /api/component/kpi-breakdown?component=Storage` returns `kpis[].cited.jql` containing `component = "Storage" OR "Primary Component"` and deferred chips use `labels = "ndb-deferred"`.
+
+## See also
+
+- `docs/ai-audit/LEARNINGS.md` 2026-12-15 — Component Report evidence-first entry
+- `citation-first-output.mdc` (Lighthouse) — every count cites ticket/query/source
+- `agent-pack/lighthouse/context/pages/component-report.md` — page context
+- `shared/src/domain/componentReportDerive.ts:135-171,191-217` — owner + JQL SoT

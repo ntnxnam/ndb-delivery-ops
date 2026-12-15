@@ -93,7 +93,8 @@
     "rules/embed-fallback.mdc",
     "rules/api-data-gate.mdc",
     "rules/worktree-lifecycle.mdc",
-    "rules/semantic-ambiguity.mdc"
+    "rules/semantic-ambiguity.mdc",
+    "rules/evidence-first.mdc"
   ],
   "skills": [
     {

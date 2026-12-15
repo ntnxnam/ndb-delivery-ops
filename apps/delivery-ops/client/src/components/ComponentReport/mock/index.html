@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Component Report — Storage (Mock)</title>
+<style>
+/* ===== tokens.css (canonical — defines palette, OK to contain hex) ===== */
+:root {
+  --canvas: #fcfcfd; --bg: #ffffff; --surface: #f8f9fb; --surface-raised: #ffffff;
+  --surface-elevated: #ffffff; --surface-overlay: #ffffff; --surface-hover: #f1f3f7;
+  --surface-muted: #f1f3f5; --surface-subtle: #f9fafb;
+  --border: #e4e7ec; --border-strong: #d0d5dd; --border-subtle: #eceef2; --border-faint: #f0f2f5; --divider: rgba(16,24,40,0.06);
+  --sidebar-bg: #1a1d29; --sidebar-bg-hover: #242840; --sidebar-bg-active: #2e3450; --sidebar-text: #e8eaf0; --sidebar-text-muted: #9aa0b5; --sidebar-text-active: #a5b4fc; --sidebar-group-header: #c2c7d6; --sidebar-border: #242840; --sidebar-width: 280px;
+  --header-bg: #1a1d29; --header-text: #ffffff; --header-border: #2e3450;
+  --text: #101828; --text-strong: #0c111d; --text-soft: #344054; --text-inverse: #ffffff;
+  --muted: #667085; --muted-soft: #667085; --muted-label: #475467; --muted-faint: #98a2b3;
+  --accent: #4f46e5; --accent-hover: #4338ca; --accent-active: #3730a3; --accent-soft: rgba(79,70,229,0.08); --accent-border: rgba(79,70,229,0.32); --accent-contrast: #ffffff;
+  --success: #027a48; --success-hover: #026a3a; --success-soft: rgba(2,122,72,0.08); --success-border: rgba(2,122,72,0.20);
+  --warning: #b54708; --warning-soft: rgba(181,71,8,0.10); --warning-border: rgba(181,71,8,0.28); --warning-text: #93370d;
+  --danger: #b42318; --danger-hover: #9a1b13; --danger-active: #7f1d1d; --danger-soft: rgba(180,35,24,0.08); --danger-border: rgba(180,35,24,0.20);
+  --info: #4f46e5; --info-soft: rgba(79,70,229,0.08); --neutral: #667085; --neutral-soft: #f1f3f5;
+  --rag-green: var(--success); --rag-green-soft: var(--success-soft); --rag-amber: #b54708; --rag-amber-soft: rgba(181,71,8,0.10); --rag-red: var(--danger); --rag-red-soft: var(--danger-soft); --rag-blue: #4f46e5; --rag-grey: var(--neutral);
+  --notset-bg: #fef9c3; --notset-border: #fde68a; --notset-text: #92400e;
+  --risk-green: #027a48; --risk-yellow: #b54708; --risk-red: #b42318; --risk-blue: #3538cd; --risk-deep-red: #7f1d1d;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --fs-xs: 0.6875rem; --fs-muted: 0.75rem; --fs-small: 0.8125rem; --fs-body: 0.875rem; --fs-section: 1rem; --fs-page: 1.375rem; --fs-kpi-number: 1.75rem; --fs-display: 1.75rem;
+  --lh-tight: 1.2; --lh-body: 1.5; --lh-relaxed: 1.65; --tracking-label: 0.05em; --tracking-tight: -0.01em;
+  --fw-regular: 400; --fw-medium: 500; --fw-semibold: 600; --fw-bold: 700;
+  --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem; --space-5: 1.5rem; --space-6: 2rem; --space-7: 3rem;
+  --radius-sm: 6px; --radius: 8px; --radius-md: 10px; --radius-lg: 12px; --radius-xl: 16px; --radius-pill: 999px;
+  --shadow-xs: 0 1px 2px rgba(16,24,40,0.05); --shadow-sm: 0 1px 3px rgba(16,24,40,0.08),0 1px 2px rgba(16,24,40,0.06);
+  --shadow-card: 0 1px 2px rgba(16,24,40,0.06),0 4px 12px rgba(16,24,40,0.05);
+  --shadow-md: 0 4px 8px rgba(16,24,40,0.06),0 8px 24px rgba(16,24,40,0.06);
+  --shadow-lg: 0 8px 24px rgba(16,24,40,0.08),0 16px 48px rgba(16,24,40,0.08);
+  --shadow-inset: inset 0 1px 0 rgba(255,255,255,0.7); --shadow-focus: 0 0 0 4px var(--accent-soft);
+  --transition: 0.15s ease; --transition-slow: 0.28s ease;
+  --max-width: 1400px; --max-width-wide: 1600px;
+  --z-sidebar: 1000; --z-header: 100; --z-overlay: 1000; --z-modal: 1010; --z-toast: 1100;
+  --focus-ring: 0 0 0 3px var(--accent-soft),0 0 0 1px var(--accent-border); --overlay-bg: rgba(16,24,40,0.52);
+}
+/* ===== primitives (subset) ===== */
+.ds-card{ background:var(--surface-raised); border:1px solid var(--border); border-radius:var(--radius-lg); padding:var(--space-4); box-shadow:var(--shadow-card);}
+.ds-card--quiet{ background:transparent; border-color:transparent; box-shadow:none;}
+.ds-card--clickable{ cursor:pointer; transition:border-color var(--transition),box-shadow var(--transition); }
+.ds-card--clickable:hover{ border-color:var(--accent-border); box-shadow:var(--shadow-md);}
+.ds-section{ background:var(--surface-raised); border:1px solid var(--border); border-radius:var(--radius-lg); margin-bottom:var(--space-5); overflow:hidden; box-shadow:var(--shadow-xs);}
+.ds-section__header{ display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); padding:var(--space-3) var(--space-4); border-bottom:1px solid var(--border-subtle); background:var(--surface);}
+.ds-section__title{ font-size:var(--fs-section); font-weight:var(--fw-semibold); color:var(--text-strong); margin:0; letter-spacing:var(--tracking-tight);}
+.ds-section__caption{ font-size:var(--fs-small); color:var(--muted); flex:1; margin:0;}
+.ds-section__actions{ display:flex; gap:var(--space-2); flex-shrink:0;}
+.ds-section__body{ padding:var(--space-4);}
+.ds-section__body--flush{ padding:0;}
+.ds-pill{ display:inline-flex; align-items:center; gap:0.35rem; padding:0.2rem 0.6rem; font-size:var(--fs-small); font-weight:var(--fw-medium); border-radius:var(--radius-pill); border:1px solid transparent; line-height:1.5;}
+.ds-pill--accent{ background:var(--accent-soft); color:var(--accent); border-color:var(--accent-border);}
+.ds-pill--success{ background:var(--success-soft); color:var(--success); border-color:var(--success-border);}
+.ds-pill--warning{ background:var(--warning-soft); color:var(--warning-text); border-color:var(--warning-border);}
+.ds-pill--danger{ background:var(--danger-soft); color:var(--danger); border-color:var(--danger-border);}
+.ds-pill--muted{ background:transparent; color:var(--muted); border-color:var(--border);}
+.ds-badge{ display:inline-flex; align-items:center; gap:0.25rem; padding:0.1rem 0.5rem; font-size:var(--fs-muted); font-weight:var(--fw-semibold); border-radius:var(--radius-pill); border:1px solid transparent; line-height:1.4; white-space:nowrap;}
+.ds-badge--neutral{ background:var(--neutral-soft); color:var(--muted-label); border-color:var(--border);}
+.ds-badge--success{ background:var(--success-soft); color:var(--success); border-color:var(--success-border);}
+.ds-badge--warning{ background:var(--warning-soft); color:var(--warning-text); border-color:var(--warning-border);}
+.ds-badge--danger{ background:var(--danger-soft); color:var(--danger); border-color:var(--danger-border);}
+.ds-badge--info{ background:var(--info-soft); color:var(--accent); border-color:var(--accent-border);}
+.ds-btn{ display:inline-flex; align-items:center; justify-content:center; gap:var(--space-2); min-height:2rem; padding:0.4rem 0.875rem; font-size:var(--fs-small); font-weight:var(--fw-medium); font-family:var(--font-sans); border-radius:var(--radius); border:1px solid transparent; cursor:pointer; white-space:nowrap; transition:background var(--transition),border-color var(--transition),color var(--transition),box-shadow var(--transition); line-height:1.4;}
+.ds-btn--primary{ background:var(--accent); color:var(--accent-contrast); border-color:var(--accent);}
+.ds-btn--primary:hover{ background:var(--accent-hover);}
+.ds-btn--secondary{ background:var(--surface-raised); color:var(--text); border-color:var(--border);}
+.ds-btn--secondary:hover{ background:var(--surface-hover); border-color:var(--border-strong);}
+.ds-btn--ghost{ background:transparent; color:var(--muted-label); border-color:transparent;}
+.ds-btn--ghost:hover{ background:var(--surface-hover); color:var(--text);}
+.ds-btn--sm{ min-height:1.75rem; padding:0.2rem 0.6rem; font-size:var(--fs-muted); border-radius:var(--radius-sm);}
+.ds-kpi__label{ font-size:var(--fs-muted); color:var(--muted); text-transform:uppercase; letter-spacing:var(--tracking-label); font-weight:var(--fw-semibold); display:flex; align-items:baseline; gap:var(--space-2);}
+.ds-kpi__value{ display:flex; align-items:baseline; gap:var(--space-2);}
+.ds-kpi__number{ font-size:var(--fs-kpi-number); font-weight:var(--fw-semibold); line-height:var(--lh-tight); color:var(--text-strong); font-variant-numeric:tabular-nums; letter-spacing:var(--tracking-tight);}
+.ds-kpi__rag{ display:inline-block; width:8px; height:8px; border-radius:50%; flex-shrink:0;}
+.ds-kpi__rag--green{ background:var(--rag-green); box-shadow:0 0 0 3px var(--rag-green-soft);}
+.ds-kpi__rag--amber{ background:var(--rag-amber); box-shadow:0 0 0 3px var(--rag-amber-soft);}
+.ds-kpi__rag--red{ background:var(--rag-red); box-shadow:0 0 0 3px var(--rag-red-soft);}
+.ds-kpi__rag--grey{ background:var(--rag-grey); box-shadow:0 0 0 3px var(--neutral-soft);}
+.ds-gate-strip{ display:flex; flex-wrap:wrap; gap:var(--space-2); align-items:center;}
+.ds-gate-chip{ display:inline-flex; align-items:center; gap:var(--space-2); padding:0.2rem 0.55rem 0.2rem 0.35rem; background:var(--surface-raised); border:1px solid var(--border); border-radius:var(--radius-pill); color:var(--text); font-size:var(--fs-small); line-height:1.4;}
+.ds-scope{ background:var(--canvas); color:var(--text); font-family:var(--font-sans); font-size:var(--fs-body); line-height:var(--lh-body); -webkit-font-smoothing:antialiased;}
+.ds-page{ min-height:100vh; padding:var(--space-5);}
+.ds-page__inner{ max-width:var(--max-width); margin:0 auto;}
+.ds-num{ font-variant-numeric:tabular-nums;}
+:root :focus-visible{ outline:none; box-shadow:var(--focus-ring); border-radius:var(--radius-sm);}
+
+/* ===== mock-only styles (no hex literals — tokens only) ===== */
+*{ box-sizing:border-box;}
+a{ color:var(--accent); text-decoration:none;} a:hover{ text-decoration:underline;}
+.mock-shell{ max-width:var(--max-width); margin:0 auto; padding:var(--space-5); }
+.mock-topbar{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--space-3); margin-bottom:var(--space-4);}
+.mock-breadcrumb{ font-size:var(--fs-muted); color:var(--muted); display:flex; gap:var(--space-2); align-items:center;}
+.mock-breadcrumb strong{ color:var(--text); font-weight:var(--fw-semibold);}
+.mock-filters{ display:flex; flex-wrap:wrap; gap:var(--space-3); align-items:flex-end; padding:var(--space-3) var(--space-4); background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); margin-bottom:var(--space-4);}
+.mock-filter-group{ display:flex; flex-direction:column; gap:var(--space-1); min-width:0;}
+.mock-filter-label{ font-size:var(--fs-muted); font-weight:var(--fw-semibold); color:var(--muted-label); text-transform:uppercase; letter-spacing:var(--tracking-label);}
+.mock-select, .mock-input{ min-height:2rem; padding:0.35rem 0.6rem; font-size:var(--fs-small); color:var(--text); background:var(--surface-raised); border:1px solid var(--border); border-radius:var(--radius); }
+.mock-select:focus, .mock-input:focus{ border-color:var(--accent-border); box-shadow:var(--focus-ring); outline:none;}
+.mock-release-chips{ display:flex; flex-wrap:wrap; gap:0.3rem;}
+.mock-chip{ padding:0.2rem 0.55rem; font-size:var(--fs-muted); font-weight:var(--fw-medium); border:1px solid var(--border-strong); border-radius:var(--radius-pill); background:var(--surface-subtle); color:var(--text-soft); cursor:pointer; white-space:nowrap; transition:all var(--transition);}
+.mock-chip--on{ background:var(--accent); border-color:var(--accent); color:var(--accent-contrast);}
+.mock-chip:hover{ border-color:var(--accent-border); }
+.mock-chip--aux{ background:var(--surface-raised); border-style:dashed; }
+
+/* Header = component as company */
+.comp-header{ display:flex; flex-wrap:wrap; gap:var(--space-5); padding:var(--space-4) var(--space-5); background:var(--surface-raised); border:1px solid var(--border); border-radius:var(--radius-lg); box-shadow:var(--shadow-card); margin-bottom:var(--space-4); }
+.comp-header__left{ flex:1 1 28rem; min-width:0; }
+.comp-header__kicker{ font-size:var(--fs-muted); font-weight:var(--fw-semibold); color:var(--muted-label); text-transform:uppercase; letter-spacing:var(--tracking-label); display:flex; gap:var(--space-2); align-items:center;}
+.comp-header__title{ display:flex; align-items:center; gap:var(--space-3); margin:var(--space-2) 0 var(--space-1);}
+.comp-header__name{ font-size:var(--fs-page); font-weight:var(--fw-bold); color:var(--text-strong); letter-spacing:var(--tracking-tight); line-height:var(--lh-tight); margin:0;}
+.comp-rag{ width:10px; height:10px; border-radius:50%; display:inline-block; flex-shrink:0;}
+.comp-rag--red{ background:var(--rag-red); box-shadow:0 0 0 4px var(--rag-red-soft);}
+.comp-rag--amber{ background:var(--rag-amber); box-shadow:0 0 0 4px var(--rag-amber-soft);}
+.comp-rag--green{ background:var(--rag-green); box-shadow:0 0 0 4px var(--rag-green-soft);}
+.comp-verdict{ font-size:var(--fs-small); font-weight:var(--fw-bold); padding:0.15rem var(--space-2); border-radius:var(--radius-pill); text-transform:uppercase; letter-spacing:var(--tracking-label); }
+.comp-verdict--red{ background:var(--danger-soft); color:var(--danger); border:1px solid var(--danger-border);}
+.comp-verdict--amber{ background:var(--warning-soft); color:var(--warning-text); border:1px solid var(--warning-border);}
+.comp-verdict--green{ background:var(--success-soft); color:var(--success); border:1px solid var(--success-border);}
+.comp-owner-grid{ display:grid; grid-template-columns:auto 1fr; gap:var(--space-1) var(--space-3); font-size:var(--fs-small); margin-top:var(--space-2);}
+.comp-owner-grid dt{ color:var(--muted-label); font-weight:var(--fw-semibold); text-transform:uppercase; letter-spacing:var(--tracking-label); font-size:var(--fs-muted);}
+.comp-owner-grid dd{ margin:0; color:var(--text-soft); display:flex; gap:var(--space-2); align-items:center; flex-wrap:wrap;}
+.comp-story{ margin-top:var(--space-3); padding:var(--space-3) var(--space-4); background:var(--surface); border:1px solid var(--border-subtle); border-radius:var(--radius); font-size:var(--fs-small); color:var(--text-soft); line-height:var(--lh-body);}
+.comp-story strong{ color:var(--text-strong);}
+.comp-story__why{ display:flex; flex-wrap:wrap; gap:var(--space-2); margin-top:var(--space-2);}
+.comp-header__right{ flex:0 0 18rem; display:flex; flex-direction:column; gap:var(--space-3);}
+.comp-metrics{ display:grid; grid-template-columns:repeat(4,1fr); gap:var(--space-2); text-align:center;}
+.comp-metric{ background:var(--surface); border:1px solid var(--border-subtle); border-radius:var(--radius); padding:var(--space-2) var(--space-1);}
+.comp-metric__label{ font-size:var(--fs-muted); color:var(--muted); text-transform:uppercase; letter-spacing:var(--tracking-label); font-weight:var(--fw-semibold);}
+.comp-metric__value{ font-size:var(--fs-section); font-weight:var(--fw-bold); color:var(--text-strong); font-variant-numeric:tabular-nums;}
+.comp-metric--alert{ border-color:var(--danger-border); background:var(--danger-soft);}
+.comp-metric--alert .comp-metric__value{ color:var(--danger);}
+
+/* KPI chips */
+.kpi-strip{ display:flex; flex-wrap:wrap; gap:var(--space-3); margin-bottom:var(--space-4);}
+.kpi-chip{ flex:1 1 10rem; min-width:10rem; background:var(--surface-raised); border:1px solid var(--border); border-radius:var(--radius-lg); padding:var(--space-3) var(--space-4); box-shadow:var(--shadow-xs); display:flex; flex-direction:column; gap:var(--space-2);}
+.kpi-chip--deferred{ border-style:dashed; border-color:var(--border-strong); background:var(--surface-subtle);}
+.kpi-chip__head{ display:flex; align-items:center; justify-content:space-between; gap:var(--space-2);}
+.kpi-chip__name{ font-size:var(--fs-muted); font-weight:var(--fw-semibold); color:var(--muted-label); text-transform:uppercase; letter-spacing:var(--tracking-label);}
+.kpi-chip__jira{ font-size:var(--fs-muted); color:var(--accent); font-weight:var(--fw-medium); cursor:pointer; background:none; border:none; padding:0; font-family:var(--font-sans);}
+.kpi-chip__jira:hover{ text-decoration:underline;}
+.kpi-chip__body{ display:flex; align-items:baseline; gap:var(--space-2);}
+.kpi-chip__count{ font-size:var(--fs-kpi-number); font-weight:var(--fw-bold); color:var(--text-strong); font-variant-numeric:tabular-nums; cursor:pointer; border:none; background:none; padding:0; line-height:var(--lh-tight);}
+.kpi-chip__count:hover{ color:var(--accent);}
+.kpi-chip__count--danger{ color:var(--danger);}
+.kpi-chip__meta{ font-size:var(--fs-small); color:var(--muted);}
+.kpi-chip__jql{ font-family:var(--font-mono); font-size:var(--fs-xs); color:var(--muted); background:var(--surface); border:1px solid var(--border-subtle); border-radius:var(--radius-sm); padding:var(--space-1) var(--space-2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+
+/* buckets */
+.bucket-tabs{ display:flex; gap:var(--space-2); margin-bottom:var(--space-3);}
+.bucket-tab{ padding:0.3rem 0.75rem; font-size:var(--fs-small); font-weight:var(--fw-medium); border-radius:var(--radius-pill); border:1px solid var(--border); background:var(--surface-raised); color:var(--muted-label); cursor:pointer;}
+.bucket-tab--active{ background:var(--accent); color:var(--accent-contrast); border-color:var(--accent);}
+.bucket-tab small{ font-weight:var(--fw-regular); opacity:0.85;}
+
+.bucket-table-wrap{ overflow-x:auto; border:1px solid var(--border); border-radius:var(--radius-lg); background:var(--surface-raised);}
+.bucket-table{ width:100%; border-collapse:collapse; font-size:var(--fs-small); min-width:48rem;}
+.bucket-table th{ text-align:left; padding:var(--space-2) var(--space-3); font-size:var(--fs-muted); font-weight:var(--fw-semibold); color:var(--muted-label); text-transform:uppercase; letter-spacing:var(--tracking-label); background:var(--surface); border-bottom:1px solid var(--border); white-space:nowrap;}
+.bucket-table th.is-numeric, .bucket-table td.is-numeric{ text-align:center; }
+.bucket-table td{ padding:var(--space-2) var(--space-3); border-bottom:1px solid var(--border-subtle); vertical-align:top; color:var(--text);}
+.bucket-table tbody tr:hover td{ background:var(--surface-hover);}
+.mono{ font-family:var(--font-mono); font-size:var(--fs-small); font-weight:var(--fw-semibold); color:var(--accent);}
+.cell-count{ display:inline-flex; align-items:center; gap:0.25rem; font-weight:var(--fw-bold); font-variant-numeric:tabular-nums; cursor:pointer; border:none; background:none; padding:0.1rem 0.35rem; border-radius:var(--radius-sm);}
+.cell-count:hover{ background:var(--accent-soft); color:var(--accent);}
+.cell-count--empty{ color:var(--muted-faint); cursor:default;}
+.cell-count--empty:hover{ background:transparent;}
+.prio-sub{ display:inline-flex; gap:0.25rem; font-size:var(--fs-xs); font-weight:var(--fw-semibold);}
+.prio-p0{ color:var(--danger);}
+.prio-p1{ color:var(--warning-text);}
+.done-sub{ font-size:var(--fs-xs); color:var(--muted); margin-top:0.1rem;}
+.type-badge{ font-size:var(--fs-muted); padding:0.1rem 0.4rem; border-radius:var(--radius-sm); background:var(--accent-soft); color:var(--accent); border:1px solid var(--accent-border); white-space:nowrap;}
+
+/* drill drawer */
+.drill{ border-top:1px solid var(--border-subtle); background:var(--surface-subtle); padding:var(--space-3) var(--space-4); display:none;}
+.drill--open{ display:block;}
+.drill__head{ display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); margin-bottom:var(--space-2);}
+.drill__title{ font-size:var(--fs-small); font-weight:var(--fw-semibold); color:var(--text-strong);}
+.drill__jql{ font-family:var(--font-mono); font-size:var(--fs-xs); color:var(--muted); background:var(--surface-raised); border:1px solid var(--border); border-radius:var(--radius-sm); padding:var(--space-1) var(--space-2); max-width:32rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.drill-table{ width:100%; border-collapse:collapse; font-size:var(--fs-small);}
+.drill-table th{ text-align:left; padding:var(--space-2) var(--space-2); font-size:var(--fs-muted); font-weight:var(--fw-semibold); color:var(--muted); text-transform:uppercase; letter-spacing:var(--tracking-label); border-bottom:1px solid var(--border-subtle); background:var(--surface-raised);}
+.drill-table td{ padding:var(--space-2); border-bottom:1px solid var(--border-faint); vertical-align:top;}
+.assignee{ white-space:nowrap; }
+.age{ font-weight:var(--fw-semibold); padding:0.1rem 0.35rem; border-radius:var(--radius-sm); font-size:var(--fs-muted);}
+.age--ok{ background:var(--success-soft); color:var(--success);}
+.age--warn{ background:var(--warning-soft); color:var(--warning-text);}
+.age--crit{ background:var(--danger-soft); color:var(--danger);}
+
+/* hero story pills */
+.hero{ display:flex; flex-wrap:wrap; gap:var(--space-2); align-items:center; margin:var(--space-3) 0;}
+.hero__label{ font-size:var(--fs-muted); font-weight:var(--fw-semibold); color:var(--muted-label); text-transform:uppercase; letter-spacing:var(--tracking-label);}
+.hero__arrow{ color:var(--muted-faint);}
+.small-note{ font-size:var(--fs-muted); color:var(--muted); margin-top:var(--space-2);}
+.cite{ font-family:var(--font-mono); font-size:var(--fs-xs); color:var(--muted);}
+
+@media (max-width: 900px){
+  .comp-header{ flex-direction:column;}
+  .comp-header__right{ flex:1;}
+  .mock-filters{ flex-direction:column; align-items:stretch;}
+}
+</style>
+</head>
+<body class="ds-scope">
+<div class="ds-page">
+<div class="mock-shell">
+
+  <!-- Top bar -->
+  <div class="mock-topbar">
+    <div>
+      <div class="mock-breadcrumb"><span>Portfolio Delivery Ops</span> <span aria-hidden="true">›</span> <span>Component Report</span> <strong id="crumbComp">Storage</strong> <span class="ds-badge ds-badge--neutral">mock — no JIRA fetch</span></div>
+      <h1 style="margin:var(--space-1) 0 0; font-size:var(--fs-page); font-weight:var(--fw-bold); color:var(--text-strong); letter-spacing:var(--tracking-tight); line-height:var(--lh-tight);">Component as company — health + ownership + work</h1>
+      <p style="margin:var(--space-1) 0 0; font-size:var(--fs-small); color:var(--muted);">Director+ lens, product-agnostic. Try <code class="cite">?component=Storage&releases=NDB-2.11,master</code> — URL drives state. All JQL links open JIRA; counts drill inline.</p>
+    </div>
+    <div style="display:flex; gap:var(--space-2);">
+      <button class="ds-btn ds-btn--secondary ds-btn--sm" onclick="alert('In real page: copies JQL to clipboard')">Copy page JQL</button>
+      <a class="ds-btn ds-btn--primary ds-btn--sm" href="https://jira.nutanix.com/issues/?jql=component%20%3D%20Storage" target="_blank" rel="noopener">Open in JIRA</a>
+    </div>
+  </div>
+
+  <!-- Filters (entity drilldown) -->
+  <div class="mock-filters" role="region" aria-label="Filters">
+    <div class="mock-filter-group" style="min-width:14rem;">
+      <label class="mock-filter-label" for="teamSel">Team (product)</label>
+      <select id="teamSel" class="mock-select" onchange="onTeamChange(this.value)">
+        <option value="ndb" selected>NDB — Storage, Networking, DB-LCM …</option>
+        <option value="datalens">DataLens — Data Lens, OnPrem …</option>
+        <option value="prism">Prism Infra — (fixture)</option>
+      </select>
+      <span class="cite">kpiConfig.teams[teamId] drives KPI chips below</span>
+    </div>
+    <div class="mock-filter-group" style="min-width:14rem;">
+      <label class="mock-filter-label" for="compSel">Component</label>
+      <select id="compSel" class="mock-select" onchange="onComponentChange(this.value)">
+        <option value="Storage" selected>Storage</option>
+        <option value="Networking">Networking</option>
+        <option value="NDB-Backup-Restore">NDB-Backup-Restore</option>
+        <option value="NDB-DB-LCM-Postgres">NDB-DB-LCM-Postgres</option>
+        <option value="Data Lens">Data Lens (DataLens team)</option>
+      </select>
+      <span class="cite">URL param <code>?component=</code> — shareable drilldown</span>
+    </div>
+    <div class="mock-filter-group" style="flex:1; min-width:18rem;">
+      <label class="mock-filter-label">Releases in scope (fixVersion)</label>
+      <div class="mock-release-chips" id="releaseChips">
+        <button class="mock-chip mock-chip--on" data-rel="NDB-2.11" onclick="toggleRelease('NDB-2.11')">NDB-2.11</button>
+        <button class="mock-chip mock-chip--on" data-rel="master" onclick="toggleRelease('master')">master</button>
+        <button class="mock-chip" data-rel="NDB-2.12" onclick="toggleRelease('NDB-2.12')">NDB-2.12</button>
+        <button class="mock-chip" data-rel="Era Future" onclick="toggleRelease('Era Future')">Era Future</button>
+        <button class="mock-chip mock-chip--aux" onclick="setReleases(['NDB-2.11','master'])">Reset to NDB-2.11,master</button>
+      </div>
+      <span class="cite" id="releaseHint">2 selected → bucket “Released” = these; “Unreleased” = the rest. URL param <code>releases=</code></span>
+    </div>
+    <div class="mock-filter-group">
+      <label class="mock-filter-label">&nbsp;</label>
+      <div style="display:flex; gap:var(--space-2);">
+        <button class="ds-btn ds-btn--secondary ds-btn--sm" onclick="resetDrills()">Close all drills</button>
+        <span id="urlPreview" class="cite" style="align-self:center; max-width:22rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">?component=Storage&releases=NDB-2.11,master</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Story loop bar: Why → Where → Drill -->
+  <div class="hero" aria-label="Story loop">
+    <span class="hero__label">Story</span>
+    <span class="ds-pill ds-pill--danger">Why — RED: 4 P0s aged >20d</span>
+    <span class="hero__arrow">→</span>
+    <span class="ds-pill ds-pill--warning">Where — 6 Projects · 2 PSIs · 11 Direct</span>
+    <span class="hero__arrow">→</span>
+    <span class="ds-pill ds-pill--accent">Drill — click any count, or “Open in JIRA” for JQL</span>
+    <span style="margin-left:auto; font-size:var(--fs-small); color:var(--muted);">Metric dual-action: <strong style="color:var(--text-strong);">count</strong> drills inline · <strong style="color:var(--text-strong);">JQL</strong> opens JIRA</span>
+  </div>
+
+  <!-- Component as company header (DONE WHEN 1) -->
+  <section class="comp-header" data-testid="component-header" aria-label="Component header">
+    <div class="comp-header__left">
+      <div class="comp-header__kicker"><span>Component</span> <span class="ds-badge ds-badge--info">ERA project</span> <span class="cite">source: JIRA lead → Team Management override</span></div>
+      <div class="comp-header__title">
+        <span class="comp-rag comp-rag--red" aria-hidden="true"></span>
+        <h2 class="comp-header__name" id="hdrName">Storage</h2>
+        <span class="comp-verdict comp-verdict--red">RED — At risk</span>
+      </div>
+      <p style="margin:0; font-size:var(--fs-small); color:var(--muted);">Health is <strong style="color:var(--danger);">RED</strong> — 4 P0s (3 Bugs + 1 PSI) · oldest P0 is 42d · deferral 18%. Every count cites JQL below.</p>
+      <dl class="comp-owner-grid">
+        <dt>Owner</dt>
+        <dd>
+          <span style="display:inline-flex; align-items:center; gap:var(--space-2);"><span style="width:1.6rem; height:1.6rem; border-radius:50%; background:var(--surface-muted); border:1px solid var(--border); display:inline-grid; place-items:center; font-size:var(--fs-muted); font-weight:var(--fw-bold); color:var(--text-soft);">AC</span> <strong style="color:var(--text-strong);">Akshay Chandak</strong> — Director, Storage</span>
+          <span class="ds-badge ds-badge--neutral">JIRA lead → override</span>
+          <span class="ds-badge ds-badge--info" title="if JIRA lead null, show Unassigned — cite fetchComponentsFromERA lead=null">source: componentOwnership[Storage] → Akshay (nbbLeaderOrgConfig.json:49)</span>
+        </dd>
+        <dt>Director</dt>
+        <dd><span><strong style="color:var(--text-strong);">Naveen Kumar</strong> — Sr Director</span> <span class="cite">nbbLeaderOrgConfig.json:44-46 leaders[naveen] (Naveen / Naveen Kumar)</span></dd>
+        <dt>Exec</dt>
+        <dd><span><strong style="color:var(--text-strong);">Ramesh Velureunni</strong> — Eng Leader (ramesh.velureunni)</span> <span class="cite">teamBoardConfig.json:15,134 Team-Ramesh-Velureunni-Org</span></dd>
+        <dt>Health</dt>
+        <dd><span class="ds-pill ds-pill--danger">4 P0s</span> <span class="ds-pill ds-pill--warning">12 P1s</span> <span class="ds-pill ds-pill--muted">38 outstanding</span> <span class="cite">RAG cites: P0 count + age + deferral</span></dd>
+      </dl>
+      <div class="comp-story">
+        <div><strong>Story line:</strong> Storage is <strong>RED</strong> because <strong>4 P0s</strong> remain — <strong>3 in Bugs</strong> (oldest 42d, assignee: Amit Patel) + <strong>1 in PSI-1045</strong> — and <strong>12 P1s</strong> cluster in <strong>FEAT-18299</strong> & <strong>PSI-1046</strong>. <span class="ds-badge ds-badge--warning">Next action: owner triage today</span></div>
+        <div class="comp-story__why">
+          <span class="ds-pill ds-pill--danger">Why: 4 P0s · avg age 24d</span>
+          <span class="ds-pill ds-pill--warning">Where: FEAT-18299 (6 open) + PSI-1045 (4 open)</span>
+          <span class="ds-pill ds-pill--accent">Drill: KPI “System Test 12” → inline table + JQL</span>
+        </div>
+      </div>
+    </div>
+    <div class="comp-header__right">
+      <div style="font-size:var(--fs-muted); font-weight:var(--fw-semibold); color:var(--muted-label); text-transform:uppercase; letter-spacing:var(--tracking-label);">At a glance</div>
+      <div class="comp-metrics">
+        <div class="comp-metric comp-metric--alert"><div class="comp-metric__label">P0</div><div class="comp-metric__value">4</div></div>
+        <div class="comp-metric"><div class="comp-metric__label">P1</div><div class="comp-metric__value">12</div></div>
+        <div class="comp-metric"><div class="comp-metric__label">Outstanding</div><div class="comp-metric__value">38</div></div>
+        <div class="comp-metric"><div class="comp-metric__label">Avg age</div><div class="comp-metric__value">24d</div></div>
+      </div>
+      <div class="ds-card" style="padding:var(--space-3);">
+        <div class="ds-kpi__label">Leadership question <span class="ds-kpi__rag ds-kpi__rag--red"></span></div>
+        <p style="margin:var(--space-2) 0 0; font-size:var(--fs-small); color:var(--text-soft); line-height:var(--lh-body);"><strong style="color:var(--text-strong);">“Can Storage ship NDB-2.11?”</strong> — No, until 4 P0s are closed or deferred with RM sign-off. <a href="#" onclick="toggleDrill('hdr-drill');return false;">Show P0s</a> · <a href="https://jira.nutanix.com/issues/?jql=component%20%3D%20Storage%20AND%20priority%20%3D%20%22Blocker%20-%20P0%22%20AND%20statusCategory%20!%3D%20Done" target="_blank">Open P0 JQL ↗</a></p>
+        <div class="cite" style="margin-top:var(--space-2);">JQL: <code>component = Storage AND priority = "Blocker - P0" AND statusCategory != Done</code></div>
+      </div>
+      <div style="display:flex; gap:var(--space-2);">
+        <button class="ds-btn ds-btn--secondary ds-btn--sm" style="flex:1;" onclick="toggleDrill('hdr-drill')">Drill P0s inline</button>
+        <a class="ds-btn ds-btn--primary ds-btn--sm" style="flex:1; text-decoration:none; justify-content:center;" href="https://jira.nutanix.com/browse/ERA-12345" target="_blank">Open oldest P0</a>
+      </div>
+      <div id="hdr-drill" class="drill" style="border-radius:var(--radius); border:1px solid var(--border); margin-top:var(--space-2);">
+        <div class="drill__head"><span class="drill__title">P0s driving RED (4)</span><button class="ds-btn ds-btn--ghost ds-btn--sm" onclick="toggleDrill('hdr-drill')">Close</button></div>
+        <div class="cite" style="margin-bottom:var(--space-2);">cited JQL: <code>(component = Storage OR "Primary Component" = Storage) AND priority = "Blocker - P0" AND statusCategory != Done</code> — <a href="https://jira.nutanix.com/issues/?jql=component%20%3D%20Storage%20AND%20priority%20%3D%20%22Blocker%20-%20P0%22" target="_blank">Open in JIRA ↗</a></div>
+        <table class="drill-table"><thead><tr><th>Key</th><th>Summary</th><th>Priority</th><th>Assignee</th><th>Age</th><th>FixVer</th></tr></thead><tbody>
+          <tr><td><a class="mono" href="https://jira.nutanix.com/browse/ERA-12345" target="_blank">ERA-12345</a></td><td>Snapshot restore hangs on large volume</td><td><span class="ds-badge ds-badge--danger">P0</span></td><td class="assignee">Amit Patel</td><td><span class="age age--crit">42d</span></td><td>NDB-2.11</td></tr>
+          <tr><td><a class="mono" href="https://jira.nutanix.com/browse/ERA-13002" target="_blank">ERA-13002</a></td><td>Clone fails with stale metadata</td><td><span class="ds-badge ds-badge--danger">P0</span></td><td>Kavya Rao</td><td><span class="age age--crit">31d</span></td><td>NDB-2.11</td></tr>
+          <tr><td><a class="mono" href="https://jira.nutanix.com/browse/ERA-13110" target="_blank">ERA-13110</a></td><td>Backup immutability flag ignored</td><td><span class="ds-badge ds-badge--danger">P0</span></td><td>Unassigned</td><td><span class="age age--warn">22d</span></td><td>master</td></tr>
+          <tr><td><a class="mono" href="https://jira.nutanix.com/browse/PSI-1045" target="_blank">PSI-1045</a></td><td>[PSI] Storage SLA breach — snapshot window</td><td><span class="ds-badge ds-badge--danger">P0</span></td><td>Unassigned</td><td><span class="age age--warn">28d</span></td><td>NDB-2.11</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- KPI chips per component (DONE WHEN 3) -->
+  <section class="ds-section" aria-label="KPI breakdown per component">
+    <header class="ds-section__header">
+      <h3 class="ds-section__title">KPI breakdown — sliced to Storage</h3>
+      <p class="ds-section__caption">From <code>kpiConfig.teams[ndb]</code> active KPIs: <code>(component = Storage OR "Primary Component" = Storage) AND (kpiJQL) AND fixVersion scope</code>. *-deferred is release-agnostic.</p>
+      <div class="ds-section__actions"><span class="ds-badge ds-badge--neutral">7 KPIs + 1 deferred</span></div>
+    </header>
+    <div class="ds-section__body">
+      <div class="kpi-strip">
+        <div class="kpi-chip">
+          <div class="kpi-chip__head"><span class="kpi-chip__name">System Test</span><button class="kpi-chip__jira" onclick="openJql('system-test')">Open in JIRA ↗</button></div>
+          <div class="kpi-chip__body"><button class="kpi-chip__count" onclick="toggleDrill('kpi-systest')">12</button> <span class="kpi-chip__meta">open · <span class="prio-p0">2 P0</span></span></div>
+          <div class="kpi-chip__jql" title="(component = Storage OR &quot;Primary Component&quot; = Storage) AND filter = NDB-System-Test AND fixVersion in (NDB-2.11, master)">(component = Storage …) AND filter = NDB-System-Test AND fixVersion in (NDB-2.11, master)</div>
+        </div>
+        <div class="kpi-chip">
+          <div class="kpi-chip__head"><span class="kpi-chip__name">Smokes</span><button class="kpi-chip__jira" onclick="openJql('smokes')">Open in JIRA ↗</button></div>
+          <div class="kpi-chip__body"><button class="kpi-chip__count" onclick="toggleDrill('kpi-smokes')">3</button> <span class="kpi-chip__meta">open · <span class="prio-p0">1 P0</span></span></div>
+          <div class="kpi-chip__jql">(component = Storage …) AND filter = NDB-Smokes AND fixVersion in (NDB-2.11, master)</div>
+        </div>
+        <div class="kpi-chip">
+          <div class="kpi-chip__head"><span class="kpi-chip__name">NDB PreCommits</span><button class="kpi-chip__jira" onclick="openJql('precommits')">Open in JIRA ↗</button></div>
+          <div class="kpi-chip__body"><button class="kpi-chip__count" onclick="toggleDrill('kpi-pre')">7</button> <span class="kpi-chip__meta">open</span></div>
+          <div class="kpi-chip__jql">(component = Storage …) AND filter = NDB-PreCommits AND fixVersion in (NDB-2.11, master)</div>
+        </div>
+        <div class="kpi-chip">
+          <div class="kpi-chip__head"><span class="kpi-chip__name">Product Blockers</span><button class="kpi-chip__jira" onclick="openJql('blockers')">Open in JIRA ↗</button></div>
+          <div class="kpi-chip__body"><button class="kpi-chip__count kpi-chip__count--danger" onclick="toggleDrill('kpi-blockers')">4</button> <span class="kpi-chip__meta">P0 Bugs</span></div>
+          <div class="kpi-chip__jql">(component = Storage …) AND priority = "Blocker - P0" AND issuetype = Bug</div>
+        </div>
+        <div class="kpi-chip">
+          <div class="kpi-chip__head"><span class="kpi-chip__name">CVE</span><button class="kpi-chip__jira" onclick="openJql('cve')">Open in JIRA ↗</button></div>
+          <div class="kpi-chip__body"><button class="kpi-chip__count" onclick="toggleDrill('kpi-cve')">2</button> <span class="kpi-chip__meta">open</span></div>
+          <div class="kpi-chip__jql">(component = Storage …) AND type = CVE</div>
+        </div>
+        <div class="kpi-chip">
+          <div class="kpi-chip__head"><span class="kpi-chip__name">E-W Projects</span><button class="kpi-chip__jira" onclick="openJql('ew')">Open in JIRA ↗</button></div>
+          <div class="kpi-chip__body"><button class="kpi-chip__count" onclick="toggleDrill('kpi-ew')">1</button> <span class="kpi-chip__meta">project in scope</span></div>
+          <div class="kpi-chip__jql">(component = Storage …) AND labels in (ndb-ew …)</div>
+        </div>
+        <div class="kpi-chip kpi-chip--deferred">
+          <div class="kpi-chip__head"><span class="kpi-chip__name">Storage-deferred *</span><button class="kpi-chip__jira" onclick="openJql('deferred')">Open in JIRA ↗</button></div>
+          <div class="kpi-chip__body"><button class="kpi-chip__count" onclick="toggleDrill('kpi-def')">9</button> <span class="kpi-chip__meta">release-agnostic · kicked 3+×: 2</span></div>
+          <div class="kpi-chip__jql" title="(component = Storage …) AND labels in (ndb-deferred) — no fixVersion filter"> (component = Storage …) AND filter = ndb-deferred-tickets — <em>no fixVersion</em></div>
+        </div>
+      </div>
+      <!-- KPI drills (inline) -->
+      <div id="kpi-systest" class="drill"><div class="drill__head"><span class="drill__title">System Test — 12 open (2 P0) — click JQL to verify in JIRA</span><button class="ds-btn ds-btn--ghost ds-btn--sm" onclick="toggleDrill('kpi-systest')">Close</button></div><div class="drill__jql">(component = Storage OR "Primary Component" = Storage) AND filter = NDB-System-Test AND fixVersion in (NDB-2.11, master) — <a href="https://jira.nutanix.com/issues/?jql=filter%3DNDB-System-Test" target="_blank">Open in JIRA ↗</a></div>
+        <table class="drill-table" style="margin-top:var(--space-2);"><thead><tr><th>Key</th><th>Summary</th><th>Type</th><th>Priority</th><th>Assignee</th><th>Age</th><th>Status</th></tr></thead><tbody>
+          <tr><td><a class="mono" href="https://jira.nutanix.com/browse/ERA-12400" target="_blank">ERA-12400</a></td><td>System test — snapshot restore soak</td><td>Test</td><td><span class="ds-badge ds-badge--danger">P0</span></td><td>Amit Patel</td><td><span class="age age--crit">42d</span></td><td>Open</td></tr>
+          <tr><td><a class="mono" href="#" onclick="return false;">ERA-12401</a></td><td>Scale test — 1k clones</td><td>Test</td><td><span class="ds-badge ds-badge--warning">P1</span></td><td>Neha S.</td><td><span class="age age--warn">18d</span></td><td>In Progress</td></tr>
+          <tr><td colspan="7" class="small-note">… 10 more rows omitted in mock — real page paginates with cited JQL per row</td></tr>
+        </tbody></table>
+      </div>
+      <div id="kpi-smokes" class="drill"><div class="drill__head"><span class="drill__title">Smokes — 3 open (1 P0)</span><button class="ds-btn ds-btn--ghost ds-btn--sm" onclick="toggleDrill('kpi-smokes')">Close</button></div><div class="drill__jql">(component = Storage …) AND filter = NDB-Smokes — <a href="https://jira.nutanix.com/issues/?jql=filter%3DNDB-Smokes" target="_blank">Open in JIRA ↗</a></div></div>
+      <div id="kpi-pre" class="drill"><div class="drill__head"><span class="drill__title">NDB PreCommits — 7 open</span><button class="ds-btn ds-btn--ghost ds-btn--sm" onclick="toggleDrill('kpi-pre')">Close</button></div></div>
+      <div id="kpi-blockers" class="drill"><div class="drill__head"><span class="drill__title">Product Blockers — 4 P0 Bugs</span><button class="ds-btn ds-btn--ghost ds-btn--sm" onclick="toggleDrill('kpi-blockers')">Close</button></div><div class="drill__jql">(component = Storage …) AND priority = "Blocker - P0" AND issuetype = Bug — <a href="https://jira.nutanix.com/issues/?jql=priority%20%3D%20%22Blocker%20-%20P0%22" target="_blank">Open in JIRA ↗</a></div></div>
+      <div id="kpi-cve" class="drill"><div class="drill__head"><span class="drill__title">CVE — 2 open</span><button class="ds-btn ds-btn--ghost ds-btn--sm" onclick="toggleDrill('kpi-cve')">Close</button></div></div>
+      <div id="kpi-ew" class="drill"><div class="drill__head"><span class="drill__title">E-W Projects — 1</span><button class="ds-btn ds-btn--ghost ds-btn--sm" onclick="toggleDrill('kpi-ew')">Close</button></div></div>
+      <div id="kpi-def" class="drill"><div class="drill__head"><span class="drill__title">Storage-deferred — 9 (release-agnostic)</span><button class="ds-btn ds-btn--ghost ds-btn--sm" onclick="toggleDrill('kpi-def')">Close</button></div><div class="drill__jql">(component = Storage …) AND labels in (ndb-deferred) — no fixVersion — <a href="https://jira.nutanix.com/issues/?jql=labels%20in%20(ndb-deferred)" target="_blank">Open in JIRA ↗</a> · chronic (3+ kicks): 2</div></div>
+      <p class="small-note">Each KPI chip: <strong>count click</strong> drills inline (above) · <strong>“Open in JIRA”</strong> opens JQL in new tab. JQL pattern: <code>(component = Storage OR "Primary Component" = Storage) AND (kpiJQL) AND (fixVersion scope)</code>. Deferred chip has no fixVersion clause.</p>
+    </div>
+  </section>
+
+  <!-- Three buckets × released/unreleased -->
+  <section class="ds-section">
+    <header class="ds-section__header">
+      <h3 class="ds-section__title">Work by bucket — Projects · PSIs · Spare/Direct</h3>
+      <p class="ds-section__caption">Each bucket splits by <strong>Released</strong> (fixVersion in selected releases) vs <strong>Unreleased</strong> (everything else). Counts by work-type: Bugs / Tasks+UnitTests / Improvements / Tests / Others — with P0/P1 sub-counts.</p>
+    </header>
+    <div class="ds-section__body">
+
+      <!-- Bucket 1: Projects -->
+      <div style="margin-bottom:var(--space-5);">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); flex-wrap:wrap; margin-bottom:var(--space-2);">
+          <h4 style="margin:0; font-size:var(--fs-section); font-weight:var(--fw-semibold); color:var(--text-strong);">1 · Projects — Features / Initiatives <span class="ds-badge ds-badge--info">6 projects</span></h4>
+          <div class="bucket-tabs" role="tablist" aria-label="Projects released filter">
+            <button class="bucket-tab bucket-tab--active" id="tab-proj-rel" onclick="setBucketTab('proj','released')">Released <small>(in NDB-2.11,master · 4)</small></button>
+            <button class="bucket-tab" id="tab-proj-un" onclick="setBucketTab('proj','unreleased')">Unreleased <small>(2)</small></button>
+          </div>
+        </div>
+        <!-- Released table -->
+        <div id="bucket-proj-released" class="bucket-table-wrap">
+          <table class="bucket-table">
+            <thead><tr><th>Key</th><th>Summary</th><th>Type</th><th>Status</th><th>Health</th><th class="is-numeric">Bugs ↑</th><th class="is-numeric">Tasks+UT ↑</th><th class="is-numeric">Impr ↑</th><th class="is-numeric">Tests ↑</th><th class="is-numeric">Others ↑</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><a class="mono" href="https://jira.nutanix.com/browse/FEAT-18299" target="_blank">FEAT-18299</a></td>
+                <td>NDB backups must be immutable</td>
+                <td><span class="type-badge">Feature</span></td><td>Impl</td><td><span class="ds-kpi__rag ds-kpi__rag--red"></span> RED</td>
+                <td class="is-numeric"><button class="cell-count" onclick="toggleDrill('drill-feat18299-bug')">8 open <span class="prio-sub"><span class="prio-p0">🔴 2 P0</span><span class="prio-p1">⚠ 1 P1</span></span></button><div class="done-sub">✓ 14 done</div></td>
+                <td class="is-numeric"><button class="cell-count" onclick="toggleDrill('drill-feat18299-task')">3 open</button><div class="done-sub">✓ 9 done</div></td>
+                <td class="is-numeric"><button class="cell-count" onclick="toggleDrill('drill-feat18299-impr')">1 open</button></td>
+                <td class="is-numeric"><button class="cell-count cell-count--empty">—</button></td>
+                <td class="is-numeric"><button class="cell-count" onclick="toggleDrill('drill-feat18299-other')">2 open</button></td>
+              </tr>
+              <tr>
+                <td><a class="mono" href="https://jira.nutanix.com/browse/FEAT-17214" target="_blank">FEAT-17214</a></td>
+                <td>Onboard Ops Manager for Replica Set</td>
+                <td><span class="type-badge">Initiative</span></td><td>In Prog</td><td><span class="ds-kpi__rag ds-kpi__rag--amber"></span> AMBER</td>
+                <td class="is-numeric"><button class="cell-count" onclick="toggleDrill('drill-feat17214-bug')">2 open <span class="prio-sub"><span class="prio-p1">⚠ 1 P1</span></span></button><div class="done-sub">✓ 6 done</div></td>
+                <td class="is-numeric"><button class="cell-count cell-count--empty">—</button></td>
+                <td class="is-numeric"><button class="cell-count" onclick="toggleDrill('drill-feat17214-impr')">4 open <span class="prio-sub"><span class="prio-p0">🔴 1 P0</span></span></button></td>
+                <td class="is-numeric"><button class="cell-count" onclick="toggleDrill('drill-feat17214-test')">5 open</button></td>
+                <td class="is-numeric"><button class="cell-count cell-count--empty">—</button></td>
+              </tr>
+              <tr>
+                <td><a class="mono" href="https://jira.nutanix.com/browse/FEAT-16091" target="_blank">FEAT-16091</a></td>
+                <td>Time Machine Improvements — Guardrails</td>
+                <td><span class="type-badge">Feature</span></td><td>Review</td><td><span class="ds-kpi__rag ds-kpi__rag--green"></span> GREEN</td>
+                <td class="is-numeric"><button class="cell-count cell-count--empty">—</button></td>
+                <td class="is-numeric"><button class="cell-count" onclick="toggleDrill('drill-feat16091-task')">2 open</button></td>
+                <td class="is-numeric"><button class="cell-count cell-count--empty">—</button></td>
+                <td class="is-numeric"><button class="cell-count" onclick="toggleDrill('drill-feat16091-test')">1 open</button></td>
+                <td class="is-numeric"><button class="cell-count cell-count--empty">—</button></td>
+              </tr>
+              <tr>
+                <td><a class="mono" href="https://jira.nutanix.com/browse/FEAT-16256" target="_blank">FEAT-16256</a></td>
+                <td>NDB interop with Thales CTE encryption</td>
+                <td><span class="type-badge">Feature</span></td><td>In Prog</td><td><span class="ds-kpi__rag ds-kpi__rag--amber"></span> AMBER</td>
+                <td class="is-numeric"><button class="cell-count" onclick="toggleDrill('drill-feat16256-bug')">4 open <span class="prio-sub"><span class="prio-p1">⚠ 2 P1</span></span></button></td>
+                <td class="is-numeric"><button class="cell-count" onclick="toggleDrill('drill-feat16256-task')">1 open</button></td>
+                <td class="is-numeric"><button class="cell-count cell-count--empty">—</button></td>
+                <td class="is-numeric"><button class="cell-count cell-count--empty">—</button></td>
+                <td class="is-numeric"><button class="cell-count cell-count--empty">—</button></td>
+              </tr>
+            </tbody>
+          </table>
+          <!-- inline drill example -->
+          <div id="drill-feat18299-bug" class="drill"><div class="drill__head"><span class="drill__title">FEAT-18299 · Bugs — 8 open (2 P0 · 1 P1)</span><button class="ds-btn ds-btn--ghost ds-btn--sm" onclick="toggleDrill('drill-feat18299-bug')">Close</button></div><div class="drill__jql">JQL: <code>component = Storage AND issuetype = Bug AND "Parent Link" = FEAT-18299 AND statusCategory != Done AND fixVersion in (NDB-2.11, master)</code> — <a href="https://jira.nutanix.com/issues/?jql=component%20%3D%20Storage%20AND%20issuetype%20%3D%20Bug" target="_blank">Open in JIRA ↗</a></div>
+            <table class="drill-table" style="margin-top:var(--space-2);"><thead><tr><th>Key</th><th>Summary</th><th>Priority</th><th>Assignee</th><th>Age</th><th>Status</th></tr></thead><tbody>
+              <tr><td><a class="mono" href="https://jira.nutanix.com/browse/ERA-12345" target="_blank">ERA-12345</a></td><td>Snapshot restore hangs on large volume</td><td><span class="ds-badge ds-badge--danger">P0</span></td><td>Amit Patel</td><td><span class="age age--crit">42d</span></td><td>Open</td></tr>
+              <tr><td><a class="mono" href="https://jira.nutanix.com/browse/ERA-13002" target="_blank">ERA-13002</a></td><td>Clone fails with stale metadata</td><td><span class="ds-badge ds-badge--danger">P0</span></td><td>Kavya Rao</td><td><span class="age age--crit">31d</span></td><td>In Progress</td></tr>
+              <tr><td><a class="mono" href="https://jira.nutanix.com/browse/ERA-12880" target="_blank">ERA-12880</a></td><td>Immutability flag not persisted</td><td><span class="ds-badge ds-badge--warning">P1</span></td><td>Samir D.</td><td><span class="age age--warn">19d</span></td><td>Open</td></tr>
+              <tr><td colspan="6" class="small-note">… 5 more — real page shows full list with pagination + JQL cite per row</td></tr>
+            </tbody></table>
+          </div>
+        </div>
+        <!-- Unreleased (hidden by default) -->
+        <div id="bucket-proj-unreleased" class="bucket-table-wrap" style="display:none;">
+          <table class="bucket-table"><thead><tr><th>Key</th><th>Summary</th><th>Type</th><th>Status</th><th>Health</th><th class="is-numeric">Bugs ↑</th><th class="is-numeric">Tasks+UT ↑</th><th class="is-numeric">Impr ↑</th><th class="is-numeric">Tests ↑</th><th class="is-numeric">Others ↑</th></tr></thead><tbody>
+            <tr><td><a class="mono" href="https://jira.nutanix.com/browse/FEAT-19178" target="_blank">FEAT-19178</a></td><td>NDB Telemetry via CFS on SMSP</td><td><span class="type-badge">Feature</span></td><td>Concept</td><td><span class="ds-kpi__rag ds-kpi__rag--grey"></span> GREY</td><td class="is-numeric"><button class="cell-count">1 open</button></td><td class="is-numeric"><button class="cell-count cell-count--empty">—</button></td><td class="is-numeric"><button class="cell-count">2 open</button></td><td class="is-numeric"><button class="cell-count cell-count--empty">—</button></td><td class="is-numeric"><button class="cell-count cell-count--empty">—</button></td></tr>
+            <tr><td><a class="mono" href="https://jira.nutanix.com/browse/FEAT-18939" target="_blank">FEAT-18939</a></td><td>AutoUpgrade for Oracle</td><td><span class="type-badge">Initiative</span></td><td>Concept</td><td><span class="ds-kpi__rag ds-kpi__rag--grey"></span> GREY</td><td class="is-numeric"><button class="cell-count">2 open <span class="prio-sub"><span class="prio-p1">⚠ 1 P1</span></span></button></td><td class="is-numeric"><button class="cell-count cell-count--empty">—</button></td><td class="is-numeric"><button class="cell-count cell-count--empty">—</button></td><td class="is-numeric"><button class="cell-count cell-count--empty">—</button></td><td class="is-numeric"><button class="cell-count cell-count--empty">—</button></td></tr>
+          </tbody></table>
+          <p class="small-note" style="padding:var(--space-2) var(--space-3);">Unreleased = fixVersion NOT in (NDB-2.11, master) — e.g. NDB-2.12, Era Future. JQL adds <code>AND fixVersion not in (NDB-2.11, master)</code>.</p>
+        </div>
+      </div>
+
+      <!-- Bucket 2: PSIs -->
+      <div style="margin-bottom:var(--space-5);">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); flex-wrap:wrap; margin-bottom:var(--space-2);">
+          <h4 style="margin:0; font-size:var(--fs-section); font-weight:var(--fw-semibold); color:var(--text-strong);">2 · PSIs <span style="font-weight:var(--fw-regular); color:var(--muted); font-size:var(--fs-small);">(issuetype = PSI)</span> <span class="ds-badge ds-badge--warning">4 PSIs</span></h4>
+          <div class="bucket-tabs"><button class="bucket-tab bucket-tab--active" id="tab-psi-rel" onclick="setBucketTab('psi','released')">Released <small>(2)</small></button><button class="bucket-tab" id="tab-psi-un" onclick="setBucketTab('psi','unreleased')">Unreleased <small>(2)</small></button></div>
+        </div>
+        <div id="bucket-psi-released" class="bucket-table-wrap">
+          <table class="bucket-table"><thead><tr><th>Key</th><th>Summary</th><th>Status</th><th>Health</th><th class="is-numeric">Bugs ↑</th><th class="is-numeric">Tasks+UT ↑</th><th class="is-numeric">Impr ↑</th><th class="is-numeric">Tests ↑</th><th class="is-numeric">Others ↑</th></tr></thead><tbody>
+            <tr><td><a class="mono" href="https://jira.nutanix.com/browse/PSI-1045" target="_blank">PSI-1045</a></td><td>Storage SLA — snapshot window (P0)</td><td>In Progress</td><td><span class="ds-kpi__rag ds-kpi__rag--red"></span> RED</td><td class="is-numeric"><button class="cell-count" onclick="toggleDrill('drill-psi1045')">4 open <span class="prio-sub"><span class="prio-p0">🔴 1 P0</span></span></button><div class="done-sub">✓ 5 done</div></td><td class="is-numeric"><button class="cell-count">1 open</button></td><td class="is-numeric"><button class="cell-count cell-count--empty">—</button></td><td class="is-numeric"><button class="cell-count">2 open</button></td><td class="is-numeric"><button class="cell-count cell-count--empty">—</button></td></tr>
+            <tr><td><a class="mono" href="https://jira.nutanix.com/browse/PSI-1046" target="_blank">PSI-1046</a></td><td>Clone performance regression — NDB-2.11</td><td>Open</td><td><span class="ds-kpi__rag ds-kpi__rag--amber"></span> AMBER</td><td class="is-numeric"><button class="cell-count">3 open <span class="prio-sub"><span class="prio-p1">⚠ 1 P1</span></span></button></td><td class="is-numeric"><button class="cell-count cell-count--empty">—</button></td><td class="is-numeric"><button class="cell-count">1 open</button></td><td class="is-numeric"><button class="cell-count cell-count--empty">—</button></td><td class="is-numeric"><button class="cell-count cell-count--empty">—</button></td></tr>
+          </tbody></table>
+          <div id="drill-psi1045" class="drill"><div class="drill__head"><span class="drill__title">PSI-1045 · 4 Bugs (1 P0)</span><button class="ds-btn ds-btn--ghost ds-btn--sm" onclick="toggleDrill('drill-psi1045')">Close</button></div><div class="drill__jql">JQL: <code>issuetype = PSI AND component = Storage AND fixVersion in (NDB-2.11, master) — <a href="https://jira.nutanix.com/issues/?jql=issuetype%20%3D%20PSI" target="_blank">Open in JIRA ↗</a></code></div></div>
+        </div>
+        <div id="bucket-psi-unreleased" class="bucket-table-wrap" style="display:none;"><table class="bucket-table"><thead><tr><th>Key</th><th>Summary</th><th>Status</th><th>Health</th><th class="is-numeric">Bugs ↑</th><th class="is-numeric">Tasks+UT ↑</th><th class="is-numeric">Impr ↑</th><th class="is-numeric">Tests ↑</th><th class="is-numeric">Others ↑</th></tr></thead><tbody>
+          <tr><td><a class="mono" href="#">PSI-1101</a></td><td>[Future] Snapshot retention — legal hold</td><td>Open</td><td><span class="ds-kpi__rag ds-kpi__rag--grey"></span> GREY</td><td class="is-numeric"><button class="cell-count">2 open</button></td><td class="is-numeric"><button class="cell-count cell-count--empty">—</button></td><td class="is-numeric"><button class="cell-count cell-count--empty">—</button></td><td class="is-numeric"><button class="cell-count cell-count--empty">—</button></td><td class="is-numeric"><button class="cell-count cell-count--empty">—</button></td></tr>
+          <tr><td><a class="mono" href="#">PSI-1102</a></td><td>[Future] HA failover — storage path</td><td>Open</td><td><span class="ds-kpi__rag ds-kpi__rag--grey"></span> GREY</td><td class="is-numeric"><button class="cell-count">1 open</button></td><td class="is-numeric"><button class="cell-count">1 open</button></td><td class="is-numeric"><button class="cell-count cell-count--empty">—</button></td><td class="is-numeric"><button class="cell-count cell-count--empty">—</button></td><td class="is-numeric"><button class="cell-count cell-count--empty">—</button></td></tr>
+        </tbody></table></div>
+      </div>
+
+      <!-- Bucket 3: Spare/Direct -->
+      <div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); flex-wrap:wrap; margin-bottom:var(--space-2);">
+          <h4 style="margin:0; font-size:var(--fs-section); font-weight:var(--fw-semibold); color:var(--text-strong);">3 · Spare / Direct Tickets <span style="font-weight:var(--fw-regular); color:var(--muted); font-size:var(--fs-small);">(no Epic, no Feature parent)</span> <span class="ds-badge ds-badge--neutral">11 tickets</span></h4>
+          <div class="bucket-tabs"><button class="bucket-tab bucket-tab--active" id="tab-spare-rel" onclick="setBucketTab('spare','released')">Released <small>(7)</small></button><button class="bucket-tab" id="tab-spare-un" onclick="setBucketTab('spare','unreleased')">Unreleased <small>(4)</small></button></div>
+        </div>
+        <div id="bucket-spare-released" class="bucket-table-wrap">
+          <table class="bucket-table"><thead><tr><th>Key</th><th>Summary</th><th>Type</th><th>Priority</th><th>Assignee</th><th>Status</th><th class="is-numeric">Count</th></tr></thead><tbody>
+            <tr><td><a class="mono" href="https://jira.nutanix.com/browse/ERA-13200" target="_blank">ERA-13200</a></td><td>Direct: snapshot leak on abort</td><td>Bug</td><td><span class="ds-badge ds-badge--danger">P0</span></td><td>Amit Patel</td><td>Open</td><td class="is-numeric"><button class="cell-count" onclick="toggleDrill('drill-spare-13200')">1</button></td></tr>
+            <tr><td><a class="mono" href="#">ERA-13201</a></td><td>Direct: log rotation misses storage path</td><td>Bug</td><td><span class="ds-badge ds-badge--warning">P1</span></td><td>Neha S.</td><td>In Progress</td><td class="is-numeric"><button class="cell-count">1</button></td></tr>
+            <tr><td><a class="mono" href="#">ERA-13202</a></td><td>Direct: unit test flake — clone</td><td>Test</td><td><span class="ds-badge ds-badge--neutral">P2</span></td><td>Ravi K.</td><td>Open</td><td class="is-numeric"><button class="cell-count">1</button></td></tr>
+            <tr><td colspan="7" class="small-note" style="text-align:center;">… 4 more direct tickets in this bucket — each counts as 1 in its work-type column. Real page groups by work-type columns like Projects.</td></tr>
+          </tbody></table>
+          <div id="drill-spare-13200" class="drill"><div class="drill__head"><span class="drill__title">ERA-13200 — Direct ticket (no Epic)</span><button class="ds-btn ds-btn--ghost ds-btn--sm" onclick="toggleDrill('drill-spare-13200')">Close</button></div><div class="drill__jql">JQL: <code>component = Storage AND issuetype not in (Feature, Initiative, Epic) AND "Epic Link" is EMPTY AND statusCategory != Done AND fixVersion in (NDB-2.11, master)</code> — <a href="https://jira.nutanix.com/issues/?jql=component%20%3D%20Storage" target="_blank">Open in JIRA ↗</a></div></div>
+        </div>
+        <div id="bucket-spare-unreleased" class="bucket-table-wrap" style="display:none;"><table class="bucket-table"><thead><tr><th>Key</th><th>Summary</th><th>Type</th><th>Priority</th><th>Assignee</th><th>Status</th><th class="is-numeric">Count</th></tr></thead><tbody>
+          <tr><td><a class="mono" href="#">ERA-14001</a></td><td>Direct: future — compression flag</td><td>Improvement</td><td><span class="ds-badge ds-badge--neutral">P2</span></td><td>Priya N.</td><td>Open</td><td class="is-numeric"><button class="cell-count">1</button></td></tr>
+          <tr><td><a class="mono" href="#">ERA-14002</a></td><td>Direct: future — tiered storage UX</td><td>Task</td><td><span class="ds-badge ds-badge--neutral">P3</span></td><td>Unassigned</td><td>Open</td><td class="is-numeric"><button class="cell-count">1</button></td></tr>
+          <tr><td><a class="mono" href="#">ERA-14003</a></td><td>Direct: future — quota alert</td><td>Bug</td><td><span class="ds-badge ds-badge--warning">P1</span></td><td>Samir D.</td><td>Open</td><td class="is-numeric"><button class="cell-count">1</button></td></tr>
+          <tr><td><a class="mono" href="#">ERA-14004</a></td><td>Direct: future — audit log</td><td>Task</td><td><span class="ds-badge ds-badge--neutral">P3</span></td><td>Ravi K.</td><td>Open</td><td class="is-numeric"><button class="cell-count">1</button></td></tr>
+        </tbody></table></div>
+        <p class="small-note">Spare/Direct = <code>issuetype not in (Feature, Initiative, Epic, PSI) AND "Epic Link" is EMPTY AND "Parent Link" is EMPTY</code> — orphan work not attached to a Project or PSI. Each ticket counts itself in its work-type column.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Footer notes -->
+  <div class="ds-card" style="display:flex; flex-wrap:wrap; gap:var(--space-3); align-items:center; justify-content:space-between;">
+    <div style="font-size:var(--fs-small); color:var(--muted);">Fixture data — Storage with 4 P0s. Real page fetches via <code>GET /api/component/data?component=Storage</code> and <code>/api/component/kpi-breakdown?component=Storage</code>. Every count has <code>cited[].jql</code>. No hex literals in mock CSS — tokens only.</div>
+    <div style="display:flex; gap:var(--space-2);">
+      <button class="ds-btn ds-btn--secondary ds-btn--sm" onclick="copyUrl()">Copy link with params</button>
+      <button class="ds-btn ds-btn--ghost ds-btn--sm" onclick="window.location.reload()">Reload</button>
+    </div>
+  </div>
+
+  <p class="small-note" style="text-align:center; margin-top:var(--space-4);">Design system: <code>tokens.css</code> (<code>var(--space/*)</code>, <code>var(--radius)</code>, <code>var(--fs/*)</code>, <code>var(--text/*)</code>, <code>var(--surface/*)</code>, <code>var(--border/*)</code>, <code>var(--shadow/*)</code>) + <code>primitives.css</code> + <code>Card/SectionPanel/Pill/GateChipStrip</code>. Audience: anyone; primary <strong>Director+</strong> of any team. Product-agnostic via <code>teamBoardConfig.json + productService</code>.</p>
+
+</div>
+</div>
+
+<script>
+// Entity drilldown: ?component= & releases=
+const params = new URLSearchParams(window.location.search);
+let selectedComponent = params.get('component') || 'Storage';
+let selectedReleases = (params.get('releases') || 'NDB-2.11,master').split(',').filter(Boolean);
+if(selectedReleases.length===0) selectedReleases=['NDB-2.11','master'];
+
+function syncUrl(){
+  const p = new URLSearchParams();
+  p.set('component', selectedComponent);
+  p.set('releases', selectedReleases.join(','));
+  const url = window.location.pathname + '?' + p.toString();
+  window.history.replaceState({},'',url);
+  document.getElementById('urlPreview').textContent = '?' + p.toString();
+  document.getElementById('crumbComp').textContent = selectedComponent;
+  document.getElementById('hdrName').textContent = selectedComponent;
+}
+
+function onComponentChange(v){
+  selectedComponent=v;
+  // demo: keep same fixture but update header text
+  syncUrl();
+}
+
+function onTeamChange(v){
+  // product-agnostic demo: update hint
+  syncUrl();
+  // in real page, this would re-fetch kpiConfig.teams[teamId] chips
+}
+
+function toggleRelease(r){
+  const idx = selectedReleases.indexOf(r);
+  if(idx>=0) selectedReleases.splice(idx,1); else selectedReleases.push(r);
+  // update chip visuals
+  document.querySelectorAll('.mock-chip[data-rel]').forEach(el=>{
+    const rel=el.dataset.rel;
+    el.classList.toggle('mock-chip--on', selectedReleases.includes(rel));
+  });
+  document.getElementById('releaseHint').textContent = selectedReleases.length + ' selected → bucket “Released” = these; “Unreleased” = the rest. URL param releases=';
+  syncUrl();
+}
+function setReleases(list){
+  selectedReleases=[...list];
+  document.querySelectorAll('.mock-chip[data-rel]').forEach(el=>{
+    el.classList.toggle('mock-chip--on', selectedReleases.includes(el.dataset.rel));
+  });
+  document.getElementById('releaseHint').textContent = selectedReleases.length + ' selected → bucket “Released” = these';
+  syncUrl();
+}
+
+function setBucketTab(bucket, which){
+  // bucket: proj|psi|spare ; which: released|unreleased
+  ['proj','psi','spare'].forEach(b=>{
+    if(b!==bucket) return;
+    const rel = document.getElementById('bucket-'+b+'-released');
+    const un  = document.getElementById('bucket-'+b+'-unreleased');
+    const tRel= document.getElementById('tab-'+b+'-rel');
+    const tUn = document.getElementById('tab-'+b+'-un');
+    if(which==='released'){ rel.style.display='block'; un.style.display='none'; tRel.classList.add('bucket-tab--active'); tUn.classList.remove('bucket-tab--active');}
+    else { rel.style.display='none'; un.style.display='block'; tRel.classList.remove('bucket-tab--active'); tUn.classList.add('bucket-tab--active');}
+  });
+}
+
+function toggleDrill(id){
+  const el=document.getElementById(id);
+  if(!el) return;
+  el.classList.toggle('drill--open');
+  if(el.classList.contains('drill--open')) el.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function openJql(which){
+  const map={
+    'system-test':'https://jira.nutanix.com/issues/?jql=filter%3DNDB-System-Test',
+    'smokes':'https://jira.nutanix.com/issues/?jql=filter%3DNDB-Smokes',
+    'precommits':'https://jira.nutanix.com/issues/?jql=filter%3DNDB-PreCommits',
+    'blockers':'https://jira.nutanix.com/issues/?jql=priority%20%3D%20%22Blocker%20-%20P0%22%20AND%20issuetype%20%3D%20Bug',
+    'cve':'https://jira.nutanix.com/issues/?jql=type%3DCVE',
+    'ew':'https://jira.nutanix.com/issues/?jql=labels%20in%20(ndb-ew)',
+    'deferred':'https://jira.nutanix.com/issues/?jql=labels%20in%20(ndb-deferred)'
+  };
+  window.open(map[which]||'https://jira.nutanix.com','_blank');
+}
+
+function resetDrills(){
+  document.querySelectorAll('.drill--open').forEach(el=>el.classList.remove('drill--open'));
+}
+function copyUrl(){
+  navigator.clipboard.writeText(window.location.href).then(()=>alert('Copied: '+window.location.href),()=>alert(window.location.href));
+}
+
+// init
+syncUrl();
+document.querySelectorAll('.mock-chip[data-rel]').forEach(el=>{
+  el.classList.toggle('mock-chip--on', selectedReleases.includes(el.dataset.rel));
+});
+// allow deep link via ?component param to pre-select dropdown
+document.getElementById('compSel').value = selectedComponent;
+</script>
+</body>
+</html>

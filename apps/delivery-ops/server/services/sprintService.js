@@ -83,8 +83,13 @@ async function getProjectComponents({ token, teamId }) {
   const projectUrl = JIRA_API_V2.PROJECT ? JIRA_API_V2.PROJECT(projectKey) : `${JIRA_API_V2.BASE_URL}/rest/api/2/project/${projectKey}`;
   const jira = await getJira(token);
   const response = await jira.get(projectUrl, { timeout: 15000 });
-  const components = (response.data && response.data.components) || [];
-  return components.map((c) => ({ id: c.id, name: c.name || '' })).filter((c) => c.name !== undefined);
+  const raw = (response.data && response.data.components) || [];
+  if (raw.length > 0) {
+    const s = raw[0];
+    console.log('[sprintService] raw component sample:', JSON.stringify({ name: s.name, lead: s.lead?.displayName || s.lead?.name || null, isAssigneeTypeValid: s.isAssigneeTypeValid }));
+  }
+  const components = raw.map((c) => ({ id: c.id, name: c.name || '', description: c.description || '', lead: c.lead || null, assigneeType: c.assigneeType || null, isAssigneeTypeValid: c.isAssigneeTypeValid, project: c.project || c.projectId || projectKey })).filter((c) => c.name !== undefined);
+  return components;
 }
 
 async function buildSprintReport({ token, teamId, sprintId }) {

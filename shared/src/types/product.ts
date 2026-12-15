@@ -146,6 +146,26 @@ export interface ProductConfig {
     label: string;
     hardGate?: 'PG' | 'GA';
   }>;
+  /** Leadership tree for director/exec attribution (dev leadership chain) */
+  leadership?: {
+    depth: number;
+    root: LeadershipNode;
+  };
+  /**
+   * Per-component ownership override: component name or regex pattern → {owner, ownerDisplayName}.
+   * Keys may be literal names ("NDB"), regex strings ("DB.*"), or /regex/ literals. Matched via
+   * shared/src/domain/componentReportDerive matchComponentOwnership (exact → regex → case-insensitive).
+   * @example {"NDB":{"owner":"akshay","ownerDisplayName":"Akshay"}}
+   */
+  componentOwnership?: Record<string, { owner: string; ownerDisplayName: string }>;
+}
+
+export interface LeadershipNode {
+  displayName: string;
+  handle: string;
+  orgGroup: string;
+  responsibility?: string;
+  children?: LeadershipNode[];
 }
 
 /**

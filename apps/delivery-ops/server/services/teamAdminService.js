@@ -110,6 +110,35 @@ function normalizeContacts(raw) {
   return out;
 }
 
+function normalizeComponentOwnership(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const out = {};
+  for (const [k, v] of Object.entries(raw)) {
+    const key = String(k || '').trim();
+    if (!key) continue;
+    // validate regex if pattern looks like regex
+    if (key.startsWith('/') && key.endsWith('/') && key.length > 2) {
+      try { new RegExp(key.slice(1, -1)); } catch { continue; }
+    } else if (/[*+?^${}()|[\]\\]/.test(key)) {
+      // contains regex meta — try to compile to catch invalid patterns
+      try { new RegExp(key); } catch { continue; }
+    }
+    let owner = '';
+    let ownerDisplayName = '';
+    if (typeof v === 'string') {
+      owner = String(v).trim();
+      ownerDisplayName = owner;
+    } else if (v && typeof v === 'object') {
+      owner = String(v.owner || v.handle || v.username || '').trim();
+      ownerDisplayName = String(v.ownerDisplayName || v.displayName || v.name || owner).trim();
+    }
+    if (!owner) continue;
+    if (!ownerDisplayName) ownerDisplayName = owner;
+    out[key] = { owner, ownerDisplayName };
+  }
+  return out;
+}
+
 function buildBaseJqlFromTeam(team, opts = {}) {
   const comps = Array.isArray(team.components) ? dedupeTrim(team.components) : [];
   if (comps.length === 0) return null;
@@ -209,6 +238,11 @@ function pickManagedFields(body) {
   if (body.leadership !== undefined) {
     if (body.leadership == null) fields.leadership = null;
     else fields.leadership = normalizeLeadership(body.leadership);
+  }
+  if (body.componentOwnership !== undefined || body.component_ownership !== undefined) {
+    const raw = body.componentOwnership ?? body.component_ownership;
+    if (raw == null) fields.componentOwnership = null;
+    else fields.componentOwnership = normalizeComponentOwnership(raw);
   }
   // Support legacy contacts shape from old admin: contacts as flat
   if (body.documentation_contacts !== undefined || body.devex_contacts !== undefined || body.serviceability_contacts !== undefined) {
@@ -369,6 +403,8 @@ function updateTeam(teamId, body = {}, opts = {}) {
   const merged = { ...existing, ...incomingFields, id: existing.id };
   if (body.leadership === undefined && existing.leadership) merged.leadership = existing.leadership;
   if (incomingFields.leadership === null) delete merged.leadership;
+  if (body.componentOwnership === undefined && body.component_ownership === undefined && existing.componentOwnership) merged.componentOwnership = existing.componentOwnership;
+  if (incomingFields.componentOwnership === null) delete merged.componentOwnership;
   if (body.contacts !== undefined) {
     const incomingRaw = body.contacts || {};
     const normalized = pickManagedFields(body).contacts || {};
@@ -403,6 +439,8 @@ async function updateTeamValidated(teamId, body = {}, jira) {
   const merged = { ...existing, ...incomingFields, id: existing.id };
   if (body.leadership === undefined && existing.leadership) merged.leadership = existing.leadership;
   if (incomingFields.leadership === null) delete merged.leadership;
+  if (body.componentOwnership === undefined && body.component_ownership === undefined && existing.componentOwnership) merged.componentOwnership = existing.componentOwnership;
+  if (incomingFields.componentOwnership === null) delete merged.componentOwnership;
   if (body.contacts !== undefined) {
     const incomingRaw = body.contacts || {};
     const normalized = pickManagedFields(body).contacts || {};
@@ -498,6 +536,7 @@ async function testTeamConfig(teamId, jira) {
 module.exports = {
   slugifyTeamId,
   normalizeFeatureComponents,
+  normalizeComponentOwnership,
   listTeams,
   createTeam,
   createTeamValidated,
