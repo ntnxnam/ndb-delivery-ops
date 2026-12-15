@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import * as yaml from 'yaml';
 import type {
   AgentPack,
   AgentPackManifest,
@@ -16,34 +17,30 @@ import type {
 const PACK_DIRNAME = 'agent-pack';
 const MANIFEST_NAME = 'manifest.json';
 
-function parseFrontmatter(raw: string): { frontmatter: Record<string, string>; body: string } {
+export function parseFrontmatter(raw: string): { frontmatter: Record<string, unknown>; body: string } {
   const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
   if (!match) {
     return { frontmatter: {}, body: raw };
   }
-  const frontmatter: Record<string, string> = {};
-  const lines = match[1].split(/\r?\n/);
-  for (let i = 0; i < lines.length; i += 1) {
-    const line = lines[i];
-    const idx = line.indexOf(':');
-    if (idx === -1) continue;
-    const key = line.slice(0, idx).trim();
-    if (!key) continue;
-
-    const rawValue = line.slice(idx + 1).trim();
-    if (rawValue === '>-' || rawValue === '>' || rawValue === '|') {
-      const collected: string[] = [];
-      while (i + 1 < lines.length && /^\s+/.test(lines[i + 1])) {
-        collected.push(lines[i + 1].trim());
-        i += 1;
-      }
-      frontmatter[key] = rawValue === '|' ? collected.join('\n') : collected.join(' ');
-      continue;
-    }
-
-    frontmatter[key] = rawValue.replace(/^["']|["']$/g, '');
+  const parsed: unknown = yaml.parse(match[1], { merge: false });
+  if (parsed == null) return { frontmatter: {}, body: match[2] };
+  if (typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new Error('frontmatter must be a YAML mapping');
   }
-  return { frontmatter, body: match[2] };
+  return { frontmatter: parsed as Record<string, unknown>, body: match[2] };
+}
+
+/**
+ * Coerce a frontmatter value to string for display/catalog use.
+ * Handles yaml returning string | string[] | object for fields like description.
+ */
+export function frontmatterString(fm: Record<string, unknown>, key: string): string {
+  const v = fm[key];
+  if (v == null) return '';
+  if (typeof v === 'string') return v;
+  if (Array.isArray(v)) return v.join(', ');
+  if (typeof v === 'object') return JSON.stringify(v);
+  return String(v);
 }
 
 function resolvePackPath(root: string, relativePath: string): string {
@@ -64,8 +61,13 @@ function resolvePackPath(root: string, relativePath: string): string {
 function readMarkdown(root: string, relativePath: string): MarkdownDocument {
   const path = resolvePackPath(root, relativePath);
   const raw = readFileSync(path, 'utf8');
-  const { frontmatter, body } = parseFrontmatter(raw);
-  return { path, body, frontmatter };
+  try {
+    const { frontmatter, body } = parseFrontmatter(raw);
+    return { path, body, frontmatter };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    throw new Error(`Invalid frontmatter in ${path}: ${msg}`);
+  }
 }
 
 const TENANCY_DIRS: Record<string, string> = {
@@ -177,6 +179,14 @@ export function loadAgentPack(explicitRoot?: string): AgentPack {
   const skillAliases = new Map<string, string>();
   for (const entry of manifest.skills) {
     const doc = readMarkdown(root, entry.path);
+    // frontmatter metadata.context wins over the manifest entry's context
+    const fmMeta = (doc.frontmatter.metadata ?? {}) as Record<string, unknown>;
+    const fmContext = Array.isArray(fmMeta.context)
+      ? fmMeta.context.map(String)
+      : typeof fmMeta.context === 'string'
+        ? [fmMeta.context]
+        : undefined;
+    const contextPaths = fmContext ?? entry.context;
     skills.set(entry.name, {
       ...doc,
       name: entry.name,
@@ -184,6 +194,7 @@ export function loadAgentPack(explicitRoot?: string): AgentPack {
       toolClass: entry.toolClass,
       owner: entry.owner,
       aliases: entry.aliases || [],
+      ...(contextPaths ? { contextPaths } : {}),
     });
     for (const alias of entry.aliases || []) {
       if (!skillAliases.has(alias)) skillAliases.set(alias, entry.name);

@@ -7,6 +7,7 @@
 const { getFieldId, getFieldValue } = require('../../utils/jiraFieldsConfig');
 const fs = require('fs');
 const path = require('path');
+const yaml = require('yaml');
 
 const REPO_ROOT = path.resolve(__dirname, '../../../../..');
 const PACK_ROOT = path.join(REPO_ROOT, 'agent-pack');
@@ -26,8 +27,12 @@ function resolvePackSkills(manifest) {
 const SKILLS_DIR = fs.existsSync(path.join(PACK_ROOT, 'lighthouse', 'skills'))
   ? path.join(PACK_ROOT, 'lighthouse', 'skills')
   : path.join(PACK_ROOT, 'skills');
-// All skills across both packs (for filesystem count)
-const ALL_SKILLS_DIRS = [path.join(PACK_ROOT, 'lighthouse', 'skills'), path.join(PACK_ROOT, 'loom', 'skills')].filter(p=>fs.existsSync(p));
+// All skills across all packs (for filesystem count) — includes shared/skills when present (Phase 3)
+const ALL_SKILLS_DIRS = [
+  path.join(PACK_ROOT, 'lighthouse', 'skills'),
+  path.join(PACK_ROOT, 'loom', 'skills'),
+  path.join(PACK_ROOT, 'shared', 'skills'),
+].filter(p=>fs.existsSync(p));
 const LIGHTHOUSE_MANIFEST = JSON.parse(fs.readFileSync(path.join(PACK_ROOT, 'lighthouse', 'manifest.json'), 'utf8'));
 const LOOM_MANIFEST = JSON.parse(fs.readFileSync(path.join(PACK_ROOT, 'loom', 'manifest.json'), 'utf8'));
 function findSkillPath(skillName) {
@@ -51,17 +56,11 @@ function readSkillMd(skillName) {
   }
   return fs.readFileSync(path.join(SKILLS_DIR, skillName, 'SKILL.md'), 'utf8');
 }
+// Same parser and options as shared/src/agentPack/loadAgentPack.ts
 function parseFrontmatter(text) {
-  const match = text.match(/^---\n([\s\S]*?)\n---/);
+  const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
   if (!match) return null;
-  const fm = {};
-  for (const line of match[1].split('\n')) {
-    const m = line.match(/^(\w[\w-]*):\s*(.*)$/);
-    if (m) fm[m[1]] = m[2].trim();
-  }
-  // handle multiline description: >- case
-  if (text.includes('description: >-')) fm.description = 'multiline';
-  return fm;
+  return yaml.parse(match[1], { merge: false }) ?? {};
 }
 
 describe('Skill filesystem integrity', () => {
@@ -134,20 +133,15 @@ describe('Skill frontmatter', () => {
     const fm = parseFrontmatter(text);
     expect(fm).not.toBeNull();
     expect(fm.name).toBe(skill);
-    expect(fm.description).toBeDefined();
-    // multiline description is stored as 'multiline' (9 chars) - check raw length via file
-    if (fm.description === 'multiline') {
-      expect(text).toContain('description:');
-    } else {
-      expect(fm.description.length).toBeGreaterThan(10);
-      expect(fm.description.toLowerCase()).toMatch(/use when|generate|fetch|manage|walk|coordinate|triage|analyze|add|build|deploy|run|review|import|detect/);
-    }
+    expect(typeof fm.description).toBe('string');
+    expect(fm.description.length).toBeGreaterThan(10);
+    expect(fm.description.toLowerCase()).toMatch(/use when|generate|fetch|manage|walk|coordinate|triage|analyze|add|build|deploy|run|review|import|detect/);
   });
 
   test.each(activeSkills.filter(s => !['multi-model-review', 'exec-perspective'].includes(s)))('%s description has Use when trigger', (skill) => {
     const text = readSkillMd(skill);
     const fm = parseFrontmatter(text);
-    if (fm.description !== 'multiline' && fm.description.includes('Use when')) {
+    if (fm.description.includes('Use when')) {
       expect(fm.description).toContain('Use when');
     } else {
       expect(text).toMatch(/When to Use( This Skill)?|When the orchestrator delegates/);

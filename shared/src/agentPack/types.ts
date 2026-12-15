@@ -89,6 +89,19 @@ export interface ManifestSkill {
   path: string;
   /** Backward-compatible names resolved by the runtime, not separate skills. */
   aliases?: string[];
+  /** Skill-local pack context paths the orchestrator pre-loads before delegating (Phase 3). */
+  context?: string[];
+}
+
+export interface SkillMetadata {
+  pack?: 'shared' | 'lighthouse' | 'loom';
+  freedom?: 'low' | 'medium' | 'high';
+  owner?: string;
+  version?: string;
+  status?: 'draft' | 'active' | 'deprecated';
+  audience?: string[] | string;
+  decisions?: string[] | string;
+  context?: string[];
 }
 
 export interface ManifestWorkflow {
@@ -101,7 +114,7 @@ export interface ManifestWorkflow {
 export interface MarkdownDocument {
   path: string;
   body: string;
-  frontmatter: Record<string, string>;
+  frontmatter: Record<string, unknown>;
 }
 
 export interface LoadedIdentity extends MarkdownDocument {
@@ -115,6 +128,8 @@ export interface LoadedSkill extends MarkdownDocument {
   toolClass: ToolClass;
   owner: string;
   aliases?: string[];
+  /** Resolved from frontmatter `metadata.context` or manifest `context` — Phase 3 pre-load. */
+  contextPaths?: string[];
 }
 
 export interface LoadedWorkflow extends MarkdownDocument {
