@@ -44,6 +44,45 @@ function parseYearValue(value) {
   return { fiscalYear: startingYear, label: `FY${String(endingYear).slice(-2)}` };
 }
 
+function parseCYYearValue(value) {
+  const raw = String(value).trim();
+  // Supports 2026, CY2026, CY 2026, CY26
+  let m = raw.match(/^(?:CY\s*)?(\d{4})$/i);
+  if (m) {
+    const y = Number(m[1]);
+    if (y >= 1900 && y <= 2100) return { year: y, label: `CY ${y}` };
+  }
+  m = raw.match(/^CY(\d{2})$/i);
+  if (m) {
+    const y = 2000 + Number(m[1]);
+    return { year: y, label: `CY ${y}` };
+  }
+  return null;
+}
+
+function parseCYQuarterValue(value) {
+  const raw = String(value).trim();
+  // Supports 2026-Q1, CY2026-Q1, CY 2026-Q1 (and bare 2026-Q1 treated as CY)
+  const m = raw.match(/^(?:CY\s*)?(\d{4})-Q([1-4])$/i);
+  if (!m) return null;
+  const y = Number(m[1]);
+  const q = `Q${m[2]}`;
+  if (y < 1900 || y > 2100) return null;
+  return { year: y, quarter: q, label: `CY ${y} ${q}` };
+}
+
+function getCYQuarterRange(year, quarter) {
+  const y = Number(year);
+  if (Number.isNaN(y) || !quarter) return null;
+  switch (String(quarter).toUpperCase()) {
+    case 'Q1': return { startDate: `${y}-01-01`, endDate: `${y}-03-31` };
+    case 'Q2': return { startDate: `${y}-04-01`, endDate: `${y}-06-30` };
+    case 'Q3': return { startDate: `${y}-07-01`, endDate: `${y}-09-30` };
+    case 'Q4': return { startDate: `${y}-10-01`, endDate: `${y}-12-31` };
+    default: return null;
+  }
+}
+
 function getQuarterRange(fy, q) {
   if (nqRange) {
     const r = nqRange(fy, q);
@@ -72,18 +111,32 @@ function resolvePeriodWindow(period, value, asOf = new Date()) {
   if (p === 'quarter') {
     if (!value) throw new Error('quarter period requires value FYyy-Qn');
     const q = parseQuarterValue(value);
-    if (!q) throw new Error(`Invalid quarter value "${value}" — expected FYyy-Qn e.g. FY27-Q2`);
-    const range = getQuarterRange(q.fiscalYear, q.quarter);
-    if (!range) throw new Error(`Could not resolve quarter ${value}`);
-    return { period: 'quarter', value: String(value), start: range.startDate, end: range.endDate, label: q.label };
+    if (q) {
+      const range = getQuarterRange(q.fiscalYear, q.quarter);
+      if (!range) throw new Error(`Could not resolve quarter ${value}`);
+      return { period: 'quarter', value: String(value), start: range.startDate, end: range.endDate, label: q.label };
+    }
+    const cyq = parseCYQuarterValue(value);
+    if (cyq) {
+      const range = getCYQuarterRange(cyq.year, cyq.quarter);
+      if (!range) throw new Error(`Could not resolve quarter ${value}`);
+      return { period: 'quarter', value: String(value), start: range.startDate, end: range.endDate, label: cyq.label };
+    }
+    throw new Error(`Invalid quarter value "${value}" — expected FYyy-Qn e.g. FY27-Q2 or CY YYYY-Qn`);
   }
   if (p === 'year') {
     if (!value) throw new Error('year period requires value FYyy');
     const y = parseYearValue(value);
-    if (!y) throw new Error(`Invalid year value "${value}" — expected FYyy e.g. FY27`);
-    const q1 = getQuarterRange(y.fiscalYear, 'Q1'); const q4 = getQuarterRange(y.fiscalYear, 'Q4');
-    if (!q1 || !q4) throw new Error(`Could not resolve year ${value}`);
-    return { period: 'year', value: String(value), start: q1.startDate, end: q4.endDate, label: y.label };
+    if (y) {
+      const q1 = getQuarterRange(y.fiscalYear, 'Q1'); const q4 = getQuarterRange(y.fiscalYear, 'Q4');
+      if (!q1 || !q4) throw new Error(`Could not resolve year ${value}`);
+      return { period: 'year', value: String(value), start: q1.startDate, end: q4.endDate, label: y.label };
+    }
+    const cy = parseCYYearValue(value);
+    if (cy) {
+      return { period: 'year', value: String(value), start: `${cy.year}-01-01`, end: `${cy.year}-12-31`, label: cy.label };
+    }
+    throw new Error(`Invalid year value "${value}" — expected FYyy e.g. FY27 or CY YYYY`);
   }
   throw new Error(`Unknown period "${period}" — expected overall|month|quarter|year`);
 }
@@ -120,7 +173,10 @@ module.exports = {
   parseMonthValue,
   parseQuarterValue,
   parseYearValue,
+  parseCYYearValue,
+  parseCYQuarterValue,
   getQuarterRange,
+  getCYQuarterRange,
   jqlOpenAtEnd,
   jqlCreatedInWindow,
   jqlResolvedInWindow,

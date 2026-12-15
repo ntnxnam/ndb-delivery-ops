@@ -35,7 +35,6 @@ function getCurrentQuarterValue(asOf = new Date()) {
   const ending = fyStart + 1;
   return `FY${String(ending).slice(-2)}-${q}`;
 }
-// eslint-disable-next-line no-unused-vars -- retained for CY mode future use
 function getCurrentCYQuarterValue(asOf = new Date()) {
   const y = asOf.getFullYear();
   const m = asOf.getMonth() + 1;
@@ -58,15 +57,98 @@ export function getPeriodPills(yearMode = 'FY') {
   const cy = String(now.getFullYear());
   const yearVal = yearMode === 'CY' ? cy : fy;
   const yearLabel = yearMode === 'CY' ? `CY ${cy}` : fy;
-  const q = getCurrentQuarterValue(now);
+  const q = yearMode === 'CY' ? getCurrentCYQuarterValue(now) : getCurrentQuarterValue(now);
   const lastMonth = getLastClosedMonth(now);
+  const qLabel = yearMode === 'CY' ? `CY ${q}` : q;
   return [
     { period: 'overall', value: '', label: 'Overall' },
     { period: 'year', value: yearVal, label: yearLabel },
-    { period: 'quarter', value: q, label: q },
+    { period: 'quarter', value: q, label: qLabel },
     { period: 'month', value: lastMonth, label: monthLabel(lastMonth) },
   ];
 }
+
+// ── Cascading picker helpers ────────────────────────────────────────────────
+
+export function getYearOptions(yearMode = 'FY', asOf = new Date()) {
+  if (yearMode === 'CY') {
+    const cy = asOf.getFullYear();
+    const list = [];
+    for (let y = cy - 4; y <= cy + 1; y++) {
+      list.push({ value: String(y), label: `CY ${y}`, year: y, mode: 'CY' });
+    }
+    return list.reverse();
+  }
+  const y = asOf.getFullYear();
+  const m = asOf.getMonth() + 1;
+  const fyEnding = m >= 8 ? y + 1 : y;
+  const list = [];
+  for (let fy = fyEnding - 4; fy <= fyEnding + 1; fy++) {
+    const yy = String(fy).slice(-2);
+    const value = `FY${yy}`;
+    list.push({ value, label: value, year: fy, mode: 'FY' });
+  }
+  return list.reverse();
+}
+
+export function getQuarterOptionsForYear(yearValue) {
+  if (!yearValue) return [];
+  const isFY = /^FY/i.test(String(yearValue).trim());
+  const quarters = ['Q1', 'Q2', 'Q3', 'Q4'];
+  if (isFY) {
+    return quarters.map((q) => ({ value: `${yearValue}-${q}`, label: `${yearValue} ${q}`, quarter: q }));
+  }
+  const y = String(yearValue).replace(/^CY\s*/i, '').trim();
+  return quarters.map((q) => ({ value: `${y}-${q}`, label: `CY ${y} ${q}`, quarter: q }));
+}
+
+export function getMonthsForQuarter(quarterValue) {
+  if (!quarterValue) return [];
+  if (/^FY/i.test(String(quarterValue).trim())) {
+    const m = String(quarterValue).trim().match(/^FY(\d{2,4})-Q([1-4])$/i);
+    if (!m) return [];
+    const ending = m[1].length === 2 ? 2000 + Number(m[1]) : Number(m[1]);
+    const starting = ending - 1;
+    const q = `Q${m[2]}`;
+    let months = [];
+    if (q === 'Q1') months = [`${starting}-08`, `${starting}-09`, `${starting}-10`];
+    else if (q === 'Q2') months = [`${starting}-11`, `${starting}-12`, `${starting + 1}-01`];
+    else if (q === 'Q3') months = [`${starting + 1}-02`, `${starting + 1}-03`, `${starting + 1}-04`];
+    else if (q === 'Q4') months = [`${starting + 1}-05`, `${starting + 1}-06`, `${starting + 1}-07`];
+    return months.map((ym) => ({ value: ym, label: monthLabel(ym) }));
+  }
+  const m2 = String(quarterValue).trim().match(/^(?:CY\s*)?(\d{4})-Q([1-4])$/i);
+  if (!m2) return [];
+  const y = m2[1];
+  const q = m2[2];
+  let months = [];
+  if (q === '1') months = [`${y}-01`, `${y}-02`, `${y}-03`];
+  else if (q === '2') months = [`${y}-04`, `${y}-05`, `${y}-06`];
+  else if (q === '3') months = [`${y}-07`, `${y}-08`, `${y}-09`];
+  else if (q === '4') months = [`${y}-10`, `${y}-11`, `${y}-12`];
+  return months.map((ym) => ({ value: ym, label: monthLabel(ym) }));
+}
+
+export function getMonthsForYear(yearValue) {
+  if (!yearValue) return [];
+  if (/^FY/i.test(String(yearValue).trim())) {
+    const m = String(yearValue).trim().match(/^FY(\d{2,4})$/i);
+    if (!m) return [];
+    const ending = m[1].length === 2 ? 2000 + Number(m[1]) : Number(m[1]);
+    const starting = ending - 1;
+    const months = [];
+    for (let mo = 8; mo <= 12; mo++) months.push(`${starting}-${String(mo).padStart(2, '0')}`);
+    for (let mo = 1; mo <= 7; mo++) months.push(`${starting + 1}-${String(mo).padStart(2, '0')}`);
+    return months.map((ym) => ({ value: ym, label: monthLabel(ym) }));
+  }
+  const y = String(yearValue).replace(/^CY\s*/i, '').trim();
+  if (!/^\d{4}$/.test(y)) return [];
+  const months = [];
+  for (let mo = 1; mo <= 12; mo++) months.push(`${y}-${String(mo).padStart(2, '0')}`);
+  return months.map((ym) => ({ value: ym, label: monthLabel(ym) }));
+}
+
+const YEAR_MODE_KEY = 'ql-yearMode';
 
 const creds = () => ({
   jiraToken: localStorage.getItem('jiraToken') || '',
@@ -78,6 +160,10 @@ export function useQualityLoop({ autoFetch = false } = {}) {
   const periodParam = searchParams.get('period') || 'overall';
   const valueParam = searchParams.get('value') || '';
   const releaseParam = searchParams.get('release') || '';
+  // yearMode persisted via query ?yearMode=CY|FY and localStorage
+  const yearModeParamRaw = searchParams.get('yearMode');
+  const storedYearMode = (() => { try { return localStorage.getItem(YEAR_MODE_KEY); } catch { return null; } })();
+  const yearMode = yearModeParamRaw ? String(yearModeParamRaw).toUpperCase() : (storedYearMode && ['FY','CY'].includes(String(storedYearMode).toUpperCase()) ? String(storedYearMode).toUpperCase() : 'FY');
   const teamCtx = useTeam();
   const selectedTeamId = teamCtx?.selectedTeamId || '';
   const productId = (searchParams.get('productId') || selectedTeamId || '').trim().toLowerCase();
@@ -106,6 +192,14 @@ export function useQualityLoop({ autoFetch = false } = {}) {
       if (value) next.set('value', value);
       else next.delete('value');
     }
+    setSearchParams(next, { replace: false });
+  }, [searchParams, setSearchParams]);
+
+  const setYearMode = useCallback((mode) => {
+    const m = String(mode || 'FY').toUpperCase() === 'CY' ? 'CY' : 'FY';
+    try { localStorage.setItem(YEAR_MODE_KEY, m); } catch {}
+    const next = new URLSearchParams(searchParams);
+    next.set('yearMode', m);
     setSearchParams(next, { replace: false });
   }, [searchParams, setSearchParams]);
 
@@ -278,6 +372,8 @@ export function useQualityLoop({ autoFetch = false } = {}) {
     period: periodParam,
     value: valueParam,
     release: releaseParam,
+    yearMode,
+    setYearMode,
     setPeriod,
     setRelease,
     clearRelease,
@@ -298,6 +394,7 @@ export function useQualityLoop({ autoFetch = false } = {}) {
     getLastClosedMonth,
     getCurrentFYLabel,
     getCurrentQuarterValue,
+    getCurrentCYQuarterValue,
   };
 }
 

@@ -49,6 +49,15 @@
   padding: 2px;
 }
 
+.ql-yearmode {
+  display: inline-flex;
+  gap: var(--space-1);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 2px;
+}
+
 .ql-pill {
   appearance: none;
   border: 1px solid transparent;
