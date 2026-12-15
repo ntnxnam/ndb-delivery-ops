@@ -5,7 +5,7 @@
  * Unified period: reads ?period&value from URL searchParams so single pills drive both sections.
  * Single-flight guard via abortRef; debounced windowKey to coalesce rapid churn.
  */
-import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTeam } from '../contexts/TeamContext';
 
@@ -34,7 +34,6 @@ export function usePastReleases({ autoFetch = true } = {}) {
       setError(null);
       return;
     }
-    if (fetchedKeyRef.current === key && !refresh && data) return; // already fetched this key, no refetch
     if (abortRef.current) abortRef.current.abort();
     const controller = new AbortController();
     abortRef.current = controller;
@@ -75,7 +74,7 @@ export function usePastReleases({ autoFetch = true } = {}) {
     } finally {
       if (!controller.signal.aborted) setLoading(false);
     }
-  }, [teamId, data]);
+  }, [teamId]);
 
   useEffect(() => {
     if (!autoFetch) return;
