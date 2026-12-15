@@ -406,3 +406,158 @@ test('weave chat-blind-routing: oncall,kpi,cfdcfi,boomerang,component keywords r
       `${q} should route to kpi-pulse-analytics/tpm-specialist`);
   }
 });
+
+// ---------------------------------------------------------------------------
+// Phase 0: yaml frontmatter parser + Record<string, unknown> + shared/skills
+// ---------------------------------------------------------------------------
+test('parseFrontmatter handles nested metadata: block', async () => {
+  const { parseFrontmatter } = await import('../dist/agentPack/index.js');
+  const raw = `---
+name: test-skill
+description: Test desc
+metadata:
+  pack: lighthouse
+  freedom: low
+  context:
+    - context/domain/release-gates.md
+    - context/domain/jira-workflows-and-resolutions.md
+audience: tpm
+---
+
+Body
+`;
+  const { frontmatter, body } = parseFrontmatter(raw);
+  assert.equal(frontmatter.name, 'test-skill');
+  assert.equal(frontmatter.description, 'Test desc');
+  const meta = frontmatter.metadata;
+  assert.ok(meta && typeof meta === 'object', 'metadata should be object');
+  assert.equal(meta.pack, 'lighthouse');
+  assert.equal(meta.freedom, 'low');
+  assert.deepEqual(meta.context, ['context/domain/release-gates.md', 'context/domain/jira-workflows-and-resolutions.md']);
+  assert.equal(body.trim(), 'Body');
+});
+
+test('parseFrontmatter handles audience as CSV string and YAML array', async () => {
+  const { parseFrontmatter } = await import('../dist/agentPack/index.js');
+  const csvRaw = `---
+name: s1
+description: Desc
+audience: tpm, portfolio_mgr, rm
+---
+
+Body
+`;
+  const arrRaw = `---
+name: s1
+description: Desc
+audience: [tpm, portfolio_mgr, rm]
+---
+
+Body
+`;
+  const { frontmatter: fmCsv } = parseFrontmatter(csvRaw);
+  assert.equal(fmCsv.audience, 'tpm, portfolio_mgr, rm');
+  const { frontmatter: fmArr } = parseFrontmatter(arrRaw);
+  assert.deepEqual(fmArr.audience, ['tpm', 'portfolio_mgr', 'rm']);
+});
+
+test('parseFrontmatter handles decisions as YAML array', async () => {
+  const { parseFrontmatter } = await import('../dist/agentPack/index.js');
+  const raw = `---
+name: s1
+description: Desc
+decisions: [D1, D3, D10]
+---
+
+Body
+`;
+  const { frontmatter } = parseFrontmatter(raw);
+  assert.deepEqual(frontmatter.decisions, ['D1', 'D3', 'D10']);
+});
+
+test('parseFrontmatter handles description as >- folded scalar and plain scalar', async () => {
+  const { parseFrontmatter } = await import('../dist/agentPack/index.js');
+  const folded = `---
+name: kpi-pulse-analytics
+description: >-
+  Add or wire the reusable KPI Pulse band (last 2 Nutanix Qs,
+  created vs resolved with line/grouped-bars + cumulative/point-in-time toggles)
+whenToUse: test
+---
+
+Body
+`;
+  const { frontmatter: fmFolded } = parseFrontmatter(folded);
+  assert.ok(typeof fmFolded.description === 'string' && fmFolded.description.includes('KPI Pulse'), 'folded description');
+  assert.ok(!String(fmFolded.description).includes('>-'), 'folded marker not in value');
+  const plain = `---
+name: tpm-schedule
+description: Manage TPM schedule CRUD, cron execution, and SchedulePage.
+audience: tpm
+---
+
+Body
+`;
+  const { frontmatter: fmPlain } = parseFrontmatter(plain);
+  assert.equal(fmPlain.description, 'Manage TPM schedule CRUD, cron execution, and SchedulePage.');
+});
+
+test('frontmatterString coerces string | string[] | object to string', async () => {
+  const { frontmatterString } = await import('../dist/agentPack/index.js');
+  assert.equal(frontmatterString({ description: 'hello' }, 'description'), 'hello');
+  assert.equal(frontmatterString({ audience: ['tpm', 'rm'] }, 'audience'), 'tpm, rm');
+  assert.equal(frontmatterString({}, 'missing'), '');
+  assert.equal(frontmatterString({ decisions: ['D1'] }, 'decisions'), 'D1');
+});
+
+test('loader resolves manifest paths into agent-pack/shared/skills/', async () => {
+  const { loadAgentPack } = await import('../dist/agentPack/index.js');
+  // Create a minimal shared skill manifest entry pointing via ../shared/skills/
+  const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+  const sharedSkillDir = join(repoRoot, 'agent-pack', 'shared', 'skills', '_test-shared-skill');
+  const sharedManifest = join(repoRoot, 'agent-pack', 'lighthouse', 'manifest.json');
+  const original = readFileSync(sharedManifest, 'utf8');
+  const { mkdirSync, writeFileSync, rmSync } = await import('node:fs');
+  try {
+    mkdirSync(sharedSkillDir, { recursive: true });
+    writeFileSync(join(sharedSkillDir, 'SKILL.md'), `---
+name: _test-shared-skill
+description: Test shared skill for loader resolution probe. Use when testing shared/skills loader.
+---
+
+Probe body
+`);
+    const manifest = JSON.parse(original);
+    manifest.skills.push({
+      name: '_test-shared-skill',
+      capabilityType: 'deterministic',
+      toolClass: 'read',
+      owner: 'tpm-specialist',
+      path: '../shared/skills/_test-shared-skill/SKILL.md',
+    });
+    writeFileSync(sharedManifest, JSON.stringify(manifest, null, 2));
+    // Verify loader can resolve it
+    const pack = loadAgentPack('lighthouse');
+    assert.ok(pack.skills.has('_test-shared-skill'), 'loader should resolve ../shared/skills/ path');
+    const skill = pack.skills.get('_test-shared-skill');
+    assert.ok(skill.body.includes('Probe body'), 'skill body should be loaded');
+    assert.equal(skill.frontmatter.name, '_test-shared-skill');
+  } finally {
+    writeFileSync(sharedManifest, original);
+    try { rmSync(sharedSkillDir, { recursive: true, force: true }); } catch {}
+  }
+});
+
+test('read_skill_file tool is available and enforces path guards', async () => {
+  const { loadAgentPack } = await import('../dist/agentPack/index.js');
+  const { createPackTools } = await import('../dist/agentRuntime/index.js');
+  const pack = loadAgentPack('lighthouse');
+  const tools = createPackTools(pack);
+  const readSkillFile = tools.find((t) => t.name === 'read_skill_file');
+  assert.ok(readSkillFile, 'read_skill_file tool should exist');
+  // Guards
+  const r1 = readSkillFile.execute({ name: 'kpi-pulse-analytics', path: '../SKILL.md' });
+  assert.ok(r1.error && r1.error.includes('..'), 'should reject .. traversal');
+  const r2 = readSkillFile.execute({ name: 'kpi-pulse-analytics', path: '/etc/passwd' });
+  assert.ok(r2.error && r2.error.includes('..') || r2.error.includes('absolute') || r2.error.includes('relative'), 'should reject absolute');
+});

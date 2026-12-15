@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import * as yaml from 'yaml';
 import type {
   AgentPack,
   AgentPackManifest,
@@ -16,39 +17,45 @@ import type {
 const PACK_DIRNAME = 'agent-pack';
 const MANIFEST_NAME = 'manifest.json';
 
-function parseFrontmatter(raw: string): { frontmatter: Record<string, string>; body: string } {
+export function parseFrontmatter(raw: string): { frontmatter: Record<string, unknown>; body: string } {
   const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
   if (!match) {
     return { frontmatter: {}, body: raw };
   }
-  const frontmatter: Record<string, string> = {};
-  const lines = match[1].split(/\r?\n/);
-  for (let i = 0; i < lines.length; i += 1) {
-    const line = lines[i];
-    const idx = line.indexOf(':');
-    if (idx === -1) continue;
-    const key = line.slice(0, idx).trim();
-    if (!key) continue;
-
-    const rawValue = line.slice(idx + 1).trim();
-    if (rawValue === '>-' || rawValue === '>' || rawValue === '|') {
-      const collected: string[] = [];
-      while (i + 1 < lines.length && /^\s+/.test(lines[i + 1])) {
-        collected.push(lines[i + 1].trim());
-        i += 1;
-      }
-      frontmatter[key] = rawValue === '|' ? collected.join('\n') : collected.join(' ');
-      continue;
-    }
-
-    frontmatter[key] = rawValue.replace(/^["']|["']$/g, '');
+  try {
+    const parsed = yaml.parse(match[1], { merge: false }) as Record<string, unknown> | null;
+    const frontmatter = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+    return { frontmatter, body: match[2] };
+  } catch {
+    // Fallback: treat as no frontmatter if yaml parse fails (malformed block)
+    return { frontmatter: {}, body: raw };
   }
-  return { frontmatter, body: match[2] };
+}
+
+/**
+ * Coerce a frontmatter value to string for display/catalog use.
+ * Handles yaml returning string | string[] | object for fields like description.
+ */
+export function frontmatterString(fm: Record<string, unknown>, key: string): string {
+  const v = fm[key];
+  if (v == null) return '';
+  if (typeof v === 'string') return v;
+  if (Array.isArray(v)) return v.join(', ');
+  if (typeof v === 'object') return JSON.stringify(v);
+  return String(v);
 }
 
 function resolvePackPath(root: string, relativePath: string): string {
   const direct = join(root, relativePath);
   if (existsSync(direct)) return direct;
+  // Shared skills: manifest may reference ../shared/skills/<name>/SKILL.md
+  // join() normalizes .. so direct already points to agent-pack/shared/skills/...
+  // Also handle bare shared/skills/ prefix (relative to agent-pack root)
+  if (relativePath.startsWith('shared/')) {
+    const agentPackRoot = resolve(join(root, '..'));
+    const alt = join(agentPackRoot, relativePath);
+    if (existsSync(alt)) return alt;
+  }
   // Backward compat: shim used product/lighthouse/, canonical is now lighthouse/
   if (relativePath.startsWith('product/lighthouse/')) {
     const alt = join(root, relativePath.replace(/^product\/lighthouse\//, 'lighthouse/'));
@@ -177,6 +184,17 @@ export function loadAgentPack(explicitRoot?: string): AgentPack {
   const skillAliases = new Map<string, string>();
   for (const entry of manifest.skills) {
     const doc = readMarkdown(root, entry.path);
+    // Resolve metadata.context from frontmatter (preferred) or manifest entry
+    const fmMeta = (doc.frontmatter.metadata ?? {}) as Record<string, unknown>;
+    const fmContext = Array.isArray(fmMeta.context)
+      ? (fmMeta.context as string[])
+      : typeof fmMeta.context === 'string'
+        ? [fmMeta.context as string]
+        : undefined;
+    const entryContext = Array.isArray((entry as unknown as Record<string, unknown>).context)
+      ? ((entry as unknown as Record<string, unknown>).context as string[])
+      : undefined;
+    const contextPaths = fmContext ?? entryContext;
     skills.set(entry.name, {
       ...doc,
       name: entry.name,
@@ -184,6 +202,7 @@ export function loadAgentPack(explicitRoot?: string): AgentPack {
       toolClass: entry.toolClass,
       owner: entry.owner,
       aliases: entry.aliases || [],
+      ...(contextPaths ? { contextPaths } : {}),
     });
     for (const alias of entry.aliases || []) {
       if (!skillAliases.has(alias)) skillAliases.set(alias, entry.name);

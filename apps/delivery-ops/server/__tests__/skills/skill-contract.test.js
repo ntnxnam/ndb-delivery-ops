@@ -26,8 +26,12 @@ function resolvePackSkills(manifest) {
 const SKILLS_DIR = fs.existsSync(path.join(PACK_ROOT, 'lighthouse', 'skills'))
   ? path.join(PACK_ROOT, 'lighthouse', 'skills')
   : path.join(PACK_ROOT, 'skills');
-// All skills across both packs (for filesystem count)
-const ALL_SKILLS_DIRS = [path.join(PACK_ROOT, 'lighthouse', 'skills'), path.join(PACK_ROOT, 'loom', 'skills')].filter(p=>fs.existsSync(p));
+// All skills across all packs (for filesystem count) — includes shared/skills when present (Phase 3)
+const ALL_SKILLS_DIRS = [
+  path.join(PACK_ROOT, 'lighthouse', 'skills'),
+  path.join(PACK_ROOT, 'loom', 'skills'),
+  path.join(PACK_ROOT, 'shared', 'skills'),
+].filter(p=>fs.existsSync(p));
 const LIGHTHOUSE_MANIFEST = JSON.parse(fs.readFileSync(path.join(PACK_ROOT, 'lighthouse', 'manifest.json'), 'utf8'));
 const LOOM_MANIFEST = JSON.parse(fs.readFileSync(path.join(PACK_ROOT, 'loom', 'manifest.json'), 'utf8'));
 function findSkillPath(skillName) {
@@ -52,6 +56,16 @@ function readSkillMd(skillName) {
   return fs.readFileSync(path.join(SKILLS_DIR, skillName, 'SKILL.md'), 'utf8');
 }
 function parseFrontmatter(text) {
+  // Prefer yaml parser (Phase 0: handles nested metadata:, arrays, >- folded scalars)
+  try {
+    const yaml = require('yaml');
+    const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
+    if (!match) return null;
+    const parsed = yaml.parse(match[1], { merge: false });
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
+    return {};
+  } catch {}
+  // Fallback: legacy regex (pre-Phase 0)
   const match = text.match(/^---\n([\s\S]*?)\n---/);
   if (!match) return null;
   const fm = {};
@@ -59,7 +73,6 @@ function parseFrontmatter(text) {
     const m = line.match(/^(\w[\w-]*):\s*(.*)$/);
     if (m) fm[m[1]] = m[2].trim();
   }
-  // handle multiline description: >- case
   if (text.includes('description: >-')) fm.description = 'multiline';
   return fm;
 }

@@ -4,7 +4,10 @@ export {
   listSkillsByType,
   listSkillsByToolClass,
   extractSystemPromptBody,
+  parseFrontmatter,
+  frontmatterString,
 } from './loadAgentPack.js';
+export { frontmatterString as frontmatterStringFromTypes } from './types.js';
 export type {
   AgentPack,
   AgentPackManifest,

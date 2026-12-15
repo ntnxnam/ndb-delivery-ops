@@ -473,7 +473,7 @@ describe('exhaustive skill coverage', () => {
     const fs = require('fs');
     const path = require('path');
     const PACK_ROOT = path.resolve(__dirname, '../../../../..', 'agent-pack');
-    const SKILLS_DIRS = [path.join(PACK_ROOT, 'lighthouse', 'skills'), path.join(PACK_ROOT, 'loom', 'skills'), path.join(PACK_ROOT, 'skills')].filter(p=>fs.existsSync(p));
+    const SKILLS_DIRS = [path.join(PACK_ROOT, 'lighthouse', 'skills'), path.join(PACK_ROOT, 'loom', 'skills'), path.join(PACK_ROOT, 'shared', 'skills'), path.join(PACK_ROOT, 'skills')].filter(p=>fs.existsSync(p));
     const dirs = SKILLS_DIRS.flatMap(d=>fs.readdirSync(d).filter(f=>fs.statSync(path.join(d,f)).isDirectory()));
     expect(dirs.length).toBeGreaterThanOrEqual(24); // 19 lighthouse + 5 loom
   });

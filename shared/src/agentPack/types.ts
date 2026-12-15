@@ -89,6 +89,19 @@ export interface ManifestSkill {
   path: string;
   /** Backward-compatible names resolved by the runtime, not separate skills. */
   aliases?: string[];
+  /** Skill-local pack context paths the orchestrator pre-loads before delegating (Phase 3). */
+  context?: string[];
+}
+
+export interface SkillMetadata {
+  pack?: 'shared' | 'lighthouse' | 'loom';
+  freedom?: 'low' | 'medium' | 'high';
+  owner?: string;
+  version?: string;
+  status?: 'draft' | 'active' | 'deprecated';
+  audience?: string[] | string;
+  decisions?: string[] | string;
+  context?: string[];
 }
 
 export interface ManifestWorkflow {
@@ -101,7 +114,20 @@ export interface ManifestWorkflow {
 export interface MarkdownDocument {
   path: string;
   body: string;
-  frontmatter: Record<string, string>;
+  frontmatter: Record<string, unknown>;
+}
+
+/**
+ * Coerce a frontmatter value to string. Handles yaml parsing returning
+ * string, string[], or other types (Phase 0: yaml `merge:false` compat).
+ */
+export function frontmatterString(fm: Record<string, unknown>, key: string): string {
+  const v = fm[key];
+  if (v == null) return '';
+  if (typeof v === 'string') return v;
+  if (Array.isArray(v)) return v.join(', ');
+  if (typeof v === 'object') return JSON.stringify(v);
+  return String(v);
 }
 
 export interface LoadedIdentity extends MarkdownDocument {
@@ -115,6 +141,8 @@ export interface LoadedSkill extends MarkdownDocument {
   toolClass: ToolClass;
   owner: string;
   aliases?: string[];
+  /** Resolved from frontmatter `metadata.context` or manifest `context` — Phase 3 pre-load. */
+  contextPaths?: string[];
 }
 
 export interface LoadedWorkflow extends MarkdownDocument {
