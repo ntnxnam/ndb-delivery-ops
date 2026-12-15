@@ -14,6 +14,7 @@
       "featureProjectKey": "FEAT",
       "baseFilter": "(project in (ERA, NDBECO) OR (project in (ENG, FEAT, ONCALL, TH, SDL, TECHPUBS, SR, LEG, ACP, LBDR) AND (component in (NDB, Era, \"NDB Databases\", \"NDB Service\") OR \"primary component\" in (\"NDB\", \"Era\") OR assignee in (membersOf(\"Team-Karan-Singh-Org\"), membersOf(\"Team-Ramesh-Velureunni-Org\"), membersOf(\"Team-Ashish-Kumar-Org\"), membersOf(\"Team-Anil-Madan-Org\"), ramalakshmi.r, binu.mathew, sandeep.ma, namratha.singh) OR issuetype in (\"Era Oncall\", \"ERA Oncall\"))))",
       "sosBaseFilter": "filter = \"NDB-All-SoS\"",
+      "confluenceSpaceKey": "ED",
       "confluenceWeeklyBasePageId": "577849390",
       "labelPrefix": "ndb-",
       "releasePrefix": "NDB-",
@@ -179,6 +180,7 @@
       "projectKey": "ENG",
       "baseFilter": "filter=prisminfra-all-base-filter",
       "sosBaseFilter": "filter = \"PrismInfra-All-SoS\"",
+      "confluenceSpaceKey": "AOS",
       "confluenceWeeklyBasePageId": "0",
       "defaultReleaseVersion": "AOS 5.11",
       "featureComponents": {
@@ -273,6 +275,7 @@
       "boardId": 4741,
       "baseFilter": "filter=NCN-All-Base-Filter and statusCategory!=Done",
       "sosBaseFilter": "filter = \"NCN-All-SoS\"",
+      "confluenceSpaceKey": "NCN",
       "confluenceWeeklyBasePageId": "0",
       "featureComponents": {
         "NKP": [
@@ -335,6 +338,7 @@
       "name": "Cerebro / DR",
       "baseFilter": "filter=DR-All",
       "sosBaseFilter": "filter = \"DR-All-SoS\"",
+      "confluenceSpaceKey": "DR",
       "confluenceWeeklyBasePageId": "0",
       "projectKey": "ENG",
       "boardId": 2477,
@@ -391,6 +395,24 @@
       "boardId": 123,
       "sosBaseFilter": "filter = \"NDB-All-SoS\"",
       "confluenceWeeklyBasePageId": "577849390",
+      "is_shared_project": true,
+      "components": [
+        "NDB"
+      ],
+      "leader_outlook_dls": [
+        "x"
+      ],
+      "base_jql": "project in (ENG, FEAT, ONCALL, TH, SDL, TECHPUBS, SR, LEG, ACP, LBDR) AND (component in (NDB) OR \"primary component\" in (\"NDB\") OR assignee in (membersOf(\"x\")) OR issuetype in (\"Era Oncall\", \"ERA Oncall\"))",
+      "baseFilter": "project in (ENG, FEAT, ONCALL, TH, SDL, TECHPUBS, SR, LEG, ACP, LBDR) AND (component in (NDB) OR \"primary component\" in (\"NDB\") OR assignee in (membersOf(\"x\")) OR issuetype in (\"Era Oncall\", \"ERA Oncall\"))",
+      "projectKey": "ENG"
+    },
+    {
+      "id": "testspaceurl",
+      "name": "TestSpaceURL",
+      "boardId": 123,
+      "sosBaseFilter": "filter = \"NDB-All-SoS\"",
+      "confluenceWeeklyBasePageId": "577849390",
+      "confluenceSpaceKey": "ED",
       "is_shared_project": true,
       "components": [
         "NDB"

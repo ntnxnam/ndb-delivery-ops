@@ -174,11 +174,16 @@ export class ProductService {
     return f;
   }
 
-  /** Main Confluence pageId where weekly status base pages are created — required at team setup. */
+  /** Main Confluence pageId where weekly status base pages are created — required at team setup (accepts URL or pageId, stored as pageId). */
   getConfluenceWeeklyBasePageId(productId: string): string {
     const id = this.getProduct(productId).confluenceWeeklyBasePageId;
     if (!id) throw new Error(`ProductService: confluenceWeeklyBasePageId missing for '${productId}' — set during team setup`);
     return id;
+  }
+
+  /** Confluence space key for product-scoped page operations — e.g. ED for NDB */
+  getConfluenceSpaceKey(productId: string): string | null {
+    return this.getProduct(productId).confluenceSpaceKey ?? null;
   }
 
   /** Base filter without its trailing `statusCategory != Done` clause. */

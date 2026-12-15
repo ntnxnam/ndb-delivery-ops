@@ -81,7 +81,7 @@ export interface ProductConfig {
   baseFilter: string;
   /** Saved-filter for SoS roll-up (subset of team work), e.g. `filter = "NDB-All-SoS"` — canonical per jira-sos-and-base-filters.md — required at team setup (was optional before 2026-12-15) */
   sosBaseFilter?: string;
-  /** Confluence base pageId where weekly status base pages are created (numeric string, e.g. "577849390") — required at team setup (new 2026-12-15) */
+  /** Confluence base pageId where weekly status base pages are created (numeric string, e.g. "577849390") — required at team setup (new 2026-12-15) — accepts page URL or pageId, stored as pageId */
   confluenceWeeklyBasePageId?: string;
   /** Auto-generated base JQL (new) — mirrors baseFilter for downstream compat */
   base_jql?: string;

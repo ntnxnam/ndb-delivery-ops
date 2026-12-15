@@ -191,7 +191,23 @@ function pickManagedFields(body) {
   }
   if (body.confluenceWeeklyBasePageId !== undefined || body.confluence_weekly_base_page_id !== undefined) {
     const raw = body.confluenceWeeklyBasePageId ?? body.confluence_weekly_base_page_id;
-    fields.confluenceWeeklyBasePageId = raw != null ? String(raw).trim() : '';
+    let v = raw != null ? String(raw).trim() : '';
+    // Accept page URL or pageId — normalize to numeric pageId (e.g. https://confluence.../pages/viewpage.action?pageId=123 → 123)
+    const m = v.match(/pageId=(\d+)/i);
+    if (m) v = m[1];
+    else if (/^\d+$/.test(v)) v = v;
+    else if (v && !/^\d+$/.test(v) && v.includes('confluence')) {
+      // If user pasted a non-pageId URL, keep as-is for validation error (will fail numeric check)
+    }
+    fields.confluenceWeeklyBasePageId = v;
+  }
+  if (body.confluenceSpaceKey !== undefined || body.confluence_space_key !== undefined || body.spaceKey !== undefined) {
+    const raw = body.confluenceSpaceKey ?? body.confluence_space_key ?? body.spaceKey;
+    let v = raw != null ? String(raw).trim() : '';
+    // Accept full Confluence space URL like https://confluence.eng.nutanix.com:8443/spaces/ED/overview → ED
+    const m = v.match(/\/spaces\/([^\/\?#]+)/i);
+    if (m) v = m[1];
+    fields.confluenceSpaceKey = v ? v.toUpperCase() : '';
   }
   if (body.sprintCalendar !== undefined) fields.sprintCalendar = parseSprintCalendar(body.sprintCalendar);
   if (body.featureComponents !== undefined) fields.featureComponents = normalizeFeatureComponents(body.featureComponents);
@@ -270,10 +286,13 @@ function assertValidTeam(team) {
     throw httpError(400, 'sosBaseFilter must be filter = "NAME"', 'Use quoted saved-filter name, e.g. filter = "NDB-All-SoS" (not ndb-all-sos)');
   }
   if (!team.confluenceWeeklyBasePageId || !String(team.confluenceWeeklyBasePageId).trim()) {
-    throw httpError(400, 'confluenceWeeklyBasePageId is required', 'We provide main Confluence pageId where weekly status base pages are created (numeric, e.g. 577849390)');
+    throw httpError(400, 'confluenceWeeklyBasePageId is required', 'We provide main Confluence page where weekly status base pages are created — paste page URL or numeric pageId (e.g. https://confluence.eng.nutanix.com:8443/...?pageId=577849390 or 577849390)');
   }
   if (!/^\d+$/.test(String(team.confluenceWeeklyBasePageId).trim())) {
-    throw httpError(400, 'confluenceWeeklyBasePageId must be numeric pageId', 'Provide numeric Confluence pageId, not URL — e.g. 577849390');
+    throw httpError(400, 'confluenceWeeklyBasePageId must be numeric pageId', 'Paste Confluence page URL or numeric pageId — e.g. https://confluence.../viewpage.action?pageId=577849390 or 577849390');
+  }
+  if (!team.confluenceSpaceKey || !String(team.confluenceSpaceKey).trim()) {
+    throw httpError(400, 'confluenceSpaceKey is required', 'Provide Confluence base space — e.g. ED for NDB (or paste space URL https://confluence.eng.nutanix.com:8443/spaces/ED/overview)');
   }
 }
 

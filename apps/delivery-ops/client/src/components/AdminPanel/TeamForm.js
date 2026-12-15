@@ -256,6 +256,7 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
   const [qaDL, setQaDL] = useState(() => (initialTeam?.leader_outlook_dls || [])[2] || '');
   const leaderDLs = [pmDL, devDL, qaDL].map(s => String(s || '').trim()).filter(Boolean);
   const [sosBaseFilter, setSosBaseFilter] = useState(initialTeam?.sosBaseFilter || initialTeam?.sos_base_filter || '');
+  const [confluenceSpaceKey, setConfluenceSpaceKey] = useState(initialTeam?.confluenceSpaceKey || initialTeam?.confluence_space_key || '');
   const [confluenceWeeklyBasePageId, setConfluenceWeeklyBasePageId] = useState(initialTeam?.confluenceWeeklyBasePageId || initialTeam?.confluence_weekly_base_page_id || '');
   const [baseFilter, setBaseFilter] = useState(initialTeam?.baseFilter || initialTeam?.base_jql || '');
   const [leadership, setLeadership] = useState(() => initialTeam?.leadership || null);
@@ -350,6 +351,7 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
       return init;
     });
     setSosBaseFilter(initialTeam?.sosBaseFilter || initialTeam?.sos_base_filter || '');
+    setConfluenceSpaceKey(initialTeam?.confluenceSpaceKey || initialTeam?.confluence_space_key || '');
     setConfluenceWeeklyBasePageId(initialTeam?.confluenceWeeklyBasePageId || initialTeam?.confluence_weekly_base_page_id || '');
     setSelection({
       projectKey: initialTeam?.projectKey || initialTeam?.custom_project_key?.split(',')[0]?.trim() || '',
@@ -365,9 +367,12 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
   const customError = triedSave && !isShared && !customKey.trim() ? 'Custom project key is required' : '';
   const boardError = triedSave && !String(selection.boardId || '').trim() ? 'Main board number is required (e.g. 2888)' : '';
   const sosFilterError = triedSave && !String(sosBaseFilter || '').trim() ? 'SoS filter is required (e.g. filter = "NDB-All-SoS")' : triedSave && !/^filter\s*=\s*".+"$/i.test(String(sosBaseFilter).trim()) ? 'Must be filter = "NAME" (quoted, case-sensitive)' : '';
-  const confluencePageError = triedSave && !String(confluenceWeeklyBasePageId || '').trim() ? 'Main Confluence base pageId is required' : triedSave && !/^\d+$/.test(String(confluenceWeeklyBasePageId).trim()) ? 'Must be numeric pageId (e.g. 577849390)' : '';
+  const spaceError = triedSave && !String(confluenceSpaceKey || '').trim() ? 'Confluence base space is required (e.g. ED)' : '';
+  const confluencePageError = triedSave && !String(confluenceWeeklyBasePageId || '').trim() ? 'Main Confluence base page is required' : '';
 
-  const canSave = Boolean(name.trim() && teamId && components.length > 0 && (!isShared ? customKey.trim() : true) && String(selection.boardId || '').trim() && String(sosBaseFilter || '').trim() && String(confluenceWeeklyBasePageId || '').trim()) && !saving;
+  const parseSpaceKey = (v) => { const raw = String(v || '').trim(); const m = raw.match(/\/spaces\/([^/?#]+)/i); return m ? m[1].toUpperCase() : raw.toUpperCase(); };
+  const parsePageId = (v) => { const raw = String(v || '').trim(); const m = raw.match(/pageId=(\d+)/i); if (m) return m[1]; const n = raw.match(/(\d{5,})/); if (n && /^\d+$/.test(raw)) return raw; if (n && raw.includes('confluence')) return n[1]; return raw; };
+  const canSave = Boolean(name.trim() && teamId && components.length > 0 && (!isShared ? customKey.trim() : true) && String(selection.boardId || '').trim() && String(sosBaseFilter || '').trim() && String(confluenceSpaceKey || '').trim() && String(confluenceWeeklyBasePageId || '').trim()) && !saving;
 
   const handleSave = async () => {
     setTriedSave(true);
@@ -392,7 +397,8 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
       leadership,
       boardId: Number.isInteger(boardIdNum) && boardIdNum > 0 ? boardIdNum : null,
       sosBaseFilter: String(sosBaseFilter || '').trim(),
-      confluenceWeeklyBasePageId: String(confluenceWeeklyBasePageId || '').trim(),
+      confluenceSpaceKey: parseSpaceKey(confluenceSpaceKey),
+      confluenceWeeklyBasePageId: parsePageId(confluenceWeeklyBasePageId),
       sprintCalendar: selection.sprintCalendar,
       baseFilter: baseFilter.trim() || previewJql,
       base_jql: baseFilter.trim() || previewJql,
@@ -539,9 +545,14 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
             {sosFilterError ? <div style={fieldError}>{sosFilterError}</div> : <div style={{ fontSize: '11px', color: '#6b7280', marginTop: '4px' }}>Quoted, case-sensitive. Example: <code>filter = "NDB-All-SoS"</code> (not <code>ndb-all-sos</code>)</div>}
           </div>
           <div>
-            <label htmlFor="confluence-base-page" style={fieldLabel}>Main Confluence Base Page ID *</label>
-            <input id="confluence-base-page" aria-required="true" aria-invalid={Boolean(confluencePageError)} style={confluencePageError ? inputError : input} value={confluenceWeeklyBasePageId} onChange={e => setConfluenceWeeklyBasePageId(e.target.value.replace(/[^0-9]/g, ''))} placeholder="577849390" inputMode="numeric" />
-            {confluencePageError ? <div style={fieldError}>{confluencePageError}</div> : <div style={{ fontSize: '11px', color: '#6b7280', marginTop: '4px' }}>Numeric pageId where weekly base pages are created. We derive URL from it.</div>}
+            <label htmlFor="confluence-space" style={fieldLabel}>Confluence Base Space *</label>
+            <input id="confluence-space" aria-required="true" aria-invalid={Boolean(spaceError)} style={spaceError ? inputError : input} value={confluenceSpaceKey} onChange={e => setConfluenceSpaceKey(e.target.value)} placeholder="ED — or paste https://confluence.eng.nutanix.com:8443/spaces/ED/overview" />
+            {spaceError ? <div style={fieldError}>{spaceError}</div> : <div style={{ fontSize: '11px', color: '#6b7280', marginTop: '4px' }}>Space key or full space URL. Example: <code>ED</code> or <code>https://confluence.eng.nutanix.com:8443/spaces/ED/overview</code></div>}
+          </div>
+          <div>
+            <label htmlFor="confluence-base-page" style={fieldLabel}>Main Confluence Base Page *</label>
+            <input id="confluence-base-page" aria-required="true" aria-invalid={Boolean(confluencePageError)} style={confluencePageError ? inputError : input} value={confluenceWeeklyBasePageId} onChange={e => setConfluenceWeeklyBasePageId(e.target.value)} placeholder="577849390 or https://confluence...?pageId=577849390" />
+            {confluencePageError ? <div style={fieldError}>{confluencePageError}</div> : <div style={{ fontSize: '11px', color: '#6b7280', marginTop: '4px' }}>Paste page URL or numeric pageId. We extract the ID for folder creation.</div>}
           </div>
         </div>
       </div>
