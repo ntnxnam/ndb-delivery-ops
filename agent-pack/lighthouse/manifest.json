@@ -236,6 +236,17 @@
       "toolClass": "read",
       "owner": "tpm-specialist",
       "path": "skills/tpm-schedule/SKILL.md"
+    },
+    {
+      "name": "confluence-publish",
+      "capabilityType": "deterministic",
+      "toolClass": "draft",
+      "owner": "dependency-specialist",
+      "path": "skills/confluence-publish/SKILL.md",
+      "aliases": [
+        "confluence-create",
+        "publish-to-confluence"
+      ]
     }
   ],
   "workflows": [
