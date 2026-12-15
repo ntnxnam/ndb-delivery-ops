@@ -90,3 +90,11 @@ A **Lighthouse bounded-agent rearchitect** (D38/D44 portability + D41 one-featur
 `1.5 Impact Scout → 1.7 Compile Gate → 2 Review (review-lead, multi-model) → 3 QA (test-lead bouquet) → 4 UX (N/A — no UI) → 5 PM (pm-lead) → 6 Exec (exec) → 7 JIRA Query Check (touched JQLs) → 8 Fix → 8.5 Doc → 8.6 Final Acceptance → 8.7 API Data Gate → 8.9 Retro → 10 Merge → 11 Handoff`
 
 Run: `weave/lighthouse-rearchitect resume`
+
+## 8.9 Retro
+
+**What slowed us:** Branch switch to main mid-Fix lost uncommitted subagent edits (H7 5-file 7-slot rebasing + jiraConnector per-baseUrl cache), requiring re-apply. Fix batch was split across 3 parallel subagents with uncommitted results — vulnerable to any checkout.
+
+**Improvement shipped:** None yet — candidate for follow-up: add `weave.mdc` rule "Commit Fix batch atomically before any `git checkout main` — never checkout with unstaged Fix edits" or use `git stash` guard. For this weave, improvement is the `_retired/` pattern + TODO ticket linking (resolveTeam) that prevents future ghost drift.
+
+**Status:** PM MET 1/1, Exec 3/5→fixed (Blocking + 2 High now addressed), Review 4/4 MET (with Blocking/High fixed), QA 6/6 MET. Compile/Product-agnostic/MCP PASS. Ready for merge gated on sponsor `ok`.
