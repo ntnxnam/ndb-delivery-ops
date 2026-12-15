@@ -56,7 +56,11 @@ export interface SearchAllOptions {
   pageSize?: number;
   perPageDelayMs?: number;
   perPageTimeoutMs?: number;
-  /** Hard cap; throws if exceeded. Default: 100k. */
+  /**
+   * Hard cap; throws if exceeded. Default: 100k.
+   * Budget field in card names maxIssues cap for release-wide walks. Default 100k.
+   * Group 2/3 expansions must declare budget; truncated:true when hit.
+   */
   maxIssues?: number;
 }
 
@@ -217,6 +221,13 @@ export class JiraConnector {
    *
    * Tunables mirror makeJiraSearchFetcher in jiraClient.js so
    * per-query tuning is portable.
+   *
+   * budgetNote: 3-bucket usage with payloadJqlService — release-wide walks
+   * (Groups 1/2/3) declare maxIssues budget in the calling card/skill (default
+   * 100k via maxIssues). payloadJqlService.buildReleasePayloadJql (Group 1,
+   * 6-bucket union) + getMovedOutQuery (Group 2) + getLongTerm*Query
+   * (Group 3, 3 buckets × futureReleases[]) fan out via this walker. Group 2/3
+   * expansions must declare budget; caller sets truncated:true when hit.
    */
   async searchAll(
     jql: string,
@@ -392,6 +403,55 @@ export class JiraConnector {
     return out;
   }
 
+  /**
+   * Issue link types catalog — enables dependency taxonomy (§6.1).
+   *
+   * Fetches GET /rest/api/2/issueLinkType and returns Array<{name, inward, outward}>.
+   * Cached per process per jiraBaseUrl with 10-min TTL and request coalescing (same pattern as
+   * SPRINTS_CACHE). Per-tenant (keyed by jiraBaseUrl) so multi-product deployments do not leak
+   * link-type taxonomy across tenants. Retry support via this.get() -> retry() handles 429.
+   * On failure, caller falls back to hardcoded Blocks/Relates/Cloners/Duplicate
+   * allowlist (see dependency_rule.md §6.1 link-type table).
+   */
+  async getIssueLinkTypes(): Promise<Array<{ name: string; inward: string; outward: string }>> {
+    const cacheKey = this.env.jiraBaseUrl;
+    const cached = JiraConnector.ISSUE_LINK_TYPES_CACHE.get(cacheKey);
+    if (cached && Date.now() - cached.fetchedAt < JiraConnector.ISSUE_LINK_TYPES_CACHE_TTL_MS) {
+      return cached.data;
+    }
+    const inflightExisting = JiraConnector.ISSUE_LINK_TYPES_INFLIGHT.get(cacheKey);
+    if (inflightExisting) {
+      return inflightExisting;
+    }
+    const inflight = (async () => {
+      try {
+        const res = await this.get<{ issueLinkTypes?: Array<{ name: string; inward: string; outward: string }> }>(
+          '/rest/api/2/issueLinkType'
+        );
+        // DC returns { issueLinkTypes: [...] }; some deployments wrap differently
+        const raw = res.data as unknown as
+          | { issueLinkTypes?: Array<{ name: string; inward: string; outward: string }> }
+          | Array<{ name: string; inward: string; outward: string }>;
+        const types: Array<{ name: string; inward: string; outward: string }> =
+          (Array.isArray(raw) ? raw : (raw as { issueLinkTypes?: Array<{ name: string; inward: string; outward: string }> }).issueLinkTypes) ?? [];
+        const normalized = types.map((t) => ({
+          name: String(t.name),
+          inward: String(t.inward),
+          outward: String(t.outward),
+        }));
+        JiraConnector.ISSUE_LINK_TYPES_CACHE.set(cacheKey, {
+          data: normalized,
+          fetchedAt: Date.now(),
+        });
+        return normalized;
+      } finally {
+        JiraConnector.ISSUE_LINK_TYPES_INFLIGHT.delete(cacheKey);
+      }
+    })();
+    JiraConnector.ISSUE_LINK_TYPES_INFLIGHT.set(cacheKey, inflight);
+    return inflight;
+  }
+
   // Per-process caches — see getSprintsForBoard JSDoc for usage.
   private static readonly SPRINTS_CACHE_TTL_MS = 10 * 60 * 1000;
   private static readonly SPRINTS_CACHE: Map<
@@ -399,6 +459,17 @@ export class JiraConnector {
     { sprints: Sprint[]; fetchedAt: number }
   > = new Map();
   private static readonly SPRINTS_INFLIGHT: Map<string, Promise<Sprint[]>> = new Map();
+
+  // Per-process cache for issue link types — see getIssueLinkTypes JSDoc. Per-tenant by jiraBaseUrl.
+  private static readonly ISSUE_LINK_TYPES_CACHE_TTL_MS = 10 * 60 * 1000;
+  private static readonly ISSUE_LINK_TYPES_CACHE: Map<
+    string,
+    { data: Array<{ name: string; inward: string; outward: string }>; fetchedAt: number }
+  > = new Map();
+  private static readonly ISSUE_LINK_TYPES_INFLIGHT: Map<
+    string,
+    Promise<Array<{ name: string; inward: string; outward: string }>>
+  > = new Map();
 
   /**
    * Versions for a JIRA project (releases live here).

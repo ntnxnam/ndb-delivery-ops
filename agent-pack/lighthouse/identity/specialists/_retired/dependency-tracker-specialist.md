@@ -1,3 +1,5 @@
+> **RETIRED 2026-12-15 weave/lighthouse-rearchitect** — replaced by confluence-publish workflow / dependency-specialist
+
 ---
 name: dependency-tracker-specialist
 role: specialist
