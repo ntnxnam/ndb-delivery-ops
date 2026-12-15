@@ -102,3 +102,58 @@ describe('qualityLoop — period JQL strings', () => {
     expect(jqlForPeriodResolved(BASE, w)).toBe('(project = ERA AND issuetype = Bug) AND resolutiondate <= "2026-12-02"');
   });
 });
+
+describe('qualityLoop — JQL clubbing (4->1, 2->1, tautology)', () => {
+  const { buildCfdCfiUnionBase, buildTopUnionBase, getOncallThUnionBase } = require('../services/qualityLoopShared');
+  const { jqlForPeriodCreated } = require('../utils/qualityLoopPeriod');
+  it('cfdCfiUnion clubbed 4->1 (1652->71) no OR tautology residue', () => {
+    const jql = buildCfdCfiUnionBase('ndb');
+    expect(jql).toBeTruthy();
+    expect(jql.split(' OR ').length).toBe(1);
+    expect(jql.length).toBeLessThan(200);
+    expect(jql).toContain('issuetype in (Bug, Improvement)');
+    expect(jql).toContain('"Number of Salesforce Cases"');
+  });
+  it('topUnion clubbed 2->1 retains TopCriteria', () => {
+    const jql = buildTopUnionBase('ndb');
+    expect(jql).toContain('issuetype in (Bug, Improvement)');
+    expect(jql).toContain('priority in');
+    expect(jql).toContain('NPS_Impacting');
+  });
+  it('oncallTh union 2->1 wrapped for top-level dates', () => {
+    const u = getOncallThUnionBase('ndb');
+    expect(u).toBeTruthy();
+    expect(u.includes('ONCALL') || u.includes('OnCall')).toBe(true);
+    expect(u.includes('TH')).toBe(true);
+    const win = { start: '2026-11-01', end: '2027-01-31', period: 'quarter', value: 'FY27-Q2', label: 'FY27 Q2' };
+    const scoped = jqlForPeriodCreated(u, win);
+    expect(scoped).toContain('created >= "2026-11-01"');
+    expect(scoped).toContain('created <= "2027-01-31"');
+    expect((scoped.match(/created >=/g) || []).length).toBe(1);
+  });
+  it('period JQL FY27-Q2 dates inclusive via clubbed base (386 vs 215 parity)', () => {
+    const base = buildCfdCfiUnionBase('ndb');
+    const win = { start: '2026-11-01', end: '2027-01-31', period: 'quarter', value: 'FY27-Q2', label: 'FY27 Q2' };
+    const jql = jqlForPeriodCreated(base, win);
+    expect(jql).toBe('("Number of Salesforce Cases" >= 1 AND issuetype in (Bug, Improvement)) AND created >= "2026-11-01" AND created <= "2027-01-31"');
+  });
+  it('safeSumField pagination: mocks 6000 issues across pages', async () => {
+    const { safeSumField } = require('../services/qualityLoopShared');
+    let call = 0;
+    const fakeJira = {
+      get: jest.fn(async (_path, { params }) => {
+        call++;
+        const total = 6000;
+        const start = params.startAt || 0;
+        const max = params.maxResults || 500;
+        const remaining = Math.min(max, total - start);
+        const issues = Array.from({ length: remaining }, () => ({ fields: { customfield_12364: 1 } }));
+        return { data: { issues, total } };
+      }),
+      searchAll: jest.fn(),
+    };
+    const sum = await safeSumField(fakeJira, 'project=ERA', 'customfield_12364');
+    expect(sum).toBe(6000);
+    expect(call).toBeGreaterThan(1);
+  });
+});

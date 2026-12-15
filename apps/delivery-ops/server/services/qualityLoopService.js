@@ -8,7 +8,7 @@ const qualityLoopPeriod = require('../utils/qualityLoopPeriod');
 const qualityLoopStore = require('../utils/qualityLoopStore');
 const {
   loadConfig, loadReleases, jiraBaseUrl, jiraUrlForJql,
-  getTeamScopedKpiBase, buildCfdCfiUnionBase, buildTopUnionBase, getOncallBase, getTechHelpBase,
+  getTeamScopedKpiBase, buildCfdCfiUnionBase, buildTopUnionBase, getOncallBase, getTechHelpBase, getOncallThUnionBase,
   safeCount, safeSumField, sub, runBatched, monthKeyFromWindow, computeStatus, toMonthList,
   qualityLoopCache,
 } = require('./qualityLoopShared');
@@ -89,7 +89,7 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
   const topUnion = buildTopUnionBase(teamId);
   const oncallBase = getOncallBase(teamId);
   const thBase = getTechHelpBase(teamId);
-  const oncallThUnion = [oncallBase, thBase].filter(Boolean).join(' OR ');
+  const oncallThUnion = getOncallThUnionBase(teamId) || [oncallBase, thBase].filter(Boolean).join(' OR ');
 
   const productCfg = cfg.products?.[teamId] || {};
   const projectKey = (() => {

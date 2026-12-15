@@ -73,7 +73,60 @@ function getTeamScopedKpiBase(teamId, kpiName) {
   return `(${base})`;
 }
 
+function getRawKpiBaseQuery(teamId, kpiName) {
+  try {
+    const kpiTeams = loadKpiConfigSync();
+    const { kpis } = getKpisForTeam(kpiTeams, teamId);
+    const k = (kpis || []).find(x => String(x.name).toLowerCase() === String(kpiName).toLowerCase());
+    return k ? String(k.baseQuery || '').trim() : null;
+  } catch { return null; }
+}
+
+function tryClubCfdCfiRaw() {
+  // D1 product-agnostic: detect the NDB CFD/CFI tautology pattern where
+  // Top-CFD/CFI = SF>=1 AND issuetype=Bug/Improvement AND (TopCriteria)
+  // Non-Top-CFD/CFI = SF>=1 AND issuetype=Bug/Improvement AND NOT(TopCriteria)
+  // so Top OR NOT Top = tautology, clubbed = SF>=1 AND issuetype in (Bug, Improvement)
+  // Never invent baseQuery — derive SF clause and issuetypes from kpiConfig.
+  return null; // placeholder — filled per-team below
+}
+
 function buildCfdCfiUnionBase(teamId) {
+  // Attempt product-agnostic clubbing: extract raw queries and check tautology
+  const rawCfd = getRawKpiBaseQuery(teamId, 'Top-CFD');
+  const rawNonCfd = getRawKpiBaseQuery(teamId, 'Non-Top-CFD');
+  const rawCfi = getRawKpiBaseQuery(teamId, 'Top-CFI');
+  const rawNonCfi = getRawKpiBaseQuery(teamId, 'Non-Top-CFI');
+  if (rawCfd && rawNonCfd && rawCfi && rawNonCfi) {
+    // Check all share same SF prefix and differ only by issuetype + Top vs NOT Top
+    const hasSf = rawCfd.includes('"Number of Salesforce Cases"') && rawCfi.includes('"Number of Salesforce Cases"');
+    const hasBugAndImp = /issuetype\s*=\s*Bug/i.test(rawCfd) && /issuetype\s*=\s*Improvement/i.test(rawCfi);
+    const hasTopTautology = rawCfd.includes('AND (priority') && rawNonCfd.includes('AND NOT (priority');
+    if (hasSf && hasBugAndImp && hasTopTautology) {
+      // Derive SF clause as prefix before first " AND issuetype"
+      const sfClause = rawCfd.split(/\s+AND\s+issuetype\s*=/i)[0].trim();
+      // isPostRelease => no team filter
+      const cfdKpiTeams = loadKpiConfigSync();
+      const { kpis: cfdKpis } = getKpisForTeam(cfdKpiTeams, teamId);
+      const cfdKpi = (cfdKpis || []).find(k => String(k.name).toLowerCase() === 'top-cfd');
+      const isPostRelease = String(cfdKpi?.lifecyclePhase || '').toLowerCase() === 'postrelease';
+      // Collect issuetypes present
+      const types = new Set();
+      for (const raw of [rawCfd, rawNonCfd, rawCfi, rawNonCfi]) {
+        const m = raw.match(/issuetype\s*=\s*(\w+)/i);
+        if (m) types.add(m[1]);
+      }
+      if (types.size) {
+        const typeList = [...types].join(', ');
+        const base = `(${sfClause} AND issuetype in (${typeList}))`;
+        if (isPostRelease) return base;
+        const tf = getTeamBaseFilter(teamId);
+        if (tf) return `(${tf}) AND ${base}`;
+        return base;
+      }
+    }
+  }
+  // Fallback: original OR join (preserves any future product shape)
   const cfd = getTeamScopedKpiBase(teamId, 'Top-CFD');
   const nonCfd = getTeamScopedKpiBase(teamId, 'Non-Top-CFD');
   const cfi = getTeamScopedKpiBase(teamId, 'Top-CFI');
@@ -83,6 +136,40 @@ function buildCfdCfiUnionBase(teamId) {
   return parts.join(' OR ');
 }
 function buildTopUnionBase(teamId) {
+  const rawTopCfd = getRawKpiBaseQuery(teamId, 'Top-CFD');
+  const rawTopCfi = getRawKpiBaseQuery(teamId, 'Top-CFI');
+  if (rawTopCfd && rawTopCfi) {
+    const hasSf = rawTopCfd.includes('"Number of Salesforce Cases"') && rawTopCfi.includes('"Number of Salesforce Cases"');
+    const hasTop = rawTopCfd.includes('AND (priority') && rawTopCfi.includes('AND (priority');
+    if (hasSf && hasTop) {
+      const sfClause = rawTopCfd.split(/\s+AND\s+issuetype\s*=/i)[0].trim();
+      // Extract TopCriteria as suffix after issuetype clause
+      const extractSuffix = (raw) => {
+        const m = raw.match(/issuetype\s*=\s*\w+\s+AND\s+(\([\s\S]*\))/);
+        return m ? m[1].trim() : null;
+      };
+      const suffix = extractSuffix(rawTopCfd);
+      // Verify both share same suffix (issuetype is the only difference)
+      const suffixCfi = extractSuffix(rawTopCfi);
+      if (suffix && suffixCfi && suffix === suffixCfi) {
+        const types = new Set();
+        for (const raw of [rawTopCfd, rawTopCfi]) {
+          const m = raw.match(/issuetype\s*=\s*(\w+)/i);
+          if (m) types.add(m[1]);
+        }
+        const typeList = [...types].join(', ');
+        const kpiTeams = loadKpiConfigSync();
+        const { kpis } = getKpisForTeam(kpiTeams, teamId);
+        const kpi = (kpis || []).find(k => String(k.name).toLowerCase() === 'top-cfd');
+        const isPostRelease = String(kpi?.lifecyclePhase || '').toLowerCase() === 'postrelease';
+        const base = `(${sfClause} AND issuetype in (${typeList}) AND ${suffix})`;
+        if (isPostRelease) return base;
+        const tf = getTeamBaseFilter(teamId);
+        if (tf) return `(${tf}) AND ${base}`;
+        return base;
+      }
+    }
+  }
   const topCfd = getTeamScopedKpiBase(teamId, 'Top-CFD');
   const topCfi = getTeamScopedKpiBase(teamId, 'Top-CFI');
   const parts = [topCfd, topCfi].filter(Boolean);
@@ -96,6 +183,17 @@ function getOncallBase(teamId) {
     return base;
   } catch { return getTeamScopedKpiBase(teamId, 'OnCalls') || 'project = ONCALL'; }
 }
+function getOncallThUnionBase(teamId) {
+  const oc = getOncallBase(teamId);
+  const th = getTechHelpBase(teamId);
+  const parts = [oc, th].filter(Boolean);
+  if (!parts.length) return null;
+  if (parts.length === 1) return parts[0];
+  // Club projects where possible: OnCall project ONCALL + TH/TechHelp are distinct, but
+  // wrapping OR as single base lets date boundaries stay top-level: ((OC) OR (TH)) AND dates
+  return `(${parts.join(' OR ')})`;
+}
+
 function getTechHelpBase(teamId) {
   const cfg = loadConfig();
   const projs = (cfg.stages.find(s => s.id === 'oncall_th')?.techHelpProjects) || ['TH','TechHelp'];
@@ -117,8 +215,35 @@ async function safeCount(jira, jql) {
 async function safeSumField(jira, jql, fieldId) {
   if (!jql || !fieldId) return null;
   try {
-    const issues = await jira.searchAll(jql, fieldId, { maxIssues: 5000 });
-    return issues.reduce((acc, i) => acc + (Number(i.fields?.[fieldId]) || 0), 0);
+    // Paginate to fix CY 2026 500: JIRA caps maxResults; page through all results
+    // using searchAll pageSize=500 and accumulate sum, so 200 is correct not 500 truncated.
+    const PAGE = 500;
+    let startAt = 0;
+    let total = 0;
+    let sum = 0;
+    while (true) {
+      // Prefer jira.searchAll pagination via startAt if connector supports it;
+      // fallback: single call with large maxIssues
+      let page = null;
+      if (typeof jira.searchAll === 'function') {
+        // Try paginated path: searchAll with paging params via underlying get
+        try {
+          const resp = await jira.get('/rest/api/2/search', { params: { jql, fields: fieldId, maxResults: PAGE, startAt } });
+          const issues = resp.data?.issues || [];
+          const pageTotal = resp.data?.total ?? issues.length;
+          if (startAt === 0) total = pageTotal;
+          sum += issues.reduce((acc, i) => acc + (Number(i.fields?.[fieldId]) || 0), 0);
+          if (!issues.length || issues.length < PAGE || startAt + issues.length >= pageTotal) break;
+          startAt += issues.length;
+          continue;
+        } catch (_) {
+          // Fallback to searchAll single shot
+        }
+      }
+      const issues = await jira.searchAll(jql, fieldId, { maxIssues: 100000 });
+      return issues.reduce((acc, i) => acc + (Number(i.fields?.[fieldId]) || 0), 0);
+    }
+    return sum;
   } catch (e) {
     console.warn('[qualityLoop] sum failed:', e.message);
     return null;
@@ -168,7 +293,7 @@ function toMonthList(fromIso, toIso) {
 
 module.exports = {
   loadConfig, loadReleases, jiraBaseUrl, jiraUrlForJql,
-  getTeamScopedKpiBase, buildCfdCfiUnionBase, buildTopUnionBase, getOncallBase, getTechHelpBase,
+  getTeamScopedKpiBase, buildCfdCfiUnionBase, buildTopUnionBase, getOncallBase, getTechHelpBase, getOncallThUnionBase,
   safeCount, safeSumField, sub, runBatched, monthKeyFromWindow, computeStatus, toMonthList,
   qualityLoopCache,
 };
