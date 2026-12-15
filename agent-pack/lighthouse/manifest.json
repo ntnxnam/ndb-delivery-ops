@@ -55,15 +55,15 @@
       "path": "identity/specialists/triage-specialist.md"
     },
     {
-      "name": "confluence-publisher-specialist",
+      "name": "dependency-specialist",
       "role": "specialist",
-      "path": "identity/specialists/confluence-publisher-specialist.md"
+      "path": "identity/specialists/dependency-specialist.md"
     },
     {
-      "name": "dependency-tracker-specialist",
+      "name": "ai-summary-specialist",
       "role": "specialist",
-      "path": "identity/specialists/dependency-tracker-specialist.md"
-    },
+      "path": "identity/specialists/ai-summary-specialist.md"
+    }
   ],
   "skills": [
     {
@@ -136,7 +136,7 @@
       "name": "dependency-walk",
       "capabilityType": "agent",
       "toolClass": "read",
-      "owner": "dependency-tracker-specialist",
+      "owner": "dependency-specialist",
       "path": "skills/dependency-walk/SKILL.md"
     },
     {
@@ -151,7 +151,7 @@
       "name": "confluence-width-cleanup",
       "capabilityType": "deterministic",
       "toolClass": "draft",
-      "owner": "confluence-publisher-specialist",
+      "owner": "dependency-specialist",
       "path": "skills/confluence-width-cleanup/SKILL.md"
     },
     {
@@ -165,43 +165,15 @@
       "name": "csv-to-binpacking",
       "capabilityType": "agentic",
       "toolClass": "draft",
-      "owner": "dependency-tracker-specialist",
+      "owner": "dependency-specialist",
       "path": "skills/csv-to-binpacking/SKILL.md"
     },
     {
-      "name": "doc-known-issues",
-      "capabilityType": "deterministic",
-      "toolClass": "draft",
-      "owner": "doc-specialist",
-      "path": "skills/doc-known-issues/SKILL.md"
-    },
-    {
-      "name": "doc-release-notes",
-      "capabilityType": "deterministic",
-      "toolClass": "draft",
-      "owner": "doc-specialist",
-      "path": "skills/doc-release-notes/SKILL.md"
-    },
-    {
-      "name": "doc-user-guide",
-      "capabilityType": "deterministic",
-      "toolClass": "draft",
-      "owner": "doc-specialist",
-      "path": "skills/doc-user-guide/SKILL.md"
-    },
-    {
-      "name": "doc-admin-guide",
-      "capabilityType": "deterministic",
-      "toolClass": "draft",
-      "owner": "doc-specialist",
-      "path": "skills/doc-admin-guide/SKILL.md"
-    },
-    {
-      "name": "doc-tech-guide",
-      "capabilityType": "deterministic",
-      "toolClass": "draft",
-      "owner": "doc-specialist",
-      "path": "skills/doc-tech-guide/SKILL.md"
+      "name": "feature-exec-summary",
+      "capabilityType": "generative",
+      "toolClass": "read",
+      "owner": "ai-summary-specialist",
+      "path": "skills/feature-exec-summary/SKILL.md"
     },
     {
       "name": "past-releases-report",
@@ -256,6 +228,18 @@
       "capabilityType": "deterministic",
       "toolClass": "mutate",
       "path": "workflows/release-cascade-rename.md"
+    },
+    {
+      "name": "confluence-publish",
+      "capabilityType": "deterministic",
+      "toolClass": "draft",
+      "path": "workflows/confluence-publish.md"
+    },
+    {
+      "name": "dependency-graph",
+      "capabilityType": "deterministic",
+      "toolClass": "read",
+      "path": "workflows/dependency-graph.md"
     }
   ],
   "context": [
@@ -482,20 +466,15 @@
         "keywords": ["triage", "backlog", "stale", "p0"],
         "priority": 70
       },
-      "confluence-publisher-specialist": {
-        "intents": ["docs"],
-        "keywords": ["confluence", "page", "publish"],
-        "priority": 60
-      },
-      "dependency-tracker-specialist": {
+      "dependency-specialist": {
         "intents": ["release", "triage", "build"],
-        "keywords": ["dependency", "blocked", "csv", "capacity"],
+        "keywords": ["dependency", "dependencies", "blocked", "blocks", "csv", "capacity", "companion"],
         "priority": 65
       },
-      "doc-specialist": {
-        "intents": ["docs", "build"],
-        "keywords": ["docs", "guide", "release notes", "known issues"],
-        "priority": 60
+      "ai-summary-specialist": {
+        "intents": ["release", "answer"],
+        "keywords": ["summary", "feature summary", "release brief", "dashboard", "psi", "buckets", "moved-out", "long-term"],
+        "priority": 72
       }
     },
     "rules": {
@@ -640,7 +619,11 @@
       },
       "dependency-walk": {
         "intents": ["release", "triage", "answer"],
-        "keywords": ["dependency", "blocked", "blocks", "critical path"]
+        "keywords": ["dependency", "dependencies", "blocked", "blocks", "critical path", "companion", "team graph"]
+      },
+      "feature-exec-summary": {
+        "intents": ["release", "answer"],
+        "keywords": ["feature summary", "release brief", "psi", "dashboard", "buckets", "moved-out", "long-term", "ai summary"]
       },
       "release-gate-ops": {
         "intents": ["release"],
@@ -658,26 +641,6 @@
         "intents": ["build", "answer"],
         "keywords": ["csv", "bin-packing", "capacity", "convert", "xlsx", "pdf"],
         "priority": 40
-      },
-      "doc-known-issues": {
-        "intents": ["docs"],
-        "keywords": ["known issues", "deferred", "workaround"]
-      },
-      "doc-release-notes": {
-        "intents": ["docs", "release"],
-        "keywords": ["release notes", "shipped", "upgrade"]
-      },
-      "doc-user-guide": {
-        "intents": ["docs"],
-        "keywords": ["user guide", "how to", "flow"]
-      },
-      "doc-admin-guide": {
-        "intents": ["docs", "deploy"],
-        "keywords": ["admin", "install", "rbac", "deploy"]
-      },
-      "doc-tech-guide": {
-        "intents": ["docs", "build"],
-        "keywords": ["architecture", "technical", "hld", "lld"]
       },
       "past-releases-report": {
         "intents": ["release", "answer"],

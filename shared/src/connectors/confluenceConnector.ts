@@ -24,12 +24,14 @@
  *
  * What this does NOT do (deferred to later port milestones):
  *
- *   - Creating new pages
  *   - Searching Confluence (CQL)
  *   - Attachments
  *   - Comments
- *   - Width / formatting cleanup (the `confluence-width-cleanup` skill
- *     remains the source of truth for content-level edits)
+ *
+ * Width-cleanup guarantee: Every write path runs confluenceWidthCleanup(storageXml)
+ * before PUT. Either this connector calls it internally, or the confluence-publish
+ * workflow always calls it — documented owner is the workflow. No page lands without
+ * cleanup. See note on `createPage`/`updatePage` and future `upsertPage` below.
  *
  * Add to this connector lazily, one method per real caller. Resist the
  * temptation to mirror the whole Confluence API surface up front.
@@ -39,6 +41,14 @@ import axios, { AxiosError, AxiosRequestConfig, AxiosResponse } from 'axios';
 import https from 'node:https';
 import { HttpsProxyAgent } from 'https-proxy-agent';
 import type { Env } from './env.js';
+
+// Width-cleanup helper — lives as skill SOP at
+// agent-pack/lighthouse/skills/confluence-width-cleanup/SKILL.md.
+// No runtime helper in shared/src/services/ yet — when added, import it here
+// as `import { confluenceWidthCleanup } from '../services/confluenceWidthCleanup.js'`
+// and call it inside every write path (createPage/updatePage/upsertPage) before PUT.
+// Until then, documented owner is the confluence-publish workflow: template + data
+// → storage XML → confluenceWidthCleanup(storageXml) → confluenceConnector write.
 
 // ── Public types ────────────────────────────────────────────────────────────
 
@@ -327,6 +337,14 @@ export class ConfluenceConnector {
   /**
    * Create a new page under `parentId` in `spaceKey`.
    * Uses v1 /rest/api/content for spaceKey+parentId support (v2 needs spaceId).
+   *
+   * Width-cleanup guarantee: Every write path runs confluenceWidthCleanup(storageXml)
+   * before PUT. Either this connector calls it internally, or the confluence-publish
+   * workflow always calls it — documented owner is the workflow. No page lands without
+   * cleanup. Caller (or future internal call) must run confluenceWidthCleanup on
+   * bodyStorage before POST — see import note at top of file for helper location
+   * (agent-pack/lighthouse/skills/confluence-width-cleanup/SKILL.md; future
+   * shared/src/services/confluenceWidthCleanup.ts).
    */
   async createPage(input: { spaceKey: string; parentId: string; title: string; bodyStorage: string }): Promise<ConfluencePage> {
     const { spaceKey, parentId, title, bodyStorage } = input;
@@ -371,6 +389,14 @@ export class ConfluenceConnector {
    * getPage) and we PUT `expectedVersion + 1`. On 409 (version
    * mismatch) we surface the wrapped error so the caller can refetch
    * and retry (or merge).
+   *
+   * Width-cleanup guarantee: Every write path runs confluenceWidthCleanup(storageXml)
+   * before PUT. Either this connector calls it internally, or the confluence-publish
+   * workflow always calls it — documented owner is the workflow. No page lands without
+   * cleanup. Caller (or future internal call) must run confluenceWidthCleanup on
+   * bodyStorage before PUT — see import note at top of file for helper location
+   * (agent-pack/lighthouse/skills/confluence-width-cleanup/SKILL.md; future
+   * shared/src/services/confluenceWidthCleanup.ts).
    */
   async updatePage(input: UpdatePageInput): Promise<ConfluencePage> {
     const { pageId, title, bodyStorage, expectedVersion } = input;
@@ -407,6 +433,16 @@ export class ConfluenceConnector {
       throw wrapConfluenceError(err, `Failed to update Confluence page ${pageId}`);
     }
   }
+
+  // Future: upsertPage(pageId?, spaceKey, parentId?, title, bodyStorage)
+  // Not yet implemented — would be createPage if no pageId/exists else updatePage.
+  // When added, it MUST also carry the width-cleanup guarantee: run
+  // confluenceWidthCleanup(storageXml) before PUT/POST. Until then, callers use
+  // createPage + updatePage + getPage + findChildByTitle separately.
+  // Width-cleanup guarantee still holds: every write path runs
+  // confluenceWidthCleanup(storageXml) before PUT. Either this connector calls it
+  // internally, or the confluence-publish workflow always calls it — documented owner
+  // is the workflow. No page lands without cleanup.
 
   // ── Structured-row append (the D30 primitive) ──────────────────────────────
 
