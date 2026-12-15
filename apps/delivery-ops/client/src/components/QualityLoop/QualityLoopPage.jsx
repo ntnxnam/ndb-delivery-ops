@@ -255,11 +255,11 @@ export default function QualityLoopPage() {
         </div>
       )}
 
-      {/* Scorecard 9 rows */}
+      {/* Scorecard 9 rows — month-level, stays put even when hero re-scopes to release */}
       <Scorecard
         scorecard={scorecard}
-        windowLabel={data.window?.label || windowLabel}
-        periodLabel={windowLabel}
+        windowLabel={data.scorecardMonth?.monthLabel || data.scorecardMonth?.monthKey || data.window?.label || windowLabel}
+        periodLabel={data.scorecardMonth?.monthLabel || windowLabel}
         highlights={highlights}
         onSaveHighlight={handleSaveHighlight}
         onStageClick={handleScorecardClick}

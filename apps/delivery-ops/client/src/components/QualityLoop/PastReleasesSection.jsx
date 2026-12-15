@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import { usePastReleases } from '../../hooks/usePastReleases';
-import { getPeriodPills } from '../../hooks/useQualityLoop';
 import './PastReleasesSection.css';
 
 function formatDateShort(iso) {
@@ -86,22 +85,11 @@ function CollapsibleSection({ title, count, defaultOpen = true, children }) {
   );
 }
 
-export function getPeriodPillsReexport(yearMode = 'FY') {
-  return getPeriodPills(yearMode);
-}
-
 export default function PastReleasesSection() {
-  const { data, loading, error, period, value, setPeriod, refresh } = usePastReleases();
-  const [pickerType, setPickerType] = useState('month');
-  const [pickerValue, setPickerValue] = useState('');
+  const { data, loading, error, period, value, refresh } = usePastReleases({ autoFetch: true });
   const [releaseFilter, setReleaseFilter] = useState('');
   const [hideEmpty] = useState(true);
-
-  const pills = useMemo(() => {
-    try {
-      return getPeriodPills('FY');
-    } catch { return [{ period: 'overall', value: '', label: 'Overall' }]; }
-  }, []);
+  const [showCount, setShowCount] = useState(13);
 
   const releases = useMemo(() => data?.releases || [], [data]);
   const byRelease = useMemo(() => data?.byRelease || {}, [data]);
@@ -122,20 +110,6 @@ export default function PastReleasesSection() {
     return list;
   }, [releases, byRelease, releaseFilter, hideEmpty]);
 
-  const handlePill = (p) => {
-    setPeriod(p.period, p.value);
-  };
-
-  const handlePickerGo = () => {
-    const v = String(pickerValue || '').trim();
-    if (!v) return;
-    if (pickerType === 'month' && !/^\d{4}-\d{2}$/.test(v)) return;
-    if (pickerType === 'quarter' && !/^FY\d{2,4}-Q[1-4]$/i.test(v)) return;
-    if (pickerType === 'year' && !/^FY\d{2,4}$/i.test(v)) return;
-    if (pickerType === 'date' && !/^\d{4}-\d{2}(-\d{2})?$/.test(v)) return;
-    setPeriod(pickerType, v);
-  };
-
   if (loading && !data) return <div className="prs-loading">Loading past releases — {period}{value ? ` ${value}` : ''}…</div>;
   if (error) return <div className="prs-error">Failed to load past releases: {error} <button type="button" className="ql-btn-ghost" onClick={refresh}>Retry</button></div>;
   if (!data) return <div className="prs-loading">No past-releases data</div>;
@@ -145,37 +119,15 @@ export default function PastReleasesSection() {
       <div className="prs-header">
         <div>
           <h2 className="prs-title">Past Releases</h2>
-          <p className="prs-subtitle">Releases in the selected period with PM Asks and Engineering Initiatives actually shipped — sourced from team fixVersions (NDB → ERA).</p>
-        </div>
-        <div className="prs-actions">
-          <div className="ql-pills" role="tablist" aria-label="Past releases period">
-            {pills.map((p) => {
-              const active = period === p.period && (p.period === 'overall' ? true : value === p.value);
-              return (
-                <button key={`${p.period}-${p.value}`} type="button" role="tab" aria-selected={active} className={`ql-pill ${active ? 'active' : ''}`} onClick={() => handlePill(p)}>
-                  {p.label}
-                </button>
-              );
-            })}
-          </div>
-          <div className="ql-picker" aria-label="Past releases picker for date/quarter/year">
-            <select className="ql-select" value={pickerType} onChange={(e) => setPickerType(e.target.value)} aria-label="Period type">
-              <option value="month">Month</option>
-              <option value="quarter">Quarter</option>
-              <option value="year">Year</option>
-              <option value="date">Date</option>
-            </select>
-            <input className="ql-input ql-input--picker" placeholder={pickerType === 'month' ? '2026-08' : pickerType === 'quarter' ? 'FY27-Q2' : pickerType === 'year' ? 'FY27' : '2026-08-15'} value={pickerValue} onChange={(e) => setPickerValue(e.target.value)} aria-label="Period value" />
-            <button type="button" className="ql-btn-secondary" onClick={handlePickerGo}>Go</button>
-          </div>
+          <p className="prs-subtitle">Releases in the selected period with PM Asks and Engineering Initiatives actually shipped — sourced from team fixVersions.</p>
         </div>
       </div>
 
-      <div className="prs-filter-bar" style={{display:'flex', gap:12, alignItems:'center', flexWrap:'wrap', margin:'12px 0', padding:'8px 12px', background:'#f8f9fa', border:'1px solid #e9ecef', borderRadius:6}}>
-        <span style={{fontSize:11, fontWeight:600, color:'#555'}}>Filter:</span>
+      <div className="prs-filter-bar" style={{display:'flex', gap:12, alignItems:'center', flexWrap:'wrap', margin:'12px 0', padding:'8px 12px', background:'var(--surface)', border:'1px solid var(--border-subtle)', borderRadius:'var(--radius)'}}>
+        <span style={{fontSize:11, fontWeight:600, color:'var(--muted)'}}>Filter:</span>
         <input className="ql-input" style={{minWidth:180}} placeholder="Release e.g. NDB-2.11" value={releaseFilter} onChange={(e)=>setReleaseFilter(e.target.value)} aria-label="Filter releases" />
-        {releaseFilter && <button type="button" onClick={()=>setReleaseFilter('')} style={{fontSize:10, border:'none', background:'none', color:'#888', cursor:'pointer'}}>✕ clear</button>}
-        <span style={{fontSize:11, color:'#888', marginLeft:'auto'}}>{visibleReleases.length} of {releases.length} releases {hideEmpty ? '(empty hidden)' : ''}</span>
+        {releaseFilter && <button type="button" onClick={()=>setReleaseFilter('')} style={{fontSize:10, border:'none', background:'none', color:'var(--muted)', cursor:'pointer'}}>✕ clear</button>}
+        <span style={{fontSize:11, color:'var(--muted)', marginLeft:'auto'}}>{visibleReleases.length} of {releases.length} releases {hideEmpty ? '(empty hidden)' : ''}</span>
       </div>
 
       <div className="prs-window-note">window: {data.window?.start || '—'} → {data.window?.end} · period: {data.window?.period} {data.window?.value || ''} · {visibleReleases.length} release(s) shown · {data.teamId} · <a href={jiraBaseUrl + '/projects/' + (data.projectKey || 'ERA') + '/versions'} target="_blank" rel="noreferrer">{data.projectKey || 'ERA'} versions ↗</a></div>
@@ -184,7 +136,7 @@ export default function PastReleasesSection() {
         <div className="prs-empty-state">No released versions match filters in this period. Try Overall or clear filter.</div>
       )}
 
-      {visibleReleases.map((rel) => {
+      {visibleReleases.slice(0, showCount).map((rel) => {
         const bucket = byRelease[rel.name] || { pmAsks: [], engInitiatives: [], all: [] };
         const pmAsks = bucket.pmAsks || [];
         const eng = bucket.engInitiatives || [];
@@ -210,6 +162,16 @@ export default function PastReleasesSection() {
           </div>
         );
       })}
+      {visibleReleases.length > showCount && (
+        <button type="button" className="ql-btn-secondary" onClick={() => setShowCount((v) => (v === 13 ? 25 : visibleReleases.length))} style={{ marginTop: 8 }}>
+          Show {showCount === 13 ? `next ${Math.min(12, visibleReleases.length - showCount)}` : 'all'} ({visibleReleases.length - showCount} more)
+        </button>
+      )}
+      {visibleReleases.length > 13 && showCount > 13 && (
+        <button type="button" className="ql-btn-ghost" onClick={() => setShowCount(13)} style={{ marginLeft: 8, marginTop: 8 }}>
+          Show less
+        </button>
+      )}
     </section>
   );
 }
