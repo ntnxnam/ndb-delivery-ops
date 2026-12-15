@@ -89,12 +89,11 @@ export const ComponentReport = () => {
         <div className="cr-filter-group">
           <label className="cr-filter-label">Team</label>
           <Pill tone="accent">{teamDisplayName}</Pill>
-          <span className="cite">kpiConfig.teams[{resolvedTeamId || '—'}] drives KPI chips</span>
         </div>
         <div className="cr-filter-group">
           <label className="cr-filter-label">Component</label>
           {componentList.length === 0 && !componentListLoading && (
-            <button className="cr-btn-fetch" onClick={() => fetchComponents(false)}>{componentListError ? '⚠ Error — retry' : 'Fetch Components'}</button>
+            <button className="cr-btn-fetch" onClick={() => fetchComponents(false)}>{componentListError ? 'Try again' : 'Load components'}</button>
           )}
           {componentListLoading && <span className="cr-loading-badge">⏳ Fetching components…</span>}
           {componentList.length > 0 && (
