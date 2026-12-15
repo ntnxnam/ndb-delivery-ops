@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "skill-name/outputs.schema.json",
+  "title": "Outputs: skill-name",
+  "type": "object",
+  "required": ["verdict", "items", "provenance"],
+  "properties": {
+    "verdict": {
+      "type": "string",
+      "enum": ["PASS", "FAIL", "FAIL_CLOSED"]
+    },
+    "reason": {
+      "type": "string",
+      "description": "Required when verdict is FAIL_CLOSED; names the missing input or failing tool."
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["key"],
+        "properties": {
+          "key": { "type": "string", "description": "Copied from a tool response." }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["tools", "dataScope"],
+      "properties": {
+        "tools": { "type": "array", "items": { "type": "string" } },
+        "dataScope": { "type": "string" }
+      }
+    }
+  },
+  "if": { "properties": { "verdict": { "const": "FAIL_CLOSED" } } },
+  "then": { "required": ["reason"] },
+  "additionalProperties": false
+}

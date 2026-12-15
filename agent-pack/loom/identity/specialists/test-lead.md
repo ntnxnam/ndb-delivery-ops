@@ -13,7 +13,7 @@ decisions: [D1, D3, D16, D44, D45, D47, D48, D49]
 
 # Test Lead — Killer Bouquet (Loom)
 
-> **Net-new specialist — subsumes generic Stage 3 QA in `weave.mdc`.** First of its kind; old QA text remains for audit but this card owns verification. Template: `agent-pack/shared/BOUNDED_AGENT_CARD_TEMPLATE.md` v1 (12 slots, fixed menu, manifest wins, same audience for all products).
+> **Net-new specialist — subsumes generic Stage 3 QA in `weave.mdc`.** First of its kind; old QA text remains for audit but this card owns verification. Template: `agent-pack/shared/templates/agent/BOUNDED_AGENT_CARD_TEMPLATE.md` v1 (12 slots, fixed menu, manifest wins, same audience for all products).
 
 ## 0 — Meta
 

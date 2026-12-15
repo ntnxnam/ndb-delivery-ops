@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "skill-name/inputs.schema.json",
+  "title": "Inputs: skill-name",
+  "type": "object",
+  "required": ["productId"],
+  "properties": {
+    "productId": {
+      "type": "string",
+      "description": "Product id; product config resolves from it."
+    },
+    "releaseName": {
+      "type": "string",
+      "description": "Release label chosen from the active releases."
+    }
+  },
+  "additionalProperties": false
+}

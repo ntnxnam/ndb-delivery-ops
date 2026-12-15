@@ -1,5 +1,7 @@
 # Bounded Skill Card — Template v1 (7 slots)
 
+> **New skills use [`templates/skill/`](templates/skill/).** This card stays for skills that still follow it. [`templates/skill/README.md`](templates/skill/README.md) maps each of the 7 slots to its new location.
+
 > **Status:** Template — deterministic SOP skill. Created 2026-12-15 from Anthropic Agent Skills `SKILL.md` blueprint (Building Effective Agents, Dec 2024: Augmented LLM vs Workflow vs Agent + orchestrator-workers). One card = one fixed-menu SOP. Not a generative agent.
 > Product-agnostic — no literal product name, project key, or custom field ID. Resolve via `productService.getXxx(productId)`.
 > Deterministic vs generative: this skill always does A→B→C in the same order, same tools, same output shape. It does not choose its own steps. A generative agent may choose steps; this skill may not.
