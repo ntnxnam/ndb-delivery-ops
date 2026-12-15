@@ -41,7 +41,8 @@
 | `pages/email-history.md` | `/email-history` |
 | `pages/sprint-report.md` | `/sprint-report` |
 | `pages/sprint-performance.md` | `/sprint-performance` |
-| `pages/component-report.md` | `/component-report` |
+| `pages/portfolio.md` | `/portfolio/*` (bunch: component-health + my-work) |
+| `pages/component-report.md` | `/portfolio/component-health` (legacy `/component-report` → 301) |
 | `pages/chatbot.md` | `/chatbot` |
 | `pages/kpis.md` | `/kpis` |
 | `pages/system-test-scale.md` | `/system-test-scale` |

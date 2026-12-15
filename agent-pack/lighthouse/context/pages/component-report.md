@@ -1,17 +1,19 @@
 ---
 name: component-report
-route: /component-report
+route: /portfolio/component-health
 audience: director
+legacyRoute: /component-report
 ---
 
 **Prompts**: none dedicated yet — use this context for narrative drafts.
 **Draft prompt slot**: `prompts/draft/component-report-narrative.md`
+**Bunch:** `pages/portfolio.md` — Portfolio group (team-scoped, not release-tied)
 
-# Component Report Page — Context & Plan
+# Component Health Page — Context & Plan (Portfolio)
 
-**Route**: `/component-report`  
-**Audience**: Director  
-**Purpose**: Component health dashboard — actionable, risk-first, all metrics link to JIRA.
+**Route**: `/portfolio/component-health` (legacy `/component-report` → 301)  
+**Audience**: Director+ of any team (primary), any authenticated  
+**Purpose**: Component as company — business state via owner chain + 3 buckets × released/unreleased + KPI per component, team-scoped. See `portfolio.md` for bunch.
 
 ---
 
