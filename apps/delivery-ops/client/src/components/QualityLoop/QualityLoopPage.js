@@ -1,5 +1,5 @@
-import React, { useState, useCallback, useMemo } from 'react';
-import useQualityLoop, { getPeriodPills } from '../../hooks/useQualityLoop';
+import React, { useState, useCallback, useMemo, useEffect } from 'react';
+import useQualityLoop, { getPeriodPills, getYearOptions, getQuarterOptionsForYear, getMonthsForQuarter, getMonthsForYear } from '../../hooks/useQualityLoop';
 import LoopHero from './LoopHero';
 import StageDrill from './StageDrill';
 import TrendPanel from './TrendPanel';
@@ -7,10 +7,8 @@ import CohortStrip from './CohortStrip';
 import Scorecard from './Scorecard';
 import SalesforceSection from './SalesforceSection';
 import PublishPreview from './PublishPreview';
-import SvpPulseSection from './SvpPulse/SvpPulseSection';
 import PastReleasesSection from './PastReleasesSection';
 import './QualityLoop.css';
-import './SvpPulse/SvpPulse.css';
 import './PastReleasesSection.css';
 
 function monthLabel(value) {
@@ -33,7 +31,7 @@ function periodDisplayLabel(period, value, windowLabel) {
 export default function QualityLoopPage() {
   const {
     data, loading, error,
-    period, value, release,
+    period, value, release, yearMode, setYearMode,
     setPeriod, setRelease, toggleRelease,
     preview, previewLoading, previewError, publishResult, publishLoading, publishError, fetchPreview, publish, resetPreview,
     saveManual, saveHighlight,
@@ -42,10 +40,28 @@ export default function QualityLoopPage() {
 
   const [selectedStage, setSelectedStage] = useState(null);
   const [showPublish, setShowPublish] = useState(false);
-  const [pickerType, setPickerType] = useState('month');
-  const [pickerValue, setPickerValue] = useState('');
 
-  const pills = useMemo(() => getPeriodPills(), []);
+  // Cascading picker state — year -> quarter -> month, Go picks most specific, manual fallback
+  const [cascadeYear, setCascadeYear] = useState('');
+  const [cascadeQuarter, setCascadeQuarter] = useState('');
+  const [cascadeMonth, setCascadeMonth] = useState('');
+  const [manualValue, setManualValue] = useState('');
+
+  const pills = useMemo(() => getPeriodPills(yearMode), [yearMode]);
+  const yearOptions = useMemo(() => getYearOptions(yearMode), [yearMode]);
+  const quarterOptions = useMemo(() => cascadeYear ? getQuarterOptionsForYear(cascadeYear) : [], [cascadeYear]);
+  const monthOptions = useMemo(() => {
+    if (cascadeQuarter) return getMonthsForQuarter(cascadeQuarter);
+    if (cascadeYear) return getMonthsForYear(cascadeYear);
+    return [];
+  }, [cascadeQuarter, cascadeYear]);
+
+  // Reset cascading selects when calendar system changes so FY->CY doesn't keep stale FY year
+  useEffect(() => {
+    setCascadeYear('');
+    setCascadeQuarter('');
+    setCascadeMonth('');
+  }, [yearMode]);
 
   const windowLabel = data?.window?.label || periodDisplayLabel(period, value, null);
   const canPublish = (period === 'month' || period === 'quarter') && Boolean(value) && !release;
@@ -58,6 +74,8 @@ export default function QualityLoopPage() {
     return 'Product';
   }, [data]);
 
+  const releases = data?.releases || [];
+
   const handlePill = useCallback((p) => {
     setSelectedStage(null);
     resetPreview();
@@ -66,18 +84,55 @@ export default function QualityLoopPage() {
     else setPeriod(p.period, p.value);
   }, [setPeriod, resetPreview]);
 
-  const handlePickerGo = useCallback(() => {
-    if (!pickerValue.trim()) return;
-    const v = pickerValue.trim();
-    // validate loosely
-    if (pickerType === 'month' && !/^\d{4}-\d{2}$/.test(v)) return;
-    if (pickerType === 'quarter' && !/^FY\d{2,4}-Q[1-4]$/i.test(v)) return;
-    if (pickerType === 'year' && !/^FY\d{2,4}$/i.test(v)) return;
-    setSelectedStage(null);
-    resetPreview();
-    setShowPublish(false);
-    setPeriod(pickerType, v);
-  }, [pickerType, pickerValue, setPeriod, resetPreview]);
+  const handleCascadeGo = useCallback(() => {
+    const manual = manualValue.trim();
+    if (manual) {
+      if (/^\d{4}-\d{2}$/.test(manual)) {
+        setSelectedStage(null); resetPreview(); setShowPublish(false);
+        setPeriod('month', manual);
+        return;
+      }
+      if (/^FY\d{2,4}-Q[1-4]$/i.test(manual) || /^(?:CY\s*)?\d{4}-Q[1-4]$/i.test(manual)) {
+        setSelectedStage(null); resetPreview(); setShowPublish(false);
+        setPeriod('quarter', manual);
+        return;
+      }
+      if (/^FY\d{2,4}$/i.test(manual) || /^(?:CY\s*)?\d{4}$/i.test(manual) || /^CY\d{2}$/i.test(manual)) {
+        setSelectedStage(null); resetPreview(); setShowPublish(false);
+        setPeriod('year', manual);
+        return;
+      }
+      return;
+    }
+    if (cascadeMonth) {
+      setSelectedStage(null); resetPreview(); setShowPublish(false);
+      setPeriod('month', cascadeMonth);
+      return;
+    }
+    if (cascadeQuarter) {
+      setSelectedStage(null); resetPreview(); setShowPublish(false);
+      setPeriod('quarter', cascadeQuarter);
+      return;
+    }
+    if (cascadeYear) {
+      setSelectedStage(null); resetPreview(); setShowPublish(false);
+      setPeriod('year', cascadeYear);
+      return;
+    }
+  }, [manualValue, cascadeMonth, cascadeQuarter, cascadeYear, setPeriod, resetPreview]);
+
+  const handleYearChange = useCallback((e) => {
+    const v = e.target.value;
+    setCascadeYear(v);
+    setCascadeQuarter('');
+    setCascadeMonth('');
+  }, []);
+
+  const handleQuarterChange = useCallback((e) => {
+    const v = e.target.value;
+    setCascadeQuarter(v);
+    setCascadeMonth('');
+  }, []);
 
   const handleReleasePick = useCallback((e) => {
     const val = e.target.value;
@@ -102,23 +157,19 @@ export default function QualityLoopPage() {
 
   const selectedStageObj = useMemo(() => {
     if (!selectedStage || !data?.stages) return null;
-    // stages contain the stage; for back_in_product release scope, fixedIn is on stage
     return data.stages.find(s => s.id === selectedStage) || null;
   }, [selectedStage, data]);
 
-  // Scorecard click maps to drill: find stage by scorecard id? For now, show synthetic drill for scorecard row
   const [scorecardDrill, setScorecardDrill] = useState(null);
   const handleScorecardClick = useCallback((rowId) => {
     const row = data?.scorecard?.find(r => r.id === rowId);
     if (!row || !row.jql) return;
-    // reuse StageDrill with row as pseudo-stage
     setScorecardDrill({ label: row.label, value: row.value, jql: row.jql, jiraUrl: row.jiraUrl, id: row.id, breakdown: { note: row.breakdown }, status: row.status });
     setSelectedStage(null);
   }, [data]);
 
   const handlePublishClick = useCallback(async () => {
     setShowPublish(true);
-    // auto fetch preview if not yet
     if (!preview && !previewLoading) {
       await fetchPreview();
     }
@@ -134,7 +185,6 @@ export default function QualityLoopPage() {
   }, [resetPreview]);
 
   const handleSaveHighlight = useCallback(async (text) => {
-    // derive month key for highlight: use value if month, else window end slice
     const monthKey = period === 'month' && value ? value : (data?.window?.end ? data.window.end.slice(0,7) : null);
     if (!monthKey) return;
     await saveHighlight(monthKey, text);
@@ -144,96 +194,95 @@ export default function QualityLoopPage() {
     await saveManual(monthKey, num);
   }, [saveManual]);
 
-  if (loading && !data) return (
-    <div className="ql-page">
-      <div className="ql-loading">Loading Quality Loop — {period}{value ? ` ${value}` : ''}… <button type="button" className="ql-btn-ghost" onClick={refresh}>Retry</button></div>
-      <hr className="ql-divider" aria-hidden="true" />
-      <PastReleasesSection />
-    </div>
-  );
-  if (error) return (
-    <div className="ql-page">
-      <div className="ql-error">Failed to load Quality Loop: {error} <button type="button" className="ql-btn-ghost" onClick={refresh}>Retry</button></div>
-      <div className="ql-route-note">Route: /api/quality-loop?period={period}{value ? `&value=${value}` : ''}{release ? `&release=${release}` : ''}</div>
-      <hr className="ql-divider" aria-hidden="true" />
-      <PastReleasesSection />
-    </div>
-  );
-  if (!data) return (
-    <div className="ql-page">
-      <PastReleasesSection />
+  // Header with pills + CY/FY toggle + cascading picker — always visible (outside guards)
+  const renderHeader = () => (
+    <div className="ql-header">
+      <div>
+        <h1 className="ql-title">Release Quality</h1>
+        <p className="ql-subtitle">{productName} · from release to field and back into the product</p>
+      </div>
+      <div className="ql-header-actions">
+        <span className="ql-yearmode-label" aria-hidden="true">Calendar</span>
+        <div className="ql-yearmode" role="group" aria-label="Calendar system">
+          <button type="button" className={`ql-pill ${yearMode === 'FY' ? 'active' : ''}`} onClick={() => setYearMode('FY')} aria-pressed={yearMode === 'FY'} aria-label="Fiscal year" title="Fiscal year Aug–Jul">FY</button>
+          <button type="button" className={`ql-pill ${yearMode === 'CY' ? 'active' : ''}`} onClick={() => setYearMode('CY')} aria-pressed={yearMode === 'CY'} aria-label="Calendar year" title="Calendar year Jan–Dec">CY</button>
+        </div>
+        <div className="ql-pills" role="tablist" aria-label="Period">
+          {pills.map((p) => {
+            const active = period === p.period && (p.period === 'overall' ? true : value === p.value);
+            return (
+              <button key={`${p.period}-${p.value}`} type="button" role="tab" aria-selected={active} className={`ql-pill ${active ? 'active' : ''}`} onClick={() => handlePill(p)}>
+                {p.label}
+              </button>
+            );
+          })}
+        </div>
+        <div className="ql-picker" aria-label="Cascading period picker">
+          <select className="ql-select" value={cascadeYear} onChange={handleYearChange} aria-label="Year">
+            <option value="">Year</option>
+            {yearOptions.map((o) => (
+              <option key={o.value} value={o.value}>{o.label}</option>
+            ))}
+          </select>
+          <select className="ql-select" value={cascadeQuarter} onChange={handleQuarterChange} aria-label="Quarter" disabled={!cascadeYear}>
+            <option value="">Quarter</option>
+            {quarterOptions.map((o) => (
+              <option key={o.value} value={o.value}>{o.label}</option>
+            ))}
+          </select>
+          <select className="ql-select" value={cascadeMonth} onChange={(e) => setCascadeMonth(e.target.value)} aria-label="Month" disabled={monthOptions.length === 0}>
+            <option value="">Month</option>
+            {monthOptions.map((o) => (
+              <option key={o.value} value={o.value}>{o.label}</option>
+            ))}
+          </select>
+          <button type="button" className="ql-btn-secondary" onClick={handleCascadeGo} aria-label="Apply period from cascading picker">Go</button>
+          <input
+            className="ql-input ql-picker-input"
+            placeholder="or YYYY-MM / FY27-Q2 / CY2026"
+            value={manualValue}
+            onChange={(e) => setManualValue(e.target.value)}
+            aria-label="Direct period value"
+          />
+        </div>
+        <select className="ql-select" value={release || ''} onChange={handleReleasePick} aria-label="Release picker">
+          <option value="">{releases.length ? 'All releases' : 'Loading releases…'}</option>
+          {releases.map((r) => (
+            <option key={r.release} value={r.release}>{r.release}</option>
+          ))}
+        </select>
+        <div className="ql-publish-wrap">
+          <button type="button" className="ql-btn-primary" disabled={!canPublish} onClick={handlePublishClick} title={canPublish ? 'Publish this period to Confluence' : 'Publishing is available for a month or a quarter (clear release filter)' } aria-describedby="ql-publish-hint">
+            Publish to Confluence
+          </button>
+          {!canPublish && (
+            <div id="ql-publish-hint" className="ql-publish-hint" role="note">Month or quarter only</div>
+          )}
+        </div>
+      </div>
     </div>
   );
 
-  const trend = data.trend;
-  const burndown = data.burndown;
-  const releases = data.releases || [];
-  const scorecard = data.scorecard || [];
-  const gaMarkers = data.gaMarkers || [];
-  const salesforceUrl = data.salesforce?.dashboardUrl || data.config?.salesforceDashboardUrl;
-  const manual = data.salesforce?.manual || null;
-  const highlights = data.highlights || '';
-
+  const trend = data?.trend;
+  const burndown = data?.burndown;
+  const scorecard = data?.scorecard || [];
+  const gaMarkers = data?.gaMarkers || [];
+  const salesforceUrl = data?.salesforce?.dashboardUrl || data?.config?.salesforceDashboardUrl;
+  const manual = data?.salesforce?.manual || null;
+  const highlights = data?.highlights || '';
   const isReleaseScope = Boolean(release);
+
+  const renderQualityLoopSection = () => {
+    if (loading && !data) return <div className="ql-quality-loop-header ql-header-gap-top" role="status" aria-live="polite"><h1 className="ql-title">Quality Loop</h1><p className="ql-subtitle">Shipped → field → OnCall → became CFD/CFI → critical → back in product</p><div className="ql-loading">Loading Quality Loop — {period}{value ? ` ${value}` : ''}… <button type="button" className="ql-btn-ghost" onClick={refresh}>Retry</button></div></div>;
+    if (error) return <div className="ql-quality-loop-header ql-header-gap-top" role="alert"><h1 className="ql-title">Quality Loop</h1><p className="ql-subtitle">Shipped → field → OnCall → became CFD/CFI → critical → back in product</p><div className="ql-error">Failed to load Quality Loop: {error} <button type="button" className="ql-btn-ghost" onClick={refresh}>Retry</button></div></div>;
+    if (!data) return <div className="ql-quality-loop-header ql-header-gap-top" role="status"><h1 className="ql-title">Quality Loop</h1><p className="ql-subtitle">Shipped → field → OnCall → became CFD/CFI → critical → back in product</p><div className="ql-loading">No Quality Loop data — check period or PAT</div></div>;
+    return null;
+  };
+  const qualityLoopFallback = renderQualityLoopSection();
 
   return (
     <div className="ql-page">
-      {/* Header row */}
-      <div className="ql-header">
-        <div>
-          <h1 className="ql-title">Release Quality</h1>
-          <p className="ql-subtitle">{productName} · Quality Loop — from release to field and back into the product</p>
-        </div>
-        <div className="ql-header-actions">
-          <div className="ql-pills" role="tablist" aria-label="Period">
-            {pills.map((p) => {
-              const active = period === p.period && (p.period === 'overall' ? true : value === p.value);
-              return (
-                <button key={`${p.period}-${p.value}`} type="button" role="tab" aria-selected={active} className={`ql-pill ${active ? 'active' : ''}`} onClick={() => handlePill(p)}>
-                  {p.label}
-                </button>
-              );
-            })}
-          </div>
-          <div className="ql-picker" aria-label="Picker for any month/quarter/year">
-            <select className="ql-select" value={pickerType} onChange={(e) => setPickerType(e.target.value)} aria-label="Period type">
-              <option value="month">Month</option>
-              <option value="quarter">Quarter</option>
-              <option value="year">Year</option>
-            </select>
-            <input
-              className="ql-input ql-input--picker"
-              placeholder={pickerType === 'month' ? '2026-08' : pickerType === 'quarter' ? 'FY27-Q2' : 'FY27'}
-              value={pickerValue}
-              onChange={(e) => setPickerValue(e.target.value)}
-              aria-label="Period value"
-            />
-            <button type="button" className="ql-btn-secondary" onClick={handlePickerGo}>Go</button>
-          </div>
-          <select className="ql-select" value={release || ''} onChange={handleReleasePick} aria-label="Release picker">
-            <option value="">All releases</option>
-            {releases.map((r) => (
-              <option key={r.release} value={r.release}>{r.release}</option>
-            ))}
-          </select>
-          <div className="ql-publish-wrap">
-            <button type="button" className="ql-btn-primary" disabled={!canPublish} onClick={handlePublishClick}>
-              Publish to Confluence
-            </button>
-          </div>
-        </div>
-      </div>
-      {!canPublish && (
-        <div className="ql-publish-note">Publishing is available for a month or a quarter.</div>
-      )}
-
-      <PastReleasesSection />
-
-      <hr className="ql-divider" aria-hidden="true" />
-
-      {/* Story line */}
-      <div className="ql-story">{data.storyLine}</div>
-
+      {renderHeader()}
       {showPublish && (
         <PublishPreview
           preview={preview}
@@ -248,10 +297,19 @@ export default function QualityLoopPage() {
         />
       )}
 
-      {/* Loop hero */}
-      <LoopHero stages={data.stages} selectedStage={selectedStage} onSelect={handleStageSelect} windowEnd={data.window?.end} />
+      <PastReleasesSection />
+      <hr className="ql-divider" />
 
-      {/* Stage drill inline below loop — only one open */}
+      {qualityLoopFallback || (
+        <>
+          <div className="ql-quality-loop-header ql-header-gap-top">
+            <h1 className="ql-title">Quality Loop</h1>
+            <p className="ql-subtitle">Shipped → field → OnCall → became CFD/CFI → critical → back in product</p>
+          </div>
+          <div className="ql-story" role="note" aria-label="Story line">{data.storyLine}</div>
+
+      <LoopHero stages={data.stages} selectedStage={selectedStage} onSelect={handleStageSelect} />
+
       {(selectedStageObj || scorecardDrill) && (
         <StageDrill
           stage={scorecardDrill || selectedStageObj}
@@ -261,7 +319,6 @@ export default function QualityLoopPage() {
         />
       )}
 
-      {/* Trend + cohorts side-by-side 3fr/2fr */}
       <div className="ql-mid">
         <TrendPanel
           trend={trend}
@@ -274,34 +331,23 @@ export default function QualityLoopPage() {
         <CohortStrip releases={releases} selectedRelease={release} onReleaseClick={handleCohortCard} />
       </div>
       {isReleaseScope && data.fixedIn && data.fixedIn.length > 0 && (
-        <div className="ql-fixedin-note" style={{ marginBottom: 12, fontSize: 'var(--fs-small)', color: 'var(--muted)' }}>
-          Fixed in split:{' '}
-          {data.fixedIn.map((f, idx) => (
-            <span key={f.fixRelease}>
-              {idx > 0 ? ', ' : ''}
-              {f.fixRelease} ({f.count})
-              {f.jiraUrl && (
-                <>
-                  {' '}
-                  <a className="ql-jira-link" href={f.jiraUrl} target="_blank" rel="noreferrer">Open in JIRA ↗</a>
-                </>
-              )}
-            </span>
-          ))}
+        <div className="ql-fixedin-note">
+          Fixed in split: {data.fixedIn.map(f => `${f.fixRelease} (${f.count})`).join(', ')}
         </div>
       )}
 
-      {/* Scorecard 9 rows */}
       <Scorecard
         scorecard={scorecard}
-        windowLabel={data.window?.label || windowLabel}
-        periodLabel={windowLabel}
+        windowLabel={data.scorecardMonth?.monthLabel || data.scorecardMonth?.monthKey || data.window?.label || windowLabel}
+        periodLabel={data.scorecardMonth?.monthLabel || windowLabel}
         highlights={highlights}
         onSaveHighlight={handleSaveHighlight}
         onStageClick={handleScorecardClick}
       />
 
-      {/* density exception: Salesforce collapsed by default, hidden in release scope per embed-fallback §4 */}
+        </>
+      )}
+
       <SalesforceSection
         dashboardUrl={salesforceUrl}
         manual={manual}
@@ -311,11 +357,8 @@ export default function QualityLoopPage() {
         onSaveManual={handleSaveManual}
       />
 
-      <hr className="ql-divider" aria-hidden="true" />
-      <SvpPulseSection data={data} windowLabel={windowLabel} period={period} value={value} release={release} onSaveManual={handleSaveManual} />
-
       <div className="ql-window-foot">
-        window: {data.window.start || '—'} → {data.window.end} · period: {period} {value} {release ? `· release=${release}` : ''}
+        window: {data.window?.start || '—'} → {data.window?.end} · period: {period} {value} {release ? `· release=${release}` : ''} · yearMode={yearMode}
       </div>
     </div>
   );

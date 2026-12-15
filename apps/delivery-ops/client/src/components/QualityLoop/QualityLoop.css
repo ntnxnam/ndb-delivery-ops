@@ -49,6 +49,15 @@
   padding: 2px;
 }
 
+.ql-yearmode {
+  display: inline-flex;
+  gap: var(--space-1);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 2px;
+}
+
 .ql-pill {
   appearance: none;
   border: 1px solid transparent;
@@ -63,14 +72,49 @@
 }
 
 .ql-pill.active {
-  background: var(--surface-raised);
-  color: var(--text);
-  border-color: var(--border);
+  background: var(--accent-soft, var(--surface-raised));
+  color: var(--text-strong);
+  border-color: var(--accent-border, var(--border));
+  font-weight: var(--fw-semibold);
 }
 
-.ql-pills .ql-pill:focus-visible {
+.ql-pills .ql-pill:focus-visible,
+.ql-yearmode .ql-pill:focus-visible,
+.ql-cohort-card:focus-visible,
+.ql-ga-marker:focus-visible,
+.ql-node-count:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
+}
+.ql-yearmode-label {
+  font-size: var(--fs-muted);
+  color: var(--muted);
+  font-weight: var(--fw-medium);
+  margin-right: 2px;
+  align-self: center;
+}
+.ql-picker-input {
+  width: 170px;
+}
+.ql-header-gap-top {
+  margin-top: 12px;
+}
+.ql-window-foot {
+  margin-top: 16px;
+  font-size: var(--fs-muted);
+  color: var(--muted);
+}
+.ql-fixedin-note {
+  margin-bottom: 12px;
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+.ql-publish-hint {
+  font-size: var(--fs-muted);
+  color: var(--muted);
+  text-align: right;
+  margin-top: 4px;
+  max-width: 180px;
 }
 
 .ql-pill-bar {
@@ -689,12 +733,20 @@
   align-items: center;
 }
 
+.ql-sf-toggle { color: var(--muted); font-weight: var(--fw-regular); font-size: var(--fs-small); }
 .ql-sf-body {
   padding: 0 12px 12px;
   border-top: 1px solid var(--border-subtle);
   font-size: var(--fs-small);
   color: var(--text);
 }
+.ql-sf-embed-note { margin: 8px 0; }
+.ql-sf-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.ql-sf-empty { font-size: var(--fs-muted); color: var(--muted); font-style: italic; }
+.ql-sf-saved { font-size: var(--fs-small); color: var(--success); }
+.ql-sf-hint { font-size: var(--fs-muted); color: var(--muted); }
+.ql-sf-meta { font-size: var(--fs-muted); color: var(--muted); margin-top: 4px; }
+.ql-input--narrow { width: 90px; }
 
 /* Publish preview callout */
 .ql-callout {
@@ -743,9 +795,9 @@
 .ql-oncall-audit { font-size: var(--fs-muted); color: var(--muted); border: 1px dashed var(--border); padding: 4px 6px; border-radius: var(--radius); background: var(--surface); }
 .ql-route-note { margin-top: 8px; font-size: var(--fs-small); color: var(--muted); }
 .ql-input--picker { width: 120px; }
-.ql-fixedin-note { margin-bottom: 12px; font-size: var(--fs-small); color: var(--muted); }
-.ql-window-foot { margin-top: 16px; font-size: var(--fs-muted); color: var(--muted); }
 .ql-drill-actions { display: flex; gap: 8px; align-items: center; }
 
 .ql-drill-breakdown { font-size: var(--fs-small); color: var(--muted); margin-top: 6px; }
 .ql-drill-actions { display: flex; gap: 8px; align-items: center; }
+.ql-jira-link--small { font-size: 9px; }
+.ql-empty { display: flex; align-items: center; justify-content: center; flex: 1; color: var(--muted); font-size: var(--fs-small); }

@@ -46,9 +46,9 @@ export default function TrendPanel({ trend, burndown, windowLabel, gaMarkers, on
       <div className="ql-trend-legend" aria-label="Legend">
         <span className="ql-legend-item"><span className="ql-legend-swatch camein" aria-hidden="true" /> {isBurndown ? 'Leaked' : 'Came in'}</span>
         <span className="ql-legend-item"><span className="ql-legend-swatch fixed" aria-hidden="true" /> Fixed & shipped</span>
-        <span className="ql-legend-item"><span className="ql-legend-swatch ga" aria-hidden="true" /> GA</span>
+        <span className="ql-legend-item"><span className="ql-legend-swatch ga" aria-hidden="true">◆</span> GA</span>
       </div>
-      <div className="ql-trend-chart" role="img" aria-label={title}>
+      <div className="ql-trend-chart" role="img" aria-label={`${title}. ${data.length} months, GA markers are diamonds.`}>
         {data && data.length > 0 ? (
           <div className="ql-trend-bars">
             {data.map((d) => {
@@ -67,10 +67,10 @@ export default function TrendPanel({ trend, burndown, windowLabel, gaMarkers, on
                   </div>
                   <div className="ql-trend-xlabel">
                     <span className="ql-trend-label" title={d.month}>{isGaMonth && gaForMonth[0]?.gaDate ? gaDateShort(gaForMonth[0].gaDate) : monthShort(d.month)}</span>
-                    <span className="ql-trend-ga" aria-hidden={!isGaMonth} title={gaTitle ? `${gaTitle} · ${gaForMonth[0]?.gaDate || d.month}` : undefined}>{isGaMonth ? 'GA' : ''}</span>
+                    <span className="ql-trend-ga" aria-hidden={!isGaMonth} title={gaTitle ? `${gaTitle} · ${gaForMonth[0]?.gaDate || d.month}` : undefined} aria-label={isGaMonth ? `GA ${gaTitle}` : undefined}>{isGaMonth ? '◆ GA' : ''}</span>
                   </div>
                   {d.jiraUrl && (
-                    <a href={d.jiraUrl} target="_blank" rel="noreferrer" className="ql-jira-link" style={{ fontSize: 9 }} onClick={(e) => e.stopPropagation()}>
+                    <a href={d.jiraUrl} target="_blank" rel="noreferrer" className="ql-jira-link ql-jira-link--small" onClick={(e) => e.stopPropagation()}>
                       Open in JIRA ↗
                     </a>
                   )}
@@ -79,7 +79,7 @@ export default function TrendPanel({ trend, burndown, windowLabel, gaMarkers, on
             })}
           </div>
         ) : (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 1, color: 'var(--muted)', fontSize: 'var(--fs-small)' }}>No trend data</div>
+          <div className="ql-empty">No trend data</div>
         )}
       </div>
       <div className="ql-trend-caption">{caption}</div>

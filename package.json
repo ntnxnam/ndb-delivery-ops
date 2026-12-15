@@ -67,6 +67,7 @@
     }
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "marked": "^18.2.1"
   }
 }
