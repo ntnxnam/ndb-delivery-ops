@@ -15,6 +15,20 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import os from 'node:os';
 
+/** SKILL.md plus every file under reference/, scripts/ and assets/, concatenated. */
+function readSkillFolder(repoRoot, skillPath) {
+  const skillDir = join(repoRoot, skillPath.replace(/\/SKILL\.md$/, ''));
+  let combined = readFileSync(join(repoRoot, skillPath), 'utf8') + '\n';
+  for (const sub of ['reference', 'scripts', 'assets']) {
+    const subDir = join(skillDir, sub);
+    if (!existsSync(subDir)) continue;
+    for (const entry of readdirSync(subDir, { recursive: true, withFileTypes: true })) {
+      if (entry.isFile()) combined += readFileSync(join(entry.parentPath, entry.name), 'utf8') + '\n';
+    }
+  }
+  return combined;
+}
+
 // ---------------------------------------------------------------------------
 // KPI-2 routing-gate
 // ---------------------------------------------------------------------------
@@ -205,8 +219,8 @@ describe('KPI-4 parity-gate: page X-JQL === skill cited[0].jql via shared builde
       const routeRaw = readFileSync(join(repoRoot, routeFile), 'utf8');
       assert.ok(routeRaw.includes(sharedPath), `${routeFile} should import ${sharedPath} (parity gate)`);
     }
-    // Skill also cites same shared builders
-    const skillRaw = readFileSync(join(repoRoot, 'agent-pack/lighthouse/skills/kpi-pulse-analytics/SKILL.md'), 'utf8');
+    // Skill also cites same shared builders (check whole folder — survives Phase 4 reference/ split)
+    const skillRaw = readSkillFolder(repoRoot, 'agent-pack/lighthouse/skills/kpi-pulse-analytics/SKILL.md');
     assert.ok(skillRaw.includes('shared/src/services/oncallJqlService'), 'skill should cite oncallJqlService');
     assert.ok(skillRaw.includes('shared/src/services/kpiJqlService'), 'skill should cite kpiJqlService');
     assert.ok(skillRaw.includes('shared/src/services/cfdcfiJqlService'), 'skill should cite cfdcfiJqlService');
@@ -248,7 +262,7 @@ describe('KPI-5 citation-gate: every chat number cites jql+ts+jiraUrl', async ()
     const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
     // The task mentions shared/src/services/__tests__/*JqlService.test.ts — if they exist, check cited[].jql
     // We verify at least that the JQL services export the cited-relevant builders
-    const skillRaw = readFileSync(join(repoRoot, 'agent-pack/lighthouse/skills/kpi-pulse-analytics/SKILL.md'), 'utf8');
+    const skillRaw = readSkillFolder(repoRoot, 'agent-pack/lighthouse/skills/kpi-pulse-analytics/SKILL.md');
     assert.ok(skillRaw.includes('cited'), 'kpi-pulse-analytics skill should mention cited');
     assert.ok(skillRaw.includes('jql+ts+jiraUrl') || skillRaw.includes('jql + ts + jiraUrl') || skillRaw.includes('jql,ts,jiraUrl'),
       'skill should require jql+ts+jiraUrl citation');

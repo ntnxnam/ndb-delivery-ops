@@ -1,3 +1,4 @@
+import { frontmatterString } from '../../agentPack/loadAgentPack.js';
 import type { AgentPack, ArtifactRouting } from '../../agentPack/types.js';
 import type { ContextArtifact, ContextPack } from './types.js';
 import { unique } from './match.js';
@@ -87,7 +88,7 @@ export function createContextCatalog(pack: AgentPack): ContextArtifact[] {
     const route = routing.skills?.[skill.name];
     const fallback = route ? undefined : fallbackKeywords(skill.name);
     const hint = `Full SOP: read_skill("${skill.name}")`;
-    const description = skill.frontmatter.description || skill.body.slice(0, 400);
+    const description = frontmatterString(skill.frontmatter, 'description') || skill.body.slice(0, 400);
     const maxDescription = Math.max(0, 980 - hint.length - skill.name.length);
     const summary = `Skill ${skill.name}: ${description.slice(0, maxDescription)}\n${hint}`;
     catalog.push(
