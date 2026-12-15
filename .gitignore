@@ -49,3 +49,5 @@ shared/.cache/jira-digging/
 test-project-breakdown.js
 mcp/**/dist
 .opencode/
+reports/evals/*
+!reports/evals/.gitkeep

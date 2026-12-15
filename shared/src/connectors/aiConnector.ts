@@ -87,7 +87,13 @@ export class AiConnectorError extends Error {
  *   Equivalently in Node (this connector):
  *   completeChat(messages, { model: "muse-spark-816b" })  // model defaults to aiConfig.json:defaultModel
  */
-type AiConfigFallback = { baseUrl?: string; defaultModel?: string; maxTokens?: number; requestTimeoutMs?: number };
+type AiConfigFallback = {
+  baseUrl?: string;
+  defaultModel?: string;
+  maxTokens?: number;
+  requestTimeoutMs?: number;
+  modelAliases?: Record<string, string>;
+};
 
 function loadAiConfigFallback(): AiConfigFallback {
   const candidates: string[] = [];
@@ -178,6 +184,29 @@ function readConfig(override?: Partial<AiConnectorConfig>): AiConnectorConfig {
     timeoutMs: timeoutRaw,
     rejectUnauthorized: override?.rejectUnauthorized ?? false,
   };
+}
+
+export interface ResolvedModel {
+  requested: string;
+  id: string;
+  source: 'env' | 'config' | 'literal';
+}
+
+/**
+ * Resolve a model alias (e.g. a short family name) to a gateway model id.
+ * Precedence: NAI_MODEL_<ALIAS> env var, then aiConfig.json `modelAliases`,
+ * then the input itself (treated as a full model id).
+ */
+export function resolveModelAlias(name: string): ResolvedModel {
+  const requested = String(name || '').trim();
+  if (!requested) throw new Error('model name is required');
+  const envKey = `NAI_MODEL_${requested.toUpperCase().replace(/[^A-Z0-9]/g, '_')}`;
+  const fromEnv = process.env[envKey]?.trim();
+  if (fromEnv) return { requested, id: fromEnv, source: 'env' };
+  const aliases = loadAiConfigFallback().modelAliases;
+  const fromConfig = aliases && typeof aliases[requested] === 'string' ? aliases[requested].trim() : '';
+  if (fromConfig) return { requested, id: fromConfig, source: 'config' };
+  return { requested, id: requested, source: 'literal' };
 }
 
 export async function completeChat(
