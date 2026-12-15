@@ -4,7 +4,7 @@
 > **Date:** 2026-12-15
 > **Branch:** weave/lighthouse-rearchitect (d49fba5 → e1467cf)
 > **Decisions:** D1, D3, D6, D10, D11, D16, D18, D26, D30, D38, D40, D41, D44, D45, D47, D48, D49
-> **Template sources:** `agent-pack/shared/BOUNDED_AGENT_CARD_TEMPLATE.md` v1 (12-slot agent), Anthropic *Building Effective Agents* Dec 2024 (agent vs workflow vs skill), `agent-pack/lighthouse/manifest.json` v3.0.0, `agent-pack/loom/manifest.json` v3.0.0
+> **Template sources:** `agent-pack/shared/templates/agent/BOUNDED_AGENT_CARD_TEMPLATE.md` v1 (12-slot agent), Anthropic *Building Effective Agents* Dec 2024 (agent vs workflow vs skill), `agent-pack/lighthouse/manifest.json` v3.0.0, `agent-pack/loom/manifest.json` v3.0.0
 
 ---
 
@@ -14,7 +14,7 @@
 
 | Pack | Orchestrator | Specialists | Cards | State |
 |------|-------------|-------------|-------|-------|
-| **Loom** (builder) | `loom` | 11 subs: pm-lead, goal-agent, arch-lead, backend-dev, frontend-dev, connector-dev, test-lead, doc-lead (moved 6c5135f), merge-lead, review-lead, ux-lead | 12/12 bounded (v1, `agent-pack/shared/BOUNDED_AGENT_CARD_TEMPLATE.md`) | **Committed** `ee5ce90`, `9e4d263`, `f55be33` etc. |
+| **Loom** (builder) | `loom` | 11 subs: pm-lead, goal-agent, arch-lead, backend-dev, frontend-dev, connector-dev, test-lead, doc-lead (moved 6c5135f), merge-lead, review-lead, ux-lead | 12/12 bounded (v1, `agent-pack/shared/templates/agent/BOUNDED_AGENT_CARD_TEMPLATE.md`) | **Committed** `ee5ce90`, `9e4d263`, `f55be33` etc. |
 | **Lighthouse** (product) | `ops-assistant` | 6 subs: team-exec, tpm, rm, triage, confluence-publisher, dependency-tracker — plus `doc-specialist` already moved to Loom as `doc-lead` | 0/7 bounded (old narratives) | **Pending** — this plan |
 
 **Why rearchitect now:**
@@ -176,7 +176,7 @@ Each has a distinct audience, goal, evaluation method, and refusal set. Merging 
 
 ## 3. Agent Improvements — Per-Agent 12-Slot Bounded Card Spec
 
-Each card replaces its legacy narrative doc on merge — no ghost duplicates (per Q3 user rule). Template: `agent-pack/shared/BOUNDED_AGENT_CARD_TEMPLATE.md` v1. Manifest `capabilityType/toolClass` wins if conflict.
+Each card replaces its legacy narrative doc on merge — no ghost duplicates (per Q3 user rule). Template: `agent-pack/shared/templates/agent/BOUNDED_AGENT_CARD_TEMPLATE.md` v1. Manifest `capabilityType/toolClass` wins if conflict.
 
 Common to all cards (not repeated per-card): `pack: lighthouse`, tenancy `lighthouse-mcp` + 10 tools (8 shared `mcp/shared/tools/` + 2 product-only `mcp/lighthouse/src/tools/`), `productService.getXxx(productId)` via `teamBoardConfig.json` (D1/D34), `jiraFieldsConfig.json` for field IDs (never hardcode `customfield_*`), Bearer PAT only (D40), HITL queued while D26 open, citation-first per D10, persona-aware per D6.
 
@@ -759,7 +759,7 @@ When implementation completes (or when this plan is approved and work begins), r
 |----------|------|
 | Lighthouse manifest | `agent-pack/lighthouse/manifest.json` v3.0.0 — `identities`, `skills`, `workflows`, `routing`, `constitutionalRules`, `memorySchema`, `context` |
 | Loom manifest | `agent-pack/loom/manifest.json` v3.0.0 — 12/12 bounded, doc-lead lives here |
-| Bounded agent card template (12-slot) | `agent-pack/shared/BOUNDED_AGENT_CARD_TEMPLATE.md` v1 |
+| Bounded agent card template (12-slot) | `agent-pack/shared/templates/agent/BOUNDED_AGENT_CARD_TEMPLATE.md` v1 |
 | Bounded skill template (7-slot — create) | `agent-pack/shared/BOUNDED_SKILL_TEMPLATE.md` v1 (new — Anthropic blueprint) |
 | Orchestrator card (replace) | `agent-pack/lighthouse/identity/ops-assistant.md` |
 | Specialist cards (replace/rework/new) | `agent-pack/lighthouse/identity/specialists/{team-exec,tpm,rm,triage,dependency,ai-summary}-specialist.md` — `ai-summary-specialist.md` new, `dependency-tracker-specialist.md` → `dependency-specialist.md` on merge |
@@ -811,7 +811,7 @@ When implementation completes (or when this plan is approved and work begins), r
 
 **Shared (no agents — just tools/rules/templates both packs import):**
 * 8 shared tools `mcp/shared/tools/` + `shared/connectors/*` (5 + aiConnector, one module per system, Bearer PAT)
-* `agent-pack/shared/BOUNDED_AGENT_CARD_TEMPLATE.md` v1 (12-slot) + `agent-pack/shared/BOUNDED_SKILL_CARD_TEMPLATE.md` v1 (7-slot, Anthropic Agent Skills — deterministic SOP, 304 lines)
+* `agent-pack/shared/templates/agent/BOUNDED_AGENT_CARD_TEMPLATE.md` v1 (12-slot) + `agent-pack/shared/BOUNDED_SKILL_CARD_TEMPLATE.md` v1 (7-slot, Anthropic Agent Skills — deterministic SOP, 304 lines)
 * `docs/ai-audit/LEARNINGS.md` updated 2026-12-15 with 2 entries (bounded agents vs skills + companion vs dependency)
 
 ## 15. Confirmation
@@ -823,7 +823,7 @@ docs/plans/lighthouse-rearchitect-plan.md
 ```
 
 **Also ready for next window:**
-* Bounded agent card template: `agent-pack/shared/BOUNDED_AGENT_CARD_TEMPLATE.md` (14K, 12-slot)
+* Bounded agent card template: `agent-pack/shared/templates/agent/BOUNDED_AGENT_CARD_TEMPLATE.md` (14K, 12-slot)
 * Bounded skill card template: `agent-pack/shared/BOUNDED_SKILL_CARD_TEMPLATE.md` (17K, 7-slot — Anthropic blueprint)
 * Learnings: `docs/ai-audit/LEARNINGS.md` (112K, 2 new 2026-12-15 entries)
 * Loom 12/12 committed: `796770f` + `f55be33` + `6c5135f/9e4d263` + `ee5ce90` — see appendix above for full roster, no re-ask needed

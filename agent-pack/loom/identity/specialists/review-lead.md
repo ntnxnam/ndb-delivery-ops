@@ -13,7 +13,7 @@ decisions: [D16, D44, D47]
 
 # Review Lead — Bounded Agent Card (v1 — net-new, no legacy to subsume)
 
-> **Net-new specialist — no legacy `review-lead.md` to subsume.** First review gate for the Loom weave pipeline (Stage 2). Template: `agent-pack/shared/BOUNDED_AGENT_CARD_TEMPLATE.md` v1. Host adapters via `agent-pack/harness/` are symlinks — never fork per host.
+> **Net-new specialist — no legacy `review-lead.md` to subsume.** First review gate for the Loom weave pipeline (Stage 2). Template: `agent-pack/shared/templates/agent/BOUNDED_AGENT_CARD_TEMPLATE.md` v1. Host adapters via `agent-pack/harness/` are symlinks — never fork per host.
 
 ### 0. Meta
 
