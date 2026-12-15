@@ -54,6 +54,16 @@
       "name": "doc-lead",
       "role": "specialist",
       "path": "identity/specialists/doc-lead.md"
+    },
+    {
+      "name": "review-lead",
+      "role": "specialist",
+      "path": "identity/specialists/review-lead.md"
+    },
+    {
+      "name": "ux-lead",
+      "role": "specialist",
+      "path": "identity/specialists/ux-lead.md"
     }
   ],
   "identity": {
@@ -245,6 +255,18 @@
         "intents": ["build", "fix", "cleanup", "docs"],
         "keywords": ["docs", "guide", "known issues", "api docs", "page docs"],
         "fileGlobs": ["docs/**", "agent-pack/**", "ARCHITECTURE.md"],
+        "priority": 70
+      },
+      "review-lead": {
+        "intents": ["build", "fix", "cleanup"],
+        "keywords": ["review", "code review", "adversarial", "punch list"],
+        "fileGlobs": ["apps/**", "shared/**", "mcp/**"],
+        "priority": 75
+      },
+      "ux-lead": {
+        "intents": ["build", "fix"],
+        "keywords": ["ux", "story-loop", "drill-down", "embed", "layout", "responsive"],
+        "fileGlobs": ["apps/delivery-ops/client/**"],
         "priority": 70
       }
     },
