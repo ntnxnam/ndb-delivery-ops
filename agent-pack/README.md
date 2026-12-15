@@ -87,6 +87,50 @@ registries there.
 portable source of truth. `apps/delivery-ops/server/services/naiService.js`
 still embeds copies until runtime wiring uses `extractSystemPromptBody`.
 
+## Skill evaluations
+
+A skill folder may ship `evals/evals.json`, a JSON array of scenarios. Hosts
+never load it.
+
+```json
+[
+  {
+    "id": "kebab-case-id",
+    "skills": ["<skill-name>"],
+    "query": "The user request, as typed",
+    "files": ["reference/sample-input.csv"],
+    "expected_behavior": ["One observable behaviour per item"]
+  }
+]
+```
+
+- `skills` must include the owning skill's folder name. `id`s are unique per file.
+- `files` is optional; paths are relative to the skill folder and must exist.
+  They are attached to the user message when the scenario runs.
+- Each `expected_behavior` item is graded pass/fail on its own, so keep each
+  one to a single checkable behaviour.
+
+| Command | Calls models |
+|---|---|
+| `npm run eval:skills -- --lint [--require-min 3] [--require-all]` | No |
+| `npm run eval:skills -- --model <alias\|id> [--skill <name>] [--pack <pack>] --dry-run` | No |
+| `npm run eval:skills -- --model <alias\|id> [--skill <name>] [--pack <pack>] [--concurrency N]` | Yes |
+
+Model runs need `npm --workspace @portfolio-delivery-ops/shared run build` and
+the `NAI_*` configuration from `docs/technical/LLD-ai-layer.md` §7. Aliases
+(`haiku`, `sonnet`, `opus`, `judge`) resolve through `NAI_MODEL_<ALIAS>` or
+`modelAliases` in `apps/delivery-ops/server/config/aiConfig.json`; any other
+value is sent as a model id. The skill under test gets its `SKILL.md` body and
+description as the system prompt, plus the runtime's `read_skill_file` tool
+scoped to its own folder. A judge model grades every expected behaviour
+(`--judge`, default alias `judge`). Results go to
+`reports/evals/<YYYY-MM-DD>-<model>.json` (gitignored); `--root <dir>` points
+the runner at another agent-pack root.
+
+Per-PR CI (`checks.yml`) runs only the lint with `--require-min 3`. The
+`skill-evals` workflow runs Haiku, Sonnet and Opus nightly and on manual
+dispatch, and uploads `reports/evals/` as artifacts.
+
 ## What does **not** live here
 
 Builder-only rules live in `loom/rules/` (`minimal-architecture`,
