@@ -1,5 +1,5 @@
 # Goal Contract — weave-sos-weekly-status
-Status: intake
+Status: dev-complete → awaiting Review/QA
 Branch: weave/sos-weekly-status (to be created from main @ da91fb5)
 Worktree: ../ndb-delivery-ops-sos-weekly-status
 
