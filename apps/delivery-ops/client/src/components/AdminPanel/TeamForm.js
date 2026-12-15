@@ -126,7 +126,7 @@ function ChipInput({ value, onChange, placeholder, suggestions = [], error }) {
       {showSug && filtered.length > 0 && (
         <div role="listbox" style={{ borderTop: '1px solid #e5e7eb', marginTop: '4px', maxHeight: '120px', overflowY: 'auto' }}>
           {filtered.map(s => (
-            <div key={s} role="option" onMouseDown={() => addChip(s)} style={{ padding: '4px 8px', cursor: 'pointer', fontSize: '13px', background: value.includes(s) ? '#f3f4f6' : 'white' }}>{s}</div>
+            <div key={s} role="option" aria-selected={false} onMouseDown={() => addChip(s)} style={{ padding: '4px 8px', cursor: 'pointer', fontSize: '13px', background: value.includes(s) ? '#f3f4f6' : 'white' }}>{s}</div>
           ))}
         </div>
       )}
