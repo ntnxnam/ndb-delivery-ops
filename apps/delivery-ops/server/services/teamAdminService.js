@@ -185,6 +185,14 @@ function pickManagedFields(body) {
     const id = Number(body.boardId);
     fields.boardId = Number.isInteger(id) && id > 0 ? id : null;
   }
+  if (body.sosBaseFilter !== undefined || body.sos_base_filter !== undefined) {
+    const raw = body.sosBaseFilter ?? body.sos_base_filter;
+    fields.sosBaseFilter = raw != null ? String(raw).trim() : '';
+  }
+  if (body.confluenceWeeklyBasePageId !== undefined || body.confluence_weekly_base_page_id !== undefined) {
+    const raw = body.confluenceWeeklyBasePageId ?? body.confluence_weekly_base_page_id;
+    fields.confluenceWeeklyBasePageId = raw != null ? String(raw).trim() : '';
+  }
   if (body.sprintCalendar !== undefined) fields.sprintCalendar = parseSprintCalendar(body.sprintCalendar);
   if (body.featureComponents !== undefined) fields.featureComponents = normalizeFeatureComponents(body.featureComponents);
   // New fields
@@ -249,6 +257,23 @@ function assertValidTeam(team) {
   }
   if (!team.sprintCalendar) {
     // sprintCalendar optional for new flow — will be auto-detected on first board fetch, don't block Save
+  }
+  // New 2026-12-15: every team must provide SoS filter + main scrum page (board) + Confluence weekly base page
+  if (!team.boardId || !Number.isInteger(team.boardId) || team.boardId <= 0) {
+    throw httpError(400, 'boardId is required', 'Team must provide their main board number (e.g. NDB 2888)');
+  }
+  if (!team.sosBaseFilter || !String(team.sosBaseFilter).trim()) {
+    throw httpError(400, 'sosBaseFilter is required', 'Team must provide SoS filter — e.g. filter = "NDB-All-SoS" (quoted, case-sensitive)');
+  }
+  // Validate SoS filter format: filter = "NAME" (quoted, spaces optional) — case-sensitive per JIRA saved-filter name
+  if (!/^filter\s*=\s*".+"$/i.test(String(team.sosBaseFilter).trim())) {
+    throw httpError(400, 'sosBaseFilter must be filter = "NAME"', 'Use quoted saved-filter name, e.g. filter = "NDB-All-SoS" (not ndb-all-sos)');
+  }
+  if (!team.confluenceWeeklyBasePageId || !String(team.confluenceWeeklyBasePageId).trim()) {
+    throw httpError(400, 'confluenceWeeklyBasePageId is required', 'We provide main Confluence pageId where weekly status base pages are created (numeric, e.g. 577849390)');
+  }
+  if (!/^\d+$/.test(String(team.confluenceWeeklyBasePageId).trim())) {
+    throw httpError(400, 'confluenceWeeklyBasePageId must be numeric pageId', 'Provide numeric Confluence pageId, not URL — e.g. 577849390');
   }
 }
 

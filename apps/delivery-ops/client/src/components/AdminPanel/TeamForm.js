@@ -255,6 +255,8 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
   const [devDL, setDevDL] = useState(() => (initialTeam?.leader_outlook_dls || [])[1] || '');
   const [qaDL, setQaDL] = useState(() => (initialTeam?.leader_outlook_dls || [])[2] || '');
   const leaderDLs = [pmDL, devDL, qaDL].map(s => String(s || '').trim()).filter(Boolean);
+  const [sosBaseFilter, setSosBaseFilter] = useState(initialTeam?.sosBaseFilter || initialTeam?.sos_base_filter || '');
+  const [confluenceWeeklyBasePageId, setConfluenceWeeklyBasePageId] = useState(initialTeam?.confluenceWeeklyBasePageId || initialTeam?.confluence_weekly_base_page_id || '');
   const [baseFilter, setBaseFilter] = useState(initialTeam?.baseFilter || initialTeam?.base_jql || '');
   const [leadership, setLeadership] = useState(() => initialTeam?.leadership || null);
   const [contactRows, setContactRows] = useState(() => {
@@ -347,6 +349,8 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
       }
       return init;
     });
+    setSosBaseFilter(initialTeam?.sosBaseFilter || initialTeam?.sos_base_filter || '');
+    setConfluenceWeeklyBasePageId(initialTeam?.confluenceWeeklyBasePageId || initialTeam?.confluence_weekly_base_page_id || '');
     setSelection({
       projectKey: initialTeam?.projectKey || initialTeam?.custom_project_key?.split(',')[0]?.trim() || '',
       boardId: initialTeam?.boardId != null ? String(initialTeam.boardId) : '',
@@ -359,9 +363,11 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
   const nameError = triedSave && !name.trim() ? 'Team name is required' : '';
   const compError = triedSave && components.length === 0 ? 'Add at least one component' : '';
   const customError = triedSave && !isShared && !customKey.trim() ? 'Custom project key is required' : '';
-  const boardError = triedSave && !selection.boardId ? '' : ''; // board optional per spec, warn only
+  const boardError = triedSave && !String(selection.boardId || '').trim() ? 'Main board number is required (e.g. 2888)' : '';
+  const sosFilterError = triedSave && !String(sosBaseFilter || '').trim() ? 'SoS filter is required (e.g. filter = "NDB-All-SoS")' : triedSave && !/^filter\s*=\s*".+"$/i.test(String(sosBaseFilter).trim()) ? 'Must be filter = "NAME" (quoted, case-sensitive)' : '';
+  const confluencePageError = triedSave && !String(confluenceWeeklyBasePageId || '').trim() ? 'Main Confluence base pageId is required' : triedSave && !/^\d+$/.test(String(confluenceWeeklyBasePageId).trim()) ? 'Must be numeric pageId (e.g. 577849390)' : '';
 
-  const canSave = Boolean(name.trim() && teamId && components.length > 0 && (!isShared ? customKey.trim() : true)) && !saving;
+  const canSave = Boolean(name.trim() && teamId && components.length > 0 && (!isShared ? customKey.trim() : true) && String(selection.boardId || '').trim() && String(sosBaseFilter || '').trim() && String(confluenceWeeklyBasePageId || '').trim()) && !saving;
 
   const handleSave = async () => {
     setTriedSave(true);
@@ -385,6 +391,8 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
       contacts,
       leadership,
       boardId: Number.isInteger(boardIdNum) && boardIdNum > 0 ? boardIdNum : null,
+      sosBaseFilter: String(sosBaseFilter || '').trim(),
+      confluenceWeeklyBasePageId: String(confluenceWeeklyBasePageId || '').trim(),
       sprintCalendar: selection.sprintCalendar,
       baseFilter: baseFilter.trim() || previewJql,
       base_jql: baseFilter.trim() || previewJql,
@@ -522,11 +530,28 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
         <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>Defaults to preview. Edit only to override. <button type="button" onClick={() => { setBaseFilter(previewJql); setBaseFilterTouched(false); }} style={{ padding: 0, border: 'none', background: 'none', color: '#2563eb', cursor: 'pointer', fontSize: '11px' }}>Reset to preview</button></p>
       </div>
 
+      <div style={{ marginBottom: '12px', border: '1px solid #e5e7eb', borderRadius: '6px', padding: '12px', background: '#fffbeb' }}>
+        <div style={{ fontSize: '13px', fontWeight: 700, marginBottom: '8px' }}>Team Setup — required for SoS weekly (board + SoS filter + Confluence base)</div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px', marginBottom: '8px' }}>
+          <div>
+            <label htmlFor="sos-filter" style={fieldLabel}>SoS Filter *</label>
+            <input id="sos-filter" aria-required="true" aria-invalid={Boolean(sosFilterError)} style={sosFilterError ? inputError : input} value={sosBaseFilter} onChange={e => setSosBaseFilter(e.target.value)} placeholder='filter = "NDB-All-SoS"' />
+            {sosFilterError ? <div style={fieldError}>{sosFilterError}</div> : <div style={{ fontSize: '11px', color: '#6b7280', marginTop: '4px' }}>Quoted, case-sensitive. Example: <code>filter = "NDB-All-SoS"</code> (not <code>ndb-all-sos</code>)</div>}
+          </div>
+          <div>
+            <label htmlFor="confluence-base-page" style={fieldLabel}>Main Confluence Base Page ID *</label>
+            <input id="confluence-base-page" aria-required="true" aria-invalid={Boolean(confluencePageError)} style={confluencePageError ? inputError : input} value={confluenceWeeklyBasePageId} onChange={e => setConfluenceWeeklyBasePageId(e.target.value.replace(/[^0-9]/g, ''))} placeholder="577849390" inputMode="numeric" />
+            {confluencePageError ? <div style={fieldError}>{confluencePageError}</div> : <div style={{ fontSize: '11px', color: '#6b7280', marginTop: '4px' }}>Numeric pageId where weekly base pages are created. We derive URL from it.</div>}
+          </div>
+        </div>
+      </div>
+
       <div style={{ marginBottom: '12px', border: '1px solid #e5e7eb', borderRadius: '6px', padding: '12px' }}>
         <label style={fieldLabel}>Sprint Board — for full team</label>
         <p style={{ fontSize: '11px', color: '#6b7280', margin: '0 0 8px' }}>One board number + sprint duration + base date (S1 start) applies to whole team.</p>
         <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-          <input aria-label="Sprint board ID" style={{ ...input, flex: '1 1 120px' }} value={selection.boardId} onChange={e => setSelection(p => ({ ...p, boardId: e.target.value.replace(/[^0-9]/g, '') }))} placeholder="Board #" inputMode="numeric" />
+          <input aria-label="Sprint board ID" aria-required="true" aria-invalid={Boolean(boardError)} style={{ ...(boardError ? inputError : input), flex: '1 1 120px' }} value={selection.boardId} onChange={e => setSelection(p => ({ ...p, boardId: e.target.value.replace(/[^0-9]/g, '') }))} placeholder="Board # (e.g. 2888)" inputMode="numeric" />
+          {boardError && <div style={{ ...fieldError, flex: '1 1 100%' }}>{boardError}</div>}
           <input aria-label="Sprint duration days" type="number" min="1" max="90" style={{ ...input, flex: '0 0 110px' }} value={selection.sprintCalendar?.sprintDays || ''} onChange={e => setSelection(p => ({ ...p, sprintCalendar: p.sprintCalendar ? { ...p.sprintCalendar, sprintDays: Number(e.target.value) || 21 } : { s1StartIso: new Date().toISOString().slice(0,10), sprintDays: Number(e.target.value) || 21 } }))} placeholder="21 days" />
           <input aria-label="Base date S1 start" type="date" style={{ ...input, flex: '0 0 150px' }} value={selection.sprintCalendar?.s1StartIso || ''} onChange={e => setSelection(p => ({ ...p, sprintCalendar: { s1StartIso: e.target.value, sprintDays: p.sprintCalendar?.sprintDays || 21 } }))} />
           <button type="button" onClick={async () => {
