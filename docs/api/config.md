@@ -34,7 +34,7 @@ This file documents the team-list and team-base-filter endpoints. Other `/api/co
       "boardId": 2888,
       "projectKey": "ERA",
       "baseFilter": "filter=NDB-All-Base-Filter and statusCategory!=Done",
-      "sosBaseFilter": "filter=ndb-all-sos"
+      "sosBaseFilter": "filter = \"NDB-All-SoS\""
     }
   ]
 }

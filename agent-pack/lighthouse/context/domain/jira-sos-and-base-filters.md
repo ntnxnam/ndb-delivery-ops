@@ -10,7 +10,7 @@
 
 ## Config
 
-- `teamBoardConfig.json: teams[].baseFilter` + `teams[].sosBaseFilter` (NDB: `filter=ndb-all-sos` — correct to `NDB-All-SoS` on next save; service preserves caller case).
+- `teamBoardConfig.json: teams[].baseFilter` + `teams[].sosBaseFilter` (NDB: `filter = "NDB-All-SoS"` — canonical; service preserves caller case).
 - `productService.resolveFilter(teamId)` → `sosBaseFilter || baseFilter` fallback (filter-generic, D1).
 - `shared/src/services/sosWeeklyService.ts` → `buildSosJql({filter})` builds the 3 JQLs (all / updated / cf[45660]).
 

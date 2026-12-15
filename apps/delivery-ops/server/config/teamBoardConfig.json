@@ -13,7 +13,7 @@
       "projectKey": "ERA",
       "featureProjectKey": "FEAT",
       "baseFilter": "(project in (ERA, NDBECO) OR (project in (ENG, FEAT, ONCALL, TH, SDL, TECHPUBS, SR, LEG, ACP, LBDR) AND (component in (NDB, Era, \"NDB Databases\", \"NDB Service\") OR \"primary component\" in (\"NDB\", \"Era\") OR assignee in (membersOf(\"Team-Karan-Singh-Org\"), membersOf(\"Team-Ramesh-Velureunni-Org\"), membersOf(\"Team-Ashish-Kumar-Org\"), membersOf(\"Team-Anil-Madan-Org\"), ramalakshmi.r, binu.mathew, sandeep.ma, namratha.singh) OR issuetype in (\"Era Oncall\", \"ERA Oncall\"))))",
-      "sosBaseFilter": "filter=NDB-All-SoS",
+      "sosBaseFilter": "filter = \"NDB-All-SoS\"",
       "labelPrefix": "ndb-",
       "releasePrefix": "NDB-",
       "activeVersionNames": [

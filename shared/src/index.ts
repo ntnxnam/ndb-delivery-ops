@@ -571,4 +571,5 @@ export {
   renderTicketBullet,
 } from './services/denseReleaseEmailRenderer.js';
 export { buildSosJql, SOS_FIELDS, SosWeeklyService } from './services/sosWeeklyService.js';
-export type { SosWeeklyParams, SosWeeklyJqlSet, SosWeeklyServiceOptions } from './services/sosWeeklyService.js';
+export type { SosWeeklyParams, SosWeeklyJqlSet, SosWeeklyServiceOptions, SosFeatureRow, SosHealthNarrative, SosStaleFlag } from './services/sosWeeklyService.js';
+export { getSosFieldIds } from './services/sosWeeklyService.js';

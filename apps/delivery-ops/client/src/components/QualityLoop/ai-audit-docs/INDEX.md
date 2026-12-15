@@ -1,6 +1,6 @@
-# Quality Loop — AI Audit Trail
+# Release Quality — AI Audit Trail
 
-> Source: `apps/delivery-ops/client/src/components/QualityLoop` | Route: `/quality-loop` | Registry: `apps/delivery-ops/server/config/aiAudit.config.json#pages.QualityLoop`
+> Source: `apps/delivery-ops/client/src/components/QualityLoop` | Route: `/release-quality` | Registry: `apps/delivery-ops/server/config/aiAudit.config.json#pages.QualityLoop`
 
 | Date | File | Weave | Goal |
 |------|------|-------|------|

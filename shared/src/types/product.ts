@@ -30,6 +30,18 @@ export interface ProductCustomFields {
   commitGateDateFieldId?: string;
   /** Promotion Gate Ready Estimation Date (default: customfield_35864) */
   promotionGateDateFieldId?: string;
+  /** Status Update text (default: customfield_23073) */
+  statusUpdateFieldId?: string;
+  /** Status Update Date (default: customfield_45660) */
+  statusUpdateDateFieldId?: string;
+  /** Risk Indicator (default: customfield_23560) */
+  riskIndicatorFieldId?: string;
+  /** Risk Assessment (default: customfield_47780) */
+  riskAssessmentFieldId?: string;
+  /** Path to Green (default: customfield_55664) */
+  pathToGreenFieldId?: string;
+  /** Executive Status Update (default: customfield_38460) */
+  executiveStatusUpdateFieldId?: string;
   /** Generic extension point for per-product field overrides */
   extras?: Record<string, string>;
 }
@@ -67,6 +79,8 @@ export interface ProductConfig {
    * derived from it (see `sprintScopeFromBaseFilter`).
    */
   baseFilter: string;
+  /** Saved-filter for SoS roll-up (subset of team work), e.g. `filter = "NDB-All-SoS"` — canonical per jira-sos-and-base-filters.md */
+  sosBaseFilter?: string;
   /** Auto-generated base JQL (new) — mirrors baseFilter for downstream compat */
   base_jql?: string;
   /** Whether team lives in shared project only (true) or has private custom project(s) */
