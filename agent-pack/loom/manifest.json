@@ -166,6 +166,17 @@
         "plan-mode",
         "natural-language-plan"
       ]
+    },
+    {
+      "name": "confluence-inspire",
+      "capabilityType": "deterministic",
+      "toolClass": "read",
+      "owner": "loom",
+      "path": "skills/confluence-inspire/SKILL.md",
+      "aliases": [
+        "confluence-ingest",
+        "confluence-read"
+      ]
     }
   ],
   "workflows": [],
