@@ -14,6 +14,10 @@ const { getLabelJql } = require('../utils/jiraFieldsConfig');
 
 const RELEASE_EMAIL_CFG_PATH = path.join(__dirname, '..', 'config', 'releaseVersionsEmailConfig.json');
 
+// Manual-cache only — never refetch until user pushes Refresh (per weave-past-releases-perf Goal Contract). Lives until server restart.
+const pastReleasesCache = new Map(); // key: `${teamId}:${period}:${value}` → data
+const pastReleasesInFlight = new Map(); // key → Promise
+
 function loadReleaseGatesMap() {
   try {
     const raw = fs.readFileSync(RELEASE_EMAIL_CFG_PATH, 'utf8');
@@ -117,7 +121,7 @@ function mapIssue(issue, versionName, gates) {
   };
 }
 
-async function getPastReleases({ token, period = 'overall', value = null, teamId = null }) {
+async function getPastReleases({ token, period = 'overall', value = null, teamId = null, refresh = false }) {
   const p = String(period || 'overall').toLowerCase();
   if (!['overall', 'month', 'quarter', 'year', 'date'].includes(p)) {
     const err = new Error(`Invalid period "${period}" — expected overall|month|quarter|year|date`);
@@ -139,6 +143,15 @@ async function getPastReleases({ token, period = 'overall', value = null, teamId
     throw err;
   }
 
+  const cacheKey = `${requested}:${effectivePeriod}:${String(effectiveValue || '')}`;
+  if (!refresh && pastReleasesCache.has(cacheKey)) {
+    return pastReleasesCache.get(cacheKey);
+  }
+  if (!refresh && pastReleasesInFlight.has(cacheKey)) {
+    return pastReleasesInFlight.get(cacheKey);
+  }
+
+  const promise = (async () => {
   const jira = await getJira(token);
   const versions = await listFixVersionsForTeam(team, jira, { includeReleased: true });
 
@@ -207,7 +220,7 @@ async function getPastReleases({ token, period = 'overall', value = null, teamId
 
   await Promise.all(Array.from({ length: Math.min(concurrency, releasesList.length || 1) }, () => worker()));
 
-  return {
+  const result = {
     window: win,
     teamId: team.id || requested,
     projectKey: team.projectKey || 'ERA',
@@ -217,6 +230,25 @@ async function getPastReleases({ token, period = 'overall', value = null, teamId
     jqlByRelease,
     gatesByRelease,
   };
+  pastReleasesCache.set(cacheKey, result);
+  return result;
+  })();
+  pastReleasesInFlight.set(cacheKey, promise);
+  try {
+    const res = await promise;
+    return res;
+  } finally {
+    pastReleasesInFlight.delete(cacheKey);
+  }
 }
 
-module.exports = { getPastReleases, buildPastReleasesJql, effectiveReleaseDate, gatesForRelease };
+function clearPastReleasesCache(teamId, period, value) {
+  if (teamId && period) {
+    const key = `${normalizeTeamId(teamId)}:${String(period).toLowerCase()}:${String(value || '')}`;
+    pastReleasesCache.delete(key);
+  } else {
+    pastReleasesCache.clear();
+  }
+}
+
+module.exports = { getPastReleases, buildPastReleasesJql, effectiveReleaseDate, gatesForRelease, clearPastReleasesCache, _cache: pastReleasesCache };

@@ -13,7 +13,6 @@ export function usePastReleases({ autoFetch = true } = {}) {
   const [searchParams] = useSearchParams();
   const teamCtx = useTeam();
   const selectedTeamId = teamCtx?.selectedTeamId || '';
-  // Unified period via URL — single pills/picker in QualityLoopPage header
   const periodParam = searchParams.get('period') || 'overall';
   const valueParam = searchParams.get('value') || '';
   const teamId = (searchParams.get('productId') || searchParams.get('teamId') || selectedTeamId || '').trim().toLowerCase();
@@ -22,21 +21,23 @@ export function usePastReleases({ autoFetch = true } = {}) {
   const [loading, setLoading] = useState(autoFetch);
   const [error, setError] = useState(null);
   const abortRef = useRef(null);
-  const inFlightRef = useRef(false);
+  // Client cache: never refetch until user pushes Refresh or initial load per period
+  const cacheRef = useRef(new Map()); // key: `${period}|${value}|${teamId}` → data
+  const fetchedKeyRef = useRef(null);
 
-  const windowKey = useMemo(() => `${periodParam}|${valueParam}|${teamId}`, [periodParam, valueParam, teamId]);
-  const [debouncedWindowKey, setDebouncedWindowKey] = useState(windowKey);
-  useEffect(() => {
-    const t = setTimeout(() => setDebouncedWindowKey(windowKey), 300);
-    return () => clearTimeout(t);
-  }, [windowKey]);
-
-  const fetchWith = useCallback(async (p, v, tId) => {
-    // single-flight guard: abort previous, don't queue duplicate
+  const fetchWith = useCallback(async (p, v, tId, opts = {}) => {
+    const refresh = Boolean(opts.refresh);
+    const key = `${p}|${v}|${tId || teamId}`;
+    if (!refresh && cacheRef.current.has(key)) {
+      setData(cacheRef.current.get(key));
+      setLoading(false);
+      setError(null);
+      return;
+    }
+    if (fetchedKeyRef.current === key && !refresh && data) return; // already fetched this key, no refetch
     if (abortRef.current) abortRef.current.abort();
     const controller = new AbortController();
     abortRef.current = controller;
-    inFlightRef.current = true;
     setLoading(true);
     setError(null);
     try {
@@ -46,6 +47,7 @@ export function usePastReleases({ autoFetch = true } = {}) {
       if (tId) qs.set('teamId', tId);
       else if (teamId) qs.set('teamId', teamId);
       if (p !== 'overall' && v) qs.set('value', v);
+      if (refresh) qs.set('refresh', 'true');
       const res = await fetch(`/api/past-releases?${qs.toString()}`, {
         headers: {
           Authorization: token ? `Bearer ${token}` : '',
@@ -61,7 +63,10 @@ export function usePastReleases({ autoFetch = true } = {}) {
       }
       const j = await res.json();
       if (controller.signal.aborted) return;
-      setData(j.data || j);
+      const payload = j.data || j;
+      cacheRef.current.set(key, payload);
+      fetchedKeyRef.current = key;
+      setData(payload);
     } catch (err) {
       if (controller.signal.aborted) return;
       if (String(err?.message || '').toLowerCase().includes('canceled') || String(err?.name || '').toLowerCase().includes('abort')) return;
@@ -69,17 +74,23 @@ export function usePastReleases({ autoFetch = true } = {}) {
       setData(null);
     } finally {
       if (!controller.signal.aborted) setLoading(false);
-      inFlightRef.current = false;
     }
-  }, [teamId]);
+  }, [teamId, data]);
 
   useEffect(() => {
     if (!autoFetch) return;
+    const key = `${periodParam}|${valueParam}|${teamId}`;
+    if (cacheRef.current.has(key)) {
+      setData(cacheRef.current.get(key));
+      setLoading(false);
+      return;
+    }
     fetchWith(periodParam, valueParam, teamId);
     return () => { if (abortRef.current) abortRef.current.abort(); };
-  }, [fetchWith, debouncedWindowKey, autoFetch, periodParam, valueParam, teamId]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [periodParam, valueParam, teamId, autoFetch]);
 
-  const refresh = useCallback(() => fetchWith(periodParam, valueParam, teamId), [fetchWith, periodParam, valueParam, teamId]);
+  const refresh = useCallback(() => fetchWith(periodParam, valueParam, teamId, { refresh: true }), [fetchWith, periodParam, valueParam, teamId]);
 
   return { data, loading, error, period: periodParam, value: valueParam, refresh };
 }
