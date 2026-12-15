@@ -49,6 +49,11 @@
       "name": "test-lead",
       "role": "specialist",
       "path": "identity/specialists/test-lead.md"
+    },
+    {
+      "name": "doc-lead",
+      "role": "specialist",
+      "path": "identity/specialists/doc-lead.md"
     }
   ],
   "identity": {
@@ -235,6 +240,12 @@
         "keywords": ["test", "verify", "bouquet", "qa", "acceptance", "coverage"],
         "fileGlobs": ["**/__tests__/**", "shared/**/__tests__/**", "apps/**/__tests__/**", "scripts/**/check-*.sh"],
         "priority": 75
+      },
+      "doc-lead": {
+        "intents": ["build", "fix", "cleanup", "docs"],
+        "keywords": ["docs", "guide", "known issues", "api docs", "page docs"],
+        "fileGlobs": ["docs/**", "agent-pack/**", "ARCHITECTURE.md"],
+        "priority": 70
       }
     },
     "rules": {

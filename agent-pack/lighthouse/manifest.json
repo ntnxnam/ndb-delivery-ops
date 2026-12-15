@@ -64,11 +64,6 @@
       "role": "specialist",
       "path": "identity/specialists/dependency-tracker-specialist.md"
     },
-    {
-      "name": "doc-specialist",
-      "role": "specialist",
-      "path": "identity/specialists/doc-specialist.md"
-    }
   ],
   "skills": [
     {
