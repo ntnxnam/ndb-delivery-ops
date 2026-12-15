@@ -14,11 +14,11 @@ router.get('/list', auth, async (req, res) => {
     const teamId = String(req.query.productId || req.query.team || '').trim() || loadTeamBoardConfig().defaultTeamId || 'ndb';
     const team = getTeamById(teamId);
     if (!team?.projectKey) return res.status(400).json({ error: `Unknown team '${teamId}'` });
-    if (!req.session.componentListByProject) req.session.componentListByProject = {};
-    const cached = req.session.componentListByProject[team.projectKey];
+    if (req.session && !req.session.componentListByProject) req.session.componentListByProject = {};
+    const cached = req.session?.componentListByProject?.[team.projectKey];
     if (req.query.refresh !== 'true' && cached && Date.now() - cached.cachedAt < 3600000) return res.json(cached.result);
     const result = await svc.fetchComponentsFromERA(req.jiraToken, team.projectKey, teamId);
-    req.session.componentListByProject[team.projectKey] = { result, cachedAt: Date.now() };
+    if (req.session?.componentListByProject) req.session.componentListByProject[team.projectKey] = { result, cachedAt: Date.now() };
     res.json(result);
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
