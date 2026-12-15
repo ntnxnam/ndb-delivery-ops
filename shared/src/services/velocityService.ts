@@ -1,7 +1,7 @@
 /**
  * velocityService — 3-stream sprint velocity computation.
  *
- * Per `sprint-velocity-types.mdc`, every sprint surfaces three distinct
+ * Per `agent-pack/context/velocity.md`, every sprint surfaces three distinct
  * velocity streams; collapsing them into a single "velocity" number is
  * forbidden because Dev / QA-Verification / QA-Test-Tasks have different
  * effort models and decision implications.
@@ -23,7 +23,7 @@
  *
  * All three are emitted with their backing JQL so the UI can link the
  * number directly to a JIRA search filter (per
- * `jira-authenticity-links.mdc`).
+ * `agent-pack/rules/builder/ui.md`).
  *
  * D1: every input flows in via `productService` — `projectKey`,
  * `sprintCalendar`. Nothing about this file is NDB-specific.
@@ -41,10 +41,10 @@ import {
   sprintWindow,
 } from './sprintsService.js';
 
-// The 1:3 effort ratio from sprint-velocity-types.mdc.
+// The 1:3 effort ratio from agent-pack/context/velocity.md.
 export const QA_VERIFICATION_EFFORT_RATIO = 1 / 3;
 
-// Issue-type clauses scoped by `sprint-velocity-types.mdc`. Centralised so
+// Issue-type clauses scoped by `agent-pack/context/velocity.md`. Centralised so
 // future changes (e.g. add `Story` to dev) happen in one place, not five.
 const DEV_ISSUE_TYPES_EXCLUSION =
   '(Feature, Initiative, Epic, X-FEAT, Capability, Test)';

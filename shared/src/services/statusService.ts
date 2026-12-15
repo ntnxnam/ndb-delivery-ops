@@ -7,8 +7,8 @@
  *   - rm-specialist (gateProgression per D20)
  *   - the Team Executive / TPM / weekly-status workflows
  *
- * Per `minimal-architecture.mdc`, business logic lives here, NOT in
- * route handlers. Per `citation-first-output.mdc`, every output includes
+ * Per `agent-pack/rules/builder/architecture.md`, business logic lives here, NOT in
+ * route handlers. Per `agent-pack/rules/product/output-trust.md`, every output includes
  * citations referencing the JQL queries + JIRA keys that produced it.
  *
  * Phase D1 implements:

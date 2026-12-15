@@ -9,7 +9,7 @@
  *      resolved as Done and call `jiraConnector.getIssue(key, { expand:
  *      'changelog' })` to find the most-recent status → Closed transition
  *      timestamp. Required for the QA Verification flag (per
- *      `sprint-velocity-types.mdc` — Bug/Improvement closed within the
+ *      `agent-pack/context/velocity.md` — Bug/Improvement closed within the
  *      sprint window = QA verified the fix).
  *
  *   2. **Sync orchestration**. The "when to refetch vs read cache"
@@ -299,7 +299,7 @@ export async function enrichClosedDates(
  * changelog item). Oldest-first ordering mirrors JIRA's changelog
  * default; the last entry is always the current committed date.
  *
- * Field IDs are the Nutanix defaults per jira-date-hierarchy.mdc:
+ * Field IDs are the Nutanix defaults per agent-pack/context/jira-date-hierarchy.md:
  *   CC Date  → customfield_11067
  *   CG Date  → customfield_35863
  *   PG Date  → customfield_35864
@@ -329,7 +329,7 @@ export async function enrichGateDateHistory(
     ((j: JiraConnector, key: string) =>
       j.getIssue(key, { expand: 'changelog' }));
 
-  // Nutanix canonical gate-date customfield IDs (per jira-date-hierarchy.mdc).
+  // Nutanix canonical gate-date customfield IDs (per agent-pack/context/jira-date-hierarchy.md).
   const CC_FIELD = 'customfield_11067';
   const CG_FIELD = 'customfield_35863';
   const PG_FIELD = 'customfield_35864';

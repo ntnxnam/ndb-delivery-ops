@@ -1,7 +1,7 @@
 /**
  * productService — the foundation of product-agnostic operation.
  *
- * Per D1 (product-agnostic by design) and `product-agnostic.mdc`, every
+ * Per D1 (product-agnostic by design) and `agent-pack/rules/product/product-agnostic.md`, every
  * service that touches external systems resolves product-specific values
  * through this service. No NDB-specific strings live outside the config
  * file `teamBoardConfig.json` and this service.
@@ -32,7 +32,7 @@ import { sprintScopeFromBaseFilter } from '../utils/teamScope.js';
  * Nutanix-wide defaults for JIRA custom fields. These come from the legacy
  * `teamBoardConfig.json` top-level fields. Per-product overrides win.
  *
- * Per jira-date-hierarchy.mdc, the gate dates are:
+ * Per agent-pack/context/jira-date-hierarchy.md, the gate dates are:
  *   - codeCompleteDateFieldId   → customfield_11067
  *   - commitGateDateFieldId     → customfield_35863
  *   - promotionGateDateFieldId  → customfield_35864
@@ -181,7 +181,7 @@ export class ProductService {
 
   /**
    * Returns the merged custom-field map for a product (global defaults +
-   * per-product overrides). Per `minimal-architecture.mdc` hard line #3,
+   * per-product overrides). Per `agent-pack/rules/builder/architecture.md` hard line #3,
    * this is THE single source of truth for customfield_NNNNN values.
    */
   getCustomFields(productId: string): Required<Omit<ProductCustomFields, 'extras'>> & {

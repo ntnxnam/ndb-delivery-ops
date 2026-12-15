@@ -46,6 +46,13 @@ for (const [adapter, target] of cursorAdapters) {
   }
 }
 
+for (const rel of manifest.constitutionalRules) {
+  if (!rel.startsWith('rules/product/')) {
+    console.error(`constitutionalRules must live under rules/product/: ${rel}`);
+    process.exit(1);
+  }
+}
+
 console.log(
   `agent-pack ok: ${manifest.identities.length} identities, ${manifest.skills.length} skills, ${manifest.workflows.length} workflows, ${manifest.constitutionalRules.length} rules`
 );

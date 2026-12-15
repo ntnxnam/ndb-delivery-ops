@@ -9,17 +9,15 @@
     "specialistsDir": "identity/specialists"
   },
   "constitutionalRules": [
-    "rules/ai-ticket-key-integrity.mdc",
-    "rules/citation-first-output.mdc",
-    "rules/confluence-cleanup-clarification.mdc",
-    "rules/jira-date-hierarchy.mdc",
-    "rules/ndb-gate-status-semantics.mdc",
-    "rules/no-localhost.mdc",
-    "rules/persona-aware-output.mdc",
-    "rules/product-agnostic.mdc",
-    "rules/program-management-pov.mdc",
-    "rules/release-gate-aware-reasoning.mdc"
+    "rules/product/output-trust.md",
+    "rules/product/product-agnostic.md",
+    "rules/product/release-health.md"
   ],
+  "rules": {
+    "root": "rules",
+    "scopes": ["personal", "builder", "product"],
+    "contextRoot": "context"
+  },
   "memorySchema": "memory/schema.json",
   "identities": [
     {

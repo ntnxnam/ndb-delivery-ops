@@ -119,7 +119,7 @@ export const RELEASE_DATASET_FIELDS = [
   // Applies to Bug, Task, Spike, Story, PoC, Blog, Sub-task, Unit Test, etc.
   'customfield_10002', // Story Points (teamBoardConfig.json: storyPointsFieldId)
 
-  // ── Date fields by issue type (per jira-date-hierarchy.mdc) ───────────────
+  // ── Date fields by issue type (per agent-pack/context/jira-date-hierarchy.md) ───────────────
   'duedate',           // Epic → Due Date is the Epic's timeline end point
 
   // Gate dates — non-null on FEAT/Initiative/X-FEAT/Capability tickets only.
@@ -261,10 +261,10 @@ export interface ProcessedTicket {
   /**
    * Story Points (customfield_10002). Non-null on any issue type that has
    * story points set — Bug, Task, Spike, Story, PoC, Blog, Sub-task, Unit Test.
-   * Used by all velocity calculations (sprint-velocity-types.mdc).
+   * Used by all velocity calculations (agent-pack/context/velocity.md).
    */
   'Story Points': number | null;
-  /** Due Date. Non-null on Epic tickets only (per jira-date-hierarchy.mdc). */
+  /** Due Date. Non-null on Epic tickets only (per agent-pack/context/jira-date-hierarchy.md). */
   'Due Date': string | null;
   /** Code Complete Date from customfield_11067. Non-null on FEAT/Initiative/X-FEAT/Capability tickets only. */
   'CC Date': string | null;
@@ -531,7 +531,7 @@ export function ticketFromIssue(
     Assignee: assignee,
     // Effort / velocity — present on all work item types.
     'Story Points': storyPoints,
-    // Per jira-date-hierarchy.mdc: Epics use Due Date.
+    // Per agent-pack/context/jira-date-hierarchy.md: Epics use Due Date.
     'Due Date': toIsoDate(f.duedate as string | undefined),
     // Gate dates — non-null on FEAT/Initiative/X-FEAT/Capability tickets only.
     'CC Date': toIsoDate(f.customfield_11067),

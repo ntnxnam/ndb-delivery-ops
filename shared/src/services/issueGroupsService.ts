@@ -3,7 +3,7 @@
  *
  * Ports `issue_groups.py` (CONSOLIDATION.md #1b Phase 2).
  *
- * The six groups (per `.cursor/rules/issue-type-grouping.mdc`):
+ * The six groups (per `.cursor/rules/agent-pack/context/issue-type-groups.md`):
  *
  *   1. Project Hierarchy   — Feature, Initiative, Epic, X-FEAT, Capability
  *   2. Bug

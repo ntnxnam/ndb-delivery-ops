@@ -3,7 +3,7 @@
  * Mocked agentRuntime loop: native tool_calls, JSON protocol, mutate refuse.
  * Does not call a live LLM.
  */
-import { loadAgentPack, runAgentTurn } from '../dist/index.js';
+import { buildBootstrapPrompt, loadAgentPack, runAgentTurn } from '../dist/index.js';
 
 function scriptedComplete(script) {
   let i = 0;
@@ -27,6 +27,29 @@ function assert(cond, msg) {
 const pack = loadAgentPack();
 const firstSkill = [...pack.skills.keys()][0];
 assert(firstSkill, 'pack has at least one skill');
+
+const bootstrap = buildBootstrapPrompt(
+  pack,
+  { productId: 'ndb', audience: 'tpm' },
+  { health: { verdict: 'GREEN' } },
+  ['ERA-1', 'ERA-2']
+);
+assert(
+  bootstrap.includes('CONSTITUTIONAL RULE BODIES'),
+  'bootstrap includes constitutional rule bodies section'
+);
+assert(
+  bootstrap.includes('Ticket-key integrity') || bootstrap.includes('Hallucinated keys'),
+  'bootstrap injects ticket-key integrity guidance from output-trust'
+);
+assert(
+  bootstrap.includes('### output-trust') && bootstrap.includes('### product-agnostic'),
+  'bootstrap embeds product constitutional rule bodies'
+);
+assert(
+  pack.constitutionalRules.some((r) => r.name === 'output-trust' && r.body.includes('Ticket-key integrity')),
+  'output-trust rule body is loaded from pack'
+);
 
 const native = await runAgentTurn(
   {

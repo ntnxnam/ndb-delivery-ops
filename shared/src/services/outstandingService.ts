@@ -126,7 +126,7 @@ export interface OutstandingTileResult {
   caption: string;
   /** Issue count returned by JIRA, or null if the search failed. */
   count: number | null;
-  /** Backing JQL (for click-through per jira-authenticity-links.mdc). */
+  /** Backing JQL (for click-through per agent-pack/rules/builder/ui.md). */
   jql: string;
   /** Whether this tile is wrapped in the engineering payload. */
   wrapped: boolean;

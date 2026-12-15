@@ -1,4 +1,4 @@
-export { buildBootstrapPrompt } from './bootstrap.js';
+export { buildBootstrapPrompt, formatConstitutionalRules } from './bootstrap.js';
 export { createPackTools } from './packTools.js';
 export { runAgentTurn } from './loop.js';
 export {

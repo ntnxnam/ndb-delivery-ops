@@ -129,7 +129,8 @@ export function loadAgentPack(explicitRoot?: string): AgentPack {
 
   const constitutionalRules: LoadedRule[] = manifest.constitutionalRules.map((relativePath) => {
     const doc = readMarkdown(root, relativePath);
-    const name = relativePath.split('/').pop()?.replace(/\.mdc$/, '') || relativePath;
+    const name =
+      relativePath.split('/').pop()?.replace(/\.(mdc|md)$/, '') || relativePath;
     return { ...doc, name };
   });
 

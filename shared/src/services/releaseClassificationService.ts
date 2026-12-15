@@ -3,7 +3,7 @@
  *
  * Ports `release_classification.py` (CONSOLIDATION.md #1b Phase 2).
  *
- * Rules (per the original `.cursor/rules/release-types.mdc`):
+ * Rules (per the original `.cursor/rules/agent-pack/context/release-types.md`):
  *
  *   - 1 dot in base version  → 'Major/Minor'   (e.g. NDB-2.8, NDB-3.0)
  *   - 2 dots                 → 'Maintenance'   (e.g. NDB-2.8.1)

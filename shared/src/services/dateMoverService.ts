@@ -9,7 +9,7 @@
  *    MUST require a reason and append a structured audit row to
  *    Confluence in the same lifecycle."
  *
- * Mapping to fields (from `.cursor/rules/jira-date-hierarchy.mdc` and
+ * Mapping to fields (from `.cursor/rules/agent-pack/context/jira-date-hierarchy.md` and
  * the legacy ndb-date-mover/config/fields.json):
  *
  *   customfield_11067  Code Complete Date

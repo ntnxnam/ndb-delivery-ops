@@ -3,7 +3,7 @@
  *
  * Ports `resolution_categories.py` (CONSOLIDATION.md #1b Phase 2).
  *
- * Four buckets (per `.cursor/rules/velocity-resolution-categories.mdc`):
+ * Four buckets (per `.cursor/rules/agent-pack/context/velocity.md`):
  *
  *   1. Unresolved
  *   2. Done / Positive            (POSITIVE_RESOLUTIONS — ticket shipped)
