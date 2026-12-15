@@ -11,6 +11,7 @@ import { registerPlanCapacity } from '../../shared/tools/planCapacity.js';
 import { registerLeadershipCommitReport } from '../../shared/tools/leadershipCommitReport.js';
 import { registerBuildOncallPrompt } from '../../shared/tools/buildOncallPrompt.js';
 import { registerBuildCfdcfiPrompt } from '../../shared/tools/buildCfdcfiPrompt.js';
+import { registerSosWeeklyStatus } from '../../shared/tools/sosWeeklyStatus.js';
 import { registerNdbGlossary } from '../../shared/resources/ndbGlossary.js';
 
 const SERVER_INSTRUCTIONS = [
@@ -39,6 +40,7 @@ async function main(): Promise<void> {
   registerLeadershipCommitReport(server);
   registerBuildOncallPrompt(server, env);
   registerBuildCfdcfiPrompt(server, env);
+  registerSosWeeklyStatus(server, env);
   registerNdbGlossary(server);
   const transport = new StdioServerTransport();
   await server.connect(transport);

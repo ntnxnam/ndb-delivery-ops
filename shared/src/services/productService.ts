@@ -43,6 +43,12 @@ const DEFAULT_CUSTOM_FIELDS: Required<Omit<ProductCustomFields, 'extras'>> = {
   codeCompleteDateFieldId: 'customfield_11067',
   commitGateDateFieldId: 'customfield_35863',
   promotionGateDateFieldId: 'customfield_35864',
+  statusUpdateFieldId: 'customfield_23073',
+  statusUpdateDateFieldId: 'customfield_45660',
+  riskIndicatorFieldId: 'customfield_23560',
+  riskAssessmentFieldId: 'customfield_47780',
+  pathToGreenFieldId: 'customfield_55664',
+  executiveStatusUpdateFieldId: 'customfield_38460',
 };
 
 const DEFAULT_GLOBAL: JiraGlobalConfig = {
@@ -199,6 +205,17 @@ export class ProductService {
         cf.commitGateDateFieldId ?? DEFAULT_CUSTOM_FIELDS.commitGateDateFieldId,
       promotionGateDateFieldId:
         cf.promotionGateDateFieldId ?? DEFAULT_CUSTOM_FIELDS.promotionGateDateFieldId,
+      statusUpdateFieldId:
+        cf.statusUpdateFieldId ?? DEFAULT_CUSTOM_FIELDS.statusUpdateFieldId,
+      statusUpdateDateFieldId:
+        cf.statusUpdateDateFieldId ?? DEFAULT_CUSTOM_FIELDS.statusUpdateDateFieldId,
+      riskIndicatorFieldId:
+        cf.riskIndicatorFieldId ?? DEFAULT_CUSTOM_FIELDS.riskIndicatorFieldId,
+      riskAssessmentFieldId:
+        cf.riskAssessmentFieldId ?? DEFAULT_CUSTOM_FIELDS.riskAssessmentFieldId,
+      pathToGreenFieldId: cf.pathToGreenFieldId ?? DEFAULT_CUSTOM_FIELDS.pathToGreenFieldId,
+      executiveStatusUpdateFieldId:
+        cf.executiveStatusUpdateFieldId ?? DEFAULT_CUSTOM_FIELDS.executiveStatusUpdateFieldId,
       extras: cf.extras ?? {},
     };
   }
