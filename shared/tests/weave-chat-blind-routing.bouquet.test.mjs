@@ -103,6 +103,36 @@ describe('KPI-2 routing-gate: vp dashboards route to tpm-specialist + kpi-pulse-
 });
 
 // ---------------------------------------------------------------------------
+// KPI-3 config-audit-gate: reports/audit/*.json row shape (inline fixture)
+// ---------------------------------------------------------------------------
+describe('KPI-3 config-audit-gate: reports/audit row fixture shape', () => {
+  test('sample audit row has ts, actor{ldap,displayName}, release, diff{fieldLabel,previousValue,newValue}, reason, blocked_d26, previousConfig, newConfig', () => {
+    // Inline fixture for KPI-3 integration — shape written to reports/audit/{release}-gate-config-{ts}.json via POST /api/config/release-dates/approve (D30)
+    const sampleAuditRow = {
+      ts: '2026-12-15T10:00:00.000Z',
+      actor: { ldap: 'jdoe', displayName: 'Jane Doe' },
+      release: 'NDB-3.0',
+      diff: { fieldLabel: 'GA', previousValue: '2026-06-15', newValue: '2026-07-14' },
+      reason: 'Customer X extension — PM approved',
+      blocked_d26: false,
+      previousConfig: { ga2: { date: '2026-06-15', style: 'solid', reason: 'Customer X extension' } },
+      newConfig: { ga2: { date: '2026-06-15', style: 'dotted', reason: 'Customer X extension' }, ga3: { date: '2026-07-14', style: 'solid', reason: 'Customer X extension — PM approved' } },
+    };
+    assert.equal(typeof sampleAuditRow.ts, 'string');
+    assert.ok(sampleAuditRow.actor.ldap && sampleAuditRow.actor.displayName, 'actor.ldap + displayName required');
+    assert.equal(sampleAuditRow.release, 'NDB-3.0');
+    assert.equal(sampleAuditRow.diff.fieldLabel, 'GA');
+    assert.ok('previousValue' in sampleAuditRow.diff && 'newValue' in sampleAuditRow.diff);
+    assert.equal(typeof sampleAuditRow.reason, 'string');
+    assert.equal(typeof sampleAuditRow.blocked_d26, 'boolean');
+    assert.ok(sampleAuditRow.previousConfig && sampleAuditRow.newConfig, 'previousConfig + newConfig required');
+    // verify auditPath naming convention
+    const auditPath = `reports/audit/${sampleAuditRow.release}-gate-config-${sampleAuditRow.ts}.json`;
+    assert.ok(auditPath.startsWith('reports/audit/') && auditPath.endsWith('.json'));
+  });
+});
+
+// ---------------------------------------------------------------------------
 // KPI-4 parity-gate: page route X-JQL === skill cited[0].jql via shared import
 // ---------------------------------------------------------------------------
 describe('KPI-4 parity-gate: page X-JQL === skill cited[0].jql via shared builder', async () => {

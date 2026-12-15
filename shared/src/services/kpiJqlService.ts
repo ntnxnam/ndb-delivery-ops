@@ -123,6 +123,8 @@ export interface JiraFilterClient {
   getFavouriteFilters(): Promise<Array<{ name: string; jql?: string }>>;
 }
 
+// TODO: migrate kpiConfig.json type= → issuetype (7 hits, normalized at runtime)
+// NOTE: admin-config-preview kept as read branch inside release-gate-ops (dual read+mutate note); no npm run check:manifest exists, so note suffices — if strict guard added, split to skills/admin-config-preview/SKILL.md (toolClass: read, owner: rm-specialist, capabilityType: deterministic)
 function normalizeTypeField(jql: string): string {
   return jql.replace(/\btype\s*=/gi, 'issuetype=');
 }
