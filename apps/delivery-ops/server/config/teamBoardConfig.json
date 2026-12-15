@@ -47,11 +47,23 @@
           "hardGate": "GA"
         }
       ],
+      "companionComponentProjects": [
+        "ENG",
+        "ONCALL",
+        "TH",
+        "SDL",
+        "TECHPUBS",
+        "SR",
+        "LEG",
+        "ACP",
+        "LBDR",
+        "PAT"
+      ],
       "sprintCalendar": {
         "s1StartIso": "2024-10-23",
         "sprintDays": 21
       },
-      "defaultReleaseVersion": "NDB-2.12",
+      "defaultReleaseVersion": "NDB-3.0",
       "featureComponents": {
         "NDB": [
           "DB Migration",

@@ -1,6 +1,8 @@
 import React, { useState, useCallback } from 'react';
 import { useTeamDetect } from '../../hooks/useTeamDetect';
+import { useComponentCoverage } from '../../hooks/useComponentCoverage';
 import DetectedConfig from './DetectedConfig';
+import ComponentCoverage from './ComponentCoverage';
 
 export function slugifyTeamId(name) {
   return String(name || '')
@@ -50,9 +52,17 @@ function summary(team) {
   ].join(' · ');
 }
 
-function TeamForm({ initialTeam = null, onSave, onCancel }) {
+const CHECK_LABELS = {
+  projectAccess: 'JIRA project',
+  versionAccess: 'Release versions',
+  baseFilter: 'Base filter',
+  sprintScope: 'Sprint scope',
+};
+
+function TeamForm({ initialTeam = null, onSave, onTest = null, onCancel }) {
   const editMode = Boolean(initialTeam);
   const { detected, detecting, detectError, calendarLoading, detect, loadProject, loadBoardCalendar, normalizeFilter } = useTeamDetect();
+  const { coverage, loading: coverageLoading, error: coverageError, check: checkCoverage } = useComponentCoverage();
   const [name, setName] = useState(initialTeam?.name || '');
   const [teamId, setTeamId] = useState(initialTeam?.id || '');
   const [idTouched, setIdTouched] = useState(editMode);
@@ -104,7 +114,7 @@ function TeamForm({ initialTeam = null, onSave, onCancel }) {
         components: keepComponents ? prev.components : pickComponents(components, prev.components),
       };
     });
-  }, [baseFilter, name, selection.boardId, detect]);
+  }, [baseFilter, name, selection.boardId, detect, normalizeFilter]);
 
   const handleProject = useCallback(async (projectKey) => {
     setSelection((prev) => ({
@@ -200,6 +210,21 @@ function TeamForm({ initialTeam = null, onSave, onCancel }) {
         selection.components.filter((n) => groups[n]).map((n) => [n, groups[n]])
       );
     }
+    // Test the draft before anything is written. Saved-filter issues are warn-only.
+    if (onTest) {
+      const report = await onTest(editMode ? initialTeam.id : '', {
+        baseFilter: effectiveFilter, projectKey: selection.projectKey, name: name.trim(),
+      });
+      const failed = Object.entries(report?.results || {}).filter(([, r]) => !r.valid);
+      const warnOnly = report?.guidance && failed.every(([key]) => ['baseFilter', 'sprintScope'].includes(key));
+      if (report && report.success === false && !warnOnly) {
+        const detail = failed.map(([key, r]) => `${CHECK_LABELS[key] || key}: ${r.error}`).join(' · ');
+        setSaveError(`Not saved. Config test failed. ${detail || report.error || ''}`.trim());
+        setSaving(false);
+        return;
+      }
+      if (warnOnly) guidance = report.guidance;
+    }
     try {
       await onSave(payload, editMode ? initialTeam.id : null);
       if (guidance) {
@@ -274,6 +299,16 @@ function TeamForm({ initialTeam = null, onSave, onCancel }) {
         onToggleComponent={toggleComponent}
         onUnselectAll={unselectAllComponents}
       />
+
+      {editMode && initialTeam?.id && (
+        <ComponentCoverage
+          coverage={coverage}
+          loading={coverageLoading}
+          error={coverageError}
+          disabled={!selection.components.length}
+          onCheck={() => checkCoverage(initialTeam.id, selection.components)}
+        />
+      )}
 
       {needsDetect && filter && !detecting && (
         <div style={{ fontSize: '13px', color: '#b45309', marginTop: '12px' }}>Run Detect on this base filter before saving.</div>

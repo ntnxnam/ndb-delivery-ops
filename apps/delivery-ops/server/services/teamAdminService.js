@@ -179,8 +179,17 @@ async function runCheck(fn) {
   }
 }
 
-async function testTeamConfig(teamId, jira) {
-  const team = getTeam(teamId);
+/**
+ * Run the config checks. With `draft` ({ baseFilter, projectKey, name }) the
+ * unsaved values are tested, so a team is only persisted after it passes.
+ */
+async function testTeamConfig(teamId, jira, draft = null) {
+  const team = draft
+    ? { ...(teamId ? getTeam(teamId) : { id: '' }), ...draft, baseFilter: String(draft.baseFilter || '').trim() }
+    : getTeam(teamId);
+  if (draft && (!team.baseFilter || !team.projectKey)) {
+    throw Object.assign(new Error('baseFilter and projectKey are required'), { statusCode: 400 });
+  }
   const sprintScope = sprintScopeFromBaseFilter(team.baseFilter);
   const teamFilterNormalizeService = require('./teamFilterNormalizeService');
 

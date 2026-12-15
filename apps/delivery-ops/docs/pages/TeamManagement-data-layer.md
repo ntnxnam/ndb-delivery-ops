@@ -3,7 +3,7 @@
 **Route**: `/team-management`
 **Server routes**: `server/routes/admin.js`, `server/routes/teamOrg.js`
 **Config files**: `teamBoardConfig.json`, `allowedUsers.json` (`productAdminUsers`), `teamOrgConfig.json`
-**Services**: `teamAdminService`, `teamFilterNormalizeService`, `teamOrgService`, `teamInspectService`
+**Services**: `teamAdminService`, `teamFilterNormalizeService`, `teamOrgService`, `teamInspectService`, `personLookupService`, `componentCoverageService`
 
 ---
 
@@ -25,6 +25,8 @@
 | 12 | `GET /api/team-org?productId=` (any auth) | Load org |
 | 13 | `PUT /api/admin/team-org?productId=` (team admin) | Save org |
 | 14 | `GET /api/team-org/rollup?productId=&nodeId=` (any auth) | Build rollup JQL |
+| 15 | `POST /api/admin/resolve-person` (team admin + JIRA token) | Autofill name/email/Org DL from JIRA handle |
+| 16 | `POST /api/admin/component-coverage` (team admin + JIRA token) | Warn-only companion component presence grid |
 
 ---
 
@@ -32,7 +34,9 @@
 
 ```
 normalize-base-filter: admin.js -> teamFilterNormalizeService.normalizeBaseFilter -> jira.searchCount (up to 3 attempts) -> parseInvalidPrimaryComponentNames / rewritePrimaryComponentClauses
-team-org save: teamOrg.js -> teamOrgService.saveOrg -> validate (unique ids, link endpoints, cycle, includeInRollup) -> saveTeamOrgConfig
+team-org save: teamOrg.js -> teamOrgService.saveOrg -> validate (unique ids, jiraHandle/orgDl, IC-not-solid-parent, link endpoints, cycle) -> saveTeamOrgConfig
+resolve-person: admin.js -> personLookupService.resolvePerson -> JIRA user + groups (+ groups/picker)
+component-coverage: admin.js -> componentCoverageService -> team.companionComponentProjects -> listProjectComponents per project
 teams-overview: teamOrg.js -> loadTeamBoardConfig -> checkTeamManagementAdmin per team (no baseFilter in response)
 ```
 
@@ -41,7 +45,9 @@ teams-overview: teamOrg.js -> loadTeamBoardConfig -> checkTeamManagementAdmin pe
 ## Data Shapes
 
 **teamOrgConfig.json**: `{ _schema_version, orgs: [{ productId, people[], charters[], links[], teamContacts[], updatedBy, updatedAt }] }`
-**Link**: `{ id, parentType, parentId, childType, childId, dotted, includeInRollup }`
+**Person**: `{ id, name, title, jiraHandle, email, orgDl, responsibility, ic }`
+**Link**: `{ id, parentType, parentId, childType, childId, dotted }` (display-only; not used in JQL)
+**teamBoardConfig team**: includes `companionComponentProjects: string[]` (separate from retro `companionDisciplines`)
 
 ---
 

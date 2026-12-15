@@ -6,6 +6,8 @@ const { getJira } = require('../utils/jiraClient');
 const teamAdminService = require('../services/teamAdminService');
 const teamInspectService = require('../services/teamInspectService');
 const teamFilterNormalizeService = require('../services/teamFilterNormalizeService');
+const personLookupService = require('../services/personLookupService');
+const componentCoverageService = require('../services/componentCoverageService');
 
 const router = express.Router();
 
@@ -135,10 +137,10 @@ router.put('/teams/:teamId', requireTeamAdmin, (req, res) => {
  */
 router.post('/test-team-config', requireTeamAdmin, validateJiraTokenMiddleware, async (req, res) => {
   try {
-    const { teamId } = req.body || {};
-    if (!teamId) return res.status(400).json({ success: false, error: 'teamId is required' });
+    const { teamId, draft } = req.body || {};
+    if (!teamId && !draft) return res.status(400).json({ success: false, error: 'teamId is required' });
     const jira = await getJira(req.jiraToken);
-    return res.json(await teamAdminService.testTeamConfig(teamId, jira));
+    return res.json(await teamAdminService.testTeamConfig(teamId, jira, draft || null));
   } catch (error) {
     return sendError(res, error, 'Failed to test team configuration');
   }
@@ -150,6 +152,37 @@ router.post('/normalize-base-filter', requireTeamAdmin, validateJiraTokenMiddlew
     const out = await teamFilterNormalizeService.normalizeBaseFilter(jira, (req.body || {}).baseFilter);
     return res.json({ success: true, ...out });
   } catch (error) { return sendError(res, error, 'Failed to check base filter'); }
+});
+
+/**
+ * Resolve a JIRA handle to display name, email, and Org DL.
+ * POST /api/admin/resolve-person
+ */
+router.post('/resolve-person', requireTeamAdmin, validateJiraTokenMiddleware, async (req, res) => {
+  try {
+    const { jiraHandle, ic } = req.body || {};
+    const jira = await getJira(req.jiraToken);
+    const person = await personLookupService.resolvePerson(jira, jiraHandle, { ic: Boolean(ic) });
+    return res.json({ success: true, person });
+  } catch (error) {
+    return sendError(res, error, 'Failed to resolve person');
+  }
+});
+
+/**
+ * Warn-only: selected FEAT components vs companion projects.
+ * POST /api/admin/component-coverage
+ */
+router.post('/component-coverage', requireTeamAdmin, validateJiraTokenMiddleware, async (req, res) => {
+  try {
+    const { teamId, components } = req.body || {};
+    if (!teamId) return res.status(400).json({ success: false, error: 'teamId is required' });
+    const jira = await getJira(req.jiraToken);
+    const result = await componentCoverageService.checkComponentCoverage(jira, { teamId, components });
+    return res.json({ success: true, ...result });
+  } catch (error) {
+    return sendError(res, error, 'Failed to check component coverage');
+  }
 });
 
 router.get('/product-admins', requireSuperAdmin, (req, res) => {

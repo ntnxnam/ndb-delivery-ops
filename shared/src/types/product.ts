@@ -120,6 +120,11 @@ export interface ProductConfig {
     label: string;
     hardGate?: 'PG' | 'GA';
   }>;
+  /**
+   * JIRA project keys used to validate that selected FEAT components also
+   * exist (same name) as companion/dependent project components.
+   */
+  companionComponentProjects?: string[];
 }
 
 /**

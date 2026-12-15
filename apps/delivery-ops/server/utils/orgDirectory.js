@@ -139,5 +139,12 @@ function buildOrgDirectory(users, { weights = {}, leaderMaxShare = 0.7, groupOwn
 }
 
 module.exports = {
-  fetchUserGroups, buildOrgDirectory, personFromGroup, resolveGroupOwners, usernameCandidatesFromGroup,
+  fetchUserGroups,
+  buildOrgDirectory,
+  personFromGroup,
+  resolveGroupOwners,
+  usernameCandidatesFromGroup,
+  normName,
+  ORG_RE,
+  DIRECT_REPORTS_RE,
 };

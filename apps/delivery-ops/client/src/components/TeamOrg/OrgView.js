@@ -5,7 +5,6 @@ function OrgView({ org, teams }) {
   if (!org) return <div style={{ color: '#6b7280', padding: '16px' }}>No org data for this product.</div>;
 
   const teamsById = new Map((teams || []).map((t) => [t.id, t]));
-  const chartersByDirector = new Map((org.charters || []).map((c) => [c.directorId, c]));
   const peopleById = new Map((org.people || []).map((p) => [p.id, p]));
 
   // Group teams by charter via links
@@ -21,8 +20,37 @@ function OrgView({ org, teams }) {
     ? (org.teamContacts || []).filter((tc) => tc.personId === selectedPerson.id).map((tc) => teamsById.get(tc.teamId)?.name || tc.teamId)
     : [];
 
+  // Person→person leadership links for a simple tree preview
+  const headCandidates = (org.people || []).filter((p) => p.title === 'svp' || p.title === 'eng_leader');
+  const head = headCandidates[0] || (org.people || [])[0] || null;
+  const childLinks = (org.links || []).filter((l) => l.parentType === 'person' && l.childType === 'person');
+
   return (
     <div>
+      {head && (
+        <div style={{ marginBottom: '16px', border: '1px solid #e5e7eb', borderRadius: '8px', padding: '12px', backgroundColor: 'white' }}>
+          <div style={{ fontWeight: 600, fontSize: '14px', marginBottom: '8px' }}>Leadership</div>
+          <PersonChip person={head} onSelect={setSelectedPerson} />
+          <div style={{ marginLeft: '16px', marginTop: '6px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            {childLinks.filter((l) => l.parentId === head.id).map((link) => {
+              const child = peopleById.get(link.childId);
+              if (!child) return null;
+              return (
+                <div key={link.id}>
+                  <PersonChip person={child} dotted={link.dotted} onSelect={setSelectedPerson} />
+                  <div style={{ marginLeft: '16px' }}>
+                    {childLinks.filter((l) => l.parentId === child.id).map((sub) => {
+                      const grand = peopleById.get(sub.childId);
+                      return grand ? <PersonChip key={sub.id} person={grand} dotted={sub.dotted} onSelect={setSelectedPerson} /> : null;
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       <div style={{ display: 'flex', gap: '16px', overflowX: 'auto', paddingBottom: '8px' }}>
         {(org.charters || []).map((charter) => {
           const director = peopleById.get(charter.directorId);
@@ -53,14 +81,45 @@ function OrgView({ org, teams }) {
       </div>
       {selectedPerson && (
         <div style={{ marginTop: '12px', border: '1px solid #e5e7eb', borderRadius: '8px', padding: '12px', backgroundColor: '#f9fafb' }}>
-          <div style={{ fontWeight: 600 }}>{selectedPerson.name} {selectedPerson.title && <span style={{ fontWeight: 400, color: '#6b7280' }}>— {selectedPerson.title}</span>}</div>
+          <div style={{ fontWeight: 600 }}>
+            {selectedPerson.name}{' '}
+            {selectedPerson.title && <span style={{ fontWeight: 400, color: '#6b7280' }}>— {selectedPerson.title}</span>}
+            {selectedPerson.ic && <span style={{ marginLeft: '6px', fontSize: '11px', backgroundColor: '#e5e7eb', borderRadius: '4px', padding: '1px 6px' }}>IC</span>}
+          </div>
           {selectedPerson.email && <div style={{ fontSize: '12px', color: '#6b7280' }}>{selectedPerson.email}</div>}
+          {selectedPerson.orgDl && <div style={{ fontSize: '12px', color: '#6b7280' }}>DL: {selectedPerson.orgDl}</div>}
+          {selectedPerson.jiraHandle && <div style={{ fontSize: '12px', color: '#6b7280' }}>JIRA: {selectedPerson.jiraHandle}</div>}
+          {selectedPerson.responsibility && <div style={{ fontSize: '12px', marginTop: '2px' }}>{selectedPerson.responsibility}</div>}
           {personTeams.length > 0 && <div style={{ fontSize: '12px', marginTop: '4px' }}>Teams: {personTeams.join(', ')}</div>}
           <button type="button" onClick={() => setSelectedPerson(null)} style={{ marginTop: '6px', fontSize: '12px', color: '#6b7280', background: 'none', border: 'none', cursor: 'pointer' }}>Close</button>
         </div>
       )}
       {org.updatedAt && <div style={{ fontSize: '11px', color: '#9ca3af', marginTop: '8px' }}>Last updated by {org.updatedBy} on {org.updatedAt}</div>}
     </div>
+  );
+}
+
+function PersonChip({ person, dotted, onSelect }) {
+  return (
+    <button
+      type="button"
+      onClick={() => onSelect(person)}
+      style={{
+        display: 'block',
+        textAlign: 'left',
+        background: 'none',
+        border: dotted ? '1px dashed #9ca3af' : '1px solid transparent',
+        borderRadius: '4px',
+        padding: '2px 4px',
+        cursor: 'pointer',
+        fontSize: '13px',
+        color: '#2563eb',
+      }}
+    >
+      {person.name || person.jiraHandle || person.id}
+      {person.ic && <span style={{ marginLeft: '6px', fontSize: '10px', color: '#6b7280' }}>IC</span>}
+      {dotted && <span style={{ marginLeft: '6px', fontSize: '10px', color: '#6b7280' }}>dotted</span>}
+    </button>
   );
 }
 

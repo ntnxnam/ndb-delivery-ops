@@ -4,10 +4,39 @@ import type { AgentSession } from './types.js';
 
 const IDENTITY_CHAR_CAP = 8000;
 const PERCEIVE_CHAR_CAP = 18000;
+/** Cap for concatenated constitutional rule bodies injected into the system prompt. */
+const RULES_BODY_CHAR_CAP = 12000;
 
 function clip(text: string, cap: number): string {
   if (text.length <= cap) return text;
   return `${text.slice(0, cap)}\n…[truncated]`;
+}
+
+/**
+ * Inject full bodies of product constitutional rules (not just names).
+ * Prefer rules whose frontmatter apply is "always", then the rest, until the cap.
+ */
+export function formatConstitutionalRules(pack: AgentPack): string {
+  const rules = [...pack.constitutionalRules];
+  const alwaysFirst = [
+    ...rules.filter((r) => (r.frontmatter.apply || 'always') === 'always'),
+    ...rules.filter((r) => (r.frontmatter.apply || 'always') !== 'always'),
+  ];
+  const blocks: string[] = [];
+  let used = 0;
+  for (const rule of alwaysFirst) {
+    const block = `### ${rule.name}\n${rule.body.trim()}`;
+    if (used + block.length + 2 > RULES_BODY_CHAR_CAP) {
+      const remaining = RULES_BODY_CHAR_CAP - used;
+      if (remaining > 80) {
+        blocks.push(clip(block, remaining));
+      }
+      break;
+    }
+    blocks.push(block);
+    used += block.length + 2;
+  }
+  return blocks.join('\n\n');
 }
 
 export function buildBootstrapPrompt(
@@ -21,7 +50,8 @@ export function buildBootstrapPrompt(
   const skills = [...pack.skills.values()]
     .map((s) => `- ${s.name} (${s.capabilityType}/${s.toolClass}) owner=${s.owner}`)
     .join('\n');
-  const rules = pack.constitutionalRules.map((r) => r.name).join(', ');
+  const ruleNames = pack.constitutionalRules.map((r) => r.name).join(', ');
+  const ruleBodies = formatConstitutionalRules(pack);
   const perceiveJson = perceive
     ? clip(JSON.stringify(perceive), PERCEIVE_CHAR_CAP)
     : '(none — call get_release_snapshot)';
@@ -53,12 +83,15 @@ SKILL CATALOG
 ${skills}
 
 CONSTITUTION — CODE, NOT OPTIONAL
-- Rule files in this pack: ${rules}
+- Rule files in this pack: ${ruleNames}
 - Release health RAG is computed by computeReleaseHealthVerdict. If PERCEIVE includes health.verdict, copy it. Never invent GREEN when P0s or must-fix exist.
 - Cite ticket keys only from VALID TICKET KEYS. If unsure, omit the key.
 - Mutate tools pause for HITL. They do not write to JIRA. D26 (who may approve which action) is still open — do not claim a write happened.
 - Use remember_correction to persist a human preference or correction.
 - Every numeric claim needs a [source: …] path from PERCEIVE or a tool result.
+
+CONSTITUTIONAL RULE BODIES
+${ruleBodies || '(none loaded)'}
 
 MEMORY (session / user / org)
 ${memoryJson}

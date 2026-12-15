@@ -11,18 +11,37 @@ Do not fork skills per surface.
 
 | Path | Cookbook ingredient | What it is |
 |---|---|---|
-| `identity/` | `system.md` | Orchestrator + specialist roles, boundaries, bootstrap |
-| `skills/` | `skills.md` | Isolated, repeatable SOPs |
+| `identity/` | orchestrator + specialists | Roles, boundaries, bootstrap |
+| `skills/` | SOPs | Isolated, repeatable skills |
 | `workflows/` | process graphs | Multi-step playbooks that chain skills |
-| `rules/` | constitution | Runtime constraints the model cannot override |
-| `memory/` | `memory.md` schema | Session / user / org memory contract (store is runtime) |
+| `rules/{personal,builder,product}/` | constitution | Harness-neutral `.md` rules (single home) |
+| `context/` | reference | Audience, calendars, velocity, JQL patterns — load on demand |
+| `memory/` | schema | Session / user / org memory contract |
 | `manifest.json` | registry | Capability type, tool class, owner, paths |
 | `adapters/` | host notes | How Cursor / web / a future host consume this pack |
 
-## Capability types (Stage 6)
+## Rules
 
-Every skill and workflow in `manifest.json` has one type. Do not put an
-LLM in type `deterministic`.
+Canonical rules are `.md` files with frontmatter (`id`, `scope`, `apply`,
+optional `globs`). Scopes:
+
+| Scope | Ships with web agent? | Examples |
+|---|---|---|
+| `product` | yes (`constitutionalRules`) | output-trust, product-agnostic, release-health |
+| `builder` | no (dev-time) | architecture, docs-gates, ui, jql-change-approval |
+| `personal` | no (cross-repo habits) | conduct, react-effects |
+
+Generate host adapters:
+
+```bash
+node scripts/sync-agent-rules.mjs          # .cursor/rules, CLAUDE.md, AGENTS.md index
+node scripts/sync-agent-rules.mjs --check  # CI drift check
+node scripts/sync-agent-rules.mjs --user   # also write ~/.cursor/rules from personal/
+```
+
+Never hand-edit `.cursor/rules/*.mdc` or `CLAUDE.md`.
+
+## Capability types (Stage 6)
 
 | Type | Meaning |
 |---|---|
@@ -44,17 +63,10 @@ LLM in type `deterministic`.
 ```ts
 import { loadAgentPack } from '@portfolio-delivery-ops/shared';
 
-const pack = loadAgentPack(); // or loadAgentPack('/path/to/agent-pack')
+const pack = loadAgentPack();
 pack.identity.orchestrator.body;
 pack.skills.get('team-exec-status-answer');
 pack.constitutionalRules.map((r) => r.body);
 ```
 
 `AGENT_PACK_ROOT` overrides the default repo-relative path.
-
-## What does **not** live here
-
-Builder-only Cursor rules stay in `.cursor/rules/` (`minimal-architecture`,
-`api-docs-required`, `page-docs-required`, `documentation-consistency`,
-`gerrit-push-for-review`). Those are for people writing code in this
-repo. They do not ship with a lifted agent.

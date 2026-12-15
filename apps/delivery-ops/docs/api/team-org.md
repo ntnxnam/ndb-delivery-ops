@@ -37,8 +37,44 @@ Never returns `baseFilter`.
 
 **Response shape**
 ```json
-{ "success": true, "org": { "productId": "ndb", "people": [], "charters": [], "links": [], "teamContacts": [], "updatedBy": "alice", "updatedAt": "2026-12-03T00:00:00.000Z" } }
+{
+  "success": true,
+  "org": {
+    "productId": "ndb",
+    "people": [
+      {
+        "id": "p1",
+        "name": "Ramesh Velureunni",
+        "title": "svp",
+        "jiraHandle": "ramesh.velureunni",
+        "email": "ramesh.velureunni@nutanix.com",
+        "orgDl": "Team-Ramesh-Velureunni-Org",
+        "responsibility": "VP Engineering - NDB",
+        "ic": false
+      }
+    ],
+    "charters": [],
+    "links": [],
+    "teamContacts": [],
+    "updatedBy": "alice",
+    "updatedAt": "2026-12-03T00:00:00.000Z"
+  }
+}
 ```
+
+**Person fields**
+| Field | Type | Notes |
+|-------|------|-------|
+| `id` | string | Required, unique |
+| `name` | string | Display name |
+| `title` | string | One of: `svp`, `eng_leader`, `dev_leader`, `qa_leader`, `pm_leader`, `director`, `other` |
+| `jiraHandle` | string | Required on save |
+| `email` | string | Autofilled from JIRA |
+| `orgDl` | string | Required on save unless `ic` |
+| `responsibility` | string | Free text |
+| `ic` | boolean | IC — skip Org DL; cannot be solid-link parent |
+
+**Team contact roles**: `em`, `tpm`, `rm`, `qa_lead`, `feature_mgr`, `dev_leader`, `qa_leader`, `pm_leader`
 
 **Error responses**
 | HTTP code | When |
@@ -64,7 +100,7 @@ Never returns `baseFilter`.
 
 **Request**: `productId` (query or body, required), body: `{ people, charters, links, teamContacts }`
 
-**Server flow**: `teamOrg.js` → `teamOrgService.saveOrg` → validate (unique ids, endpoints, cycle) → `saveTeamOrgConfig`
+**Server flow**: `teamOrg.js` → `teamOrgService.saveOrg` → validate (unique ids, titles/roles, jiraHandle/orgDl, IC-not-solid-parent, endpoints, cycle) → `saveTeamOrgConfig`
 
 **Response shape**
 ```json
@@ -74,6 +110,6 @@ Never returns `baseFilter`.
 **Error responses**
 | HTTP code | When |
 |-----------|------|
-| 400 | Validation failure (cycle, etc.) |
+| 400 | Validation failure (cycle, missing jiraHandle/orgDl, IC solid parent, etc.) |
 | 403 | Not team admin |
 | 404 | Team not found |

@@ -43,7 +43,16 @@ function sprintsFrom(startIso, count, days) {
   }));
 }
 
-function fakeJira({ searchIssues, total, boards = [], versions = [], components = [{ name: 'NKP' }, { name: 'CSI' }] }) {
+function fakeJira({
+  searchIssues,
+  total,
+  boards = [],
+  versions = [],
+  components = [{ name: 'NKP' }, { name: 'CSI' }],
+  user = null,
+  pickerGroups = [],
+  componentsByProject = null,
+}) {
   const get = jest.fn(async (url, opts = {}) => {
     if (url === '/rest/api/2/search') {
       return { data: { total: total ?? searchIssues.length, issues: searchIssues } };
@@ -54,7 +63,22 @@ function fakeJira({ searchIssues, total, boards = [], versions = [], components 
     if (/\/sprint$/.test(url)) {
       return { data: { values: opts.params?.startAt ? [] : sprintsFrom('2024-10-23', 6, 21), isLast: true } };
     }
-    if (/\/components$/.test(url)) return { data: components };
+    if (url === '/rest/api/2/user') {
+      if (!user) {
+        const err = new Error('not found');
+        err.response = { status: 404 };
+        throw err;
+      }
+      return { data: user };
+    }
+    if (url === '/rest/api/2/groups/picker') {
+      return { data: { groups: pickerGroups } };
+    }
+    if (/\/components$/.test(url)) {
+      const key = decodeURIComponent(url.split('/')[5] || '');
+      if (componentsByProject && key) return { data: componentsByProject[key] || [] };
+      return { data: components };
+    }
     if (url.startsWith('/rest/api/2/project/')) return { data: { name: 'Era' } };
     throw new Error(`unexpected GET ${url}`);
   });
@@ -260,12 +284,91 @@ describe('Admin routes', () => {
       const res = await request(app).post('/api/admin/test-team-config').send({ teamId: 'ndb' }).expect(200);
       expect(res.body.success).toBe(true);
       expect(res.body.results.versionAccess.totalVersions).toBe(1);
-      expect(res.body.results.sprintScope.jql).toBe('filter=NDB-All-Base-Filter');
+      expect(res.body.results.sprintScope.valid).toBe(true);
       expect(jira.searchCount).toHaveBeenCalledWith('filter=NDB-All-Base-Filter');
     });
 
     it('requires teamId', async () => {
       await request(app).post('/api/admin/test-team-config').send({}).expect(400);
+    });
+
+    it('tests an unsaved draft without touching the saved team', async () => {
+      const jira = fakeJira({ searchIssues: [], versions: [] });
+      getJira.mockResolvedValue(jira);
+      const draft = { baseFilter: 'project = DRAFT', projectKey: 'DRAFT', name: 'Draft' };
+      const res = await request(app).post('/api/admin/test-team-config').send({ draft }).expect(200);
+      expect(res.body.success).toBe(true);
+      expect(jira.searchCount).toHaveBeenCalledWith('project = DRAFT');
+    });
+
+    it('rejects a draft without baseFilter and projectKey', async () => {
+      getJira.mockResolvedValue(fakeJira({ searchIssues: [] }));
+      await request(app).post('/api/admin/test-team-config').send({ draft: { name: 'x' } }).expect(400);
+    });
+  });
+
+  describe('POST /resolve-person', () => {
+    it('resolves a JIRA handle to name, email, and Org DL', async () => {
+      getJira.mockResolvedValue(fakeJira({
+        searchIssues: [],
+        user: {
+          name: 'ramesh.velureunni',
+          displayName: 'Ramesh Velureunni',
+          emailAddress: 'ramesh.velureunni@nutanix.com',
+          active: true,
+          groups: { items: [{ name: 'Team-Ramesh-Velureunni-Org' }] },
+        },
+      }));
+      const res = await request(app)
+        .post('/api/admin/resolve-person')
+        .send({ jiraHandle: 'ramesh.velureunni', teamId: 'ndb' })
+        .expect(200);
+      expect(res.body.person).toMatchObject({
+        displayName: 'Ramesh Velureunni',
+        email: 'ramesh.velureunni@nutanix.com',
+        orgDl: 'Team-Ramesh-Velureunni-Org',
+        orgDlStatus: 'found',
+      });
+    });
+
+    it('returns 404 for an unknown handle', async () => {
+      getJira.mockResolvedValue(fakeJira({ searchIssues: [], user: null }));
+      await request(app)
+        .post('/api/admin/resolve-person')
+        .send({ jiraHandle: 'ghost.user', teamId: 'ndb' })
+        .expect(404);
+    });
+  });
+
+  describe('POST /component-coverage', () => {
+    it('reports missing companion components', async () => {
+      getJira.mockResolvedValue(fakeJira({
+        searchIssues: [],
+        componentsByProject: {
+          ENG: [{ name: 'NDB' }],
+          ONCALL: [{ name: 'NDB' }],
+          TH: [],
+          SDL: [{ name: 'NDB' }],
+          TECHPUBS: [{ name: 'NDB' }],
+          SR: [{ name: 'NDB' }],
+          LEG: [{ name: 'NDB' }],
+          ACP: [{ name: 'NDB' }],
+          LBDR: [{ name: 'NDB' }],
+          PAT: [{ name: 'NDB' }],
+        },
+      }));
+      const res = await request(app)
+        .post('/api/admin/component-coverage')
+        .send({ teamId: 'ndb', components: ['NDB'] })
+        .expect(200);
+      expect(res.body.projects).toContain('ENG');
+      expect(res.body.coverage.NDB.ENG).toBe(true);
+      expect(res.body.coverage.NDB.TH).toBe(false);
+      expect(res.body.missingCount).toBeGreaterThan(0);
+    });
+
+    it('requires teamId', async () => {
+      await request(app).post('/api/admin/component-coverage').send({ components: ['NDB'] }).expect(400);
     });
   });
 

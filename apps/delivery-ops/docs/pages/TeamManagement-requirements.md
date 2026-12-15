@@ -33,13 +33,18 @@ The Team Management page has two modes: a read-only org view that answers "who o
 | TM-04 | As an admin, I can mark a link as dotted and optionally include its teams in a rollup JQL. |
 | TM-05 | As a product admin, I can edit only my own product's teams. |
 | TM-06 | As a super admin, I can appoint product admins per team. |
+| TM-07 | As an admin editing a team, I enter a JIRA handle for the head of department / Dev / QA / PM leaders; Validate autofills display name, email, and Org DL (`Team-*-Org`). |
+| TM-08 | As an admin, QA leader links to Dev leader as dotted by default; I can toggle Dotted on any non-head person and add extra names under a non-IC node. |
+| TM-09 | As an admin, I can mark a person as IC — Org DL is skipped and they cannot parent a solid link. |
+| TM-10 | As an admin, I can check selected FEAT components against companion projects (ENG/ONCALL/TH/…); missing matches are warn-only and never block save. |
 
 ---
 
 ## UI Behaviour
 
 - Tabs: **Org** (default, all users) and **Teams** (admin-only, hidden for viewers).
-- Org tab: one column per charter; team chips with contacts; dotted links shown dashed.
+- Org tab: leadership preview plus one column per charter; team chips with contacts; dotted links shown dashed; person detail shows email, Org DL, IC badge.
+- Edit team: base filter Detect flow, companion component coverage grid (warn-only), and leadership tree (depth 1–3) with Validate autofill.
 - Filter notice: single line under base filter input with "Original" toggle.
 - Product admins box (super admin only): comma-separated usernames per team.
 
@@ -75,3 +80,6 @@ The Team Management page has two modes: a read-only org view that answers "who o
 - [ ] Solid cycle is rejected; dotted not included unless includeInRollup.
 - [ ] Three roles behave as specified.
 - [ ] Org tab answers "who owns team X" within 10 seconds.
+- [ ] Validate on a JIRA handle fills name, email, and Org DL (or shows not-found / IC skip).
+- [ ] QA→Dev dotted by default; IC cannot be a solid parent on save.
+- [ ] Component coverage shows missing companion projects without blocking Save changes.

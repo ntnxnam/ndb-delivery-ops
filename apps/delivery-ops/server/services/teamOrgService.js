@@ -1,8 +1,8 @@
 const { loadTeamOrgConfig, saveTeamOrgConfig } = require('../utils/teamOrgConfig');
 const { loadTeamBoardConfig, normalizeTeamId } = require('../utils/teamConfig');
 
-const VALID_TITLES = new Set(['svp', 'eng_leader', 'qa_leader', 'director', 'other']);
-const VALID_ROLES = new Set(['em', 'tpm', 'rm', 'qa_lead', 'feature_mgr']);
+const VALID_TITLES = new Set(['svp', 'eng_leader', 'dev_leader', 'qa_leader', 'pm_leader', 'director', 'other']);
+const VALID_ROLES = new Set(['em', 'tpm', 'rm', 'qa_lead', 'feature_mgr', 'dev_leader', 'qa_leader', 'pm_leader']);
 
 function httpError(statusCode, error, message) {
   const err = new Error(message || error);
@@ -23,11 +23,24 @@ function getOrg(productId) {
   return org;
 }
 
+function normalizePerson(p) {
+  return {
+    id: p.id,
+    name: p.name || '',
+    title: p.title || null,
+    jiraHandle: p.jiraHandle || null,
+    email: p.email || null,
+    orgDl: p.orgDl || null,
+    responsibility: p.responsibility || null,
+    ic: Boolean(p.ic),
+  };
+}
+
 function saveOrg(productId, body, username) {
   const nid = normalizeTeamId(productId);
   if (!nid) throw httpError(400, 'productId is required');
 
-  const people = body.people || [];
+  const people = (body.people || []).map(normalizePerson);
   const charters = body.charters || [];
   const links = body.links || [];
   const teamContacts = body.teamContacts || [];
@@ -41,9 +54,12 @@ function saveOrg(productId, body, username) {
   checkUnique(charters, 'charter');
   checkUnique(links, 'link');
 
-  // Validate roles/titles
+  // Validate roles/titles and person fields
   for (const p of people) {
+    if (!p.id) throw httpError(400, 'Person missing id');
     if (p.title && !VALID_TITLES.has(p.title)) throw httpError(400, `Invalid title: ${p.title}`);
+    if (!p.jiraHandle) throw httpError(400, `Person ${p.id} missing jiraHandle`);
+    if (!p.ic && !p.orgDl) throw httpError(400, `Person ${p.id} missing orgDl (required unless IC)`);
   }
   for (const tc of teamContacts) {
     if (tc.role && !VALID_ROLES.has(tc.role)) throw httpError(400, `Invalid role: ${tc.role}`);
@@ -54,6 +70,7 @@ function saveOrg(productId, body, username) {
   const charterIds = new Set(charters.map((c) => c.id));
   const teamIds = new Set((loadTeamBoardConfig().teams || []).map((t) => normalizeTeamId(t.id)));
   const allTeamContacts = new Set(teamIds);
+  const icIds = new Set(people.filter((p) => p.ic).map((p) => p.id));
 
   function nodeExists(type, id) {
     if (type === 'person') return personIds.has(id);
@@ -69,6 +86,10 @@ function saveOrg(productId, body, username) {
     if (link.parentId === link.childId) throw httpError(400, 'Link parentId and childId cannot be the same');
     if (!nodeExists(link.parentType, link.parentId)) throw httpError(400, `Link parent not found: ${link.parentType}:${link.parentId}`);
     if (!nodeExists(link.childType, link.childId)) throw httpError(400, `Link child not found: ${link.childType}:${link.childId}`);
+    // IC people cannot be parents of solid links
+    if (!link.dotted && link.parentType === 'person' && icIds.has(link.parentId)) {
+      throw httpError(400, `IC person cannot be a solid-link parent: ${link.parentId}`);
+    }
     // includeInRollup is no longer used for JQL; keep dotted as display-only.
     // Silently drop includeInRollup if present for back-compat; do not reject.
   }
@@ -146,4 +167,12 @@ function teamsForPerson(productId, personId) {
   return (org.teamContacts || []).filter((tc) => tc.personId === personId);
 }
 
-module.exports = { getOrg, saveOrg, findOrg, reportsForPerson, teamsForPerson };
+module.exports = {
+  getOrg,
+  saveOrg,
+  findOrg,
+  reportsForPerson,
+  teamsForPerson,
+  VALID_TITLES,
+  VALID_ROLES,
+};

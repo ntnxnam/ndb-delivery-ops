@@ -1,7 +1,7 @@
 # API Contract — `/api/admin/*`
 
 **Route file**: `server/routes/admin.js`
-**Services**: `server/services/teamInspectService.js` (JIRA detection), `server/services/teamAdminService.js` (team registry CRUD + live test)
+**Services**: `server/services/teamInspectService.js` (JIRA detection), `server/services/teamAdminService.js` (team registry CRUD + live test), `server/services/personLookupService.js`, `server/services/componentCoverageService.js`
 **Auth**: all team endpoints require `requireSuperAdmin` (checks `adminUsers` in `allowedUsers.json`) unless noted
 **Mounted at**: `/api/admin`
 
@@ -377,6 +377,99 @@ No (re-reads file).
 
 **Caching**
 No.
+
+---
+
+### POST /api/admin/resolve-person
+
+**Purpose**: Resolve a JIRA handle to display name, email address, Org team DL (`Team-*-Org`), and manager hint from the user's groups. Used by the Edit Team leadership tree to autofill person cards.
+
+**Auth**: team-admin + JIRA token (`validateJiraTokenMiddleware`)
+
+**Request**
+- Method + path: `POST /api/admin/resolve-person`
+- Body params:
+  - `jiraHandle` (string, required) — JIRA username
+  - `ic` (boolean, optional) — when true, skip Org DL lookup
+  - `teamId` (string, optional) — used by `requireTeamAdmin`
+- Required headers: `X-Username`, JIRA bearer token
+
+**Server flow**
+`admin.js` → `personLookupService.resolvePerson` → JIRA `GET /rest/api/2/user?username=&expand=groups` → optional `GET /rest/api/2/groups/picker` to confirm a derived Org DL
+
+**Response shape**
+```json
+{
+  "success": true,
+  "person": {
+    "jiraHandle": "ramesh.velureunni",
+    "displayName": "Ramesh Velureunni",
+    "email": "ramesh.velureunni@nutanix.com",
+    "active": true,
+    "orgDl": "Team-Ramesh-Velureunni-Org",
+    "orgDlStatus": "found",
+    "manager": "Someone Else",
+    "managerGroup": "Team-Someone-Else-DirectReports"
+  }
+}
+```
+
+`orgDlStatus`: `found` | `derived` | `not_found` | `skipped_ic`
+
+**Error responses**
+| HTTP code | When | Client should |
+|-----------|------|---------------|
+| 400 | `jiraHandle` missing | Prompt for handle |
+| 404 | User not found | Show error on the card |
+| 401 | JIRA token missing/invalid | Prompt for token |
+| 403 | Not team admin | Show Access Denied |
+
+**Caching**
+No
+
+---
+
+### POST /api/admin/component-coverage
+
+**Purpose**: Warn-only check that each selected FEAT component name also exists in the team's `companionComponentProjects` (ENG/ONCALL/TH/…). Does not block save.
+
+**Auth**: team-admin + JIRA token (`validateJiraTokenMiddleware`)
+
+**Request**
+- Method + path: `POST /api/admin/component-coverage`
+- Body params:
+  - `teamId` (string, required)
+  - `components` (string[], required) — selected component names
+- Required headers: `X-Username`, JIRA bearer token
+
+**Server flow**
+`admin.js` → `componentCoverageService.checkComponentCoverage` → reads `companionComponentProjects` from `teamBoardConfig` → `listProjectComponents` per project → case-insensitive name compare
+
+**Response shape**
+```json
+{
+  "success": true,
+  "projects": ["ENG", "ONCALL", "TH"],
+  "coverage": {
+    "NDB": { "ENG": true, "ONCALL": true, "TH": false },
+    "Era": { "ENG": true, "ONCALL": "no_access", "TH": false }
+  },
+  "missingCount": 2
+}
+```
+
+Cell values: `true` | `false` | `"no_access"`
+
+**Error responses**
+| HTTP code | When | Client should |
+|-----------|------|---------------|
+| 400 | `teamId` missing | Show error |
+| 404 | Team not found | Show error |
+| 401 | JIRA token missing/invalid | Prompt for token |
+| 403 | Not team admin | Show Access Denied |
+
+**Caching**
+No
 
 ---
 

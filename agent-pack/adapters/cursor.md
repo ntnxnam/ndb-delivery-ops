@@ -1,15 +1,23 @@
-# Adapter — Cursor
+# Adapter — Cursor / Grok Build
 
 Cursor is a **builder and one chat surface**, not the home of the cookbook.
 
 `.cursor/agents`, `.cursor/skills`, and `.cursor/workflows` are directory
-symlinks into this pack. Constitutional rules under `.cursor/rules/` that
-belong to the product agent are file symlinks. Builder-only rules remain
-real files in `.cursor/rules/`.
+symlinks into this pack. `.cursor/rules/*.mdc` files are **generated** from
+`agent-pack/rules/` by `scripts/sync-agent-rules.mjs` — never hand-edited,
+never symlinked into the pack.
 
-When adding a skill, agent, or workflow: create it under `agent-pack/`,
-register it in `manifest.json`, and let the symlink expose it to Cursor.
-Never create a Cursor-only copy.
+When adding a skill, agent, workflow, or rule: create it under `agent-pack/`,
+register skills/workflows in `manifest.json`, then run:
 
-MCP registration (`.cursor/mcp.json`) is host config, not cookbook. A
-lifted host registers the same `mcp-server` with its own config.
+```bash
+node scripts/sync-agent-rules.mjs
+```
+
+For personal rules to apply in other repos:
+
+```bash
+node scripts/sync-agent-rules.mjs --user
+```
+
+MCP registration (`.cursor/mcp.json`) is host config, not cookbook.
