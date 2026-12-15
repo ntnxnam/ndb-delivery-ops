@@ -6,7 +6,9 @@ export {
   extractSystemPromptBody,
   parseFrontmatter,
   frontmatterString,
+  loadSkillContext,
 } from './loadAgentPack.js';
+export type { SkillContextLoad } from './loadAgentPack.js';
 export type {
   AgentPack,
   AgentPackManifest,

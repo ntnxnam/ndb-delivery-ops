@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as yaml from 'yaml';
@@ -258,6 +258,32 @@ export function loadAgentPack(explicitRoot?: string): AgentPack {
     prompts,
     memorySchema,
   };
+}
+
+export interface SkillContextLoad {
+  docs: Array<MarkdownDocument & { relativePath: string }>;
+  missing: Array<{ relativePath: string; reason: string }>;
+}
+
+/**
+ * Read a skill's `contextPaths` relative to the pack root (same base as manifest
+ * paths). Runs per turn, so unreadable paths are reported instead of thrown.
+ */
+export function loadSkillContext(pack: Pick<AgentPack, 'root'>, skill: LoadedSkill): SkillContextLoad {
+  const result: SkillContextLoad = { docs: [], missing: [] };
+  for (const relativePath of skill.contextPaths || []) {
+    const path = resolvePackPath(pack.root, relativePath);
+    if (!existsSync(path) || !statSync(path).isFile()) {
+      result.missing.push({ relativePath, reason: 'file not found' });
+      continue;
+    }
+    try {
+      result.docs.push({ ...readMarkdown(pack.root, relativePath), relativePath });
+    } catch (err) {
+      result.missing.push({ relativePath, reason: err instanceof Error ? err.message : String(err) });
+    }
+  }
+  return result;
 }
 
 /** Extract the fenced System Prompt body from a pack prompt markdown file. */
