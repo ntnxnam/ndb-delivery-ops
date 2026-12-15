@@ -1300,9 +1300,9 @@ commands executed and passed.
 
 ## Round 10 — Component Report redo as company dashboard (2026-12-15)
 
-### D51 — Component Report is component-as-company, ownership via JIRA lead + Team Management override + dev leadership tree, 3 buckets × released/unreleased, KPI per component from kpiConfig, deferred is *-deferred wildcard
+### D51 — Component Report is component-as-company, ownership via JIRA lead + Team Management override + dev leadership tree, 3 buckets × released/unreleased, KPI per component from kpiConfig, deferred is team-scoped ndb*deferred via labelDiscovery (page-dependent)
 
-**Statement.** `/component-report` is a **component-as-its-own-company business-state dashboard** — health + ownership + projects in 3 buckets × released/unreleased + team KPIs sliced to component — with proper UX using the existing design system. Component is the primary entity, not release. Every count cites `cited[].jql` or `file:line`; ownership cites `JIRA lead` → `componentOwnership` override → `leadership` tree; KPI slicing cites `kpiConfig` + live `searchCount`. The page is not release-tied, so deferred is product-agnostic wildcard `labels ~ "*-deferred"` with no `fixVersion` clause.
+**Statement.** `/component-report` is a **component-as-its-own-company business-state dashboard** — health + ownership + projects in 3 buckets × released/unreleased + team KPIs sliced to component — with proper UX using the existing design system. Component is the primary entity, not release. Every count cites `cited[].jql` or `file:line`; ownership cites `JIRA lead` → `componentOwnership` override → `leadership` tree (Ramesh V dev leadership); KPI slicing cites `kpiConfig` + live `searchCount`. Deferred handling is page-dependent: component report (not release-tied) uses team-scoped `ndb*deferred` via `labelDiscovery` (hit JIRA for that team\'s distinct labels → `^ndb.*-deferred$` → `labels in (...)`, e.g. `datalens*deferred` for DataLens), so no `fixVersion` scope; release-tied pages (Deferred Insights etc.) use version-specific `labels = "prefix-version-deferred"` via `discoverReleases() + getLabelPattern(lifecycle.deferred)`. Reuse vs rebuild: deferred JQL must be reused via `getLabelPattern`/`labelDiscovery`, not rebuilt.
 
 **What's done.**
 
