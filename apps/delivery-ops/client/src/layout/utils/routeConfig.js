@@ -95,13 +95,22 @@ export const routeConfig = {
       showInNav: true,
     },
     {
+      path: '/portfolio/component-health',
+      exact: true,
+      component: 'ComponentReport',
+      title: 'Component Health',
+      description: 'Component as company — owner, KPI per component, 3 buckets × released/unreleased, team-scoped',
+      permissions: [],
+      showInNav: true,
+    },
+    {
       path: '/component-report',
       exact: true,
       component: 'ComponentReport',
       title: 'Component Report',
-      description: 'Component health, actionable metrics, deferral trends',
-      permissions: [PERMISSIONS.RELEASE_VERSIONS_VIEW],
-      showInNav: true,
+      description: 'Legacy — redirects to /portfolio/component-health',
+      permissions: [],
+      showInNav: false,
     },
     {
       path: '/dependency-view',
@@ -248,13 +257,22 @@ export const routeConfig = {
       showInNav: true,
     },
     {
+      path: '/portfolio/my-work',
+      exact: true,
+      component: 'MyWorkDashboardPage',
+      title: 'My Work',
+      description: 'Your open work — role + KPI + release buckets (Portfolio)',
+      permissions: [],
+      showInNav: true,
+    },
+    {
       path: '/my-work',
       exact: true,
       component: 'MyWorkDashboardPage',
       title: 'My Work',
-      description: 'Your open work — role + KPI + release buckets',
+      description: 'Legacy — redirects to /portfolio/my-work',
       permissions: [],
-      showInNav: true,
+      showInNav: false,
     }
   ]
 };

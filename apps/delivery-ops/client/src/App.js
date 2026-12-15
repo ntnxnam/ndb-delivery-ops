@@ -97,7 +97,7 @@ const AuthenticatedApp = () => {
         <Route path="/quality-loop" element={<Navigate to="/release-quality" replace />} />
         <Route path="/engineering-release-quality" element={<Navigate to="/release-quality" replace />} />
         <Route
-          path="/my-work"
+          path="/portfolio/my-work"
           element={
             <ProtectedRoute permissions={[]}>
               <Layout>
@@ -106,6 +106,7 @@ const AuthenticatedApp = () => {
             </ProtectedRoute>
           }
         />
+        <Route path="/my-work" element={<Navigate to="/portfolio/my-work" replace />} />
         
         {/* All other routes wrapped in ReleaseDataProvider */}
         <Route 
@@ -398,15 +399,16 @@ const AuthenticatedApp = () => {
                 />
 
                 <Route
-                  path="/component-report"
+                  path="/portfolio/component-health"
                   element={
-                    <ProtectedRoute permissions={['release_versions_view']}>
+                    <ProtectedRoute permissions={[]}>
                       <Layout>
                         <ComponentReport />
                       </Layout>
                     </ProtectedRoute>
                   }
                 />
+                <Route path="/component-report" element={<Navigate to="/portfolio/component-health" replace />} />
 
                 <Route path="/sync-hub" element={<Navigate to="/project-status" replace />} />
 

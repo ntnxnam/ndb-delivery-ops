@@ -24,10 +24,27 @@ function getProjectPlanCreatorUrl() {
  * @typedef {{ id: string, label: string, icon: string, children: NavItem[], wip?: boolean }} NavGroup
  */
 
-/** My Work pinned — standalone, not in a group */
-export const SIDEBAR_PINNED = [{ path: '/my-work', label: 'My Work', description: 'Your open work — role + KPI + release buckets', icon: 'ClipboardList' }];
+/** Portfolio — component-as-company + personal work (team-scoped, not release-tied) */
+export const SIDEBAR_PINNED = [];
 /** @type {NavGroup[]} */
 export const SIDEBAR_NAV_GROUPS = [
+  {
+    id: 'portfolio',
+    label: 'Portfolio',
+    icon: 'Briefcase',
+    children: [
+      {
+        path: '/portfolio/component-health',
+        label: 'Component Health',
+        description: 'Component as company — owner, KPI per component, 3 buckets × released/unreleased',
+      },
+      {
+        path: '/portfolio/my-work',
+        label: 'My Work',
+        description: 'Your open work — role + KPI + release buckets',
+      },
+    ],
+  },
   {
     id: 'release-admin',
     label: 'Release admin',
@@ -67,11 +84,6 @@ export const SIDEBAR_NAV_GROUPS = [
         path: '/sos-leader-summary',
         label: 'SoS by Leader',
         description: 'SoS regrouped by eng leader',
-      },
-      {
-        path: '/component-report',
-        label: 'Component Report',
-        description: 'Component health, actionable metrics, deferral trends',
       },
       {
         path: '/dependency-view',
