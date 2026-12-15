@@ -13,9 +13,20 @@ export function usePastReleases({ autoFetch = true } = {}) {
   const [searchParams] = useSearchParams();
   const teamCtx = useTeam();
   const selectedTeamId = teamCtx?.selectedTeamId || '';
-  // Unified period via URL — single pills/picker in QualityLoopPage header
-  const periodParam = searchParams.get('period') || 'overall';
-  const valueParam = searchParams.get('value') || '';
+  // Unified period via URL — single pills/picker in QualityLoopPage header; default to current FY quarter per requirement
+  const getDefaultQuarter = () => {
+    const now = new Date();
+    const y = now.getFullYear(); const m = now.getMonth() + 1;
+    let fyStart, q;
+    if (m >= 8 && m <= 10) { fyStart = y; q = 'Q1'; }
+    else if (m === 11 || m === 12) { fyStart = y; q = 'Q2'; }
+    else if (m === 1) { fyStart = y - 1; q = 'Q2'; }
+    else if (m >= 2 && m <= 4) { fyStart = y - 1; q = 'Q3'; }
+    else { fyStart = y - 1; q = 'Q4'; }
+    return `FY${String(fyStart + 1).slice(-2)}-${q}`;
+  };
+  const periodParam = searchParams.get('period') || 'quarter';
+  const valueParam = searchParams.get('value') || getDefaultQuarter();
   const teamId = (searchParams.get('productId') || searchParams.get('teamId') || selectedTeamId || '').trim().toLowerCase();
 
   const [data, setData] = useState(null);

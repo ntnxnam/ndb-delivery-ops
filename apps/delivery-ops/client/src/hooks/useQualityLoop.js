@@ -157,8 +157,9 @@ const creds = () => ({
 
 export function useQualityLoop({ autoFetch = false } = {}) {
   const [searchParams, setSearchParams] = useSearchParams();
-  const periodParam = searchParams.get('period') || 'overall';
-  const valueParam = searchParams.get('value') || '';
+  const defaultQuarter = getCurrentQuarterValue(new Date());
+  const periodParam = searchParams.get('period') || 'quarter';
+  const valueParam = searchParams.get('value') || defaultQuarter;
   const releaseParam = searchParams.get('release') || '';
   // yearMode persisted via query ?yearMode=CY|FY and localStorage
   const yearModeParamRaw = searchParams.get('yearMode');
