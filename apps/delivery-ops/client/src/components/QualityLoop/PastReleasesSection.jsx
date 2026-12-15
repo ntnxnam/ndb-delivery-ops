@@ -125,7 +125,7 @@ export default function PastReleasesSection() {
 
       <div className="prs-filter-bar">
         <span className="prs-filter-label">Filter:</span>
-        <input className="ql-input prs-filter-input" placeholder="Release e.g. NDB-2.11" value={releaseFilter} onChange={(e)=>setReleaseFilter(e.target.value)} aria-label="Filter releases" />
+        <input className="ql-input prs-filter-input" placeholder={`Filter releases${data?.projectKey ? ` e.g. ${data.projectKey}-2.11` : ''}`} value={releaseFilter} onChange={(e)=>setReleaseFilter(e.target.value)} aria-label="Filter releases" />
         {releaseFilter && <button type="button" onClick={()=>setReleaseFilter('')} className="prs-filter-clear">✕ clear</button>}
         <span className="prs-filter-count">{visibleReleases.length} of {releases.length} releases {hideEmpty ? '(empty hidden)' : ''}</span>
       </div>
