@@ -358,7 +358,7 @@ export default function QualityLoopPage() {
       />
 
       <div className="ql-window-foot">
-        window: {data.window?.start || '—'} → {data.window?.end} · period: {period} {value} {release ? `· release=${release}` : ''} · yearMode={yearMode}
+        window: {data?.window?.start || '—'} → {data?.window?.end || '—'} · period: {period} {value} {release ? `· release=${release}` : ''} · yearMode={yearMode}
       </div>
     </div>
   );
