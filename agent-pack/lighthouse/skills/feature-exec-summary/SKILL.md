@@ -6,7 +6,7 @@ audience: portfolio_mgr
 pack: lighthouse
 version: 1.0.0
 owner: ai-summary-specialist
-status: draft
+status: active
 decisions: [D1, D3, D10, D38, D44]
 ---
 
@@ -25,7 +25,7 @@ audience: "portfolio_mgr"
 pack: lighthouse
 version: "1.0.0"
 owner: "ai-summary-specialist"
-status: draft
+status: active
 decisions: [D1, D3, D10, D38, D44]
 ---
 ```

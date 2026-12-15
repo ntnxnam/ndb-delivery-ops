@@ -5,14 +5,34 @@ whenToUse: Use when user asks what's blocking a ticket/feature/release, the risk
 audience: tpm
 pack: lighthouse
 version: "1.1.0"
-owner: dependency-tracker-specialist
+owner: dependency-specialist
 status: active
 decisions: [D1, D3, D10, D18, D36]
 ---
 
 # Dependency Walk — Taxonomy + 3-Bucket + Live Status
 
-## 1. Identity — what SOP, when to use
+### 0. Frontmatter
+
+```yaml
+---
+name: dependency-walk
+description: Walk the JIRA dependency graph upstream or downstream from a ticket or release with link-type taxonomy, companion bundling, 3-bucket scoping, and live status. Use to answer what blocks this and to compute critical paths.
+whenToUse: Use when user asks what's blocking a ticket/feature/release, the risk register needs upstream-risk context, the TPM needs cross-team dep callouts, crisis-triage needs root of a P0 chain, or computing critical path for landing prediction.
+audience: tpm
+pack: lighthouse
+version: "1.1.0"
+owner: dependency-specialist
+status: active
+decisions: [D1, D3, D10, D18, D36]
+---
+```
+
+✓ Check: frontmatter has name/description/whenToUse; name matches folder; audience canonical
+
+---
+
+### 1. Identity — what SOP, when to use
 
 | Field | Value |
 |---|---|
@@ -24,7 +44,7 @@ decisions: [D1, D3, D10, D18, D36]
 
 ✓ Check: trigger testable — given "what blocks NDB-12345?" skill fires; given "bin-pack my CSV" it does not.
 
-## 2. Goal — one deterministic outcome
+### 2. Goal — one deterministic outcome
 
 **Goal:** Return a directed DepGraph (nodes + edges) with live status, link-type lane, companion bundling, and teamGraph aggregation, covering all issue types across requested 3-bucket slices, with `truncated` never silent and every edge cited.
 
@@ -45,7 +65,7 @@ decisions: [D1, D3, D10, D18, D36]
 
 ✓ Check: one primary goal, AC pass/fail, non-goals prevent scope creep.
 
-## 3. Instructions — do A→B→C, no asking, no guessing
+### 3. Instructions — do A→B→C, no asking, no guessing
 
 1. Validate Inputs against §6 schema — if `startKey` missing and `productId+release` missing → FAIL_CLOSED. Default `includeBuckets` to `['group1']`, `maxDepth` to 5, `linkTypeFilter` to undefined (all types). If `includeBuckets` contains group2/group3 and release not resolvable → FAIL_CLOSED citing missing release.
 2. Load Context per §5:
@@ -92,7 +112,7 @@ decisions: [D1, D3, D10, D18, D36]
 
 ✓ Check: steps numbered, deterministic, reference only §4 tools and §5 context; fail-closed path explicit.
 
-## 4. Tools — allowlist
+### 4. Tools — allowlist
 
 | Tool / Service | Class | Purpose | Connector / Module |
 |---|---|---|---|
@@ -114,7 +134,7 @@ Connector rule: JIRA via `jiraConnector` (Bearer PAT only), no ad-hoc axios. Der
 
 ✓ Check: every tool declared with class matching manifest; no tool outside table reachable.
 
-## 5. Context — dataset slice
+### 5. Context — dataset slice
 
 **Always load:**
 
@@ -139,7 +159,7 @@ Connector rule: JIRA via `jiraConnector` (Bearer PAT only), no ad-hoc axios. Der
 
 ✓ Check: dataset slice checked with reason; productService sole config source.
 
-## 6. Inputs/Outputs contract
+### 6. Inputs/Outputs contract
 
 **Inputs (JSON Schema):**
 
@@ -239,7 +259,7 @@ Connector rule: JIRA via `jiraConnector` (Bearer PAT only), no ad-hoc axios. Der
 
 ✓ Check: schemas valid, examples validate, no invented keys, citations per edge.
 
-## 7. Evaluator + Guardrails
+### 7. Evaluator + Guardrails
 
 ### Evaluator
 
@@ -283,7 +303,7 @@ Connector rule: JIRA via `jiraConnector` (Bearer PAT only), no ad-hoc axios. Der
 
 ## Cross-references
 
-- `agent-pack/lighthouse/identity/specialists/dependency-tracker-specialist.md`
+- `agent-pack/lighthouse/identity/specialists/dependency-specialist.md`
 - `agent-pack/lighthouse/context/domain/dependency_rule.md`
 - `agent-pack/lighthouse/context/domain/cross-team-dependencies.md`
 - `agent-pack/lighthouse/context/pages/dependency-view.md`
@@ -291,7 +311,7 @@ Connector rule: JIRA via `jiraConnector` (Bearer PAT only), no ad-hoc axios. Der
 
 ## Delegation
 
-Owner: `dependency-tracker-specialist`. Triggered by `ops-assistant` via `loadAgentPack('lighthouse')`.
+Owner: `dependency-specialist`. Triggered by `ops-assistant` via `loadAgentPack('lighthouse')`.
 
 ## UI naming (Post EC dependency view)
 

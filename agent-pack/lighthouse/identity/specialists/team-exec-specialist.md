@@ -104,7 +104,15 @@ Canonical entry: invoked by `ops-assistant` when audience is `team-exec`/`direct
 
 ✓ Check: steps reference loadable skill/rule paths; disambiguation explicit.
 
----
+**Escalation ladder (D15 — who gets told when):**
+
+| Level | Audience | Trigger |
+|---|---|---|
+| L1 — Team | Affected team(s) via teamGraph edge | Blocked by another team |
+| L2 — Program (TPM/RM) | Weekly status + release readiness | Cross-team dep blocks release/scope-creeps |
+| L3 — Director/Team Exec | Risk register (chart-first, 6-section readout v2) | Release RAG amber/red, top-risk with impact on landing |
+
+Gate dates: `context/domain/release-gates.md`; gate semantics: `rules/ndb-gate-status-semantics.mdc`. Density: 1280/768 crushed, 3–5 charts as `[chart:*]` tokens, ≤5-col tables, dense bullets — evaluator `team-exec` chart tokens present covers it.
 
 ### 4. Tools
 

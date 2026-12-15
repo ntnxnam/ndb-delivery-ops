@@ -1,8 +1,8 @@
 # Lighthouse Rearchitecting Plan — Agents, Skills, Connectors
 
-> **Status:** Plan only — human-in-loop gate before any code. No implementation in this session.
+> **Status:** Approved — implementation complete. Rearchitect committed as d49fba5 (bounded agents + workflows + skills) + e1467cf (confluence-publish/inspire skills). Branch weave/lighthouse-rearchitect ready for Review→Merge.
 > **Date:** 2026-12-15
-> **Branch:** main (plan doc only, no worktree)
+> **Branch:** weave/lighthouse-rearchitect (d49fba5 → e1467cf)
 > **Decisions:** D1, D3, D6, D10, D11, D16, D18, D26, D30, D38, D40, D41, D44, D45, D47, D48, D49
 > **Template sources:** `agent-pack/shared/BOUNDED_AGENT_CARD_TEMPLATE.md` v1 (12-slot agent), Anthropic *Building Effective Agents* Dec 2024 (agent vs workflow vs skill), `agent-pack/lighthouse/manifest.json` v3.0.0, `agent-pack/loom/manifest.json` v3.0.0
 

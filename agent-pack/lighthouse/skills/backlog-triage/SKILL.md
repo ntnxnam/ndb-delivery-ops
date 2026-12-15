@@ -14,7 +14,27 @@ decisions: [D1, D10, D19, D24, D36]
 
 Single skill for **all** non-crisis backlog triage. Merged from `bug-triage` (new defects) + `stale-ticket-sweep` (idle N weeks) + `pending-response-chase` (unreplied JIRA comments D24). Every backlog hygiene query goes through this skill — routing by mode. P0 fires stay in `crisis-triage`.
 
-## 1. Identity — what SOP, when to use
+### 0. Frontmatter
+
+```yaml
+---
+name: backlog-triage
+description: Triage backlog health — new defects, stale idle tickets, and pending unreplied asks — propose owner/priority/component/severity, fix-or-defer/close/reassign, and chase actions with confidence per proposal.
+whenToUse: Use when user says triage new bugs, what's stale, what's stuck waiting for response, any backlog health question, weekly scheduled hygiene pass, or asks that previously went to bug-triage, stale-ticket-sweep, or pending-response-chase.
+audience: tpm
+pack: lighthouse
+version: "1.1.0"
+owner: triage-specialist
+status: active
+decisions: [D1, D10, D19, D24, D36]
+---
+```
+
+✓ Check: frontmatter has name/description/whenToUse; name matches folder; audience canonical
+
+---
+
+### 1. Identity — what SOP, when to use
 
 | Field | Value |
 |---|---|
@@ -26,7 +46,7 @@ Single skill for **all** non-crisis backlog triage. Merged from `bug-triage` (ne
 
 ✓ Check: trigger testable — given "what's stale?" skill fires; given "P0 outage" it does not (routes to crisis-triage).
 
-## 2. Goal — one deterministic outcome
+### 2. Goal — one deterministic outcome
 
 **Goal:** Return a proposal table per requested mode where every row has rule citation + confidence (high|medium|low) derived from rule match strength, with no ticket auto-updated/closed/chased without explicit approval and audit log on apply. Stale sweep respects 3-bucket parking (planning-release and Group 3 long-term-funded excluded by default).
 
@@ -43,7 +63,7 @@ Single skill for **all** non-crisis backlog triage. Merged from `bug-triage` (ne
 
 ✓ Check: one primary goal, AC pass/fail, non-goals prevent scope creep.
 
-## 3. Instructions — do A→B→C, no asking, no guessing
+### 3. Instructions — do A→B→C, no asking, no guessing
 
 1. Validate Inputs against §6 schema — if `productId` missing or `mode` invalid → FAIL_CLOSED. Default `mode` to `all`, `audience` to `tpm`, `staleThresholdDays` 21, `pendingThresholdDays` 5, `includeBuckets` to `['group1']` if absent.
 2. Load Context per §5:
@@ -86,7 +106,7 @@ Single skill for **all** non-crisis backlog triage. Merged from `bug-triage` (ne
 
 ✓ Check: steps numbered, deterministic, reference only §4 tools and §5 context; fail-closed path explicit.
 
-## 4. Tools — allowlist
+### 4. Tools — allowlist
 
 | Tool / Service | Class | Purpose | Connector / Module |
 |---|---|---|---|
@@ -106,7 +126,7 @@ Connector rule: JIRA via jiraConnector (Bearer PAT), no ad-hoc axios. Derive rul
 
 ✓ Check: every tool declared with class matching manifest; no tool outside table reachable.
 
-## 5. Context — dataset slice
+### 5. Context — dataset slice
 
 **Always load:**
 
@@ -132,7 +152,7 @@ Connector rule: JIRA via jiraConnector (Bearer PAT), no ad-hoc axios. Derive rul
 
 ✓ Check: dataset slice checked with reason; productService sole config source.
 
-## 6. Inputs/Outputs contract
+### 6. Inputs/Outputs contract
 
 **Inputs (JSON Schema):**
 
@@ -232,7 +252,7 @@ FYI — Long-term funded parked (intentionally idle, no action):
 
 ✓ Check: schemas valid, examples validate, every row has confidence, no invented keys.
 
-## 7. Evaluator + Guardrails
+### 7. Evaluator + Guardrails
 
 ### Evaluator
 

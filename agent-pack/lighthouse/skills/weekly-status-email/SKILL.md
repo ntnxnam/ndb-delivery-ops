@@ -12,7 +12,27 @@ decisions: [D1, D6, D10, D13, D17, D36]
 
 # Weekly Status Email — 3-Tier Hybrid (Product-Agnostic + 3-Bucket)
 
-## 1. Identity — what SOP, when to use
+### 0. Frontmatter
+
+```yaml
+---
+name: weekly-status-email
+description: Generate the 3-tier hybrid weekly status email for broad leadership with optional 3-bucket Groups 2/3 signal. Use on Mondays for the weekly digest, or on demand when asked for this week's status.
+whenToUse: Use when the scheduled Monday-morning weekly status job triggers, or a user asks for this week's status email / draft the weekly update, or Publish this week's status to Confluence is requested.
+audience: tpm
+pack: lighthouse
+version: "1.1.0"
+owner: tpm-specialist
+status: active
+decisions: [D1, D6, D10, D13, D17, D36]
+---
+```
+
+✓ Check: frontmatter has name/description/whenToUse; name matches folder; audience canonical
+
+---
+
+### 1. Identity — what SOP, when to use
 
 | Field | Value |
 |---|---|
@@ -24,7 +44,7 @@ decisions: [D1, D6, D10, D13, D17, D36]
 
 ✓ Check: trigger is testable — given Monday cron or "weekly status" request, this skill fires; given gate-move request, it does not.
 
-## 2. Goal — one deterministic outcome
+### 2. Goal — one deterministic outcome
 
 **Goal:** Produce a 3-tier HTML (or storage XML/Confluence) payload — top tier release RAG rollup for active releases, middle tier per-team weekly delta, bottom tier standout feature callouts — with every claim cited, last-refreshed timestamp, and optional Group 2/3 callouts when `includeBuckets` expanded.
 
@@ -41,7 +61,7 @@ decisions: [D1, D6, D10, D13, D17, D36]
 
 ✓ Check: one primary goal, AC pass/fail, non-goals prevent scope creep.
 
-## 3. Instructions — do A→B→C, no asking, no guessing
+### 3. Instructions — do A→B→C, no asking, no guessing
 
 1. Validate Inputs against §6 schema — if `productIds` missing/empty, `asOfDate`/`sinceWeek` invalid → FAIL_CLOSED. Default `includeBuckets` to `['group1']` if absent (back-compat).
 2. Load Context per §5:
@@ -71,7 +91,7 @@ decisions: [D1, D6, D10, D13, D17, D36]
 
 ✓ Check: steps numbered, deterministic, reference only §4 tools and §5 context; fail-closed path explicit.
 
-## 4. Tools — allowlist
+### 4. Tools — allowlist
 
 | Tool / Service | Class | Purpose | Connector / Module |
 |---|---|---|---|
@@ -94,7 +114,7 @@ Connector rule: JIRA via `jiraConnector` (Bearer PAT), Confluence via `confluenc
 
 ✓ Check: every tool declared with class matching manifest; no tool outside table reachable.
 
-## 5. Context — dataset slice
+### 5. Context — dataset slice
 
 **Always load:**
 
@@ -120,7 +140,7 @@ Connector rule: JIRA via `jiraConnector` (Bearer PAT), Confluence via `confluenc
 
 ✓ Check: dataset slice checked with reason; no hardcoded product strings; productService sole config source.
 
-## 6. Inputs/Outputs contract
+### 6. Inputs/Outputs contract
 
 **Inputs (JSON Schema):**
 
@@ -218,7 +238,7 @@ Top tier callout example when expanded: `Moved out: 3 (see Group 2) · Long-term
 
 ✓ Check: schema valid, example validates, no invented keys, product-agnostic wording.
 
-## 7. Evaluator + Guardrails
+### 7. Evaluator + Guardrails
 
 ### Evaluator
 

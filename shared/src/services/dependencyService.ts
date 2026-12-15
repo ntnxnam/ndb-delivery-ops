@@ -126,12 +126,25 @@ export class DependencyService {
   ): Promise<TeamGraph> {
     // Build release base JQL via the 6-bucket union when we have a productId.
     // Fall back to a simple fixVersion scan if productService lookup fails.
+    // Build release base JQL via the 6-bucket union — product-scoped when productId is known.
+    // Prefer engineering payload (project = <product.projectKey>) to keep JQL tenant-aware
+    // per D1/D36; fall back to cross-team release payload, then to fixVersion scan.
     let jql: string;
     try {
-      // Lazy import to avoid circular deps — payloadJqlService is a pure JQL builder.
-      const { buildReleasePayloadJql } = await import('./payloadJqlService.js');
-      jql = buildReleasePayloadJql(releaseName);
-    } catch {
+      const { buildEngineeringPayloadJql, buildReleasePayloadJql } = await import('./payloadJqlService.js');
+      try {
+        const product = this.products.getProduct(productId);
+        if (product?.projectKey) {
+          jql = buildEngineeringPayloadJql(releaseName, { projectKey: product.projectKey });
+        } else {
+          jql = buildReleasePayloadJql(releaseName);
+        }
+      } catch (productErr) {
+        console.warn(`[dependencyService.teamGraph] product lookup failed for ${productId}:`, productErr);
+        jql = buildReleasePayloadJql(releaseName);
+      }
+    } catch (err) {
+      console.warn('[dependencyService.teamGraph] payloadJqlService import/build failed:', err);
       jql = `fixVersion = "${releaseName}" AND statusCategory != Done`;
     }
 
@@ -324,7 +337,7 @@ export class DependencyService {
         const toSummary = String(toFields.summary ?? '').toLowerCase();
         // Only flag if summaries suggest informational reference, not hard wait
         if (fromSummary.includes('see also') || toSummary.includes('see also')
-          || fromSummary.includes('fyI') || toSummary.includes('fyI')) {
+          || fromSummary.includes('fyi') || toSummary.includes('fyi')) {
           faults.push({
             kind: 'misusedBlocks',
             edge,
@@ -355,8 +368,10 @@ export class DependencyService {
   // ── internals ─────────────────────────────────────────────────────────────
 
   private resolveTeam(_productId: string, _ticket: Record<string, unknown>): string | undefined {
-    // ProductService.getTeamForTicket not yet implemented — team = components[0].name.
-    // When added, wire: return this.products.getTeamForTicket(productId, ticket)
+    // TODO(weave/lighthouse-rearchitect#resolveTeam): ProductService.getTeamForTicket not yet
+    // implemented — team = components[0].name fallback. When added, wire:
+    //   return this.products.getTeamForTicket(productId, ticket)
+    // Track: https://jira.nutanix.com/browse/FEAT-XXX (teamBoardConfig component→team mapping).
     return undefined;
   }
 

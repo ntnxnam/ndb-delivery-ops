@@ -12,6 +12,22 @@ Plan doc: `docs/plans/lighthouse-rearchitect-plan.md` (§0–§14, 832 lines —
 
 Lighthouse (product pack) reaches the same bounded-agent discipline Loom already has: every Lighthouse agent has a 12-slot bounded card (falsifiable goals, budgets, evaluators, refusals), deterministic automation is downgraded from agent-costume to workflows, the 3-bucket release model + dependency taxonomy are wired through all skills, and connectors are hardened — so "What are dependencies on NDB-3.0, which team, which release, today's status" returns a JIRA-grounded, cited, two-lane answer instead of file-grep guesswork.
 
+> **Not in this weave — still ahead (AGENTS.md A–H / DECISIONS.md Round 4):**
+> - **E** — `release-analytics` Streamlit → React rewrite (release status pages)
+> - **F** — `tpm-confluence-tools` Streamlit → React rewrite + Release Gates Checklist (D20)
+> - **G** — 5 new MCP-backed pages: Capacity Planner, Bin-Packing, Story Points, Date Mover, Say-vs-Do
+> - **H** — Gap features: Sprint Planner, Status Auto-Publisher, and remaining open items
+> This weave ships infra/docs only (agents + skills + connectors + service + manifest); no UI.
+
+### Before → After (4 failure modes fixed)
+
+| Failure mode | Before | After |
+|---|---|---|
+| Companion/dependency conflation | Every `blocks` counted as launch blocker | `classifyCompanionBundle` 3-way heuristic → two-lane UI (companion bundles vs true blockers) |
+| PSI/Epics/orphans missed | Only top-level Features counted | `feature-exec-summary` Mode 2 groups PSI → Epics → work items → orphans (56-col derived) |
+| Group 1-only | `tpm-phase-fetch` + teamGraph missed Groups 2/3 | `includeBuckets` + `getMovedOutQuery` + 3× `getLongTerm*Query(futureReleases)` per-bucket citations |
+| Link-type taxonomy + silent truncation | Taxonomy implicit, depth-5 silent | `getIssueLinkTypes()` catalog (Blocks vs Relates/Cloners lanes) + `truncated:true + warning + maxNodes` budgets |
+
 ## The "Something" to Build
 
 A **Lighthouse bounded-agent rearchitect** (D38/D44 portability + D41 one-feature-one-place + D49 verification). One feature, one place — no parallel connector/skill implementations.
@@ -39,7 +55,7 @@ A **Lighthouse bounded-agent rearchitect** (D38/D44 portability + D41 one-featur
 
 **NON-GOALS:**
 - No new JIRA field or product literal — all via productService.getXxx(productId) per D1
-- No Streamlit or new UI pages — this is agent/skill/connector rearchitect, not Phase E/F React pages
+- No Streamlit or new UI pages — Phases E/F/G/H UI deferred (see "Not in this weave" above)
 - No Slack/Email new caller — 6th connector deferred per D3 per plan §1.4
 - No doc-specialist resurrection — it lives in Loom as doc-lead per 6c5135f
 

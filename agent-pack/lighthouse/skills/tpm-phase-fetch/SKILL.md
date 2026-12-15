@@ -14,7 +14,27 @@ decisions: [D1, D3, D10, D13, D36]
 
 One SOP for all four TPM phase fetches. The public skill IDs remain valid aliases so schedules, routes, and saved configurations do not break.
 
-## 1. Identity — what SOP, when to use
+### 0. Frontmatter
+
+```yaml
+---
+name: tpm-phase-fetch
+description: Fetch every KPI tagged lifecyclePhase execution, release, postRelease, or overall for the caller's scope with optional 3-bucket breakdown. Use for TPM execution health, release-time readiness, post-release KPIs, overall SLA/CVE/deferral health, or a scheduled phase tick.
+whenToUse: Use when TPM asks for execution/at-release/post-release/overall KPIs for a release, team, or org — or when tpm-report fans out to phases, or a scheduled TPM phase tick fires.
+audience: tpm
+pack: lighthouse
+version: "1.1.0"
+owner: tpm-specialist
+status: active
+decisions: [D1, D3, D10, D13, D36]
+---
+```
+
+✓ Check: frontmatter has name/description/whenToUse; name matches folder; audience canonical
+
+---
+
+### 1. Identity — what SOP, when to use
 
 | Field | Value |
 |---|---|
@@ -35,7 +55,7 @@ Public aliases resolve here:
 
 ✓ Check: trigger is testable — given `phase=execution` + `scope=release`, this skill fires; given a gate-move request, it does not.
 
-## 2. Goal — one deterministic outcome
+### 2. Goal — one deterministic outcome
 
 **Goal:** Return totals and kpiBreakdown for every KPI whose `lifecyclePhase` matches the requested phase, with each number carrying `jql + ts + jiraUrl`, and optional per-bucket breakdown when `includeBuckets` is expanded.
 
@@ -51,7 +71,7 @@ Public aliases resolve here:
 
 ✓ Check: one primary goal, AC are pass/fail, non-goals prevent scope creep.
 
-## 3. Instructions — do A→B→C, no asking, no guessing
+### 3. Instructions — do A→B→C, no asking, no guessing
 
 1. Validate Inputs against §6 schema — if `phase`/`scope` missing or invalid → return `FAIL_CLOSED` with reason. If `includeBuckets` contains `group2` or `group3` and `scope` is release/team/org but `releaseVersion` is absent → `FAIL_CLOSED` ("releaseVersion required when 3-bucket requested").
 2. Load Context per §5: `kpiConfig.json` filtered by `kpi.lifecyclePhase === phase`; resolve product config via `productService` (project keys, label prefix for any label-anchored KPI). Load active release set if `scope:release` and releaseVersion not explicitly provided.
@@ -79,7 +99,7 @@ Public aliases resolve here:
 
 ✓ Check: steps are numbered, deterministic, and reference only tools in §4 and context in §5; fail-closed path explicit.
 
-## 4. Tools — allowlist
+### 4. Tools — allowlist
 
 | Tool / Service | Class | Purpose | Connector / Module |
 |---|---|---|---|
@@ -97,7 +117,7 @@ Public aliases resolve here:
 
 ✓ Check: every tool has declared class matching manifest; no tool outside table reachable.
 
-## 5. Context — dataset slice
+### 5. Context — dataset slice
 
 **Always load:**
 
@@ -122,7 +142,7 @@ Public aliases resolve here:
 
 ✓ Check: dataset slice checked with reason; no hardcoded product strings; `productService` is sole config source.
 
-## 6. Inputs/Outputs contract
+### 6. Inputs/Outputs contract
 
 **Inputs (JSON Schema):**
 
@@ -245,7 +265,7 @@ Public aliases resolve here:
 
 ✓ Check: schemas are valid JSON Schema, required lists match handler, example validates, no invented keys.
 
-## 7. Evaluator + Guardrails
+### 7. Evaluator + Guardrails
 
 ### Evaluator
 

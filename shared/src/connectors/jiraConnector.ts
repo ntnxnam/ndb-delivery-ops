@@ -407,18 +407,21 @@ export class JiraConnector {
    * Issue link types catalog — enables dependency taxonomy (§6.1).
    *
    * Fetches GET /rest/api/2/issueLinkType and returns Array<{name, inward, outward}>.
-   * Cached per process with 10-min TTL and request coalescing (same pattern as
-   * SPRINTS_CACHE). Retry support via this.get() -> retry() handles 429.
+   * Cached per process per jiraBaseUrl with 10-min TTL and request coalescing (same pattern as
+   * SPRINTS_CACHE). Per-tenant (keyed by jiraBaseUrl) so multi-product deployments do not leak
+   * link-type taxonomy across tenants. Retry support via this.get() -> retry() handles 429.
    * On failure, caller falls back to hardcoded Blocks/Relates/Cloners/Duplicate
    * allowlist (see dependency_rule.md §6.1 link-type table).
    */
   async getIssueLinkTypes(): Promise<Array<{ name: string; inward: string; outward: string }>> {
-    const cached = JiraConnector.ISSUE_LINK_TYPES_CACHE;
+    const cacheKey = this.env.jiraBaseUrl;
+    const cached = JiraConnector.ISSUE_LINK_TYPES_CACHE.get(cacheKey);
     if (cached && Date.now() - cached.fetchedAt < JiraConnector.ISSUE_LINK_TYPES_CACHE_TTL_MS) {
       return cached.data;
     }
-    if (JiraConnector.ISSUE_LINK_TYPES_INFLIGHT) {
-      return JiraConnector.ISSUE_LINK_TYPES_INFLIGHT;
+    const inflightExisting = JiraConnector.ISSUE_LINK_TYPES_INFLIGHT.get(cacheKey);
+    if (inflightExisting) {
+      return inflightExisting;
     }
     const inflight = (async () => {
       try {
@@ -436,16 +439,16 @@ export class JiraConnector {
           inward: String(t.inward),
           outward: String(t.outward),
         }));
-        JiraConnector.ISSUE_LINK_TYPES_CACHE = {
+        JiraConnector.ISSUE_LINK_TYPES_CACHE.set(cacheKey, {
           data: normalized,
           fetchedAt: Date.now(),
-        };
+        });
         return normalized;
       } finally {
-        JiraConnector.ISSUE_LINK_TYPES_INFLIGHT = null;
+        JiraConnector.ISSUE_LINK_TYPES_INFLIGHT.delete(cacheKey);
       }
     })();
-    JiraConnector.ISSUE_LINK_TYPES_INFLIGHT = inflight;
+    JiraConnector.ISSUE_LINK_TYPES_INFLIGHT.set(cacheKey, inflight);
     return inflight;
   }
 
@@ -457,15 +460,16 @@ export class JiraConnector {
   > = new Map();
   private static readonly SPRINTS_INFLIGHT: Map<string, Promise<Sprint[]>> = new Map();
 
-  // Per-process cache for issue link types — see getIssueLinkTypes JSDoc.
+  // Per-process cache for issue link types — see getIssueLinkTypes JSDoc. Per-tenant by jiraBaseUrl.
   private static readonly ISSUE_LINK_TYPES_CACHE_TTL_MS = 10 * 60 * 1000;
-  private static ISSUE_LINK_TYPES_CACHE: {
-    data: Array<{ name: string; inward: string; outward: string }>;
-    fetchedAt: number;
-  } | null = null;
-  private static ISSUE_LINK_TYPES_INFLIGHT: Promise<
-    Array<{ name: string; inward: string; outward: string }>
-  > | null = null;
+  private static readonly ISSUE_LINK_TYPES_CACHE: Map<
+    string,
+    { data: Array<{ name: string; inward: string; outward: string }>; fetchedAt: number }
+  > = new Map();
+  private static readonly ISSUE_LINK_TYPES_INFLIGHT: Map<
+    string,
+    Promise<Array<{ name: string; inward: string; outward: string }>>
+  > = new Map();
 
   /**
    * Versions for a JIRA project (releases live here).

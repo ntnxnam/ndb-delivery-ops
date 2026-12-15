@@ -1,0 +1,1 @@
+Retired Lighthouse identities — kept for audit, not loaded (manifest no longer references). Originals: confluence-publisher-specialist (now workflow confluence-publish), dependency-tracker-specialist (now dependency-specialist).

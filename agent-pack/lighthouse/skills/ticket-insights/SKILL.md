@@ -14,7 +14,27 @@ decisions: [D1, D3, D10, D17, D36]
 
 Single skill for **all** ticket fetch + breakdown needs. Merged from `fetch-project-tickets` (8-clause JQL primitive) + `issue-type-breakdown` (6-group + Dev/QA + status). Every ticket query goes through this skill — no inline JQL.
 
-## 1. Identity — what SOP, when to use
+### 0. Frontmatter
+
+```yaml
+---
+name: ticket-insights
+description: Fetch and break down all tickets for a release or feature with 6-group issue-type breakdown, Dev vs QA split, and per-group status — now 3-bucket-aware via optional Release Payload filter.
+whenToUse: Use when any project key or release needs ticket data with breakdown and traceability — breakdown for a release, show feature tickets, X of Y done, outstanding-work reports, Team Executive summaries, or chatbot ticket lists.
+audience: tpm
+pack: lighthouse
+version: "1.1.0"
+owner: tpm-specialist
+status: active
+decisions: [D1, D3, D10, D17, D36]
+---
+```
+
+✓ Check: frontmatter has name/description/whenToUse; name matches folder; audience canonical
+
+---
+
+### 1. Identity — what SOP, when to use
 
 | Field | Value |
 |---|---|
@@ -26,7 +46,7 @@ Single skill for **all** ticket fetch + breakdown needs. Merged from `fetch-proj
 
 ✓ Check: trigger testable — given "breakdown for 2.11" skill fires; given "sync the dataset" it does not.
 
-## 2. Goal — one deterministic outcome
+### 2. Goal — one deterministic outcome
 
 **Goal:** Return 6-group issue-type + Dev/QA + per-group status breakdown for the target (release or feature key), with every metric clickable via JQL-matching JIRA link, product-agnostic project scoping, and optional per-bucket breakdown when `includeBuckets` expanded.
 
@@ -43,7 +63,7 @@ Single skill for **all** ticket fetch + breakdown needs. Merged from `fetch-proj
 
 ✓ Check: one primary goal, AC pass/fail, non-goals prevent scope creep.
 
-## 3. Instructions — do A→B→C, no asking, no guessing
+### 3. Instructions — do A→B→C, no asking, no guessing
 
 1. Validate Inputs against §6 schema — if `target` missing or `productId` unknown → FAIL_CLOSED. Default `includeBuckets` to `['group1']`, `includeStatusBreakdown` true, `includeDevQaSplit` true. Validate project key format `/^[A-Z]+-\d+$/` when target looks like a feature key.
 2. Load Context per §5:
@@ -74,7 +94,7 @@ Single skill for **all** ticket fetch + breakdown needs. Merged from `fetch-proj
 
 ✓ Check: steps numbered, deterministic, reference only §4 tools; fail-closed explicit.
 
-## 4. Tools — allowlist
+### 4. Tools — allowlist
 
 | Tool / Service | Class | Purpose | Connector / Module |
 |---|---|---|---|
@@ -91,7 +111,7 @@ Connector rule: JIRA via `jiraConnector` (Bearer PAT), no direct fetch. Derive r
 
 ✓ Check: every tool declared with class matching manifest; no tool outside table.
 
-## 5. Context — dataset slice
+### 5. Context — dataset slice
 
 **Always load:**
 
@@ -116,7 +136,7 @@ Connector rule: JIRA via `jiraConnector` (Bearer PAT), no direct fetch. Derive r
 
 ✓ Check: dataset slice checked with reason; no hardcoded strings.
 
-## 6. Inputs/Outputs contract
+### 6. Inputs/Outputs contract
 
 **Inputs (JSON Schema):**
 
@@ -215,7 +235,7 @@ Source: (<6-bucket union>) — Group1 ANDed per bucket when expanded
 
 ✓ Check: schemas valid, examples validate, no invented keys.
 
-## 7. Evaluator + Guardrails
+### 7. Evaluator + Guardrails
 
 ### Evaluator
 

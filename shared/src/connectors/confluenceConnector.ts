@@ -338,6 +338,7 @@ export class ConfluenceConnector {
    * Create a new page under `parentId` in `spaceKey`.
    * Uses v1 /rest/api/content for spaceKey+parentId support (v2 needs spaceId).
    *
+   * Width-cleanup ownership: confluence-publish workflow is enforcement point — transport-only; it does not transform storage XML.
    * Width-cleanup guarantee: Every write path runs confluenceWidthCleanup(storageXml)
    * before PUT. Either this connector calls it internally, or the confluence-publish
    * workflow always calls it — documented owner is the workflow. No page lands without
@@ -390,6 +391,7 @@ export class ConfluenceConnector {
    * mismatch) we surface the wrapped error so the caller can refetch
    * and retry (or merge).
    *
+   * Width-cleanup ownership: confluence-publish workflow is enforcement point — transport-only; it does not transform storage XML.
    * Width-cleanup guarantee: Every write path runs confluenceWidthCleanup(storageXml)
    * before PUT. Either this connector calls it internally, or the confluence-publish
    * workflow always calls it — documented owner is the workflow. No page lands without
