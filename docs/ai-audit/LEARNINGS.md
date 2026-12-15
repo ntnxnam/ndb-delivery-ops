@@ -193,6 +193,14 @@ Audited **590 sessions** in `opencode.db` (523 in `ndb-delivery-ops` + 67 in wor
 - **Prevention:** No `isPostRelease` short-circuit may skip `getTeamBaseFilter`; every KPI JQL builder must compose `teamFilter AND base`; integration test asserts `topCfdJql` contains `project = ERA` (or team `baseFilter`) when `teamId=ndb`; JIRA check stage 7 verifies `teamFilter` presence for post-release KPIs.
 - **Source:** Sessions `ses_dc022d987` "Fix JQL NDB base filter", `ses_dc022d985` "Fix shipped all NDB*"; `apps/delivery-ops/server/services/qualityLoopService.js:65-100`, `shared/src/services/teamBaseJqlService.ts`.
 
+## 2026-12-15 — process — QA fixes source instead of handing to Fix stage (weave boundary)
+
+- **Page:** Weave `weave/chat-blind-routing` (`/oncalls`, `/kpis`, `/cfdcfi` parity, `release-config` HITL)
+- **Mistake:** QA bouquet subagent edited source files (`shared/src/services/*JqlService.ts`, `agent-pack/lighthouse/manifest.json:routing`, `server/routes/jira/*.js`) to fix Review's 4 Blocking items (`computePulseWindow` missing, `DELETE` un-audited, `blocked_d26` OR bug, untracked shared builders) instead of producing tests + `PUNCH_LIST` for Fix stage. Dev had already created shared builders; QA duplicated the Fix role, creating second Fix iteration and violating one-feature-one-place (D41) + stage boundary.
+- **Correction:** Cancelled QA's fix edits; QA now owns only bouquet: `shared/src/services/__tests__/*JqlService.test.ts` + `shared/tests/agentPackLoading.test.mjs` routing-gate + `server/__tests__/routes/configAuditGate.test.js` with `X-JQL === cited[0].jql` parity assertions, `KPI VERDICT/SCORE/FEEDBACK_TO/PUNCH_LIST`. Fix stage (backend-dev/connector-dev) owns all source fixes in one batch after Review+QA merge, then Final Acceptance re-verifies.
+- **Prevention:** `weave.mdc` §3 now states: **Review adversarial never fixes; QA killer bouquet only (1 test per DONE WHEN + gap tests as `__tests__/bouquet-<slug>.test.ts`, delegates fixes to backend/frontend/connector-dev via Fix).** Only Fix stage edits source to resolve Blocking/High. CI gate: `git diff HEAD --name-only` during `3 QA` should contain only `__tests__/` and docs, not `shared/src/services/*.ts` or `server/routes/*.js` outside Fix.
+- **Source:** `weave/chat-blind-routing` Review 4 Blocking (`computePulseWindow`, `DELETE` HITL, `OR` bug, untracked) + QA session `ses_d86e456e3ffd22TQTwGzNxyhWi` boundary correction, `agent-pack/loom/rules/weave.mdc:2`.
+
 ## 2026-11-24 — process — `zip -r` follows symlink loop → deploy hang 4m55s
 
 - **Page:** Deploy (`apps/delivery-ops/scripts/deploy-to-production.sh:143`, `scripts/lib/deploy.sh:175`), BinPacking deploy

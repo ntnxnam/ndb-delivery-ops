@@ -463,12 +463,12 @@
         "priority": 70
       },
       "tpm-specialist": {
-        "intents": ["release", "docs"],
-        "keywords": ["tpm", "weekly", "status", "sprint", "kpi"],
+        "intents": ["release", "docs", "answer"],
+        "keywords": ["tpm", "weekly", "status", "sprint", "kpi", "oncall", "oncall-pulse", "cfd", "cfi", "cfdcfi", "boomerang", "throughput", "leader"],
         "priority": 70
       },
       "rm-specialist": {
-        "intents": ["release"],
+        "intents": ["release", "answer"],
         "keywords": ["release", "gate", "rm", "date"],
         "priority": 75
       },
@@ -484,7 +484,7 @@
       },
       "ai-summary-specialist": {
         "intents": ["release", "answer"],
-        "keywords": ["summary", "feature summary", "release brief", "dashboard", "psi", "buckets", "moved-out", "long-term"],
+        "keywords": ["summary", "feature summary", "release brief", "dashboard", "psi", "buckets", "moved-out", "long-term", "leader", "component", "health"],
         "priority": 72
       }
     },
@@ -613,8 +613,8 @@
         "keywords": ["ticket", "breakdown", "status"]
       },
       "kpi-pulse-analytics": {
-        "intents": ["build", "fix", "release"],
-        "keywords": ["kpi", "pulse", "mttr"]
+        "intents": ["build", "fix", "release", "answer"],
+        "keywords": ["kpi", "pulse", "mttr", "oncall", "cfdcfi", "cfd", "cfi", "boomerang", "throughput", "component", "health", "leader", "oncall-pulse"]
       },
       "sprint-gantt-chart": {
         "intents": ["build", "fix", "release"],
@@ -658,12 +658,12 @@
         "keywords": ["past", "release", "report", "comparison"]
       },
       "tpm-phase-fetch": {
-        "intents": ["release"],
+        "intents": ["release", "answer"],
         "keywords": ["tpm", "execution", "post-release", "overall", "regression", "sla", "cve", "p0", "p1"],
         "priority": 60
       },
       "tpm-report": {
-        "intents": ["release"],
+        "intents": ["release", "answer"],
         "keywords": ["tpm", "report", "digest", "rollup"]
       },
       "tpm-schedule": {

@@ -141,6 +141,20 @@ echo "  base: $BASE_URL"
 echo ""
 
 TOUCHED="$(resolve_touched)"
+# Global diff_files for later invariant probe — resolve_touched() uses a local var
+# that is not visible under set -u in the ENDPOINTS and HAS_QUALITY_LOOP checks below.
+diff_files=""
+if git rev-parse --verify origin/main >/dev/null 2>&1; then
+  diff_files="$(git diff --name-only origin/main...HEAD 2>/dev/null || true)"
+  untracked="$(git ls-files --others --exclude-standard 2>/dev/null || true)"
+  if [[ -n "$untracked" ]]; then
+    diff_files="$diff_files
+$untracked"
+  fi
+fi
+if [[ -z "$diff_files" ]]; then
+  diff_files="$(git diff --name-only HEAD 2>/dev/null || true)"
+fi
 
 # ENDPOINTS override: caller specifies exact METHOD PATH list to probe (comma-separated)
 if [[ -n "${ENDPOINTS:-}" ]]; then

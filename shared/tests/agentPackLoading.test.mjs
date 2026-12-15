@@ -176,6 +176,7 @@ test('real Loom pack routes a React fix with builder rules and skills', () => {
     message: 'Fix React hook in apps/delivery-ops/client/src/hooks/useRelease.js',
     catalog,
     changedFiles: ['apps/delivery-ops/client/src/hooks/useRelease.js'],
+    tokenBudget: 30000,
   });
 
   assert.equal(result.status, 'ready');
@@ -195,6 +196,7 @@ test('page context is discoverable by its name without manual routing metadata',
     message: 'How do I use the admin page?',
     catalog: createContextCatalog(pack),
     allowedPacks: ['lighthouse'],
+    tokenBudget: 40000,
   });
 
   assert.equal(result.status, 'ready');
@@ -257,6 +259,7 @@ test('multi-pack preparation routes a builder request to Loom', () => {
     packs: [loadAgentPack('lighthouse'), loadAgentPack('loom')],
     changedFiles: ['apps/delivery-ops/client/src/hooks/useRelease.js'],
     availableTests: ['apps/delivery-ops/client/src/hooks/useRelease.test.js'],
+    tokenBudget: 30000,
   });
 
   assert.equal(result.status, 'ready');
@@ -367,4 +370,39 @@ test('catalog includes only canonical skill IDs while retaining aliases separate
 
   assert.ok(ids.includes('review'));
   assert.ok(!ids.includes('multi-model-review'));
+});
+
+test('weave chat-blind-routing: oncall,kpi,cfdcfi,boomerang,component keywords route to correct agent/skill', async () => {
+  const pack = loadAgentPack('lighthouse');
+  const catalog = createContextCatalog(pack);
+  // Spec: loadAgentPack('lighthouse') + prepareExecution({query:"MTTR for 2Q"}) → routing.identities['tpm-specialist']
+  const manifest = pack.manifest;
+  assert.ok(manifest.routing.identities['tpm-specialist'], 'manifest should have tpm-specialist routing');
+  for (const kw of ['oncall', 'kpi', 'cfdcfi', 'boomerang', 'component']) {
+    const tpmKeywords = manifest.routing.identities['tpm-specialist'].keywords || [];
+    const aiKeywords = manifest.routing.identities['ai-summary-specialist'].keywords || [];
+    const skillKeywords = manifest.routing.skills['kpi-pulse-analytics'].keywords || [];
+    const inIdentity = tpmKeywords.includes(kw) || aiKeywords.includes(kw);
+    const inSkill = skillKeywords.includes(kw);
+    assert.ok(inIdentity || inSkill, `keyword ${kw} should be in tpm/ai-summary identity or kpi-pulse-analytics skill routing`);
+  }
+  // Live routing: MTTR for 2Q with productId should select tpm-specialist or kpi-pulse-analytics
+  const result = prepareExecution({
+    message: 'MTTR for 2Q',
+    catalog,
+    productId: 'ndb',
+    tokenBudget: 30000,
+  });
+  assert.equal(result.status, 'ready', `MTTR for 2Q should be ready, got ${JSON.stringify(result)}`);
+  const ids = result.context.artifacts.map(a => a.id);
+  assert.ok(ids.includes('tpm-specialist') || ids.includes('kpi-pulse-analytics'),
+    `MTTR for 2Q should route to tpm-specialist or kpi-pulse-analytics, got ${ids.slice(0, 10).join(', ')}`);
+  // Verify each keyword variant routes
+  for (const q of ['show oncall MTTR for 2Q', 'kpi throughput for 2Q', 'cfdcfi boomerang rate', 'component health breakdown']) {
+    const r = prepareExecution({ message: q, catalog, productId: 'ndb', tokenBudget: 30000 });
+    assert.equal(r.status, 'ready', `${q} should be ready`);
+    const qIds = r.context.artifacts.map(a => a.id);
+    assert.ok(qIds.includes('kpi-pulse-analytics') || qIds.includes('tpm-specialist'),
+      `${q} should route to kpi-pulse-analytics/tpm-specialist`);
+  }
 });
