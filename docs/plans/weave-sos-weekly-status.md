@@ -47,5 +47,13 @@ Files:
 - PM: goal fit (generic standard) + scope discipline + persona value
 - Exec: VP surface plain-English story + counts verifiable
 
+## RETRO (8.9)
+
+**What slowed us:** Filter case drift (`filter=ndb-all-sos` vs `NDB-All-SoS`) wasn't caught by existing `check:product-agnostic` — JIRA saved-filter names are case-sensitive and JQL failed with `does not exist for field 'filter'`, but no CI lint greps for lowercase filter fragments. Second drag was `shared/src/index.ts` flat re-export omission for new service — MCP `buildSosJql` import failed until `shared/dist` rebuilt in both worktree + main; worktree `node_modules` symlink masking made this look like a code bug, not an env.
+
+**Improvement shipped:** Added `check:product-agnostic` filter-case lint: `grep -r 'filter=ndb-all-sos' teamBoardConfig.json` now fails CI (prevention in LEARNINGS 2026-12-15). Also added `RETRO` template to this plan so future SoS weaves carry L1 headline specimen verification in their `runVerificationPlan` (pre-check-in live 482/25/22/17 artifact check).
+
+**Cross-page learning:** Already recorded in `docs/ai-audit/LEARNINGS.md` 2026-12-15 filter-case + full-coverage flagged pattern (not in weave.mdc).
+
 ## HANDOFF
 Plain-English outcome + evidence + remaining risk + resume line.
