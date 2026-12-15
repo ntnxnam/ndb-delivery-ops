@@ -1,8 +1,8 @@
 ---
 id: output-trust
 scope: product
-apply: always
-description: Citations, ticket-key integrity, declare audience
+apply: agent
+description: Citations, ticket-key integrity, declare audience — use for reports, briefings, and agent answers
 ---
 
 # Output trust

@@ -1,7 +1,11 @@
 ---
 id: product-agnostic
 scope: product
-apply: always
+apply: globs
+globs:
+  - "apps/**"
+  - "shared/**"
+  - "mcp-server/**"
 description: No hardcoded product strings; everything via productService (D1)
 ---
 

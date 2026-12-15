@@ -7,9 +7,6 @@ Cursor-specific copy.
 
 @AGENTS.md
 @agent-pack/rules/personal/conduct.md
-@agent-pack/rules/builder/jql-change-approval.md
-@agent-pack/rules/product/output-trust.md
-@agent-pack/rules/product/product-agnostic.md
 
 ## How to use
 

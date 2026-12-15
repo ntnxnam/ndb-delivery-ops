@@ -1,6 +1,6 @@
 ---
-description: Citations, ticket-key integrity, declare audience
-alwaysApply: true
+description: Citations, ticket-key integrity, declare audience — use for reports, briefings, and agent answers
+alwaysApply: false
 ---
 
 # Output trust

@@ -1,7 +1,18 @@
 ---
 id: jql-change-approval
 scope: builder
-apply: always
+apply: globs
+globs:
+  - "**/payloadJql*"
+  - "**/jiraQuery*"
+  - "**/jqlTemplates*"
+  - "**/velocityService*"
+  - "**/landingForecast*"
+  - "**/ticketFetch*"
+  - "**/releaseDataset*"
+  - "**/outstanding*"
+  - "apps/delivery-ops/server/**"
+  - "shared/src/services/**"
 description: Never modify JQL strings or builders without explicit user approval
 ---
 

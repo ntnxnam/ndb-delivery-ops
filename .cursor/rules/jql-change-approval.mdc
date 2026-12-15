@@ -1,6 +1,7 @@
 ---
 description: Never modify JQL strings or builders without explicit user approval
-alwaysApply: true
+alwaysApply: false
+globs: **/payloadJql*,**/jiraQuery*,**/jqlTemplates*,**/velocityService*,**/landingForecast*,**/ticketFetch*,**/releaseDataset*,**/outstanding*,apps/delivery-ops/server/**,shared/src/services/**
 ---
 
 # JQL edits require approval
