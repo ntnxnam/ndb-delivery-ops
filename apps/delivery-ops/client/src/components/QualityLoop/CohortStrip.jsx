@@ -18,20 +18,19 @@ export default function CohortStrip({ releases, selectedRelease, onReleaseClick 
     <div>
       <h3 className="ql-panel-title">Release cohorts</h3>
       <div className="ql-panel-summary">QI at ship, what leaked to the field, how much is fixed and shipped</div>
-      <div className="ql-cohorts">
-        {sorted.length === 0 && <div style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)' }}>No releases</div>}
+      <div className="ql-cohorts" role="list" aria-label="Release cohorts">
+        {sorted.length === 0 && <div className="ql-panel-summary">No releases</div>}
         {sorted.map((r) => {
           const pct = r.leaked ? Math.round((r.fixedShipped / r.leaked) * 100) : 0;
           const active = selectedRelease === r.release;
           return (
-            <div
+            <button
               key={r.release}
-              role="button"
-              tabIndex={0}
+              type="button"
               className={`ql-cohort-card ${active ? 'active' : ''}`}
               onClick={() => onReleaseClick && onReleaseClick(r.release)}
-              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onReleaseClick && onReleaseClick(r.release); } }}
               aria-pressed={active}
+              aria-label={`Release ${r.release}, leaked ${r.leaked}, fixed ${r.fixedShipped}`}
             >
               <div className="ql-cohort-head">
                 <span className="ql-cohort-name">{r.release}</span>
@@ -69,7 +68,7 @@ export default function CohortStrip({ releases, selectedRelease, onReleaseClick 
                   </>
                 ) : r.fixedShipped ? null : ' · not yet'}
               </div>
-            </div>
+            </button>
           );
         })}
       </div>

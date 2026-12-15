@@ -202,9 +202,10 @@ export default function QualityLoopPage() {
         <p className="ql-subtitle">{productName} · from release to field and back into the product</p>
       </div>
       <div className="ql-header-actions">
-        <div className="ql-yearmode" role="group" aria-label="Year mode">
-          <button type="button" className={`ql-pill ${yearMode === 'FY' ? 'active' : ''}`} onClick={() => setYearMode('FY')} aria-pressed={yearMode === 'FY'}>FY</button>
-          <button type="button" className={`ql-pill ${yearMode === 'CY' ? 'active' : ''}`} onClick={() => setYearMode('CY')} aria-pressed={yearMode === 'CY'}>CY</button>
+        <span className="ql-yearmode-label" aria-hidden="true">Calendar</span>
+        <div className="ql-yearmode" role="group" aria-label="Calendar system">
+          <button type="button" className={`ql-pill ${yearMode === 'FY' ? 'active' : ''}`} onClick={() => setYearMode('FY')} aria-pressed={yearMode === 'FY'} aria-label="Fiscal year" title="Fiscal year Aug–Jul">FY</button>
+          <button type="button" className={`ql-pill ${yearMode === 'CY' ? 'active' : ''}`} onClick={() => setYearMode('CY')} aria-pressed={yearMode === 'CY'} aria-label="Calendar year" title="Calendar year Jan–Dec">CY</button>
         </div>
         <div className="ql-pills" role="tablist" aria-label="Period">
           {pills.map((p) => {
@@ -235,26 +236,28 @@ export default function QualityLoopPage() {
               <option key={o.value} value={o.value}>{o.label}</option>
             ))}
           </select>
-          <button type="button" className="ql-btn-secondary" onClick={handleCascadeGo}>Go</button>
+          <button type="button" className="ql-btn-secondary" onClick={handleCascadeGo} aria-label="Apply period from cascading picker">Go</button>
           <input
-            className="ql-input"
+            className="ql-input ql-picker-input"
             placeholder="or YYYY-MM / FY27-Q2 / CY2026"
             value={manualValue}
             onChange={(e) => setManualValue(e.target.value)}
-            style={{ width: 170 }}
             aria-label="Direct period value"
           />
         </div>
         <select className="ql-select" value={release || ''} onChange={handleReleasePick} aria-label="Release picker">
-          <option value="">All releases</option>
+          <option value="">{releases.length ? 'All releases' : 'Loading releases…'}</option>
           {releases.map((r) => (
             <option key={r.release} value={r.release}>{r.release}</option>
           ))}
         </select>
         <div className="ql-publish-wrap">
-          <button type="button" className="ql-btn-primary" disabled={!canPublish} onClick={handlePublishClick}>
+          <button type="button" className="ql-btn-primary" disabled={!canPublish} onClick={handlePublishClick} title={canPublish ? 'Publish this period to Confluence' : 'Publishing is available for a month or a quarter (clear release filter)' } aria-describedby="ql-publish-hint">
             Publish to Confluence
           </button>
+          {!canPublish && (
+            <div id="ql-publish-hint" className="ql-publish-hint" role="note">Month or quarter only</div>
+          )}
         </div>
       </div>
     </div>
@@ -269,42 +272,17 @@ export default function QualityLoopPage() {
   const highlights = data?.highlights || '';
   const isReleaseScope = Boolean(release);
 
-  if (loading && !data) {
-    return (
-      <div className="ql-page">
-        {renderHeader()}
-        <div className="ql-loading">Loading Quality Loop — {period}{value ? ` ${value}` : ''}… <button type="button" className="ql-btn-ghost" onClick={refresh}>Retry</button></div>
-        <hr className="ql-divider" />
-        <PastReleasesSection />
-      </div>
-    );
-  }
-  if (error) {
-    return (
-      <div className="ql-page">
-        {renderHeader()}
-        <div className="ql-error">Failed to load Quality Loop: {error} <button type="button" className="ql-btn-ghost" onClick={refresh}>Retry</button></div>
-        <div style={{ marginTop: 8, fontSize: 'var(--fs-small)', color: 'var(--muted)' }}>Route: /api/quality-loop?period={period}{value ? `&value=${value}` : ''}{release ? `&release=${release}` : ''}</div>
-        <hr className="ql-divider" />
-        <PastReleasesSection />
-      </div>
-    );
-  }
-  if (!data) {
-    return (
-      <div className="ql-page">
-        {renderHeader()}
-        <PastReleasesSection />
-      </div>
-    );
-  }
+  const renderQualityLoopSection = () => {
+    if (loading && !data) return <div className="ql-quality-loop-header ql-header-gap-top" role="status" aria-live="polite"><h1 className="ql-title">Quality Loop</h1><p className="ql-subtitle">Shipped → field → OnCall → became CFD/CFI → critical → back in product</p><div className="ql-loading">Loading Quality Loop — {period}{value ? ` ${value}` : ''}… <button type="button" className="ql-btn-ghost" onClick={refresh}>Retry</button></div></div>;
+    if (error) return <div className="ql-quality-loop-header ql-header-gap-top" role="alert"><h1 className="ql-title">Quality Loop</h1><p className="ql-subtitle">Shipped → field → OnCall → became CFD/CFI → critical → back in product</p><div className="ql-error">Failed to load Quality Loop: {error} <button type="button" className="ql-btn-ghost" onClick={refresh}>Retry</button></div></div>;
+    if (!data) return <div className="ql-quality-loop-header ql-header-gap-top" role="status"><h1 className="ql-title">Quality Loop</h1><p className="ql-subtitle">Shipped → field → OnCall → became CFD/CFI → critical → back in product</p><div className="ql-loading">No Quality Loop data — check period or PAT</div></div>;
+    return null;
+  };
+  const qualityLoopFallback = renderQualityLoopSection();
 
   return (
     <div className="ql-page">
       {renderHeader()}
-      {!canPublish && (
-        <div className="ql-publish-note">Publishing is available for a month or a quarter.</div>
-      )}
       {showPublish && (
         <PublishPreview
           preview={preview}
@@ -322,13 +300,13 @@ export default function QualityLoopPage() {
       <PastReleasesSection />
       <hr className="ql-divider" />
 
-      {/* Quality Loop section — satisfies h1 Quality Loop check for live QA */}
-      <div className="ql-quality-loop-header" style={{ marginTop: 12 }}>
-        <h1 className="ql-title">Quality Loop</h1>
-        <p className="ql-subtitle">Shipped → field → OnCall → became CFD/CFI → critical → back in product</p>
-      </div>
-
-      <div className="ql-story">{data.storyLine}</div>
+      {qualityLoopFallback || (
+        <>
+          <div className="ql-quality-loop-header ql-header-gap-top">
+            <h1 className="ql-title">Quality Loop</h1>
+            <p className="ql-subtitle">Shipped → field → OnCall → became CFD/CFI → critical → back in product</p>
+          </div>
+          <div className="ql-story" role="note" aria-label="Story line">{data.storyLine}</div>
 
       <LoopHero stages={data.stages} selectedStage={selectedStage} onSelect={handleStageSelect} />
 
@@ -353,7 +331,7 @@ export default function QualityLoopPage() {
         <CohortStrip releases={releases} selectedRelease={release} onReleaseClick={handleCohortCard} />
       </div>
       {isReleaseScope && data.fixedIn && data.fixedIn.length > 0 && (
-        <div style={{ marginBottom: 12, fontSize: 'var(--fs-small)', color: 'var(--muted)' }}>
+        <div className="ql-fixedin-note">
           Fixed in split: {data.fixedIn.map(f => `${f.fixRelease} (${f.count})`).join(', ')}
         </div>
       )}
@@ -367,6 +345,9 @@ export default function QualityLoopPage() {
         onStageClick={handleScorecardClick}
       />
 
+        </>
+      )}
+
       <SalesforceSection
         dashboardUrl={salesforceUrl}
         manual={manual}
@@ -376,8 +357,8 @@ export default function QualityLoopPage() {
         onSaveManual={handleSaveManual}
       />
 
-      <div style={{ marginTop: 16, fontSize: 'var(--fs-muted)', color: 'var(--muted)' }}>
-        window: {data.window.start || '—'} → {data.window.end} · period: {period} {value} {release ? `· release=${release}` : ''} · yearMode={yearMode}
+      <div className="ql-window-foot">
+        window: {data.window?.start || '—'} → {data.window?.end} · period: {period} {value} {release ? `· release=${release}` : ''} · yearMode={yearMode}
       </div>
     </div>
   );

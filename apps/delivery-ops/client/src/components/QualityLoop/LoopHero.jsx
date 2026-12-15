@@ -79,19 +79,19 @@ function displayCount(stage) {
 }
 
 function Node({ stage, selected, onSelect }) {
-  if (!stage) return <div className="ql-node ql-node--placeholder" style={{ borderStyle: 'dashed', opacity: 0.6 }} />;
+  if (!stage) return <div className="ql-node ql-node--placeholder" />;
   const dot = statusDotClass(stage.status);
   const isSelected = selected === stage.id;
   return (
     <div className={`ql-node ${isSelected ? 'selected' : ''}`}>
       <div className="ql-node-head">
         <span className="ql-node-name">{stageOrderLabel(stage.id)} · {stage.label}</span>
-        <span className="ql-status">
+        <span className="ql-status" role="status" aria-label={statusLabel(stage.status)}>
           <span className={`ql-dot ${dot}`} aria-hidden="true" />
           <span>{statusLabel(stage.status)}</span>
         </span>
       </div>
-      <button type="button" className="ql-node-count" onClick={() => onSelect(stage.id)} aria-label={`Show ${stage.label}: ${displayCount(stage)}`}>
+      <button type="button" className="ql-node-count" onClick={() => onSelect(stage.id)} aria-label={`Show ${stage.label}: ${displayCount(stage)}`} aria-expanded={isSelected} aria-controls="ql-drill">
         {displayCount(stage)}
       </button>
       <div className="ql-node-sub">{formatSubline(stage)}</div>
@@ -119,16 +119,16 @@ export default function LoopHero({ stages, selectedStage, onSelect, showAudit })
   };
 
   return (
-    <div className="ql-loop-wrap">
+    <div className="ql-loop-wrap" role="region" aria-label="Quality loop six stages">
       <h3 className="ql-loop-title">The loop</h3>
-      <div className="ql-loop">
+      <div className="ql-loop" role="list">
         <Node stage={s1} selected={selectedStage} onSelect={handleSelect} />
         <div className="ql-loop-arrow" aria-hidden="true">→</div>
         <Node stage={s2} selected={selectedStage} onSelect={handleSelect} />
         <div className="ql-loop-arrow" aria-hidden="true">→</div>
         <Node stage={s3} selected={selectedStage} onSelect={handleSelect} />
         {showAudit && s3 && s3.value === 0 && s3.breakdown && (
-          <div className="ql-oncall-audit" role="note">OnCall+TH 0 — audit: open JQL returned 0 (created {String(s3.breakdown.created)} · resolved {String(s3.breakdown.resolved)}) · JQL: {String(s3.jql || '').slice(0, 120)}</div>
+          <div className="ql-oncall-audit" role="note">OnCall+TH 0 — no open items in window (created {String(s3.breakdown.created)} · resolved {String(s3.breakdown.resolved)})</div>
         )}
 
         <div className="ql-loop-arrow" aria-hidden="true">↑</div>

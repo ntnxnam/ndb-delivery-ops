@@ -10,7 +10,7 @@ export default function StageDrill({ stage, windowLabel, jiraBaseUrl, onClose, t
   const jiraUrl = stage.jiraUrl;
   const title = `${stage.label} \u00b7 ${stage.value} \u00b7 ${windowLabel}`;
   return (
-    <div className="ql-drill" role="region" aria-label={title}>
+    <div id="ql-drill" className="ql-drill" role="region" aria-label={title} tabIndex={-1}>
       <div className="ql-drill-head">
         <div className="ql-drill-title">{title}</div>
         <div className="ql-drill-actions">

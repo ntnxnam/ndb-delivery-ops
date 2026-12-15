@@ -123,11 +123,11 @@ export default function PastReleasesSection() {
         </div>
       </div>
 
-      <div className="prs-filter-bar" style={{display:'flex', gap:12, alignItems:'center', flexWrap:'wrap', margin:'12px 0', padding:'8px 12px', background:'var(--surface)', border:'1px solid var(--border-subtle)', borderRadius:'var(--radius)'}}>
-        <span style={{fontSize:11, fontWeight:600, color:'var(--muted)'}}>Filter:</span>
-        <input className="ql-input" style={{minWidth:180}} placeholder="Release e.g. NDB-2.11" value={releaseFilter} onChange={(e)=>setReleaseFilter(e.target.value)} aria-label="Filter releases" />
-        {releaseFilter && <button type="button" onClick={()=>setReleaseFilter('')} style={{fontSize:10, border:'none', background:'none', color:'var(--muted)', cursor:'pointer'}}>✕ clear</button>}
-        <span style={{fontSize:11, color:'var(--muted)', marginLeft:'auto'}}>{visibleReleases.length} of {releases.length} releases {hideEmpty ? '(empty hidden)' : ''}</span>
+      <div className="prs-filter-bar">
+        <span className="prs-filter-label">Filter:</span>
+        <input className="ql-input prs-filter-input" placeholder="Release e.g. NDB-2.11" value={releaseFilter} onChange={(e)=>setReleaseFilter(e.target.value)} aria-label="Filter releases" />
+        {releaseFilter && <button type="button" onClick={()=>setReleaseFilter('')} className="prs-filter-clear">✕ clear</button>}
+        <span className="prs-filter-count">{visibleReleases.length} of {releases.length} releases {hideEmpty ? '(empty hidden)' : ''}</span>
       </div>
 
       <div className="prs-window-note">window: {data.window?.start || '—'} → {data.window?.end} · period: {data.window?.period} {data.window?.value || ''} · {visibleReleases.length} release(s) shown · {data.teamId} · <a href={jiraBaseUrl + '/projects/' + (data.projectKey || 'ERA') + '/versions'} target="_blank" rel="noreferrer">{data.projectKey || 'ERA'} versions ↗</a></div>

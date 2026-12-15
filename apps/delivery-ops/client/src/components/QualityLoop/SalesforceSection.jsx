@@ -46,34 +46,37 @@ export default function SalesforceSection({ dashboardUrl, manual, period, value,
     <details className="ql-sf" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary className="ql-sf-summary">
         <span>Support cases · Salesforce dashboard</span>
-        <span style={{ color: 'var(--muted)', fontWeight: 400, fontSize: 'var(--fs-small)' }}>{open ? 'Hide' : 'Show'}</span>
+        <span className="ql-sf-toggle">{open ? 'Hide' : 'Show'}</span>
       </summary>
       <div className="ql-sf-body">
-        <p style={{ margin: '8px 0' }}>
+        <p className="ql-sf-embed-note">
           Salesforce doesn't allow embedding here. Open the dashboard to read the month-end count, then record it below.
         </p>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 8 }}>
-          <a className="ql-btn-secondary" href={dashboardUrl} target="_blank" rel="noreferrer">
-            Open in Salesforce ↗
-          </a>
+        <div className="ql-sf-row">
+          {dashboardUrl ? (
+            <a className="ql-btn-secondary" href={dashboardUrl} target="_blank" rel="noreferrer">
+              Open in Salesforce ↗
+            </a>
+          ) : (
+            <span className="ql-sf-empty">No dashboard URL configured — record manual count below.</span>
+          )}
           <span>Month-end support cases</span>
           <input
-            className="ql-input"
+            className="ql-input ql-input--narrow"
             type="number"
             value={inputVal}
             onChange={(e) => setInputVal(e.target.value)}
-            style={{ width: 90 }}
             aria-label="Month-end support cases"
             disabled={!monthKey}
           />
           <button type="button" className="ql-btn-secondary" onClick={handleSave} disabled={saving || !monthKey}>
             {saving ? 'Saving…' : 'Save value'}
           </button>
-          {saved && <span style={{ fontSize: 'var(--fs-small)', color: 'var(--success)' }}>Saved.</span>}
-          {!monthKey && <span style={{ fontSize: 'var(--fs-muted)', color: 'var(--muted)' }}>Select a month to edit</span>}
+          {saved && <span className="ql-sf-saved">Saved.</span>}
+          {!monthKey && <span className="ql-sf-hint">Select a month to edit</span>}
         </div>
         {error && <div className="ql-error">{error}</div>}
-        {manual?.updatedAt && <div style={{ fontSize: 'var(--fs-muted)', color: 'var(--muted)', marginTop: 4 }}>Last saved {new Date(manual.updatedAt).toLocaleString()} by {manual.updatedBy || '—'}</div>}
+        {manual?.updatedAt && <div className="ql-sf-meta">Last saved {new Date(manual.updatedAt).toLocaleString()} by {manual.updatedBy || '—'}</div>}
       </div>
     </details>
   );
