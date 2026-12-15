@@ -64,8 +64,18 @@ const DETECTED = {
   },
 };
 
+async function openTeamsTab() {
+  const buttons = await screen.findAllByRole('button', { name: 'Teams' });
+  fireEvent.click(buttons[0]);
+}
+
 describe('AdminPanel', () => {
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => {
+    jest.clearAllMocks();
+    api.authenticatedGet.mockReset();
+    api.authenticatedPost.mockReset();
+    api.authenticatedPut.mockReset();
+  });
 
   it('shows the loading state', () => {
     api.authenticatedGet.mockReturnValue(new Promise(() => {}));
@@ -81,8 +91,14 @@ describe('AdminPanel', () => {
   });
 
   it('lists teams with sprint scope and components, and syncs the team picker', async () => {
-    api.authenticatedGet.mockResolvedValue({ data: { success: true, teams: [NCN_TEAM] } });
+    api.authenticatedGet.mockImplementation((url) => {
+      if (String(url).includes('/team-org')) {
+        return Promise.resolve({ data: { success: true, org: { productId: 'ncn', people: [], charters: [], links: [], teamContacts: [] } } });
+      }
+      return Promise.resolve({ data: { success: true, teams: [NCN_TEAM] } });
+    });
     render(<AdminPanel />);
+    await openTeamsTab();
     expect(await screen.findByText('Nutanix Cloud Native')).toBeInTheDocument();
     expect(screen.getByText('filter=NCN-All-Base-Filter')).toBeInTheDocument();
     expect(screen.getByText('NKP-Core')).toBeInTheDocument();
@@ -93,7 +109,12 @@ describe('AdminPanel', () => {
   });
 
   it('runs the configuration test through the admin API', async () => {
-    api.authenticatedGet.mockResolvedValue({ data: { success: true, teams: [NCN_TEAM] } });
+    api.authenticatedGet.mockImplementation((url) => {
+      if (String(url).includes('/team-org')) {
+        return Promise.resolve({ data: { success: true, org: { productId: 'ncn', people: [], charters: [], links: [], teamContacts: [] } } });
+      }
+      return Promise.resolve({ data: { success: true, teams: [NCN_TEAM] } });
+    });
     api.authenticatedPost.mockResolvedValue({
       data: {
         success: true,
@@ -106,6 +127,7 @@ describe('AdminPanel', () => {
       },
     });
     render(<AdminPanel />);
+    await openTeamsTab();
     fireEvent.click(await screen.findByText('🔍 Test'));
     expect(await screen.findByText('✓ 3 unreleased')).toBeInTheDocument();
     expect(screen.getByText('✗ Bad JQL')).toBeInTheDocument();
@@ -113,15 +135,26 @@ describe('AdminPanel', () => {
   });
 
   it('opens the add-team form', async () => {
-    api.authenticatedGet.mockResolvedValue({ data: { success: true, teams: [NCN_TEAM] } });
+    api.authenticatedGet.mockImplementation((url) => {
+      if (String(url).includes('/team-org')) {
+        return Promise.resolve({ data: { success: true, org: { productId: 'ncn', people: [], charters: [], links: [], teamContacts: [] } } });
+      }
+      return Promise.resolve({ data: { success: true, teams: [NCN_TEAM] } });
+    });
     render(<AdminPanel />);
+    await openTeamsTab();
     fireEvent.click(await screen.findByText('+ Add team'));
     expect(screen.getByRole('heading', { name: 'Add team' })).toBeInTheDocument();
   });
 });
 
 describe('TeamForm', () => {
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => {
+    jest.clearAllMocks();
+    api.authenticatedGet.mockReset();
+    api.authenticatedPost.mockReset();
+    api.authenticatedPut.mockReset();
+  });
 
   it('slugifies team names into codes', () => {
     expect(slugifyTeamId('Data Lens / Platform')).toBe('data-lens-platform');
@@ -175,21 +208,33 @@ describe('TeamForm', () => {
   });
 
   it('re-reads the sprint calendar when another board is picked', async () => {
-    api.authenticatedPost
-      .mockResolvedValueOnce({ data: DETECTED })
-      .mockResolvedValueOnce({ data: { boardId: 78, sprintCalendar: { s1StartIso: '2025-01-01', sprintDays: 21 } } });
+    api.authenticatedPost.mockImplementation((url) => {
+      if (String(url).includes('normalize-base-filter')) {
+        return Promise.resolve({ data: { ok: true, changed: false } });
+      }
+      if (String(url).includes('board-calendar')) {
+        return Promise.resolve({ data: { boardId: 78, sprintCalendar: { s1StartIso: '2025-01-01', sprintDays: 21 } } });
+      }
+      return Promise.resolve({ data: DETECTED });
+    });
     render(<TeamForm onSave={jest.fn()} onCancel={jest.fn()} />);
     fireEvent.change(screen.getByLabelText('Base filter (JQL)'), { target: { value: 'filter=DL' } });
     fireEvent.click(screen.getByText('Detect'));
     fireEvent.change(await screen.findByLabelText('Sprint board'), { target: { value: '78' } });
     expect(await screen.findByText(/S1 starts 2025-01-01/)).toBeInTheDocument();
-    expect(api.authenticatedPost).toHaveBeenLastCalledWith('/api/admin/board-calendar', { boardId: '78' }, expect.any(Object));
+    expect(api.authenticatedPost).toHaveBeenCalledWith('/api/admin/board-calendar', { boardId: '78' }, expect.any(Object));
   });
 
   it('loads the calendar for a board number typed in directly', async () => {
-    api.authenticatedPost
-      .mockResolvedValueOnce({ data: DETECTED })
-      .mockResolvedValueOnce({ data: { boardId: 1592, sprintCalendar: { s1StartIso: '2024-01-03', sprintDays: 14 } } });
+    api.authenticatedPost.mockImplementation((url) => {
+      if (String(url).includes('normalize-base-filter')) {
+        return Promise.resolve({ data: { ok: true, changed: false } });
+      }
+      if (String(url).includes('board-calendar')) {
+        return Promise.resolve({ data: { boardId: 1592, sprintCalendar: { s1StartIso: '2024-01-03', sprintDays: 14 } } });
+      }
+      return Promise.resolve({ data: DETECTED });
+    });
     render(<TeamForm onSave={jest.fn()} onCancel={jest.fn()} />);
     fireEvent.change(screen.getByLabelText('Base filter (JQL)'), { target: { value: 'filter=DL' } });
     fireEvent.click(screen.getByText('Detect'));
@@ -197,7 +242,7 @@ describe('TeamForm', () => {
     fireEvent.change(boardNumber, { target: { value: '1592' } });
     fireEvent.blur(boardNumber);
     expect(await screen.findByText(/S1 starts 2024-01-03/)).toBeInTheDocument();
-    expect(api.authenticatedPost).toHaveBeenLastCalledWith('/api/admin/board-calendar', { boardId: '1592' }, expect.any(Object));
+    expect(api.authenticatedPost).toHaveBeenCalledWith('/api/admin/board-calendar', { boardId: '1592' }, expect.any(Object));
   });
 
   it('asks for S1 start and sprint length when the board has no dated sprints', async () => {
@@ -246,16 +291,19 @@ describe('TeamForm', () => {
 
   it('edits a team without re-detecting when the base filter is unchanged', async () => {
     const onSave = jest.fn().mockResolvedValue({});
+    api.authenticatedPost.mockResolvedValue({ data: { ok: true, changed: false } });
     render(<TeamForm initialTeam={NCN_TEAM} onSave={onSave} onCancel={jest.fn()} />);
     expect(screen.getByLabelText('Team code')).toHaveAttribute('readonly');
     expect(screen.getByText(/Current: Project NCN · board 4741/)).toBeInTheDocument();
+    expect(screen.getByText('Check coverage')).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText('Team name'), { target: { value: 'NCN' } });
-    fireEvent.click(screen.getByText('Save changes'));
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(onSave).toHaveBeenCalledWith(
       {
         name: 'NCN',
         baseFilter: NCN_TEAM.baseFilter,
+        teamId: 'ncn',
         projectKey: 'NCN',
         boardId: 4741,
         sprintCalendar: CALENDAR,
@@ -264,8 +312,32 @@ describe('TeamForm', () => {
     ));
 
     fireEvent.change(screen.getByLabelText('Base filter (JQL)'), { target: { value: 'filter=Other' } });
-    expect(screen.getByText('Save changes')).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Save changes' })).toBeDisabled();
     expect(screen.getByText('Run Detect on this base filter before saving.')).toBeInTheDocument();
+  });
+
+  it('runs the config test before saving and does not save when it fails', async () => {
+    const onSave = jest.fn().mockResolvedValue({});
+    const onTest = jest.fn().mockResolvedValue({
+      success: false,
+      results: { baseFilter: { valid: false, error: 'bad jql' } },
+    });
+    render(<TeamForm initialTeam={NCN_TEAM} onSave={onSave} onTest={onTest} onCancel={jest.fn()} />);
+    fireEvent.change(screen.getByLabelText('Team name'), { target: { value: 'NCN2' } });
+    fireEvent.click(screen.getByText('Save changes'));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Not saved. Config test failed. Base filter: bad jql');
+    expect(onTest).toHaveBeenCalledWith('ncn', expect.objectContaining({ projectKey: 'NCN' }));
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it('saves after the config test passes', async () => {
+    const onSave = jest.fn().mockResolvedValue({});
+    const onTest = jest.fn().mockResolvedValue({ success: true, results: {} });
+    render(<TeamForm initialTeam={NCN_TEAM} onSave={onSave} onTest={onTest} onCancel={jest.fn()} />);
+    fireEvent.change(screen.getByLabelText('Team name'), { target: { value: 'NCN2' } });
+    fireEvent.click(screen.getByText('Save changes'));
+    await waitFor(() => expect(onSave).toHaveBeenCalled());
+    expect(onTest.mock.invocationCallOrder[0]).toBeLessThan(onSave.mock.invocationCallOrder[0]);
   });
 
   it('shows save errors from the server', async () => {

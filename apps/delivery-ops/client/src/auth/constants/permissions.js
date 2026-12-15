@@ -61,7 +61,7 @@ export const TAB_PERMISSIONS = {
   '/cfdcfi': [PERMISSIONS.KPI_VIEW],
   '/deferred-insights': [], // accessible to all authenticated users
   '/system-test-scale': [PERMISSIONS.KPI_VIEW],
-  '/team-management': [PERMISSIONS.ADMIN_PANEL_ACCESS],
+  '/team-management': [],
   '/admin/config': [PERMISSIONS.ADMIN_PANEL_ACCESS],
   '/schedules': [PERMISSIONS.TPM_PULSE_VIEW],
   '/tpm/pulse': [PERMISSIONS.TPM_PULSE_VIEW],

@@ -21,7 +21,8 @@ const { sprintScopeFromBaseFilter, isUnreleasedVersion } = require('../utils/tea
 const { normalizeLeadership } = require('../utils/leadershipTree');
 const { filterValidPrimaryComponents, sanitizeBaseFilterJql } = require('../utils/jqlFieldValidator');
 
-const KPI_CONFIG_PATH = path.join(__dirname, '../config/kpiConfig.json');
+function getKpiConfigPath() { return process.env.KPI_CONFIG_PATH || path.join(__dirname, '../config/kpiConfig.json'); }
+function getAllowedUsersPath() { return process.env.ALLOWED_USERS_CONFIG_PATH || path.join(__dirname, '../config/allowedUsers.json'); }
 const TEAM_ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,39}$/;
 const PROJECT_KEY_PATTERN = /^[A-Z][A-Z0-9_]+$/;
 const LEGACY_FIELDS = ['projectType', 'versionPatterns', 'sprintBaseFilter'];
@@ -336,7 +337,7 @@ async function enrichTeamWithJqlValidated(team, jira) {
 
 function listTeams() {
   const config = loadTeamBoardConfig();
-  const kpiConfig = readJson(KPI_CONFIG_PATH);
+  const kpiConfig = readJson(getKpiConfigPath());
   const teams = (config.teams || []).map((team) => ({
     ...team,
     sprintScope: sprintScopeFromBaseFilter(team.baseFilter || team.base_jql || ''),
@@ -362,10 +363,11 @@ function createTeam(body = {}, opts = {}) {
   }
   saveTeamBoardConfig({ ...config, teams: [...(config.teams || []), team] });
 
-  const kpiConfig = readJson(KPI_CONFIG_PATH);
+  const kpiConfigPath = getKpiConfigPath();
+  const kpiConfig = readJson(kpiConfigPath);
   if (!kpiConfig.teams?.[id]) {
     kpiConfig.teams = { ...(kpiConfig.teams || {}), [id]: [] };
-    fs.writeFileSync(KPI_CONFIG_PATH, JSON.stringify(kpiConfig, null, 2), 'utf8');
+    fs.writeFileSync(kpiConfigPath, JSON.stringify(kpiConfig, null, 2), 'utf8');
   }
   return team;
 }
@@ -473,6 +475,30 @@ function getTeam(teamId) {
   return team;
 }
 
+function getProductAdmins() {
+  return readJson(getAllowedUsersPath()).productAdminUsers || {};
+}
+
+function setProductAdmins(teamId, users) {
+  const nid = normalizeTeamId(teamId);
+  if (!nid) throw httpError(400, 'teamId is required');
+  const config = loadTeamBoardConfig();
+  if (!config.teams.some((t) => normalizeTeamId(t.id) === nid)) {
+    throw httpError(404, 'Team not found', `Team with id "${teamId}" not found`);
+  }
+  const allowedPath = getAllowedUsersPath();
+  const allowed = readJson(allowedPath);
+  const normalized = [...new Set(
+    (Array.isArray(users) ? users : [])
+      .map((u) => String(u || '').trim().toLowerCase().replace(/@nutanix\.com$/i, ''))
+      .filter(Boolean)
+  )];
+  allowed.productAdminUsers = { ...(allowed.productAdminUsers || {}), [nid]: normalized };
+  fs.writeFileSync(allowedPath, JSON.stringify(allowed, null, 2), 'utf8');
+  try { delete require.cache[require.resolve(allowedPath)]; } catch (_) {}
+  return { teamId: nid, users: normalized, productAdminUsers: allowed.productAdminUsers };
+}
+
 function errorText(err) {
   return err?.response?.data?.errorMessages?.join(', ') || err?.message || 'Request failed';
 }
@@ -485,8 +511,17 @@ async function runCheck(fn) {
   }
 }
 
-async function testTeamConfig(teamId, jira) {
-  const team = getTeam(teamId);
+/**
+ * Run the config checks. With `draft` ({ baseFilter, projectKey, name }) the
+ * unsaved values are tested, so a team is only persisted after it passes.
+ */
+async function testTeamConfig(teamId, jira, draft = null) {
+  const team = draft
+    ? { ...(teamId ? getTeam(teamId) : { id: '' }), ...draft, baseFilter: String(draft.baseFilter || '').trim() }
+    : getTeam(teamId);
+  if (draft && (!team.baseFilter || !team.projectKey)) {
+    throw Object.assign(new Error('baseFilter and projectKey are required'), { statusCode: 400 });
+  }
   let base = team.baseFilter || team.base_jql || '';
   const sprintScope = sprintScopeFromBaseFilter(base);
 
@@ -507,7 +542,6 @@ async function testTeamConfig(teamId, jira) {
       throw err;
     }
   }
-
   const results = {
     projectAccess: await runCheck(async () => {
       const key = team.projectKey || (team.custom_project_key ? String(team.custom_project_key).split(',')[0].trim() : 'ENG');
@@ -548,4 +582,6 @@ module.exports = {
   enrichTeamWithJql,
   enrichTeamWithJqlValidated,
   CONTACT_ROW_KEYS,
+  getProductAdmins,
+  setProductAdmins,
 };

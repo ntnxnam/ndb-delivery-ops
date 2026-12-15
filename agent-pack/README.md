@@ -11,8 +11,8 @@ Do not fork skills per surface.
 
 | Path | Cookbook ingredient | What it is |
 |---|---|---|
-| `identity/` | `system.md` | Orchestrator + specialist roles, boundaries, bootstrap |
-| `skills/` | `skills.md` | Isolated, repeatable SOPs |
+| `identity/` | orchestrator + specialists | Roles, boundaries, bootstrap |
+| `skills/` | SOPs | Isolated, repeatable skills |
 | `workflows/` | process graphs | Multi-step playbooks that chain skills |
 | `rules/` | constitution | Runtime constraints the model cannot override |
 | `context/` | domain + page briefs | Host-agnostic knowledge so leaving Cursor is not a rewrite |
@@ -23,10 +23,28 @@ Do not fork skills per surface.
 
 Start on a new host: `context/INDEX.md` → `prompts/INDEX.md` → identity.
 
-## Capability types (Stage 6)
+## Rules
 
-Every skill and workflow in `manifest.json` has one type. Do not put an
-LLM in type `deterministic`.
+Canonical rules are `.md` files with frontmatter (`id`, `scope`, `apply`,
+optional `globs`). The `.mdc` files beside them are loaded by the harness. Scopes:
+
+| Scope | Location | Ships with web agent? | Examples |
+|---|---|---|---|
+| `product` | `lighthouse/rules/*.md` | yes (`constitutionalRules`) | output-trust, product-agnostic, release-health |
+| `builder` | `loom/rules/*.md` | no (dev-time) | architecture, docs-gates, ui, jql-change-approval |
+| `personal` | `shared/rules/*.md` | no (cross-repo habits) | conduct, react-effects |
+
+Generate host adapters:
+
+```bash
+node scripts/sync-agent-rules.mjs          # .cursor/rules, CLAUDE.md, AGENTS.md index
+node scripts/sync-agent-rules.mjs --check  # CI drift check
+node scripts/sync-agent-rules.mjs --user   # also write ~/.cursor/rules from personal/
+```
+
+Never hand-edit `.cursor/rules/*.mdc` or `CLAUDE.md`.
+
+## Capability types (Stage 6)
 
 | Type | Meaning |
 |---|---|

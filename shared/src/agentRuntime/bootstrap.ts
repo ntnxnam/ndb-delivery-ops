@@ -20,10 +20,39 @@ export function gleanEnabled(session: AgentSession, gleanOverride?: AgentSession
 const IDENTITY_CHAR_CAP = 8000;
 const PERCEIVE_CHAR_CAP = 18000;
 const SELECTED_CONTEXT_CHAR_CAP = 32000;
+/** Cap for concatenated constitutional rule bodies injected into the system prompt. */
+const RULES_BODY_CHAR_CAP = 12000;
 
 function clip(text: string, cap: number): string {
   if (text.length <= cap) return text;
   return `${text.slice(0, cap)}\n…[truncated]`;
+}
+
+/**
+ * Inject full bodies of product constitutional rules (not just names).
+ * Prefer rules whose frontmatter apply is "always", then the rest, until the cap.
+ */
+export function formatConstitutionalRules(pack: AgentPack): string {
+  const rules = [...pack.constitutionalRules];
+  const alwaysFirst = [
+    ...rules.filter((r) => (r.frontmatter.apply || 'always') === 'always'),
+    ...rules.filter((r) => (r.frontmatter.apply || 'always') !== 'always'),
+  ];
+  const blocks: string[] = [];
+  let used = 0;
+  for (const rule of alwaysFirst) {
+    const block = `### ${rule.name}\n${rule.body.trim()}`;
+    if (used + block.length + 2 > RULES_BODY_CHAR_CAP) {
+      const remaining = RULES_BODY_CHAR_CAP - used;
+      if (remaining > 80) {
+        blocks.push(clip(block, remaining));
+      }
+      break;
+    }
+    blocks.push(block);
+    used += block.length + 2;
+  }
+  return blocks.join('\n\n');
 }
 
 export function buildBootstrapPrompt(

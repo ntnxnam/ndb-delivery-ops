@@ -27,6 +27,19 @@
 | `domain/dependency_rule.md` | **SoT** — 3-axis matrix, Modes, labels, hygiene (no Companionship) |
 | `domain/cross-team-dependencies.md` | Dependency View JQL Q1–Q7; defers naming to dependency_rule.md |
 | `domain/oncall-outcome-taxonomy.md` | OnCall outcomes: env / docs / knowledge(SR) / eng miss + test-gap ask |
+| `domain/audience.md` | Audience specs — 11 roles, density and link policy (`vp` → `team-exec`) |
+| `domain/glossary.md` | Terms and acronyms |
+| `domain/customfields.md` | JIRA customfield IDs |
+| `domain/issue-type-groups.md` | Issue type groups for breakdowns |
+| `domain/jira-date-hierarchy.md` | Which date field applies per issue type |
+| `domain/jql-recipes.md` | Reusable JQL patterns |
+| `domain/release-payload-jql.md` | Release payload — five components |
+| `domain/release-types.md` | Release types |
+| `domain/releases.md` | Release calendar |
+| `domain/sprint-calendar.md` | Sprint calendar |
+| `domain/status-update-format.md` | Status update format and risk indicator |
+| `domain/teams.md` | Teams → JIRA project mapping |
+| `domain/velocity.md` | Velocity math (see also `velocity-and-sprints.md`) |
 
 ## 3. Page briefs (one per surface)
 

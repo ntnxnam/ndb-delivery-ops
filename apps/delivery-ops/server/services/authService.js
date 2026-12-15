@@ -134,6 +134,22 @@ function getEnvironmentAccess(feature) {
 }
 
 /**
+ * Check if user is a team-management admin for a specific team.
+ * Super admins always pass. Otherwise the user must be listed in productAdminUsers[teamId].
+ * A missing key or missing teamId denies by default (unlike KPI which opens).
+ */
+function checkTeamManagementAdmin(username, teamId) {
+  const config = getConfig();
+  const role = checkUserRole(username);
+  if (role.isSuperAdmin) return true;
+  if (!teamId) return false;
+  const map = config.productAdminUsers || {};
+  const list = map[teamId];
+  if (!Array.isArray(list)) return false;
+  return isInList(username, list);
+}
+
+/**
  * Check if user can perform KPI admin for a team (edit/delete/reorder).
  */
 function checkKpiAdminForTeam(username, teamId) {
@@ -150,8 +166,8 @@ function checkKpiAdminForTeam(username, teamId) {
  * Check feature access. Single source of truth for all authorization.
  *
  * @param {string} username - Username or email
- * @param {string} feature - releaseVersions | releaseVersionsEmail | sprintReport | kpiView | kpiEdit | kpiAdmin | emailHistory | genericEmailer | releaseSetup | releaseConfig | config
- * @param {{ teamId?: string }} options - Optional; teamId for kpiAdmin
+ * @param {string} feature - releaseVersions | releaseVersionsEmail | sprintReport | kpiView | kpiEdit | kpiAdmin | teamAdmin | emailHistory | genericEmailer | releaseSetup | releaseConfig | config
+ * @param {{ teamId?: string }} options - Optional; teamId for kpiAdmin/teamAdmin
  * @returns {{ authorized: boolean, normalizedUsername: string|null, error?: string, userEmail?: string }}
  */
 function checkFeatureAccess(username, feature, options = {}) {
@@ -297,6 +313,15 @@ function checkFeatureAccess(username, feature, options = {}) {
         error: role.isSuperAdmin ? undefined : 'Only super administrators can access team management features.'
       };
 
+    case 'teamAdmin': {
+      const authorized = checkTeamManagementAdmin(username, options.teamId);
+      return {
+        authorized,
+        normalizedUsername,
+        error: authorized ? undefined : 'You are not an admin for this product.'
+      };
+    }
+
     case 'dateMover': {
       // D30: RM + TPM only. Until proper role tags exist in the config,
       // map to an explicit allowlist `dateMoverAllowedUsers` plus
@@ -388,6 +413,7 @@ module.exports = {
   getEnvironmentAccess,
   checkFeatureAccess,
   checkKpiAdminForTeam,
+  checkTeamManagementAdmin,
   getUserPermissions,
   isInList,
   getAdminUsers,

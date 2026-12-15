@@ -85,14 +85,16 @@ function ProjectSection({ detected, projectKey, onSelectProject }) {
 }
 
 function VersionsSection({ versions, projectKey }) {
+  if (!versions) return null;
   if (versions.error) return <div style={section}><div style={label}>Release versions</div><div style={warn}>{versions.error}</div></div>;
+  const unreleased = versions.unreleased || [];
   return (
     <div style={section}>
       <div style={label}>Release versions ({projectKey})</div>
-      <div style={muted}>{versions.unreleasedCount} unreleased of {versions.total} total</div>
+      <div style={muted}>{versions.unreleasedCount || 0} unreleased of {versions.total || 0} total</div>
       <div style={{ marginTop: '4px' }}>
-        {versions.unreleased.slice(0, 8).map((v) => <span key={v} style={chip}>{v}</span>)}
-        {versions.unreleasedCount > 8 && <span style={muted}>+{versions.unreleasedCount - 8} more</span>}
+        {unreleased.slice(0, 8).map((v) => <span key={v} style={chip}>{v}</span>)}
+        {(versions.unreleasedCount || 0) > 8 && <span style={muted}>+{versions.unreleasedCount - 8} more</span>}
       </div>
     </div>
   );
@@ -168,6 +170,7 @@ function BoardNumberInput({ boardId, onSelectBoard }) {
 
 function BoardSection({ board, boardId, sprintCalendar, calendarError, calendarManual, calendarLoading, onSelectBoard, onManualCalendar }) {
   const [showOther, setShowOther] = React.useState(false);
+  if (!board) return null;
   const matched = board.boards || [];
   const otherBoards = board.otherBoards || [];
   const boards = showOther ? [...matched, ...otherBoards] : matched;
@@ -220,6 +223,7 @@ function BoardSection({ board, boardId, sprintCalendar, calendarError, calendarM
 
 function ComponentsSection({ feature, selected, onToggleComponent, onUnselectAll }) {
   const [query, setQuery] = React.useState('');
+  if (!feature) return null;
   const components = feature.components || [];
   const q = query.trim().toLowerCase();
   const shown = q ? components.filter((c) => c.name.toLowerCase().includes(q)) : components;

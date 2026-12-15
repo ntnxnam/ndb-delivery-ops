@@ -62,9 +62,11 @@ export function useTeamAdmin() {
     }
   }, []);
 
-  const testTeam = useCallback(async (teamId) => {
+  /** Test a saved team (teamId) or an unsaved draft ({ baseFilter, projectKey, name }). */
+  const testTeam = useCallback(async (teamId, draft = null) => {
     try {
-      const response = await authenticatedPost('/api/admin/test-team-config', { teamId }, adminAuth());
+      const body = draft ? { teamId: teamId || undefined, draft } : { teamId };
+      const response = await authenticatedPost('/api/admin/test-team-config', body, adminAuth());
       return response.data;
     } catch (err) {
       return { success: false, error: adminErrorMessage(err, 'Test failed') };

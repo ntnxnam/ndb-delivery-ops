@@ -63,6 +63,12 @@ export interface AgentPackManifest {
     specialistsDir: string;
   };
   constitutionalRules: string[];
+  /** Optional registry describing where rules/context live in the pack. */
+  rules?: {
+    root: string;
+    scopes: string[];
+    contextRoot: string;
+  };
   memorySchema: string;
   identities: ManifestIdentity[];
   skills: ManifestSkill[];

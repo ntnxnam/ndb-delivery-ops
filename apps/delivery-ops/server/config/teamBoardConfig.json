@@ -47,6 +47,18 @@
           "hardGate": "GA"
         }
       ],
+      "companionComponentProjects": [
+        "ENG",
+        "ONCALL",
+        "TH",
+        "SDL",
+        "TECHPUBS",
+        "SR",
+        "LEG",
+        "ACP",
+        "LBDR",
+        "PAT"
+      ],
       "sprintCalendar": {
         "s1StartIso": "2022-12-06",
         "sprintDays": 21

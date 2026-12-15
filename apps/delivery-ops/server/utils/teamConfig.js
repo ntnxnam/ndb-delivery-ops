@@ -16,8 +16,8 @@ const fs = require('fs');
 const path = require('path');
 const { sprintScopeFromBaseFilter } = require('./teamScope');
 
-const KPI_CONFIG_PATH = path.join(__dirname, '..', 'config', 'kpiConfig.json');
-const TEAM_CONFIG_PATH = path.join(__dirname, '..', 'config', 'teamBoardConfig.json');
+const KPI_CONFIG_PATH = process.env.KPI_CONFIG_PATH || path.join(__dirname, '..', 'config', 'kpiConfig.json');
+const TEAM_CONFIG_PATH = process.env.TEAM_BOARD_CONFIG_PATH || path.join(__dirname, '..', 'config', 'teamBoardConfig.json');
 
 const EMPTY_BOARD_CONFIG = { teams: [], defaultTeamId: null };
 

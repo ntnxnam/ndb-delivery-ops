@@ -7,6 +7,7 @@
 const { collectSprintCalendarFromBoard } = require('../utils/sprintCalendar');
 const { sprintScopeFromBaseFilter, isUnreleasedVersion } = require('../utils/teamScope');
 const { parsePrimaryComponent } = require('../utils/primaryComponent');
+const { listProjectComponents } = require('../utils/projectComponents');
 
 const PROJECT_PAGE_SIZE = 1000;
 const DEFAULT_FEATURE_PROJECT = 'FEAT';
@@ -359,29 +360,6 @@ function groupFeatureComponents(issues, pcField) {
   return { components, featureComponents };
 }
 
-async function listProjectComponents(jira, projectKey) {
-  const key = String(projectKey || '').trim().toUpperCase();
-  const res = await jira.get(`/rest/api/2/project/${encodeURIComponent(key)}/components`, { timeout: 15000 });
-  const raw = Array.isArray(res.data) ? res.data : [];
-  if (raw.length > 0) {
-    const s = raw[0];
-    console.log('[teamInspectService] raw component sample:', JSON.stringify({ name: s.name, lead: s.lead?.displayName || s.lead?.name || null, isAssigneeTypeValid: s.isAssigneeTypeValid }));
-  }
-  const components = raw
-    .filter((c) => c.archived !== true && c.deleted !== true)
-    .map((c) => ({
-      id: c.id, name: String(c.name || '').trim(), description: c.description || '', lead: c.lead || null, assigneeType: c.assigneeType || null, isAssigneeTypeValid: c.isAssigneeTypeValid, project: c.project || c.projectId || key,
-      count: null, primaryComponents: [], suggested: true
-    }))
-    .filter((c) => c.name)
-    .sort((a, b) => a.name.localeCompare(b, undefined, { sensitivity: 'base' }));
-  return {
-    projectKey: key,
-    components,
-    featureComponents: Object.fromEntries(components.map((component) => [component.name, []])),
-  };
-}
-
 function settled(result, fallback) {
   if (result.status === 'fulfilled') return result.value;
   return { ...fallback, error: jiraErrorText(result.reason) };
@@ -424,4 +402,5 @@ module.exports = {
   pickBoard,
   selectBoards,
   inspectProject,
+  jiraErrorText,
 };

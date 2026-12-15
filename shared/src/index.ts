@@ -452,6 +452,7 @@ export {
   runAgentTurn,
   createPackTools,
   buildBootstrapPrompt,
+  formatConstitutionalRules,
   createAgentRuntimeStores,
   resolveAgentRuntimeDir,
   mergeEntities,
