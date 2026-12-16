@@ -177,6 +177,31 @@ function resolveOwner(component, jiraLead, teamId) {
   return derive.resolveComponentOwner(component, jiraLead, meta.componentOwnership, meta.leadership);
 }
 
+async function resolveLeadForComponent({ component, teamId, session, jiraToken }) {
+  const team = teamId ? getTeamById(teamId) : null;
+  if (!team?.projectKey) return { lead: null, citeLead: null };
+  const cached = session?.componentListByProject?.[team.projectKey];
+  const cachedEntry = cached?.result?.components?.find((c) => c.name === component) || null;
+  if (cachedEntry?.lead) return { lead: cachedEntry.lead, citeLead: 'session.componentListByProject' };
+  // Fallback: live fetch when session cache miss (e.g. direct curl without prior /list)
+  try {
+    const start = Date.now();
+    const live = await fetchComponentsFromERA(jiraToken, team.projectKey, teamId);
+    const liveEntry = live?.components?.find((c) => c.name === component) || null;
+    if (session && !session.componentListByProject) session.componentListByProject = {};
+    if (session?.componentListByProject && live) {
+      session.componentListByProject[team.projectKey] = { result: live, cachedAt: Date.now() };
+    }
+    if (liveEntry?.lead) {
+      console.log(`[component/health] live fallback for ${component}: lead=${liveEntry.lead.displayName || liveEntry.lead.name} in ${Date.now() - start}ms`);
+      return { lead: liveEntry.lead, citeLead: 'fetchComponentsFromERA live fallback' };
+    }
+  } catch (e) {
+    console.warn(`[component/health] live fallback failed for ${component}:`, e.message);
+  }
+  return { lead: null, citeLead: null };
+}
+
 async function fetchComponentVelocity(componentName, jiraToken, weeks = 52, teamId) {
   const projectKey = getProjectKeyForTeam(teamId);
   const esc = componentName.replace(/"/g, '\\"');
@@ -305,6 +330,7 @@ module.exports = {
   getAvailableReleases,
   getHealthForPayload,
   resolveOwner,
+  resolveLeadForComponent,
   getComponentKpiBreakdown,
   getTeamDeferredLabels,
 };
