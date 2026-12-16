@@ -210,6 +210,20 @@
       "path": "skills/tpm-schedule/SKILL.md"
     },
     {
+      "name": "jql-builder",
+      "capabilityType": "deterministic",
+      "toolClass": "read",
+      "owner": "tpm-specialist",
+      "path": "skills/jql-builder/SKILL.md"
+    },
+    {
+      "name": "sos-weekly-status",
+      "capabilityType": "generative",
+      "toolClass": "read",
+      "owner": "tpm-specialist",
+      "path": "skills/sos-weekly-status/SKILL.md"
+    },
+    {
       "name": "confluence-publish",
       "capabilityType": "deterministic",
       "toolClass": "draft",
@@ -669,6 +683,14 @@
       "tpm-schedule": {
         "intents": ["release", "build"],
         "keywords": ["tpm", "schedule", "cron"]
+      },
+      "jql-builder": {
+        "intents": ["build", "fix", "answer"],
+        "keywords": ["jql", "quality loop", "release-quality", "clubbed", "period", "paginate"]
+      },
+      "sos-weekly-status": {
+        "intents": ["release", "answer", "docs"],
+        "keywords": ["sos", "sos weekly", "vp status", "status update", "rag", "base filter"]
       }
     }
   }
