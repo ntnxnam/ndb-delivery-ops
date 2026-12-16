@@ -32,9 +32,38 @@ router.get('/health', auth, async (req, res) => {
     const payload = await svc.fetchComponentPayload(component, req.jiraToken, teamId);
     const { health, actions } = svc.getHealthForPayload(component, payload);
     const team = getTeamById(teamId);
-    const cached = team && req.session?.componentListByProject?.[team.projectKey];
-    const cachedEntry = cached?.result?.components?.find((c) => c.name === component) || null;
-    const ownership = svc.resolveOwner(component, cachedEntry?.lead || null, teamId);
+    let lead = null;
+    let citeLead = null;
+    if (team) {
+      const cached = req.session?.componentListByProject?.[team.projectKey];
+      const cachedEntry = cached?.result?.components?.find((c) => c.name === component) || null;
+      if (cachedEntry?.lead) {
+        lead = cachedEntry.lead;
+        citeLead = 'session.componentListByProject';
+      } else {
+        // Fallback: live fetch components when session cache miss (e.g. direct curl without prior /list)
+        try {
+          const start = Date.now();
+          const live = await svc.fetchComponentsFromERA(req.jiraToken, team.projectKey, teamId);
+          const liveEntry = live?.components?.find((c) => c.name === component) || null;
+          if (liveEntry?.lead) {
+            lead = liveEntry.lead;
+            citeLead = 'fetchComponentsFromERA live fallback';
+            console.log(`[component/health] live fallback for ${component}: lead=${lead.displayName || lead.name} in ${Date.now() - start}ms`);
+          }
+          // warm cache for next call
+          if (req.session && !req.session.componentListByProject) req.session.componentListByProject = {};
+          if (req.session?.componentListByProject && live) {
+            req.session.componentListByProject[team.projectKey] = { result: live, cachedAt: Date.now() };
+          }
+        } catch (e) {
+          console.warn(`[component/health] live fallback failed for ${component}:`, e.message);
+        }
+      }
+    }
+    const ownership = svc.resolveOwner(component, lead, teamId);
+    // annotate provenance for debugging
+    if (citeLead) ownership._leadSource = citeLead;
     res.json({ health, actions, ownership });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });

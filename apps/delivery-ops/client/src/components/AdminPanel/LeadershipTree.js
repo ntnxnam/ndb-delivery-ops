@@ -2,7 +2,7 @@ import React, { useState, useCallback } from 'react';
 import LeaderNodeForm from './LeaderNodeForm';
 
 function emptyNode() {
-  return { displayName: '', handle: '', orgGroup: '', responsibility: '', children: [] };
+  return { displayName: '', handle: '', orgGroup: '', responsibility: '', dotted: false, children: [] };
 }
 
 export default function LeadershipTree({ value, onChange, validateLeader }) {
@@ -47,13 +47,13 @@ export default function LeadershipTree({ value, onChange, validateLeader }) {
         </select>
         <span style={{ fontSize: '11px', color: '#6b7280' }}>1–3 levels below top leader (ending ~Sr Dir.)</span>
       </div>
-      <LeaderNodeForm node={root} depth={depth} onChange={updateRoot} onValidate={onValidateNode} validation={validations[root.handle]} />
+      <LeaderNodeForm node={root} depth={depth} isRoot onChange={updateRoot} onValidate={onValidateNode} validation={validations[root.handle]} />
       {depth > 0 && (
         <div style={{ marginTop: '8px' }}>
           <button type="button" onClick={addChild} style={{ padding: '6px 12px', fontSize: '12px', borderRadius: '6px', border: '1px solid #d1d5db', background: '#fff', cursor: 'pointer' }}>Add direct report</button>
         </div>
       )}
-      <div style={{ fontSize: '11px', color: '#6b7280', marginTop: '8px' }}>Each node: display name, JIRA handle, Org group (e.g., Team-Ashish-Mohindroo-Org), responsibility. JQL uses only identity, not this tree.</div>
+      <div style={{ fontSize: '11px', color: '#6b7280', marginTop: '8px' }}>Each node: display name, JIRA handle, Org group, responsibility. Tick Dotted on reports for soft-line escalation. JQL does not use this tree.</div>
     </div>
   );
 }

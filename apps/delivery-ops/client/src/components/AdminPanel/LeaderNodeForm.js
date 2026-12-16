@@ -4,9 +4,10 @@ const input = { width: '100%', boxSizing: 'border-box', padding: '6px 10px', fon
 const label = { display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' };
 const rowStyle = { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '8px' };
 
-export default function LeaderNodeForm({ node, depth, onChange, onRemove, onValidate, validation }) {
+export default function LeaderNodeForm({ node, depth, onChange, onRemove, onValidate, validation, isRoot = false }) {
   const [validating, setValidating] = useState(false);
   const handle = (field, value) => onChange({ ...node, [field]: value });
+  const dotted = Boolean(node.dotted);
 
   const doValidate = async () => {
     if (!onValidate) return;
@@ -15,7 +16,7 @@ export default function LeaderNodeForm({ node, depth, onChange, onRemove, onVali
   };
 
   return (
-    <div style={{ border: '1px solid #e5e7eb', borderRadius: '6px', padding: '10px', background: '#fff', marginBottom: '8px' }}>
+    <div style={{ border: dotted ? '1px dashed #9ca3af' : '1px solid #e5e7eb', borderRadius: '6px', padding: '10px', background: '#fff', marginBottom: '8px' }}>
       <div style={rowStyle}>
         <div>
           <label style={label}>Display Name *</label>
@@ -37,6 +38,12 @@ export default function LeaderNodeForm({ node, depth, onChange, onRemove, onVali
         </div>
       </div>
       <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+        {!isRoot && (
+          <label style={{ fontSize: '12px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+            <input type="checkbox" checked={dotted} onChange={(e) => handle('dotted', e.target.checked)} />
+            Dotted
+          </label>
+        )}
         <button type="button" onClick={doValidate} disabled={validating || !node.handle || !node.orgGroup} style={{ padding: '4px 10px', fontSize: '12px', borderRadius: '4px', border: '1px solid #d1d5db', background: validating ? '#f3f4f6' : '#fff', cursor: 'pointer' }}>
           {validating ? 'Validating…' : 'Validate'}
         </button>
@@ -48,9 +55,18 @@ export default function LeaderNodeForm({ node, depth, onChange, onRemove, onVali
       {depth > 0 && node.children && node.children.length > 0 && (
         <div style={{ marginLeft: '16px', marginTop: '8px', borderLeft: '2px solid #e5e7eb', paddingLeft: '8px' }}>
           {node.children.map((ch, idx) => (
-            <LeaderNodeForm key={idx} node={ch} depth={depth - 1} onChange={(next) => {
-              const nextChildren = [...node.children]; nextChildren[idx] = next; onChange({ ...node, children: nextChildren });
-            }} onRemove={() => { const nextChildren = node.children.filter((_, i) => i !== idx); onChange({ ...node, children: nextChildren }); }} onValidate={onValidate} validation={validation?.children?.[idx]} />
+            <LeaderNodeForm
+              key={idx}
+              node={ch}
+              depth={depth - 1}
+              isRoot={false}
+              onChange={(next) => {
+                const nextChildren = [...node.children]; nextChildren[idx] = next; onChange({ ...node, children: nextChildren });
+              }}
+              onRemove={() => { const nextChildren = node.children.filter((_, i) => i !== idx); onChange({ ...node, children: nextChildren }); }}
+              onValidate={onValidate}
+              validation={validation?.children?.[idx]}
+            />
           ))}
         </div>
       )}

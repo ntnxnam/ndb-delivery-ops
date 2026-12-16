@@ -2,8 +2,11 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { PageLoading } from '../../shared/components/PageLoading';
 import { useTeam } from '../../contexts/TeamContext';
 import { useTeamAdmin } from '../../hooks/useTeamAdmin';
+import { useTeamOrg } from '../../hooks/useTeamOrg';
 import TeamForm from './TeamForm';
 import TeamList from './TeamList';
+import OrgView from '../TeamOrg/OrgView';
+import OrgLeadershipTree from '../TeamOrg/LeadershipTree';
 import './AdminPanel.css';
 
 function pickerTeam(team) {
@@ -22,9 +25,21 @@ const headerButton = (bg, color = 'white') => ({
   fontSize: '14px',
 });
 
+const tabButton = (active) => ({
+  padding: '6px 14px',
+  borderRadius: '6px',
+  border: '1px solid #d1d5db',
+  backgroundColor: active ? '#2563eb' : 'white',
+  color: active ? 'white' : '#374151',
+  cursor: 'pointer',
+  fontSize: '14px',
+  minHeight: '2rem',
+});
+
 function AdminPanel() {
   const { replaceTeams, upsertTeam, updateTeam } = useTeam();
   const { teams, loading, error, loadTeams, saveTeam, testTeam } = useTeamAdmin();
+  const { org, loadOrg } = useTeamOrg();
   const [activeView, setActiveView] = useState('teams');
   const [editingTeam, setEditingTeam] = useState(null);
   const [syncNotice, setSyncNotice] = useState('');
@@ -37,6 +52,13 @@ function AdminPanel() {
   useEffect(() => {
     refresh();
   }, [refresh]);
+
+  useEffect(() => {
+    if (activeView === 'org' && !org) {
+      const pid = teams[0]?.id || 'ndb';
+      loadOrg(pid).catch(() => {});
+    }
+  }, [activeView, org, teams, loadOrg]);
 
   useEffect(() => {
     if (!syncNotice) return undefined;
@@ -95,9 +117,16 @@ function AdminPanel() {
             </button>
             <button onClick={() => setActiveView('create')} style={headerButton('#3b82f6')}>+ Add team</button>
           </div>
+        ) : activeView === 'org' ? (
+          <button onClick={() => setActiveView('teams')} style={headerButton('#2563eb')}>Teams</button>
         ) : (
           <button onClick={closeForm} style={headerButton('#6b7280')}>Back to Teams</button>
         )}
+      </div>
+
+      <div style={{ display: 'flex', gap: '8px', marginBottom: '16px' }}>
+        <button type="button" onClick={() => setActiveView('org')} style={tabButton(activeView === 'org')}>Org</button>
+        <button type="button" onClick={() => setActiveView('teams')} style={tabButton(activeView === 'teams')}>Teams</button>
       </div>
 
       {syncNotice && (
@@ -117,6 +146,8 @@ function AdminPanel() {
         </div>
       )}
 
+      {activeView === 'org' && <OrgView org={org} teams={teams} />}
+
       {activeView === 'teams' && (
         <TeamList
           teams={teams}
@@ -129,7 +160,10 @@ function AdminPanel() {
       {activeView === 'create' && <TeamForm onSave={handleSave} onCancel={closeForm} />}
 
       {activeView === 'edit' && editingTeam && (
-        <TeamForm key={editingTeam.id} initialTeam={editingTeam} onSave={handleSave} onCancel={closeForm} />
+        <>
+          <TeamForm key={editingTeam.id} initialTeam={editingTeam} onSave={handleSave} onCancel={closeForm} />
+          <OrgLeadershipTree teamId={editingTeam.id} />
+        </>
       )}
     </div>
   );

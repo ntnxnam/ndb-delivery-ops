@@ -1,6 +1,6 @@
 {
   "_schema_version": "2.0-team-agnostic",
-  "_description": "Multi-team registry. Each Admin-onboarded team is one entry (NDB, Prism-Infra, \u2026). NDB remains the default tenant. ProductService reads this file. D43 \u2014 the 2026-05-20 NDB-only freeze is lifted.",
+  "_description": "Multi-team registry. Each Admin-onboarded team is one entry (NDB, Prism-Infra, …). NDB remains the default tenant. ProductService reads this file. D43 — the 2026-05-20 NDB-only freeze is lifted.",
   "sprintFieldId": "customfield_10360",
   "storyPointsFieldId": "customfield_10002",
   "completedStatusName": "Closed",
@@ -12,7 +12,7 @@
       "boardId": 2888,
       "projectKey": "ERA",
       "featureProjectKey": "FEAT",
-      "baseFilter": "(project in (ERA, NDBECO) OR (project in (ENG, FEAT, ONCALL, TH, SDL, TECHPUBS, SR, LEG, ACP, LBDR) AND (component in (NDB, Era, \"NDB Databases\", \"NDB Service\") OR \"primary component\" in (\"NDB\", \"Era\", \"NDB Databases\", \"NDB Service\") OR assignee in (membersOf(\"Team-Karan-Singh-Org\"), membersOf(\"Team-Ramesh-Velureunni-Org\"), membersOf(\"Team-Ashish-Kumar-Org\"), membersOf(\"Team-Anil-Madan-Org\"), ramalakshmi.r, binu.mathew, sandeep.ma, namratha.singh) OR issuetype in (\"Era Oncall\", \"ERA Oncall\"))))",
+      "baseFilter": "(project in (ERA, NDBECO) OR (project in (ENG, FEAT, ONCALL, TH, SDL, TECHPUBS, SR, LEG, ACP, LBDR) AND (component in (NDB, Era) OR \"primary component\" in (\"NDB\", \"Era\") OR assignee in (membersOf(\"Team-Karan-Singh-Org\"), membersOf(\"Team-Ramesh-Velureunni-Org\"), membersOf(\"Team-Ashish-Kumar-Org\"), membersOf(\"Team-Anil-Madan-Org\"), ramalakshmi.r, binu.mathew, namratha.singh) OR issuetype in (\"Era Oncall\", \"ERA Oncall\"))))",
       "sosBaseFilter": "filter = \"NDB-All-SoS\"",
       "labelPrefix": "ndb-",
       "releasePrefix": "NDB-",
@@ -46,6 +46,18 @@
           "label": "NDB Quality",
           "hardGate": "GA"
         }
+      ],
+      "companionComponentProjects": [
+        "ENG",
+        "ONCALL",
+        "TH",
+        "SDL",
+        "TECHPUBS",
+        "SR",
+        "LEG",
+        "ACP",
+        "LBDR",
+        "PAT"
       ],
       "sprintCalendar": {
         "s1StartIso": "2022-12-06",
@@ -120,22 +132,21 @@
       "defaultRelease": "NDB-2.12",
       "storyPointsField": "customfield_10002",
       "displayName": "NDB",
-      "base_jql": "(project in (ERA, NDBECO) OR (project in (ENG, FEAT, ONCALL, TH, SDL, TECHPUBS, SR, LEG, ACP, LBDR) AND (component in (NDB, Era, \"NDB Databases\", \"NDB Service\") OR \"primary component\" in (\"NDB\", \"Era\", \"NDB Databases\", \"NDB Service\") OR assignee in (membersOf(\"Team-Karan-Singh-Org\"), membersOf(\"Team-Ramesh-Velureunni-Org\"), membersOf(\"Team-Ashish-Kumar-Org\"), membersOf(\"Team-Anil-Madan-Org\"), ramalakshmi.r, binu.mathew, sandeep.ma, namratha.singh) OR issuetype in (\"Era Oncall\", \"ERA Oncall\"))))",
+      "base_jql": "(project in (ERA, NDBECO) OR (project in (ENG, FEAT, ONCALL, TH, SDL, TECHPUBS, SR, LEG, ACP, LBDR) AND (component in (NDB, Era) OR \"primary component\" in (\"NDB\", \"Era\") OR assignee in (membersOf(\"Team-Karan-Singh-Org\"), membersOf(\"Team-Ramesh-Velureunni-Org\"), membersOf(\"Team-Ashish-Kumar-Org\"), membersOf(\"Team-Anil-Madan-Org\"), ramalakshmi.r, binu.mathew, namratha.singh) OR issuetype in (\"Era Oncall\", \"ERA Oncall\"))))",
       "is_shared_project": false,
       "custom_project_key": "ERA, NDBECO",
       "components": [
         "NDB",
-        "Era",
-        "NDB Databases",
-        "NDB Service"
+        "Era"
+      ],
+      "primaryComponents": [
+        "NDB",
+        "Era"
       ],
       "leader_outlook_dls": [
+        "Team-Karan-Singh-Org",
         "Team-Ramesh-Velureunni-Org",
-        "Team-Naveen-Kumar-Org",
-        "Team-Pranay-Ega-Org",
-        "Team-Jovan-Cukalovic-Org",
-        "Team-Ashish-Kumar-Org",
-        "Team-Anil-Madan-Org"
+        "Team-Ashish-Kumar-Org"
       ],
       "contacts": {
         "team": {
@@ -158,8 +169,7 @@
         },
         "doc_team": {
           "entries": [
-            "binu.mathew",
-            "sandeep.ma"
+            "binu.mathew"
           ],
           "isDL": false
         }
@@ -173,6 +183,27 @@
           "responsibility": "VP Engineering - NDB (Dev Leadership)",
           "children": [
             {
+              "displayName": "Anil Madan",
+              "handle": "anil.madan",
+              "orgGroup": "Team-Anil-Madan-Org",
+              "responsibility": "Sr Director (dotted)",
+              "children": []
+            },
+            {
+              "displayName": "Ashish Kumar",
+              "handle": "ashish.kumar",
+              "orgGroup": "Team-Ashish-Kumar-Org",
+              "responsibility": "Director (dotted)",
+              "children": []
+            },
+            {
+              "displayName": "Jovan Cukalovic",
+              "handle": "jovan.cukalovic",
+              "orgGroup": "Team-Jovan-Cukalovic-Org",
+              "responsibility": "Sr Director",
+              "children": []
+            },
+            {
               "displayName": "Naveen Kumar",
               "handle": "naveen.kumar",
               "orgGroup": "Team-Naveen-Kumar-Org",
@@ -184,27 +215,6 @@
               "handle": "pranay.ega",
               "orgGroup": "Team-Pranay-Ega-Org",
               "responsibility": "Director",
-              "children": []
-            },
-            {
-              "displayName": "Jovan Cukalovic",
-              "handle": "jovan.cukalovic",
-              "orgGroup": "Team-Jovan-Cukalovic-Org",
-              "responsibility": "Sr Director",
-              "children": []
-            },
-            {
-              "displayName": "Ashish Kumar",
-              "handle": "ashish.kumar",
-              "orgGroup": "Team-Ashish-Kumar-Org",
-              "responsibility": "Director (dotted)",
-              "children": []
-            },
-            {
-              "displayName": "Anil Madan",
-              "handle": "anil.madan",
-              "orgGroup": "Team-Anil-Madan-Org",
-              "responsibility": "Sr Director (dotted)",
               "children": []
             }
           ]

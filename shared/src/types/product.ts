@@ -92,7 +92,7 @@ export interface ProductConfig {
   /** Outlook DL emails for leadership notifications */
   leader_outlook_dls?: string[];
   /** Per-row contacts: Team/Serv/Doc/Security/Legal/Documentation/Trade Compliance/Others */
-  contacts?: Record<string, { entries: string[]; isDL: boolean }>;
+  contacts?: Record<string, { entries: string[]; isDL: boolean; dotted?: boolean }>;
   /**
    * Components in the feature project, keyed by component name, each
    * listing its Primary Component children.
@@ -146,6 +146,11 @@ export interface ProductConfig {
     label: string;
     hardGate?: 'PG' | 'GA';
   }>;
+  /**
+   * JIRA project keys used to validate that selected FEAT components also
+   * exist (same name) as companion/dependent project components.
+   */
+  companionComponentProjects?: string[];
   /** Leadership tree for director/exec attribution (dev leadership chain) */
   leadership?: {
     depth: number;
@@ -165,6 +170,8 @@ export interface LeadershipNode {
   handle: string;
   orgGroup: string;
   responsibility?: string;
+  /** Soft-line report (display / escalation); root is never dotted */
+  dotted?: boolean;
   children?: LeadershipNode[];
 }
 

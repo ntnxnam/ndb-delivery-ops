@@ -15,6 +15,34 @@
 
 const INVALID_OPTION_RE = /The option '([^']+)' for field '[^']+' does not exist\.?/gi;
 
+// Blacklisted primary component values — JIRA rejects these for "primary component" field
+// Evidence: L41-125 filterValidFieldValues: "The option 'NDB Databases' for field 'primary component' does not exist."
+const BLACKLISTED_PRIMARY_VALUES = ['NDB Databases', 'NDB Service'];
+const BLACKLISTED_PRIMARY_LOWER = new Set(BLACKLISTED_PRIMARY_VALUES.map((v) => v.toLowerCase()));
+
+function extractPrimaryValuesFromJql(jql) {
+  if (!jql || typeof jql !== 'string') return null;
+  const m = jql.match(/"primary component"\s+in\s*\(([^)]+)\)/i);
+  if (!m) return null;
+  return m[1].split(',').map((s) => s.trim().replace(/^"|"$/g, '').replace(/\\"/g, '"')).filter(Boolean);
+}
+
+function containsBlacklistedPrimaryInJql(jql) {
+  if (!jql || typeof jql !== 'string') return false;
+  const vals = extractPrimaryValuesFromJql(jql);
+  if (vals && vals.length) {
+    for (const v of vals) {
+      if (BLACKLISTED_PRIMARY_LOWER.has(String(v).toLowerCase().trim())) return true;
+    }
+  }
+  for (const b of BLACKLISTED_PRIMARY_VALUES) {
+    const esc = b.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp(`"primary component"\\s+in\\s*\\([^)]*${esc}[^)]*\\)`, 'i');
+    if (re.test(jql)) return true;
+  }
+  return false;
+}
+
 function extractInvalidOptions(error) {
   const msgs = [
     ...(error?.response?.data?.errorMessages || []),
@@ -130,4 +158,8 @@ module.exports = {
   filterValidComponents,
   sanitizeBaseFilterJql,
   extractInvalidOptions,
+  BLACKLISTED_PRIMARY_VALUES,
+  BLACKLISTED_PRIMARY_LOWER,
+  extractPrimaryValuesFromJql,
+  containsBlacklistedPrimaryInJql,
 };

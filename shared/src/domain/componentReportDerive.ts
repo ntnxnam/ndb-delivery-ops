@@ -208,8 +208,9 @@ export function buildComponentKpiJql(params: BuildComponentKpiJqlParams): string
           kpiClause = `labels = "__no_deferred_labels__"`;
         }
       } else {
-        // fallback when caller has not yet discovered labels (keeps backward compat for tests/bundle)
-        kpiClause = `labels ~ "*-deferred"`;
+        const rawPrefix = labelPrefix ? String(labelPrefix).trim() : '';
+        const prefix = rawPrefix.replace(/-+$/, '') || '*';
+        kpiClause = `labels = "${prefix}-deferred"`;
       }
     } else {
       kpiClause = `(${normalizeTypeField(rawKpi)})`;

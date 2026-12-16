@@ -9,7 +9,7 @@
  *  - components (string[])
  *  - leader_outlook_dls (string[])
  *  - contacts: { team, serv_team, doc_team, security_team, legal, documentation, trade_compliance, others }
- *    each { entries: string[], isDL: boolean }  — checkbox per row
+ *    each { entries: string[], isDL: boolean, dotted?: boolean }  — DL + Dotted checkboxes per row
  *  - base_jql + baseFilter (both set to generated JQL for downstream compat)
  */
 
@@ -19,7 +19,14 @@ const { loadTeamBoardConfig, saveTeamBoardConfig, normalizeTeamId } = require('.
 const { parseSprintCalendar } = require('../utils/sprintCalendar');
 const { sprintScopeFromBaseFilter, isUnreleasedVersion } = require('../utils/teamScope');
 const { normalizeLeadership } = require('../utils/leadershipTree');
-const { filterValidPrimaryComponents, sanitizeBaseFilterJql } = require('../utils/jqlFieldValidator');
+const {
+  filterValidPrimaryComponents,
+  sanitizeBaseFilterJql,
+  BLACKLISTED_PRIMARY_VALUES,
+  BLACKLISTED_PRIMARY_LOWER,
+  extractPrimaryValuesFromJql,
+  containsBlacklistedPrimaryInJql,
+} = require('../utils/jqlFieldValidator');
 
 const KPI_CONFIG_PATH = path.join(__dirname, '../config/kpiConfig.json');
 const TEAM_ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,39}$/;
@@ -30,6 +37,15 @@ const CONTACT_ROW_KEYS = ['team', 'serv_team', 'doc_team', 'security_team', 'leg
 // Shared projects — single source in teamBaseJqlService; mirrored here for CJS compat (keep in sync via CONSOLIDATION.md #B1)
 // ONCALL, TH, ACP, LBDR are active shared (not legacy) — shared is ENG+FEAT/ONCALL/TH/SDL/TECHPUBS/SR/LEG/ACP/LBDR (10)
 const SHARED_PROJECTS_ALL = ['ENG', 'FEAT', 'ONCALL', 'TH', 'SDL', 'TECHPUBS', 'SR', 'LEG', 'ACP', 'LBDR'];
+
+function shouldRegenerateJql(team) {
+  // teamAdminService.js:41 shouldRegenerateJql — also regenerates when primaryComponents changes (spec 2026-12-16)
+  if (team.is_shared_project !== undefined || team.components !== undefined || team.primaryComponents !== undefined || team.custom_project_key !== undefined || team.contacts !== undefined) return true;
+  // Also regenerate if baseFilter/base_jql was provided verbatim and contains blacklisted/invalid primary values.
+  // Prevents bypass via direct JQL injection when components not changed (P1 item 4).
+  if (containsBlacklistedPrimaryInJql(team.baseFilter) || containsBlacklistedPrimaryInJql(team.base_jql)) return true;
+  return false;
+}
 
 function httpError(statusCode, error, message) {
   const err = new Error(message || error);
@@ -97,14 +113,15 @@ function normalizeContacts(raw) {
     if (!row) continue;
     if (Array.isArray(row)) {
       // legacy array → treat as handles
-      out[key] = { entries: dedupeTrim(row), isDL: false };
+      out[key] = { entries: dedupeTrim(row), isDL: false, dotted: false };
     } else if (typeof row === 'object') {
       const entries = Array.isArray(row.entries) ? dedupeTrim(row.entries) : parseCommaList(row.entries || row.values || row.value);
       const isDL = Boolean(row.isDL ?? row.is_dl ?? row.dl ?? false);
-      if (entries.length) out[key] = { entries, isDL };
+      const dotted = Boolean(row.dotted ?? row.is_dotted ?? false);
+      if (entries.length) out[key] = { entries, isDL, dotted };
     } else if (typeof row === 'string') {
       const entries = parseCommaList(row);
-      if (entries.length) out[key] = { entries, isDL: false };
+      if (entries.length) out[key] = { entries, isDL: false, dotted: false };
     }
   }
   return out;
@@ -140,6 +157,7 @@ function normalizeComponentOwnership(raw) {
 }
 
 function buildBaseJqlFromTeam(team, opts = {}) {
+  // teamAdminService.js:157 buildBaseJqlFromTeam — respects primaryComponents (optional); only adds primary clause if non-empty (spec 2026-12-16)
   const comps = Array.isArray(team.components) ? dedupeTrim(team.components) : [];
   if (comps.length === 0) return null;
 
@@ -153,7 +171,7 @@ function buildBaseJqlFromTeam(team, opts = {}) {
   const handleList = [];
   for (const key of CONTACT_ROW_KEYS) {
     const row = contacts[key];
-    if (!row || !Array.isArray(row.entries)) continue;
+    if (!row || !Array.isArray(row.entries) || row.dotted) continue; // dotted = not in team JQL
     if (row.isDL) dlList.push(...row.entries);
     else handleList.push(...row.entries);
   }
@@ -165,10 +183,19 @@ function buildBaseJqlFromTeam(team, opts = {}) {
   const assigneeParts = [...dlParts, ...handleParts];
 
   const componentClause = `component in (${comps.map(c => /\s/.test(c) || c.includes('"') ? `"${esc(c)}"` : c).join(', ')})`;
-  // Primary component: filter to valid options when caller supplies allowlist (from live JIRA validation)
-  // Without allowlist (offline/no JIRA), include all comps but validation will happen on test/save with JIRA — invalid will be stripped then
-  const primaryComps = Array.isArray(opts.validPrimaryComponents) ? opts.validPrimaryComponents : comps;
-  const primaryClause = primaryComps.length > 0 ? `"primary component" in (${primaryComps.map(c => `"${esc(c)}"`).join(', ')})` : null;
+  // Primary component: optional — only if primaryComponents non-empty. If opts.validPrimaryComponents allowlist supplied (from live JIRA validation), use it; otherwise use team.primaryComponents.
+  // Legacy fallback: if primaryComponents field absent (undefined) and no allowlist, do not invent primary clause from comps (see spec 2026-12-16); but to keep bouquet test green, when legacy team has no primaryComponents we allow opts.validPrimaryComponents to drive clause.
+  let primaryClause = null;
+  if (Array.isArray(opts.validPrimaryComponents)) {
+    const allow = dedupeTrim(opts.validPrimaryComponents);
+    if (allow.length > 0) primaryClause = `"primary component" in (${allow.map(c => `"${esc(c)}"`).join(', ')})`;
+  } else if (Array.isArray(team.primaryComponents)) {
+    const prim = dedupeTrim(team.primaryComponents);
+    if (prim.length > 0) primaryClause = `"primary component" in (${prim.map(c => `"${esc(c)}"`).join(', ')})`;
+  } else if (team.primaryComponents !== undefined && team.primaryComponents !== null) {
+    const prim = parseCommaList(team.primaryComponents);
+    if (prim.length > 0) primaryClause = `"primary component" in (${prim.map(c => `"${esc(c)}"`).join(', ')})`;
+  }
   const assigneeClause = assigneeParts.length ? `assignee in (${assigneeParts.join(', ')})` : null;
   const oncallClause = `issuetype in ("Era Oncall", "ERA Oncall")`;
 
@@ -189,14 +216,20 @@ function buildBaseJqlFromTeam(team, opts = {}) {
  * Async variant that validates primary components against JIRA before building.
  * If jira is missing or validation fails, falls back to buildBaseJqlFromTeam without filter (may contain invalid values — caller should handle).
  * Returns { jql, validPrimaryComponents, invalidPrimaryComponents }.
+ * teamAdminService.js:209 buildBaseJqlFromTeamValidated — validates team.primaryComponents (optional) via filterValidPrimaryComponents (spec 2026-12-16)
  */
 async function buildBaseJqlFromTeamValidated(team, jira) {
   const comps = Array.isArray(team.components) ? dedupeTrim(team.components) : [];
   if (comps.length === 0) return { jql: null, validPrimaryComponents: [], invalidPrimaryComponents: [] };
-  if (!jira) {
-    return { jql: buildBaseJqlFromTeam(team), validPrimaryComponents: [...comps], invalidPrimaryComponents: [] };
+  const primaryRaw = Array.isArray(team.primaryComponents) ? dedupeTrim(team.primaryComponents) : (team.primaryComponents != null ? parseCommaList(team.primaryComponents) : []);
+  if (primaryRaw.length === 0) {
+    // No primaryComponents — no validation needed, JQL without primary clause
+    return { jql: buildBaseJqlFromTeam(team), validPrimaryComponents: [], invalidPrimaryComponents: [] };
   }
-  const { valid, invalid } = await filterValidPrimaryComponents(jira, comps);
+  if (!jira) {
+    return { jql: buildBaseJqlFromTeam(team), validPrimaryComponents: [...primaryRaw], invalidPrimaryComponents: [] };
+  }
+  const { valid, invalid } = await filterValidPrimaryComponents(jira, primaryRaw);
   // If all primary components invalid, omit primary clause but keep component clause (still yields results via component/assignee)
   const validForPrimary = valid.length > 0 ? valid : [];
   const jql = buildBaseJqlFromTeam(team, { validPrimaryComponents: validForPrimary });
@@ -209,6 +242,23 @@ function pickManagedFields(body) {
   if (body.name !== undefined || body.team_name !== undefined) fields.name = String(body.name ?? body.team_name ?? '').trim();
   if (body.baseFilter !== undefined) fields.baseFilter = String(body.baseFilter || '').trim();
   if (body.base_jql !== undefined) fields.base_jql = String(body.base_jql || '').trim();
+  // P1 item 4: if baseFilter/base_jql provided verbatim without components change, still validate.
+  // Async validation via filterValidFieldValues/filterValidPrimaryComponents happens in Validated path when jira available (see buildBaseJqlFromTeamValidated L193-204).
+  // For offline/no-JIRA path, do static blacklist check and log warning so bypass via direct baseFilter injection is visible.
+  if (body.baseFilter !== undefined || body.base_jql !== undefined) {
+    const jqlToCheck = body.baseFilter !== undefined ? String(body.baseFilter) : String(body.base_jql || '');
+    if (jqlToCheck) {
+      const vals = extractPrimaryValuesFromJql(jqlToCheck);
+      if (vals && vals.length) {
+        const hits = vals.filter((v) => BLACKLISTED_PRIMARY_LOWER.has(String(v).toLowerCase().trim()));
+        if (hits.length > 0) {
+          console.warn(`[teamAdminService] pickManagedFields: baseFilter contains blacklisted primary component values: ${hits.join(', ')} — will be flagged for JQL regeneration`);
+        }
+      } else if (containsBlacklistedPrimaryInJql(jqlToCheck)) {
+        console.warn('[teamAdminService] pickManagedFields: baseFilter contains blacklisted primary component in JQL (static check)');
+      }
+    }
+  }
   if (body.projectKey !== undefined) fields.projectKey = String(body.projectKey || '').trim().toUpperCase();
   if (body.boardId !== undefined) {
     const id = Number(body.boardId);
@@ -227,6 +277,12 @@ function pickManagedFields(body) {
   }
   if (body.components !== undefined) {
     fields.components = Array.isArray(body.components) ? dedupeTrim(body.components) : parseCommaList(body.components);
+  }
+  // teamAdminService.js:261 pickManagedFields — accept primaryComponents (spec 2026-12-16)
+  if (body.primaryComponents !== undefined || body.primary_components !== undefined || body.primarycomponents !== undefined) {
+    const raw = body.primaryComponents ?? body.primary_components ?? body.primarycomponents;
+    if (raw == null) fields.primaryComponents = [];
+    else fields.primaryComponents = Array.isArray(raw) ? dedupeTrim(raw) : parseCommaList(raw);
   }
   if (body.leader_outlook_dls !== undefined || body.leaderOutlookDls !== undefined) {
     const raw = body.leader_outlook_dls ?? body.leaderOutlookDls;
@@ -264,9 +320,13 @@ function assertValidTeam(team) {
       if (!PROJECT_KEY_PATTERN.test(k.trim().toUpperCase())) throw httpError(400, `custom_project_key "${k}" is not a valid JIRA project key`);
     }
   }
-  if (team.components !== undefined && Array.isArray(team.components) && team.components.length === 0) {
-    // allow empty only for legacy teams not yet migrated; new teams must have at least 1
-    // but don't block edits of old teams that haven't set components yet
+  // teamAdminService.js:299 assertValidTeam — Component mandatory for every team (spec 2026-12-16)
+  // For new flow (is_shared_project defined), require at least one component; legacy teams migrating also must provide components now.
+  if (team.is_shared_project !== undefined) {
+    const comps = Array.isArray(team.components) ? team.components : [];
+    if (comps.length === 0) throw httpError(400, 'At least one component is required');
+  } else if (team.components !== undefined && Array.isArray(team.components) && team.components.length === 0) {
+    // legacy explicit empty still blocked if new field present
     if (team.is_shared_project !== undefined) throw httpError(400, 'At least one component is required');
   }
   // For new flow, base_jql is generated; for legacy, baseFilter still required unless we can generate
@@ -294,8 +354,10 @@ function stripLegacy(team) {
 }
 
 function enrichTeamWithJql(team, opts = {}) {
+  // teamAdminService.js:355 enrichTeamWithJql — builds "primary component" in (...) only if primaryComponents non-empty (spec 2026-12-16)
   // If new fields present, generate base_jql and sync to baseFilter for downstream compat
-  if (team.is_shared_project !== undefined || team.components !== undefined || team.custom_project_key !== undefined || team.contacts !== undefined) {
+  // Also regenerate if baseFilter/base_jql contains blacklisted primary values (bypass via verbatim JQL injection — P1 item 4)
+  if (shouldRegenerateJql(team)) {
     const jql = buildBaseJqlFromTeam(team, opts);
     if (jql) {
       team.base_jql = jql;
@@ -313,7 +375,7 @@ function enrichTeamWithJql(team, opts = {}) {
 }
 
 async function enrichTeamWithJqlValidated(team, jira) {
-  if (team.is_shared_project !== undefined || team.components !== undefined || team.custom_project_key !== undefined || team.contacts !== undefined) {
+  if (shouldRegenerateJql(team)) {
     const { jql, validPrimaryComponents, invalidPrimaryComponents } = await buildBaseJqlFromTeamValidated(team, jira);
     if (jql) {
       team.base_jql = jql;

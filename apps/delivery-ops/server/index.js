@@ -154,6 +154,8 @@ app.use('/api/jira/proxy', jiraProxyRoutes); // Apps Script / server-side Jira p
 app.use('/api/email', emailRoutes); // Email routes at /api/email/*
 app.use('/api/status-snapshots', statusSnapshotsRoutes); // Snapshots & trends
 app.use('/api/admin', adminRoutes); // Admin team management routes
+const teamOrgRoutes = require('./routes/teamOrg');
+app.use('/api', teamOrgRoutes); // Team org directory + teams-overview
 app.use('/api/date-mover', dateMoverRoutes); // D30: gate-date moves w/ Confluence audit
 app.use('/api/release-dataset', releaseDatasetRoutes); // Phase 3: shared releaseDataset surface
 app.use('/api/release-dataset', releaseSyncRoutes);   // Sync lifecycle: /sync-status, /sync, /bundle
@@ -165,6 +167,8 @@ const componentRoutes = require('./routes/component');
   app.use('/api/component', componentRoutes); // Component report endpoints
   const dependencyRoutes = require('./routes/dependency');
   app.use('/api/dependency', dependencyRoutes); // Dependency View (read-only)
+const orgChainRoutes = require('./routes/orgChain');
+app.use('/api/org', orgChainRoutes); // Org responsibility chain — GET /api/org/chain?component=&team=ndb
 const releaseOutstandingWorkRoutes = require('./routes/releaseOutstandingWork');
 app.use('/api/release-outstanding-work', releaseOutstandingWorkRoutes);
 // Legacy alias — same router (old clients / bookmarks)

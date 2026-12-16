@@ -151,6 +151,15 @@ export class ProductService {
   }
 
   /**
+   * Project keys used to warn when a selected FEAT component is missing
+   * from companion/dependent projects (same component name).
+   */
+  getCompanionComponentProjects(productId: string): string[] {
+    const p = this.getProduct(productId);
+    return (p.companionComponentProjects ?? []).map((k) => String(k).trim().toUpperCase()).filter(Boolean);
+  }
+
+  /**
    * Returns the JQL fragment for "tickets belonging to this product":
    * `project = <main project>` plus any extra clauses.
    */

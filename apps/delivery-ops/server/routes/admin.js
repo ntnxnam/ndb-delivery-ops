@@ -5,8 +5,58 @@ const { checkFeatureAccess } = require('../services/authService');
 const { getJira } = require('../utils/jiraClient');
 const teamAdminService = require('../services/teamAdminService');
 const teamInspectService = require('../services/teamInspectService');
+const personLookupService = require('../services/personLookupService');
+const componentCoverageService = require('../services/componentCoverageService');
+const {
+  filterValidPrimaryComponents,
+  sanitizeBaseFilterJql,
+  BLACKLISTED_PRIMARY_VALUES,
+  BLACKLISTED_PRIMARY_LOWER,
+  extractPrimaryValuesFromJql,
+  containsBlacklistedPrimaryInJql,
+} = require('../utils/jqlFieldValidator');
 
 const router = express.Router();
+
+function collectBlacklistedTeams(teams) {
+  const hits = [];
+  for (const t of teams) {
+    const teamId = t.id || t.name || 'unknown';
+    const teamHits = [];
+    if (Array.isArray(t.components)) {
+      for (const c of t.components) {
+        if (BLACKLISTED_PRIMARY_LOWER.has(String(c).toLowerCase().trim())) {
+          teamHits.push({ field: 'components', value: c });
+        }
+      }
+    }
+    for (const field of ['baseFilter', 'base_jql', 'baseJql']) {
+      const jql = t[field];
+      if (typeof jql === 'string' && jql) {
+        const vals = extractPrimaryValuesFromJql(jql);
+        if (vals) {
+          for (const v of vals) {
+            if (BLACKLISTED_PRIMARY_LOWER.has(String(v).toLowerCase().trim())) {
+              teamHits.push({ field, value: v });
+            }
+          }
+        }
+        // Also catch via contains check if extract missed but still primary context contains blacklist
+        if (containsBlacklistedPrimaryInJql(jql)) {
+          for (const b of BLACKLISTED_PRIMARY_VALUES) {
+            const esc = b.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const re = new RegExp(`"primary component"\\s+in\\s*\\([^)]*${esc}[^)]*\\)`, 'i');
+            if (re.test(jql) && !teamHits.some((h) => h.value.toLowerCase() === b.toLowerCase())) {
+              teamHits.push({ field, value: b });
+            }
+          }
+        }
+      }
+    }
+    if (teamHits.length > 0) hits.push({ teamId, hits: teamHits });
+  }
+  return hits;
+}
 
 /**
  * Require super admin authorization for all admin endpoints
@@ -221,6 +271,37 @@ router.post('/validate-leader', requireSuperAdmin, validateJiraTokenMiddleware, 
   }
 });
 
+/**
+ * Resolve a JIRA handle to display name, email, and Org DL.
+ * POST /api/admin/resolve-person
+ */
+router.post('/resolve-person', requireSuperAdmin, validateJiraTokenMiddleware, async (req, res) => {
+  try {
+    const { jiraHandle, ic } = req.body || {};
+    const jira = await getJira(req.jiraToken);
+    const person = await personLookupService.resolvePerson(jira, jiraHandle, { ic: Boolean(ic) });
+    return res.json({ success: true, person });
+  } catch (error) {
+    return sendError(res, error, 'Failed to resolve person');
+  }
+});
+
+/**
+ * Warn-only: selected FEAT components vs companion projects.
+ * POST /api/admin/component-coverage
+ */
+router.post('/component-coverage', requireSuperAdmin, validateJiraTokenMiddleware, async (req, res) => {
+  try {
+    const { teamId, components } = req.body || {};
+    if (!teamId) return res.status(400).json({ success: false, error: 'teamId is required' });
+    const jira = await getJira(req.jiraToken);
+    const result = await componentCoverageService.checkComponentCoverage(jira, { teamId, components });
+    return res.json({ success: true, ...result });
+  } catch (error) {
+    return sendError(res, error, 'Failed to check component coverage');
+  }
+});
+
 // Token cache statistics endpoint
 router.get('/token-cache-stats', (req, res) => {
   try {
@@ -332,14 +413,86 @@ router.get('/configs/:key', requireSuperAdmin, (req, res) => {
 /**
  * PUT /api/admin/configs/:key — replace full config (atomic save with .bak)
  * Body: { data: <object> }
+ * P0 item 2: when key === 'teamBoardConfig', validate primary component values
+ * - with PAT (x-jira-token): live JIRA validation via filterValidPrimaryComponents/sanitizeBaseFilterJql; 400 with {invalid} if found
+ * - without PAT: static grep for blacklisted "NDB Databases"/"NDB Service" in primary context and warn via X-Validation-Warning header
  */
-router.put('/configs/:key', requireSuperAdmin, (req, res) => {
+router.put('/configs/:key', requireSuperAdmin, async (req, res) => {
   try {
     if (req.body?.data === undefined) {
       return res.status(400).json({ success: false, error: 'Body must be { data: <object> }' });
     }
     const payload = req.body.data;
-    const result = configAdminService.saveConfig(req.params.key, payload);
+    const key = req.params.key;
+    // Support both registry key 'teamBoard' and literal 'teamBoardConfig' / filename alias (P0 item 2)
+    let effectiveKey = key;
+    if (key === 'teamBoardConfig' || key === 'teamBoardConfig.json') effectiveKey = 'teamBoard';
+    const isTeamBoardConfig =
+      key === 'teamBoardConfig' ||
+      key === 'teamBoard' ||
+      key === 'teamBoardConfig.json' ||
+      (configAdminService.CONFIG_REGISTRY[key] && configAdminService.CONFIG_REGISTRY[key].file === 'teamBoardConfig.json');
+
+    if (isTeamBoardConfig && payload && Array.isArray(payload.teams)) {
+      const teams = payload.teams;
+      const maybeToken = req.headers['x-jira-token'] || req.headers['jira-token'] || req.body?.jiraToken;
+
+      if (maybeToken) {
+        // Live validation via JIRA when PAT present
+        try {
+          const jira = await getJira(maybeToken);
+          const invalidCollect = [];
+          for (const t of teams) {
+            const teamId = t.id || t.name || 'unknown';
+            if (Array.isArray(t.components) && t.components.length > 0) {
+              const { valid, invalid } = await filterValidPrimaryComponents(jira, t.components);
+              if (invalid && invalid.length > 0) {
+                invalidCollect.push({ teamId, field: 'components', invalid, valid });
+              }
+            }
+            for (const field of ['baseFilter', 'base_jql', 'baseJql']) {
+              const jql = t[field];
+              if (typeof jql === 'string' && jql && jql.includes('"primary component"')) {
+                const { sanitized, invalid, valid, jql: sanitizedJql } = await sanitizeBaseFilterJql(jira, jql);
+                // sanitize returns invalid even if sanitized false; check invalid array
+                if (invalid && invalid.length > 0) {
+                  invalidCollect.push({ teamId, field, invalid, valid, jql, sanitizedJql, sanitized });
+                }
+              }
+            }
+          }
+          if (invalidCollect.length > 0) {
+            return res.status(400).json({ success: false, error: 'Invalid primary component values', invalid: invalidCollect });
+          }
+        } catch (e) {
+          // If validation itself threw non-auth error and we haven't returned 400, fall through to static check
+          // But if e is our 400 decision, it would have returned already. So this is JIRA auth/conn error — log and fallback to static
+          if (e.statusCode === 400 || e.statusCode === 401) {
+            // For 401, treat as no PAT — do static warning below
+            console.warn('[admin config] JIRA validation failed for teamBoardConfig PUT:', e.message);
+          } else {
+            console.warn('[admin config] JIRA validation error, falling back to static blacklist check:', e.message);
+          }
+          // Fall through to static check for warning header (even with PAT, if JIRA unavailable we warn)
+          const blacklistedHits = collectBlacklistedTeams(teams);
+          if (blacklistedHits.length > 0) {
+            const warnMsg = `Blacklisted primary component values detected: ${blacklistedHits.map((h) => `${h.teamId}(${h.hits.map((x) => x.value).join(',')})`).join('; ')}`;
+            res.setHeader('X-Validation-Warning', warnMsg);
+            console.warn(`[admin config] ${warnMsg}`);
+          }
+        }
+      } else {
+        // No PAT: static grep for blacklisted strings in primary component context and warn via header
+        const blacklistedHits = collectBlacklistedTeams(teams);
+        if (blacklistedHits.length > 0) {
+          const warnMsg = `Blacklisted primary component values detected: ${blacklistedHits.map((h) => `${h.teamId}(${h.hits.map((x) => x.value).join(',')})`).join('; ')}`;
+          res.setHeader('X-Validation-Warning', warnMsg);
+          console.warn(`[admin config] ${warnMsg} — no PAT, saving with warning`);
+        }
+      }
+    }
+
+    const result = configAdminService.saveConfig(effectiveKey, payload);
     return res.json({ success: true, ...result, message: `${result.file} saved.` });
   } catch (error) {
     return sendError(res, error, 'Failed to save config');
