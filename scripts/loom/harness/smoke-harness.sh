@@ -55,6 +55,16 @@ else
   FAIL=1
 fi
 
+# 2b. Host skill discovery — <host>/skills/ is a generated dir of per-skill links (install.sh)
+for h in .cursor .claude .codex .agents; do
+  if [ -L "$ROOT/$h/skills" ] || [ -L "$ROOT/$h/loom-skills" ]; then
+    echo "✗ $h uses the old whole-pack skills link — run agent-pack/harness/install.sh --harness ${h#.}"
+    FAIL=1
+  elif [ -d "$ROOT/$h/skills" ]; then
+    echo "✓ $h/skills generated ($(find "$ROOT/$h/skills" -mindepth 1 -maxdepth 1 -type l | wc -l | tr -d ' ') skill links)"
+  fi
+done
+
 # 3. Fixed ports (port-and-env-contracts.mdc)
 if grep -q '"PORT.*8899\|PORT=8899\|PORT 8899' "$ROOT/apps/delivery-ops/client/package.json" 2>/dev/null; then
   echo "✓ client PORT 8899"

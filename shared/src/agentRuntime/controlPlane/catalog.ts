@@ -1,4 +1,4 @@
-import { frontmatterString } from '../../agentPack/loadAgentPack.js';
+import { frontmatterString, loadSkillContext } from '../../agentPack/loadAgentPack.js';
 import type { AgentPack, ArtifactRouting } from '../../agentPack/types.js';
 import type { ContextArtifact, ContextPack } from './types.js';
 import { unique } from './match.js';
@@ -76,12 +76,13 @@ export function createContextCatalog(pack: AgentPack): ContextArtifact[] {
     );
   }
 
+  const contextByPath = new Map<string, ContextArtifact>();
   for (const context of pack.context.values()) {
     const route = routing.context?.[context.name];
     const fallback = route ? undefined : fallbackKeywords(context.name);
-    catalog.push(
-      artifact(packName, 'context', context.name, context.body, context.path, route || { keywords: fallback })
-    );
+    const item = artifact(packName, 'context', context.name, context.body, context.path, route || { keywords: fallback });
+    contextByPath.set(context.path, item);
+    catalog.push(item);
   }
 
   for (const skill of pack.skills.values()) {
@@ -91,17 +92,28 @@ export function createContextCatalog(pack: AgentPack): ContextArtifact[] {
     const description = frontmatterString(skill.frontmatter, 'description') || skill.body.slice(0, 400);
     const maxDescription = Math.max(0, 980 - hint.length - skill.name.length);
     const summary = `Skill ${skill.name}: ${description.slice(0, maxDescription)}\n${hint}`;
-    catalog.push(
-      artifact(
-        packName,
-        'skill',
-        skill.name,
-        summary,
-        skill.path,
-        route || { keywords: fallback },
-        { priority: 30 }
-      )
+    const item = artifact(
+      packName,
+      'skill',
+      skill.name,
+      summary,
+      skill.path,
+      route || { keywords: fallback },
+      { priority: 30 }
     );
+    if (skill.contextPaths?.length) {
+      const { docs, missing } = loadSkillContext(pack, skill);
+      item.preload = docs.map(
+        (doc) =>
+          contextByPath.get(doc.path) ||
+          artifact(packName, 'context', doc.relativePath, doc.body, doc.path, undefined)
+      );
+      item.preloadMissing = missing.map(({ relativePath, reason }) => ({
+        id: relativePath,
+        reason: `metadata.context of skill ${skill.name}: ${reason}`,
+      }));
+    }
+    catalog.push(item);
   }
 
   for (const workflow of pack.workflows.values()) {

@@ -60,6 +60,10 @@ One user-facing orchestrator dispatches to specialists. Users never invoke speci
 ## Quick start
 
 ```bash
+# Agent hosts: generate <host>/skills/ (one link per skill from agent-pack/{shared,lighthouse,loom}/skills).
+# Re-run after adding, moving or renaming a skill.
+bash agent-pack/harness/install.sh --harness cursor   # or claude | codex | agents | all
+
 # Web app
 cd apps/delivery-ops
 ./restart

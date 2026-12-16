@@ -89,6 +89,10 @@ export interface ContextArtifact {
   estimatedTokens?: number;
   body?: string;
   path?: string;
+  /** Skill `contextPaths` loaded alongside this skill when the router selects it. */
+  preload?: ContextArtifact[];
+  /** Declared `contextPaths` that could not be read; reported as omissions on selection. */
+  preloadMissing?: OmittedArtifact[];
 }
 
 export interface OmittedArtifact {

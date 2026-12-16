@@ -6,6 +6,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import * as yaml from 'yaml';
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const packRoot = join(repoRoot, 'agent-pack');
@@ -16,6 +17,21 @@ function checkFile(root, relativePath, label) {
   if (!relativePath || !existsSync(join(root, relativePath))) {
     fail(`${label}: missing ${relativePath}`);
   }
+}
+
+/** Same precedence as loadAgentPack: frontmatter metadata.context, else manifest context. */
+function skillContextPaths(root, entry) {
+  const skillFile = join(root, entry.path || '');
+  if (!entry.path || !existsSync(skillFile)) return entry.context || [];
+  const match = readFileSync(skillFile, 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  let fmContext;
+  try {
+    const context = match ? yaml.parse(match[1], { merge: false })?.metadata?.context : undefined;
+    fmContext = Array.isArray(context) ? context.map(String) : typeof context === 'string' ? [context] : undefined;
+  } catch (err) {
+    fail(`${entry.name}: invalid frontmatter in ${entry.path}: ${err.message}`);
+  }
+  return fmContext ?? entry.context ?? [];
 }
 
 function checkRouting(manifest, kind, validNames) {
@@ -43,7 +59,12 @@ for (const packName of ['lighthouse', 'loom']) {
   checkFile(root, manifest.memorySchema, `${packName} memory schema`);
   for (const rel of manifest.constitutionalRules || []) checkFile(root, rel, `${packName} rule`);
   for (const entry of manifest.identities || []) checkFile(root, entry.path, `${packName} identity`);
-  for (const entry of manifest.skills || []) checkFile(root, entry.path, `${packName} skill`);
+  for (const entry of manifest.skills || []) {
+    checkFile(root, entry.path, `${packName} skill`);
+    for (const rel of skillContextPaths(root, entry)) {
+      checkFile(root, rel, `${packName} skill ${entry.name} metadata.context`);
+    }
+  }
   for (const entry of manifest.workflows || []) checkFile(root, entry.path, `${packName} workflow`);
   for (const entry of manifest.context || []) checkFile(root, entry.path, `${packName} context`);
   for (const entry of manifest.prompts || []) checkFile(root, entry.path, `${packName} prompt`);

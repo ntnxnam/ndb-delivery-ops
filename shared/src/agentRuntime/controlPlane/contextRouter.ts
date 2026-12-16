@@ -103,30 +103,62 @@ export function routeContext(input: RouteContextInput): ContextSelection {
     });
 
   const selected: ContextArtifact[] = [];
+  const preloadedIds = new Set<string>();
   let estimatedTokens = 0;
 
-  for (const candidate of eligible) {
-    const tokens = candidate.artifact.estimatedTokens || 0;
+  // Ids are only unique per kind (a skill and a rule can share a name), so match on path first.
+  const findSelected = (artifact: ContextArtifact) =>
+    selected.find((item) =>
+      artifact.path && item.path
+        ? item.path === artifact.path
+        : item.id === artifact.id && item.kind === artifact.kind
+    );
+
+  const trySelect = (artifact: ContextArtifact, reason: string): boolean => {
+    const tokens = artifact.estimatedTokens || 0;
     if (estimatedTokens + tokens > budget) {
       omitted.push({
-        id: candidate.artifact.id,
+        id: artifact.id,
         reason: `token budget: needs ${tokens}, ${Math.max(0, budget - estimatedTokens)} remaining`,
       });
-      continue;
+      return false;
     }
-    selected.push(candidate.artifact);
+    selected.push(artifact);
     estimatedTokens += tokens;
-    reasons[candidate.artifact.id] = candidate.isPrimaryIdentity
+    reasons[artifact.id] = reason;
+    return true;
+  };
+
+  for (const candidate of eligible) {
+    const reason = candidate.isPrimaryIdentity
       ? `orchestrator for ${primaryPack}`
       : candidate.artifact.always
         ? 'global invariant'
         : candidate.matchReasons.join('; ');
+    const already = findSelected(candidate.artifact);
+    if (already) {
+      reasons[already.id] = `${reasons[already.id]}; ${reason}`;
+      continue;
+    }
+    if (!trySelect(candidate.artifact, reason)) continue;
+
+    const preloadReason = `metadata.context of skill ${candidate.artifact.id}`;
+    for (const doc of candidate.artifact.preload || []) {
+      const existing = findSelected(doc);
+      if (existing) {
+        reasons[existing.id] = `${reasons[existing.id]}; ${preloadReason}`;
+        continue;
+      }
+      if (trySelect(doc, preloadReason)) preloadedIds.add(doc.id);
+    }
+    omitted.push(...(candidate.artifact.preloadMissing || []));
   }
 
   return {
     primaryPack,
     artifacts: selected,
-    omitted,
+    // A routed context doc marked unmatched earlier is no longer omitted once a skill pre-loads it.
+    omitted: omitted.filter((item) => !preloadedIds.has(item.id)),
     estimatedTokens,
     reasons,
   };
