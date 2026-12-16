@@ -491,7 +491,9 @@ function buildComponentKpiJql(params) {
           kpiClause = `labels = "__no_deferred_labels__"`;
         }
       } else {
-        kpiClause = `labels ~ "*-deferred"`;
+        const rawPrefix = labelPrefix ? String(labelPrefix).trim() : '';
+        const prefix = rawPrefix.replace(/-+$/, '') || '*';
+        kpiClause = `labels = "${prefix}-deferred"`;
       }
     } else {
       kpiClause = `(${normalizeTypeField(rawKpi)})`;

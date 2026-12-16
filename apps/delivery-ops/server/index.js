@@ -167,6 +167,8 @@ const componentRoutes = require('./routes/component');
   app.use('/api/component', componentRoutes); // Component report endpoints
   const dependencyRoutes = require('./routes/dependency');
   app.use('/api/dependency', dependencyRoutes); // Dependency View (read-only)
+const orgChainRoutes = require('./routes/orgChain');
+app.use('/api/org', orgChainRoutes); // Org responsibility chain — GET /api/org/chain?component=&team=ndb
 const releaseOutstandingWorkRoutes = require('./routes/releaseOutstandingWork');
 app.use('/api/release-outstanding-work', releaseOutstandingWorkRoutes);
 // Legacy alias — same router (old clients / bookmarks)

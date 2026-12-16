@@ -12,6 +12,8 @@
 
 import type { ProductService } from './productService.js';
 
+import { buildComponentKpiJql as buildComponentKpiJqlFromDerive } from '../domain/componentReportDerive.js';
+
 // ---------------------------------------------------------------------------
 // Pure helpers — extracted from kpiPulseService.js:27-35
 // ---------------------------------------------------------------------------
@@ -326,31 +328,5 @@ export async function buildComponentKpiJqlForProduct(
   if (resolved) {
     resolved = await resolveKpiJql(resolved, filterClient ?? null);
   }
-  const esc = String(component || '').replace(/"/g, '\\"');
-  const componentClause = `(component = "${esc}" OR "Primary Component" = "${esc}")`;
-  let kpiClause: string | null = null;
-  const raw = String(resolved || '').trim();
-  if (raw) {
-    const low = raw.toLowerCase();
-    if (low === 'deferred' || low === '*_deferred' || low === '*-deferred') {
-      if (Array.isArray(deferredLabels)) {
-        if (deferredLabels.length > 0) {
-          const quoted = deferredLabels.map((l) => `"${String(l).replace(/"/g, '\\"')}"`).join(',');
-          kpiClause = `labels in (${quoted})`;
-        } else {
-          kpiClause = `labels = "__no_deferred_labels__"`;
-        }
-      } else {
-        const prefix = labelPrefix ? String(labelPrefix).trim().replace(/-+$/, '') : null;
-        kpiClause = prefix ? `labels = "${prefix}-deferred"` : `labels ~ "*-deferred"`;
-      }
-    } else {
-      kpiClause = `(${raw.replace(/\btype\s*=/gi, 'issuetype=')})`;
-    }
-  }
-  const parts: string[] = [componentClause];
-  if (teamFilter && String(teamFilter).trim()) parts.push(`(${String(teamFilter).trim()})`);
-  if (kpiClause) parts.push(kpiClause);
-  if (fixVersionScope && String(fixVersionScope).trim()) parts.push(`(${String(fixVersionScope).trim()})`);
-  return parts.join(' AND ');
+  return buildComponentKpiJqlFromDerive({ component, kpiBaseQuery: resolved, teamBaseFilter: teamFilter, fixVersionScope, labelPrefix, deferredLabels });
 }

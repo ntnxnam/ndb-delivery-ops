@@ -61,3 +61,4 @@ export * as oncallJqlService from './oncallJqlService.js';
 export * as cfdcfiJqlService from './cfdcfiJqlService.js';
 export * as kpiJqlService from './kpiJqlService.js';
 export * from './labelDiscovery.js';
+export * from './orgResponsibilityService.js';

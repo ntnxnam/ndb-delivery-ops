@@ -82,6 +82,13 @@ function AdminPanel() {
   }, [activeView, org, teams, overviewTeams, loadOrg]);
 
   useEffect(() => {
+    if (activeView === 'org' && !org) {
+      const pid = teams[0]?.id || 'ndb';
+      loadOrg(pid).catch(() => {});
+    }
+  }, [activeView, org, teams, loadOrg]);
+
+  useEffect(() => {
     if (!syncNotice) return undefined;
     const id = setTimeout(() => setSyncNotice(''), 6000);
     return () => clearTimeout(id);
@@ -158,6 +165,8 @@ function AdminPanel() {
       {syncNotice && <div role="status" style={{ marginBottom: '16px', padding: '10px 14px', backgroundColor: '#ecfdf5', border: '1px solid #6ee7b7', borderRadius: '6px', color: '#065f46', fontSize: '14px' }}>{syncNotice}</div>}
 
       {activeView === 'org' && <OrgView org={org} teams={displayTeams} />}
+
+      {activeView === 'org' && <OrgView org={org} teams={teams} />}
 
       {activeView === 'teams' && (
         <TeamList teams={teams} onTest={testTeam} onCreateTeam={() => setActiveView('create')} onEditTeam={(team) => { setEditingTeam(team); setActiveView('edit'); }} />

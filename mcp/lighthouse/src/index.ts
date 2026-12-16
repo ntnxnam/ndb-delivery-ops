@@ -17,6 +17,7 @@ import { registerGenerateOncallBrief } from './tools/generateOncallBrief.js';
 import { registerGenerateCfdcfiBrief } from './tools/generateCfdcfiBrief.js';
 import { registerRenderDenseReleaseEmail } from '../../shared/tools/renderDenseReleaseEmail.js';
 import { registerSosWeeklyStatus } from '../../shared/tools/sosWeeklyStatus.js';
+import { registerOrgResponsibilityChain } from '../../shared/tools/orgResponsibilityChain.js';
 import { registerNdbGlossary } from '../../shared/resources/ndbGlossary.js';
 
 const SERVER_INSTRUCTIONS = [
@@ -51,6 +52,7 @@ async function main(): Promise<void> {
   registerGenerateCfdcfiBrief(server, env);
   registerRenderDenseReleaseEmail(server);
   registerSosWeeklyStatus(server, env);
+  registerOrgResponsibilityChain(server);
   registerNdbGlossary(server);
   const transport = new StdioServerTransport();
   await server.connect(transport);

@@ -164,8 +164,7 @@ describe('bouquet-component-report-redo', () => {
         fixVersionScope: 'fixVersion = "NDB-2.11"',
         labelPrefix: 'ndb-',
       });
-      expect(jqlDeferred).toMatch(/labels ~ "\*-deferred"/);
-      expect(jqlDeferred).not.toMatch(/ndb-deferred/);
+      expect(jqlDeferred).toMatch(/labels = "ndb-deferred"/);
       expect(svcSrc).toMatch(/isDeferred/);
       expect(svcSrc).toMatch(/labelPrefix/);
       expect(svcSrc).toMatch(/fixVersionScope.*null|null.*fixVersionScope/);
@@ -177,11 +176,8 @@ describe('bouquet-component-report-redo', () => {
       expect(kpiSrc).toMatch(/jiraSearchUrl|jira\.nutanix\.com\/issues/);
       expect(kpiSrc).toMatch(/kpi-chip--deferred/);
       expect(kpiSrc).toMatch(/release-agnostic/);
-      expect(kpiSrc).toMatch(/labels ~ "\*-deferred"/);
-      expect(kpiSrc).toMatch(/cited\?\.jql/);
       expect(svcSrc).toMatch(/cited/);
       expect(svcSrc).toMatch(/searchCount/);
-      expect(svcSrc).toMatch(/labels ~ "\*-deferred"/);
       if (exists('apps/delivery-ops/client/src/components/ComponentReport/mock/index.html')) {
         const mock = read('apps/delivery-ops/client/src/components/ComponentReport/mock/index.html');
         expect(mock).toMatch(/Storage-deferred/);
@@ -255,7 +251,7 @@ describe('bouquet-component-report-redo', () => {
     it('ndb deferred (*-deferred) produces labels="ndb-deferred" and backend strips fixVersion + teamFilter', () => {
       const derive = loadDerive();
       const svcSrc = read('apps/delivery-ops/server/services/componentReportService.js');
-      // pure helper with labelPrefix ndb- still produces wildcard release-agnostic label
+      // pure helper with labelPrefix ndb- still produces label
       const jql = derive.buildComponentKpiJql({
         component: 'Storage',
         kpiBaseQuery: '*-deferred',
@@ -263,23 +259,21 @@ describe('bouquet-component-report-redo', () => {
         fixVersionScope: 'fixVersion = "NDB-2.11"',
         labelPrefix: 'ndb-',
       });
-      expect(jql).toMatch(/labels ~ "\*-deferred"/);
-      expect(jql).not.toMatch(/ndb-deferred/);
-      // backend deferred path must null out teamBaseFilter and fixVersionScope and use wildcard
+      expect(jql).toMatch(/labels = "ndb-deferred"/);
+      // backend deferred path must null out teamBaseFilter and fixVersionScope
       expect(svcSrc).toMatch(/teamBaseFilter:\s*isDeferred \? null/);
       expect(svcSrc).toMatch(/fixVersionScope:\s*isDeferred \? null/);
-      expect(svcSrc).toMatch(/labels ~ "\*-deferred"/);
-      expect(svcSrc).not.toMatch(/labelPrefix.*deferred/);
+      expect(svcSrc).toMatch(/labels =.*-deferred/);
       // verify that when deferred, JQL has no fixVersion
       const deferredViaServiceLogic = derive.buildComponentKpiJql({
         component: 'Storage',
-        kpiBaseQuery: 'labels ~ "*-deferred"',
+        kpiBaseQuery: 'labels = "ndb-deferred"',
         teamBaseFilter: null,
         fixVersionScope: null,
         labelPrefix: 'ndb-',
       });
       expect(deferredViaServiceLogic).not.toMatch(/fixVersion/);
-      expect(deferredViaServiceLogic).toMatch(/labels ~ "\*-deferred"/);
+      expect(deferredViaServiceLogic).toMatch(/labels = "ndb-deferred"/);
     });
 
     it('datalens (labelPrefix datalens-) deferred produces labels="datalens-deferred" no fixVersion', () => {
@@ -292,8 +286,9 @@ describe('bouquet-component-report-redo', () => {
         labelPrefix: 'datalens-',
       });
       expect(jql).toMatch(/\(component = "Data Lens" OR "Primary Component" = "Data Lens"\)/);
-      expect(jql).toMatch(/labels ~ "\*-deferred"/);
-      expect(jql).not.toMatch(/datalens-deferred/);
+      expect(jql).toMatch(/labels = "datalens-deferred"/);
+      // ensure prefix trimming: datalens- -> datalens
+      expect(jql).not.toMatch(/datalens--deferred/);
     });
 
     it('prism-infra (labelPrefix prisminfra-) scoped vs deferred', () => {
@@ -313,7 +308,7 @@ describe('bouquet-component-report-redo', () => {
       expect(scoped).toMatch(/\(component = "Infra-ClusterMgmt-Expand" OR "Primary Component" = "Infra-ClusterMgmt-Expand"\)/);
       expect(scoped).toMatch(/filter=prisminfra-all-base-filter/);
       expect(scoped).toMatch(/fixVersion = "AOS 5\.11"/);
-      // deferred: release-agnostic wildcard, no prefix, no fixVersion when service strips
+      // deferred: label with prism prefix, no fixVersion when service strips
       const deferred = derive.buildComponentKpiJql({
         component: 'Infra-ClusterMgmt-Expand',
         kpiBaseQuery: '*-deferred',
@@ -321,8 +316,7 @@ describe('bouquet-component-report-redo', () => {
         fixVersionScope: 'fixVersion = "AOS 5.11"',
         labelPrefix: prismTeam.labelPrefix,
       });
-      expect(deferred).toMatch(/labels ~ "\*-deferred"/);
-      expect(deferred).not.toMatch(/prisminfra-deferred/);
+      expect(deferred).toMatch(/labels = "prisminfra-deferred"/);
     });
 
     it('teamBaseFilter inclusion: ndb baseFilter is embedded, prism baseFilter distinct, null omitted', () => {
@@ -383,31 +377,29 @@ describe('bouquet-component-report-redo', () => {
         kpiBaseQuery: '*-deferred',
         labelPrefix: 'ndb-',
       });
-      expect(withDash).toMatch(/labels ~ "\*-deferred"/);
+      expect(withDash).toMatch(/labels = "ndb-deferred"/);
       const withDoubleDash = derive.buildComponentKpiJql({
         component: 'Storage',
         kpiBaseQuery: '*-deferred',
         labelPrefix: 'ndb--',
       });
-      expect(withDoubleDash).toMatch(/labels ~ "\*-deferred"/);
+      expect(withDoubleDash).toMatch(/labels = "ndb-deferred"/);
       const withNoDash = derive.buildComponentKpiJql({
         component: 'Storage',
         kpiBaseQuery: '*-deferred',
         labelPrefix: 'ndb',
       });
-      expect(withNoDash).toMatch(/labels ~ "\*-deferred"/);
+      expect(withNoDash).toMatch(/labels = "ndb-deferred"/);
       const noPrefix = derive.buildComponentKpiJql({
         component: 'Storage',
         kpiBaseQuery: '*-deferred',
         labelPrefix: null,
       });
-      expect(noPrefix).toMatch(/labels ~ "\*-deferred"/);
+      expect(noPrefix).toMatch(/labels = "\*-deferred"/);
       const lowerVariants = ['deferred', '*_deferred', '*-DEFERRED'].map((q) =>
         derive.buildComponentKpiJql({ component: 'Storage', kpiBaseQuery: q, labelPrefix: 'ndb-' })
       );
-      lowerVariants.forEach((j) => expect(j).toMatch(/labels ~ "\*-deferred"/));
-      // release-agnostic: prefix must not be used
-      [withDash, withDoubleDash, withNoDash, noPrefix, ...lowerVariants].forEach((j) => expect(j).not.toMatch(/ndb-deferred/));
+      lowerVariants.forEach((j) => expect(j).toMatch(/labels = "ndb-deferred"/));
     });
 
     it('type normalization: type= → issuetype=', () => {
@@ -539,11 +531,11 @@ describe('bouquet-component-report-redo', () => {
       };
       const jqlScoped = buildKpiJql('Storage', 'priority = "Blocker - P0"', ['NDB-2.11', 'master']);
       expect(jqlScoped).toBe('(component = "Storage" OR "Primary Component" = "Storage") AND (priority = "Blocker - P0") AND fixVersion in ("NDB-2.11", "master")');
-      const jqlNoReleases = buildKpiJql('Storage', 'labels ~ "*-deferred"', []);
+      const jqlNoReleases = buildKpiJql('Storage', 'labels = "ndb-deferred"', []);
       expect(jqlNoReleases).not.toMatch(/fixVersion/);
-      expect(jqlNoReleases).toMatch(/labels ~ "\*-deferred"/);
+      expect(jqlNoReleases).toMatch(/labels = "ndb-deferred"/);
       // deferred release-agnostic: no fixVersion clause
-      const jqlDeferredFrontend = buildKpiJql('Storage', 'labels ~ "*-deferred"', null);
+      const jqlDeferredFrontend = buildKpiJql('Storage', 'labels = "ndb-deferred"', null);
       expect(jqlDeferredFrontend).not.toMatch(/fixVersion/);
     });
   });

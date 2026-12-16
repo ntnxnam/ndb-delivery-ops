@@ -103,7 +103,7 @@ function normalizeTypeField(jql) {
 }
 
 export function buildComponentKpiJql(params) {
-  const { component, kpiBaseQuery, teamBaseFilter, fixVersionScope, labelPrefix } = params;
+  const { component, kpiBaseQuery, teamBaseFilter, fixVersionScope, labelPrefix, deferredLabels } = params;
   const comp = String(component || '').trim();
   if (!comp) return null;
   const esc = escapeJqlString(comp);
@@ -113,7 +113,18 @@ export function buildComponentKpiJql(params) {
   if (rawKpi) {
     const lower = rawKpi.toLowerCase();
     if (lower === 'deferred' || lower === '*_deferred' || lower === '*-deferred') {
-      kpiClause = `labels ~ "*-deferred"`;
+      if (Array.isArray(deferredLabels)) {
+        if (deferredLabels.length > 0) {
+          const quoted = deferredLabels.map((l) => `"${String(l).replace(/"/g, '\\"')}"`).join(',');
+          kpiClause = `labels in (${quoted})`;
+        } else {
+          kpiClause = `labels = "__no_deferred_labels__"`;
+        }
+      } else {
+        const rawPrefix = labelPrefix ? String(labelPrefix).trim() : '';
+        const prefix = rawPrefix.replace(/-+$/, '') || '*';
+        kpiClause = `labels = "${prefix}-deferred"`;
+      }
     } else {
       kpiClause = `(${normalizeTypeField(rawKpi)})`;
     }
@@ -126,12 +137,12 @@ export function buildComponentKpiJql(params) {
 }
 
 export async function buildComponentKpiJqlAsync(params) {
-  const { component, kpiBaseQuery, teamBaseFilter, fixVersionScope, labelPrefix, resolveKpiJql } = params;
+  const { component, kpiBaseQuery, teamBaseFilter, fixVersionScope, labelPrefix, deferredLabels, resolveKpiJql } = params;
   let resolved = String(kpiBaseQuery || '').trim() || null;
   if (resolveKpiJql && resolved) {
     try { resolved = await resolveKpiJql(resolved); } catch { /* keep raw */ }
   }
-  return buildComponentKpiJql({ component, kpiBaseQuery: resolved, teamBaseFilter, fixVersionScope, labelPrefix });
+  return buildComponentKpiJql({ component, kpiBaseQuery: resolved, teamBaseFilter, fixVersionScope, labelPrefix, deferredLabels });
 }
 
 export function classifyIssueType(issuetype) {

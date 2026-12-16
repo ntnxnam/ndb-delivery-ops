@@ -2,7 +2,7 @@
  * Leadership tree helpers — admin-defined tree for My Work role resolution.
  * Separate from leader_outlook_dls/contacts which feed team JQL.
  * Schema: { depth: 1|2|3, root: LeadershipNode }
- * LeadershipNode: { displayName, handle, orgGroup, responsibility, children: LeadershipNode[] }
+ * LeadershipNode: { displayName, handle, orgGroup, responsibility, dotted?, children: LeadershipNode[] }
  */
 
 const HANDLE_ALIAS = { bharat: 'bharath' };
@@ -60,9 +60,10 @@ function normalizeNode(raw, level, maxAllowed) {
   const orgGroup = String(raw.orgGroup || raw.org_group || raw.group || '').trim();
   if (!orgGroup) throw new Error(`leadership node "${displayName}" orgGroup is required`);
   const responsibility = String(raw.responsibility || raw.whatTheyDo || '').trim();
+  const dotted = level > 1 ? Boolean(raw.dotted) : false;
   const childrenRaw = Array.isArray(raw.children) ? raw.children : [];
   const children = childrenRaw.map((ch) => normalizeNode(ch, level + 1, maxAllowed));
-  return { displayName, handle, orgGroup, responsibility, children };
+  return { displayName, handle, orgGroup, responsibility, dotted, children };
 }
 
 function sortedRoot(node) {

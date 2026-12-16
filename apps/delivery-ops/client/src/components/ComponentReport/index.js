@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState, useContext } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useComponentReport } from '../../hooks/useComponentReport';
 import { HealthCard } from './HealthCard';
@@ -6,11 +6,13 @@ import { ProjectsTable } from './ProjectsTable';
 import { KpiChips } from './KpiChips';
 import { LegendDrawer } from './LegendDrawer';
 import { Card, SectionPanel, Pill, GateChipStrip } from '../../design-system';
-import { useContext } from 'react';
 import TeamContext from '../../contexts/TeamContext';
 import { useJiraConfig } from '../../utils/jiraConfig';
 import { jiraSearchUrl } from '../../utils/componentReportJql';
+import { authenticatedGet, getApiBase } from '../../shared/services/apiService';
 import './ComponentReport.css';
+
+const API_BASE = getApiBase();
 
 export const ComponentReport = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -40,6 +42,23 @@ export const ComponentReport = () => {
     healthData, actionItems, tabData, tabDataLoading, tabDataError, fetchedAt,
     drill, setDrill, fetchComponents, fetchReportData,
   } = useComponentReport(resolvedTeamId);
+
+  const [orgChain, setOrgChain] = useState(null);
+  const [orgChainLoading, setOrgChainLoading] = useState(false);
+
+  useEffect(() => {
+    if (!healthData || !selectedComponent) {
+      setOrgChain(null);
+      return;
+    }
+    if (!resolvedTeamId) return;
+    setOrgChainLoading(true);
+    const url = `${API_BASE}/api/org/chain?component=${encodeURIComponent(selectedComponent)}&team=${encodeURIComponent(resolvedTeamId)}`;
+    authenticatedGet(url)
+      .then((res) => setOrgChain(res.data || res))
+      .catch(() => setOrgChain(null))
+      .finally(() => setOrgChainLoading(false));
+  }, [healthData, selectedComponent, resolvedTeamId]);
 
   useEffect(() => {
     if (paramComponent && paramComponent !== selectedComponent) setSelectedComponent(paramComponent);
@@ -136,7 +155,7 @@ export const ComponentReport = () => {
         <Pill tone="accent">Drill — click any count, or “Open in JIRA”</Pill>
       </div>
 
-      {healthData && <HealthCard healthData={healthData} componentName={selectedComponent} actions={actionItems} owner={healthData.owner} director={healthData.director} exec={healthData.exec} jiraBaseUrl={jiraBaseUrl} />}
+      {healthData && <HealthCard healthData={healthData} componentName={selectedComponent} actions={actionItems} owner={healthData.owner} director={healthData.director} exec={healthData.exec} jiraBaseUrl={jiraBaseUrl} orgChain={orgChain} />}
 
       {tabDataError && <div className="cr-error-banner">⚠️ {tabDataError}</div>}
       {!selectedComponent && !tabDataLoading && <div className="cr-empty-page">Select a component above to load the report.</div>}

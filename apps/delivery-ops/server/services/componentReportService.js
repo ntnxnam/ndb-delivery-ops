@@ -87,25 +87,66 @@ function buildComponentPayloadJQL(componentName, teamId) {
   };
 }
 
+// In-memory cache for component payloads (5 min TTL) — avoids repeated heavy JQL on load
+const _payloadCache = new Map(); // key: `${teamId}::${componentName}` -> { payload, cachedAt }
+const PAYLOAD_CACHE_TTL_MS = 5 * 60 * 1000;
+
+function _payloadCacheKey(componentName, teamId) {
+  return `${String(teamId || 'ndb').toLowerCase()}::${String(componentName).trim()}`;
+}
+
 async function safeJqlSearch(jiraToken, jql, maxResults, label) {
   try { return await runSearchByJql(jiraToken, jql, maxResults); } catch (err) { return { issues: [] }; }
 }
 
+function withTimeout(promise, ms, label) {
+  let t;
+  const timeout = new Promise((resolve) => {
+    t = setTimeout(() => {
+      console.warn(`[componentReportService] timeout ${label} after ${ms}ms — returning partial`);
+      resolve({ issues: [], _timeout: true, _label: label });
+    }, ms);
+  });
+  return Promise.race([promise.finally(() => clearTimeout(t)), timeout]);
+}
+
 async function fetchComponentPayload(componentName, jiraToken, teamId) {
+  const cacheKey = _payloadCacheKey(componentName, teamId);
+  const cached = _payloadCache.get(cacheKey);
+  if (cached && Date.now() - cached.cachedAt < PAYLOAD_CACHE_TTL_MS) {
+    console.log(`[componentReportService] payload cache hit for ${cacheKey} age=${Date.now() - cached.cachedAt}ms`);
+    return cached.payload;
+  }
+  const started = Date.now();
   const q = buildComponentPayloadJQL(componentName, teamId);
-  const [r0, r1, r2, r3, r4, r5, r6, r7] = await Promise.all([
-    safeJqlSearch(jiraToken, q.topLevelProjects, 100, 'topLevelProjects'),
-    safeJqlSearch(jiraToken, q.portfolioChildren, 200, 'portfolioChildren'),
-    safeJqlSearch(jiraToken, q.epicChildren, 500, 'epicChildren'),
-    safeJqlSearch(jiraToken, q.standaloneEpics, 100, 'standaloneEpics'),
-    safeJqlSearch(jiraToken, q.standaloneEpicChildren, 500, 'standaloneEpicChildren'),
-    safeJqlSearch(jiraToken, q.directTickets, 200, 'directTickets'),
-    safeJqlSearch(jiraToken, q.staleTopLevel, 100, 'staleTopLevel'),
-    safeJqlSearch(jiraToken, q.staleEpics, 100, 'staleEpics'),
-  ]);
-  return {
+  // Reduced limits for heavy JQLs (task 2): portfolioChildren 200→100, epicChildren 500→200, standaloneEpicChildren 500→200
+  // Per-query timeout 12s so overall <10s for light components; heavy falls back to partial.
+  const PER_QUERY_TIMEOUT_MS = 12000;
+  const promises = [
+    withTimeout(safeJqlSearch(jiraToken, q.topLevelProjects, 100, 'topLevelProjects'), PER_QUERY_TIMEOUT_MS, 'topLevelProjects'),
+    withTimeout(safeJqlSearch(jiraToken, q.portfolioChildren, 100, 'portfolioChildren'), PER_QUERY_TIMEOUT_MS, 'portfolioChildren'),
+    withTimeout(safeJqlSearch(jiraToken, q.epicChildren, 200, 'epicChildren'), PER_QUERY_TIMEOUT_MS, 'epicChildren'),
+    withTimeout(safeJqlSearch(jiraToken, q.standaloneEpics, 100, 'standaloneEpics'), PER_QUERY_TIMEOUT_MS, 'standaloneEpics'),
+    withTimeout(safeJqlSearch(jiraToken, q.standaloneEpicChildren, 200, 'standaloneEpicChildren'), PER_QUERY_TIMEOUT_MS, 'standaloneEpicChildren'),
+    withTimeout(safeJqlSearch(jiraToken, q.directTickets, 200, 'directTickets'), PER_QUERY_TIMEOUT_MS, 'directTickets'),
+    withTimeout(safeJqlSearch(jiraToken, q.staleTopLevel, 100, 'staleTopLevel'), PER_QUERY_TIMEOUT_MS, 'staleTopLevel'),
+    withTimeout(safeJqlSearch(jiraToken, q.staleEpics, 100, 'staleEpics'), PER_QUERY_TIMEOUT_MS, 'staleEpics'),
+  ];
+  const [r0, r1, r2, r3, r4, r5, r6, r7] = await Promise.all(promises);
+  const elapsed = Date.now() - started;
+  const timedOut = [r0, r1, r2, r3, r4, r5, r6, r7].filter(r => r && r._timeout).map(r => r._label);
+  console.log(`[componentReportService] fetchComponentPayload ${componentName} team=${teamId || 'ndb'} elapsed=${elapsed}ms timeouts=${timedOut.length ? timedOut.join(',') : 'none'} counts=${[r0, r1, r2, r3, r4, r5, r6, r7].map(r => (r?.issues || []).length).join('/')}`);
+  const payload = {
     topLevelProjects: r0?.issues || [], portfolioChildren: r1?.issues || [], epicChildren: r2?.issues || [], standaloneEpics: r3?.issues || [], standaloneEpicChildren: r4?.issues || [], directTickets: r5?.issues || [], staleTopLevel: r6?.issues || [], staleEpics: r7?.issues || [],
   };
+  // Cache even partial (better than blocking); evict on next TTL
+  _payloadCache.set(cacheKey, { payload, cachedAt: Date.now() });
+  // simple LRU evict if >100 entries
+  if (_payloadCache.size > 100) {
+    const firstKey = _payloadCache.keys().next().value;
+    _payloadCache.delete(firstKey);
+  }
+  return payload;
 }
 
 function getOutstandingList(payload) {
@@ -225,8 +266,8 @@ async function getComponentKpiBreakdown({ component, teamId, jiraToken, fixVersi
         }
       }
       deferredLabels = deferredLabelsCache;
-      // legacy fallback reference for docs: labels ~ "*-deferred" is superseded by team-scoped labels in (discovered)
-      const _legacyDeferredWildcard = 'labels ~ "*-deferred"';
+      // SoT fallback: labels = "${labelPrefix}-deferred" via derive (fallback "*")
+      const _legacyDeferredWildcard = 'labels = "*-deferred"';
       jql = derive.buildComponentKpiJql({
         component,
         kpiBaseQuery: 'deferred',

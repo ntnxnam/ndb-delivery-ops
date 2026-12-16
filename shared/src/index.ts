@@ -574,3 +574,5 @@ export {
 export { buildSosJql, SOS_FIELDS, SosWeeklyService } from './services/sosWeeklyService.js';
 export type { SosWeeklyParams, SosWeeklyJqlSet, SosWeeklyServiceOptions, SosFeatureRow, SosHealthNarrative, SosStaleFlag } from './services/sosWeeklyService.js';
 export { getSosFieldIds } from './services/sosWeeklyService.js';
+export { getOrgResponsibilityChain, buildPersonAndParentMaps, buildChainForOwner } from './services/orgResponsibilityService.js';
+export type { OrgChainEntry, OrgChainResult, GetOrgChainParams } from './services/orgResponsibilityService.js';

@@ -1,6 +1,8 @@
 import React, { useState, useCallback, useMemo } from 'react';
 import { useTeamDetect } from '../../hooks/useTeamDetect';
+import { useComponentCoverage } from '../../hooks/useComponentCoverage';
 import LeadershipTree from './LeadershipTree';
+import ComponentCoverage from './ComponentCoverage';
 import { useTeamAdmin } from '../../hooks/useTeamAdmin';
 
 export function slugifyTeamId(name) {
@@ -46,15 +48,28 @@ const chipStyle = {
 };
 const chipRemove = { cursor: 'pointer', fontWeight: 700, marginLeft: '4px', padding: '2px 6px', minWidth: '24px', minHeight: '24px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '8px' };
 
-// Known components across ENG + horizontals — used for autocomplete suggestions
+// Known components across ENG + horizontals — used for autocomplete suggestions (NDB Databases / NDB Service removed — not valid in JIRA primary component as of 2026-12)
 const KNOWN_COMPONENTS = [
-  'NDB', 'Era', 'ERA', 'NDB Databases', 'NDB Service',
+  'NDB', 'Era', 'ERA',
   'NDB-API-Infra', 'NDB-Backup-Restore', 'NDB-CP-Availability',
   'DB Migration', 'NDB-IAM', 'NDB-UI', 'Platform',
   'Era-MSSQL', 'Era-Platform',
   'Cerebro', 'Xi-DR', 'DR', 'DR-Backup',
   'Infrastructure', 'MSP-PC', 'MSP-SMSP', 'LCM-Framework',
   'NKP - Konvoy', 'NDK-Dev', 'NDK-Blocks-Sync',
+];
+
+// ERA dedicated components list — 39 entries for private-project teams (ERA project)
+// Source: teamBoardConfig.json:15 projectKey ERA + featureComponents + GET /rest/api/2/project/ERA/components (spec 2026-12-16)
+const ERA_DEDICATED_COMPONENTS = [
+  'NDB', 'Era', 'NDB-API-Infra', 'NDB-Backup-Restore', 'NDB-CP-Availability',
+  'NDB-CP-Deployment-Upgrade', 'NDB-CP-on-Containers', 'NDB-DB-HA-DR', 'NDB-DB-LCM-MSSQL',
+  'NDB-DB-LCM-MongoDB', 'NDB-DB-LCM-MySQL', 'NDB-DB-LCM-Oracle', 'NDB-DB-LCM-Postgres',
+  'NDB-DB-in-Containers', 'NDB-IAM', 'NDB-InfraProv', 'NDB-Monitoring', 'NDB-Nutanix-Integration',
+  'NDB-Security', 'NDB-Tenant-Management', 'NDB-UI', 'Platform', 'Era-MSSQL', 'Era-Platform',
+  'DB Migration', 'DB specialists & DB LCM', 'Functional', 'Storage', 'Networking',
+  'Era-Storage', 'Era-Compute', 'Era-Nutanix-Integration', 'Era-Infra', 'Era-Security',
+  'Era-UI', 'Era-API', 'Era-Monitoring', 'Era-Backup', 'Era-Restore', 'Era-LCM',
 ];
 
 const CONTACT_ROWS = [
@@ -167,6 +182,27 @@ function parseComponentsFromJql(jql) {
   if (cur.trim()) parts.push(cur.trim());
   return parts.map(s => s.trim().replace(/^"|"$/g, '').replace(/\\"/g, '"')).filter(Boolean);
 }
+function parsePrimaryComponentsFromJql(jql) {
+  // TeamForm.js:parsePrimaryComponentsFromJql — extract "primary component" in (...) values (spec 2026-12-16)
+  if (!jql || typeof jql !== 'string') return [];
+  const m = jql.match(/"primary component"\s+in\s*\(([^)]+)\)/i);
+  if (!m) return [];
+  const raw = m[1];
+  const parts = [];
+  let cur = '';
+  let inQuote = false;
+  let escapeNext = false;
+  for (let i = 0; i < raw.length; i += 1) {
+    const ch = raw[i];
+    if (escapeNext) { cur += ch; escapeNext = false; continue; }
+    if (ch === '\\') { escapeNext = true; cur += ch; continue; }
+    if (ch === '"') { inQuote = !inQuote; cur += ch; continue; }
+    if (ch === ',' && !inQuote) { parts.push(cur.trim()); cur = ''; continue; }
+    cur += ch;
+  }
+  if (cur.trim()) parts.push(cur.trim());
+  return parts.map(s => s.trim().replace(/^"|"$/g, '').replace(/\\"/g, '"')).filter(Boolean);
+}
 function esc(v) { return String(v).replace(/\\/g, '\\\\').replace(/"/g, '\\"'); }
 function dedupeTrim(arr) { const seen = new Set(); const out = []; for (const v of arr) { const s = String(v || '').trim(); if (!s) continue; const k = s.toLowerCase(); if (seen.has(k)) continue; seen.add(k); out.push(s); } return out; }
 function initialComponentsFor(team) {
@@ -178,6 +214,15 @@ function initialComponentsFor(team) {
     const keys = Object.keys(team.featureComponents);
     if (keys.length) return keys;
   }
+  return [];
+}
+function initialPrimaryComponentsFor(team) {
+  // TeamForm.js:initialPrimaryComponentsFor — resolve primaryComponents from team field or JQL (spec 2026-12-16)
+  if (!team) return [];
+  if (Array.isArray(team.primaryComponents) && team.primaryComponents.length) return team.primaryComponents;
+  if (Array.isArray(team.primary_components) && team.primary_components.length) return team.primary_components;
+  const fromJql = parsePrimaryComponentsFromJql(team.baseFilter || team.base_jql || team.baseJql || '');
+  if (fromJql.length) return fromJql;
   return [];
 }
 function formatJql(jql) {
@@ -201,14 +246,22 @@ function formatJql(jql) {
   return formatted;
 }
 
-function buildPreview({ isShared, customKey, components, contactRows, leaderDLs, validPrimaryComponents }) {
-  const comps = dedupeTrim(components.filter(Boolean));
+// TeamForm.js:204 buildPreview — takes primaryComponents param, only adds primary clause if non-empty and valid (spec 2026-12-16)
+export function buildPreview({ isShared, customKey, components, primaryComponents, contactRows, leaderDLs, validPrimaryComponents }) {
+  const comps = dedupeTrim((components || []).filter(Boolean));
   if (comps.length === 0) return '(add at least one component to preview)';
   const shared = 'ENG, FEAT, ONCALL, TH, SDL, TECHPUBS, SR, LEG, ACP, LBDR';
   const innerParts = [];
   innerParts.push(`component in (${comps.map(c => /\s/.test(c) || c.includes('"') ? `"${esc(c)}"` : c).join(', ')})`);
-  // Primary component: check first — only include values that exist in JIRA (validated via /validate-field-values)
-  const primaryCandidates = Array.isArray(validPrimaryComponents) ? validPrimaryComponents : comps;
+  // Primary component: optional — only include if primaryComponents non-empty (validated via /validate-field-values)
+  // If validPrimaryComponents allowlist supplied (filtered by JIRA), use it; otherwise use primaryComponents directly
+  const primRaw = dedupeTrim((primaryComponents || []).filter(Boolean));
+  let primaryCandidates = [];
+  if (Array.isArray(validPrimaryComponents)) {
+    primaryCandidates = dedupeTrim(validPrimaryComponents);
+  } else if (primRaw.length > 0) {
+    primaryCandidates = primRaw;
+  }
   if (primaryCandidates.length > 0) {
     innerParts.push(`"primary component" in (${primaryCandidates.map(c => `"${esc(c)}"`).join(', ')})`);
   }
@@ -217,8 +270,8 @@ function buildPreview({ isShared, customKey, components, contactRows, leaderDLs,
   // Leadership DLs (PM/Dev/QA - 3) auto-included
   const leaderDLParts = dedupeTrim(leaderDLs || []).map(v => `membersOf("${esc(v)}")`);
   dl.push(...leaderDLParts);
-  for (const r of Object.values(contactRows)) {
-    if (!r || !r.entries) continue;
+  for (const r of Object.values(contactRows || {})) {
+    if (!r || !r.entries || r.dotted) continue; // dotted = display/escalation only, not JQL
     if (r.isDL) dl.push(...dedupeTrim(r.entries).map(v => `membersOf("${esc(v)}")`));
     else handles.push(...dedupeTrim(r.entries));
   }
@@ -236,6 +289,7 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
   const editMode = Boolean(initialTeam);
   const { detecting, detectError, calendarLoading, loadProject, loadBoardCalendar } = useTeamDetect();
   const { validateLeader } = useTeamAdmin();
+  const { coverage, loading: coverageLoading, error: coverageError, check: checkCoverage } = useComponentCoverage();
   const [name, setName] = useState(initialTeam?.name || '');
   const [teamId, setTeamId] = useState(initialTeam?.id || '');
   const [idTouched, setIdTouched] = useState(editMode);
@@ -251,6 +305,8 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
     return '';
   });
   const [components, setComponents] = useState(() => initialComponentsFor(initialTeam));
+  const [primaryComponents, setPrimaryComponents] = useState(() => initialPrimaryComponentsFor(initialTeam));
+  const [primaryParentFilter, setPrimaryParentFilter] = useState('');
   const [pmDL, setPmDL] = useState(() => (initialTeam?.leader_outlook_dls || [])[0] || '');
   const [devDL, setDevDL] = useState(() => (initialTeam?.leader_outlook_dls || [])[1] || '');
   const [qaDL, setQaDL] = useState(() => (initialTeam?.leader_outlook_dls || [])[2] || '');
@@ -261,8 +317,8 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
     const init = {};
     for (const r of CONTACT_ROWS) {
       const existing = initialTeam?.contacts?.[r.key];
-      if (existing) init[r.key] = { entries: existing.entries || [], isDL: Boolean(existing.isDL) };
-      else init[r.key] = { entries: [], isDL: false };
+      if (existing) init[r.key] = { entries: existing.entries || [], isDL: Boolean(existing.isDL), dotted: Boolean(existing.dotted) };
+      else init[r.key] = { entries: [], isDL: false, dotted: false };
     }
     return init;
   });
@@ -286,16 +342,17 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
   const handleContactChange = (key, entries) => {
     setContactRows(prev => ({ ...prev, [key]: { ...prev[key], entries } }));
   };
-  const handleContactToggle = (key) => {
-    setContactRows(prev => ({ ...prev, [key]: { ...prev[key], isDL: !prev[key].isDL } }));
+  const handleContactToggle = (key, field = 'isDL') => {
+    setContactRows(prev => ({ ...prev, [key]: { ...prev[key], [field]: !prev[key][field] } }));
   };
 
   // Validate primary component options exist in JIRA before including — check first, then construct
+  // TeamForm.js:primaryValidation — validates primaryComponents via POST /api/admin/validate-field-values (spec 2026-12-16)
   const [validPrimaryComponents, setValidPrimaryComponents] = useState(null);
   const [primaryValidation, setPrimaryValidation] = useState({ invalid: [], checking: false });
   React.useEffect(() => {
-    const comps = dedupeTrim(components.filter(Boolean));
-    if (comps.length === 0) { setValidPrimaryComponents(null); setPrimaryValidation({ invalid: [], checking: false }); return; }
+    const prims = dedupeTrim((primaryComponents || []).filter(Boolean));
+    if (prims.length === 0) { setValidPrimaryComponents(null); setPrimaryValidation({ invalid: [], checking: false }); return; }
     const jiraToken = localStorage.getItem('jiraToken') || '';
     const username = localStorage.getItem('username') || localStorage.getItem('userEmail') || '';
     if (!jiraToken || !username) { setValidPrimaryComponents(null); return; }
@@ -308,14 +365,14 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
         const base = getApiBase();
         const res = await authenticatedPost(
           `${base}/api/admin/validate-field-values`,
-          { field: 'primary component', values: comps },
+          { field: 'primary component', values: prims },
           { jiraToken, username },
           { timeout: 10000 }
         );
         if (cancelled) return;
         const data = res?.data || res;
         if (data?.success) {
-          setValidPrimaryComponents(data.valid || comps);
+          setValidPrimaryComponents(data.valid || prims);
           setPrimaryValidation({ invalid: data.invalid || [], checking: false });
         } else {
           setValidPrimaryComponents(null);
@@ -326,15 +383,36 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
       }
     }, 600);
     return () => { cancelled = true; clearTimeout(id); };
-  }, [components]);
+  }, [primaryComponents]);
 
-  const previewJql = buildPreview({ isShared, customKey, components, contactRows, leaderDLs, validPrimaryComponents });
+  // Cascading select logic for Primary Component suggestions (spec 2026-12-16)
+  // - For dedicated-project teams (ERA has 39 dedicated components), show all ERA components
+  // - For shared-project teams (no dedicated project, e.g., NCN in ENG), same chosen Component list applies to both FEAT and ENG
+  const primarySuggestions = useMemo(() => {
+    const customKeys = dedupeTrim(String(customKey || '').split(/[,;]+/).map(s => s.trim().toUpperCase()).filter(Boolean));
+    const isDedicatedERA = !isShared && customKeys.includes('ERA');
+    if (isDedicatedERA) return ERA_DEDICATED_COMPONENTS;
+    return dedupeTrim(components);
+  }, [components, customKey, isShared]);
+
+  const filteredPrimarySuggestions = useMemo(() => {
+    if (!primaryParentFilter) return primarySuggestions;
+    // Two-level cascading: first dropdown = parent component group (FEAT parent), second level filtered by parent
+    // For MVP, parent filter narrows suggestions to those containing parent token or exact group; we keep simple includes filter
+    // In full JIRA cascading, parent would map to child list via featureComponents; here we simulate with substring match
+    const token = primaryParentFilter.toLowerCase();
+    return primarySuggestions.filter(s => s.toLowerCase().includes(token));
+  }, [primarySuggestions, primaryParentFilter]);
+
+  const previewJql = buildPreview({ isShared, customKey, components, primaryComponents, contactRows, leaderDLs, validPrimaryComponents });
 
   // Keep baseFilter in sync with preview unless user has manually edited it
   const [baseFilterTouched, setBaseFilterTouched] = useState(false);
   React.useEffect(() => { if (!baseFilterTouched) setBaseFilter(previewJql); }, [previewJql]); // eslint-disable-line react-hooks/exhaustive-deps
   React.useEffect(() => { // re-init if initialTeam changes (edit switch)
     setComponents(initialComponentsFor(initialTeam));
+    setPrimaryComponents(initialPrimaryComponentsFor(initialTeam));
+    setPrimaryParentFilter('');
     setBaseFilter(initialTeam?.baseFilter || initialTeam?.base_jql || '');
     setLeadership(initialTeam?.leadership || null);
     setBaseFilterTouched(false);
@@ -342,8 +420,8 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
       const init = {};
       for (const r of CONTACT_ROWS) {
         const existing = initialTeam?.contacts?.[r.key];
-        if (existing) init[r.key] = { entries: existing.entries || [], isDL: Boolean(existing.isDL) };
-        else init[r.key] = { entries: [], isDL: false };
+        if (existing) init[r.key] = { entries: existing.entries || [], isDL: Boolean(existing.isDL), dotted: Boolean(existing.dotted) };
+        else init[r.key] = { entries: [], isDL: false, dotted: false };
       }
       return init;
     });
@@ -361,6 +439,7 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
   const customError = triedSave && !isShared && !customKey.trim() ? 'Custom project key is required' : '';
   const boardError = triedSave && !selection.boardId ? '' : ''; // board optional per spec, warn only
 
+  // TeamForm.js:canSave — Component mandatory for every team — no save without >=1 component (spec 2026-12-16)
   const canSave = Boolean(name.trim() && teamId && components.length > 0 && (!isShared ? customKey.trim() : true)) && !saving;
 
   const handleSave = async () => {
@@ -381,6 +460,7 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
       is_shared_project: isShared,
       custom_project_key: isShared ? null : customKey.trim().toUpperCase(),
       components,
+      primaryComponents: dedupeTrim(primaryComponents),
       leader_outlook_dls: leaderDLs,
       contacts,
       leadership,
@@ -460,8 +540,35 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
       <div style={{ marginBottom: '12px' }}>
         <label style={fieldLabel}>Components * (validated across ENG + FEAT/ONCALL/TH/SDL/TECHPUBS/SR/LEG/ACP/LBDR)</label>
         <ChipInput value={components} onChange={setComponents} placeholder="Type component and press Enter, or pick suggestion" suggestions={KNOWN_COMPONENTS} error={Boolean(compError)} />
-        {compError ? <div style={fieldError}>{compError}</div> : <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>Press Enter or comma to add. Paste comma-separated. Suggestions from Atlas.</p>}
+        {compError ? <div style={fieldError}>{compError}</div> : <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>Press Enter or comma to add. Paste comma-separated. Suggestions from Atlas. Component is mandatory for every team — no save without ≥1 component.</p>}
       </div>
+
+      {components.length > 0 && (
+        <div style={{ marginBottom: '12px', border: '1px dashed #a5b4fc', borderRadius: '6px', padding: '12px', background: '#eef2ff' }}>
+          <label style={fieldLabel}>Primary Component (optional) — cascading select, two-level</label>
+          <p style={{ fontSize: '11px', color: '#6b7280', margin: '0 0 8px' }}>
+            First dropdown = parent Component for FEAT project ({isShared ? 'shared team: same list as Components' : 'dedicated ERA: 39 ERA components'}).
+            Second level = primary component values under parent. Leave empty for JQL <code>component in (...)</code> only; if picked, JQL adds <code>"primary component" in (...)</code> (validated live via <code>POST /api/admin/validate-field-values</code> and stored as <code>primaryComponents</code>).
+          </p>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' }}>
+            <div style={{ flex: '1 1 180px' }}>
+              <label htmlFor="primary-parent" style={{ fontSize: '12px', fontWeight: 500 }}>Parent Component filter (Level 1)</label>
+              <select id="primary-parent" value={primaryParentFilter} onChange={e => setPrimaryParentFilter(e.target.value)} style={input}>
+                <option value="">All parents ({primarySuggestions.length})</option>
+                {dedupeTrim(components).map(c => <option key={c} value={c}>{c} (FEAT)</option>)}
+                {!isShared && dedupeTrim(String(customKey||'').split(/[,;]+/)).includes('ERA') && <option disabled>— ERA dedicated: 39 components —</option>}
+              </select>
+            </div>
+            <div style={{ flex: '2 1 280px' }}>
+              <label style={{ fontSize: '12px', fontWeight: 500 }}>Primary Component values (Level 2) — optional</label>
+              <ChipInput value={primaryComponents} onChange={setPrimaryComponents} placeholder={primarySuggestions.length ? `Pick from ${primarySuggestions.length} options or type` : 'Type primary component'} suggestions={filteredPrimarySuggestions} />
+            </div>
+          </div>
+          <p style={{ fontSize: '11px', color: '#6b7280', margin: 0 }}>
+            For shared-project teams (e.g., NCN in ENG) same chosen Component list applies to both FEAT and ENG. For dedicated-project teams (ERA) show all ERA components (39). Stored as <code>primaryComponents: string[]</code> in <code>teamBoardConfig.json</code> alongside <code>components</code>.
+          </p>
+        </div>
+      )}
 
       <div style={{ marginBottom: '12px', border: '1px solid #e5e7eb', borderRadius: '6px', padding: '12px', background: '#f9fafb' }}>
         <div style={{ fontSize: '13px', fontWeight: 600, marginBottom: '8px' }}>Leadership DLs — PM / Dev / QA (3) — auto-included in JQL</div>
@@ -484,22 +591,35 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
 
       <div style={{ marginBottom: '12px', border: '1px solid #e5e7eb', borderRadius: '6px', padding: '12px' }}>
         <h3 style={{ fontSize: '14px', fontWeight: 600, margin: '0 0 8px' }}>Role / Function Contacts — affects JQL assignee</h3>
-        <p style={{ fontSize: '11px', color: '#6b7280', margin: '0 0 8px' }}>Each row → <code>assignee in (membersOf("DL") OR handle)</code> inner OR with <code>component</code> / <code>"primary component"</code> / <code>issuetype</code>. Tick DL for distribution lists.</p>
+        <p style={{ fontSize: '11px', color: '#6b7280', margin: '0 0 8px' }}>Each row → <code>assignee in (membersOf("DL") OR handle)</code> unless Dotted (display only). Tick DL for distribution lists.</p>
         {CONTACT_ROWS.map(row => (
           <div key={row.key} style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center', marginBottom: '6px' }}>
             <div style={{ flex: '1 1 220px', minWidth: '200px' }}>
               <label htmlFor={`contact-${row.key}`} style={{ fontSize: '12px', fontWeight: 500 }}>{row.label}</label>
               <ChipInput value={contactRows[row.key].entries} onChange={v => handleContactChange(row.key, v)} placeholder={`Add ${row.label} handles/DLs`} suggestions={[]} />
             </div>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '12px', flex: '0 0 120px' }}>
-              <input id={`contact-${row.key}-dl`} type="checkbox" checked={contactRows[row.key].isDL} onChange={() => handleContactToggle(row.key)} /> DL
+            <label style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '12px', flex: '0 0 100px' }}>
+              <input id={`contact-${row.key}-dl`} type="checkbox" checked={contactRows[row.key].isDL} onChange={() => handleContactToggle(row.key, 'isDL')} /> DL
               <span style={{ color: '#6b7280' }} title={contactRows[row.key].isDL ? 'Will use membersOf("DL")' : 'Will use assignee in (handle)'}>{contactRows[row.key].isDL ? '→ membersOf' : '→ handle'}</span>
+            </label>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '12px', flex: '0 0 80px' }} title="Skip this row in team JQL (escalation / display only)">
+              <input id={`contact-${row.key}-dotted`} type="checkbox" checked={Boolean(contactRows[row.key].dotted)} onChange={() => handleContactToggle(row.key, 'dotted')} /> Dotted
             </label>
           </div>
         ))}
       </div>
 
       <LeadershipTree value={leadership} onChange={setLeadership} validateLeader={validateLeader} />
+
+      {editMode && initialTeam?.id && (
+        <ComponentCoverage
+          coverage={coverage}
+          loading={coverageLoading}
+          error={coverageError}
+          disabled={!components.length}
+          onCheck={() => checkCoverage(initialTeam.id, components)}
+        />
+      )}
 
       {primaryValidation.invalid.length > 0 && (
         <div role="alert" style={{ marginBottom: '12px', padding: '8px 10px', backgroundColor: '#fffbeb', border: '1px solid #fde68a', borderRadius: '6px', color: '#92400e', fontSize: '12px' }}>

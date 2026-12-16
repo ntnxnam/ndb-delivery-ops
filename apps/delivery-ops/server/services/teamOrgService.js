@@ -18,8 +18,16 @@ function findOrg(productId) {
 }
 
 function getOrg(productId) {
-  const { org } = findOrg(productId);
-  if (!org) throw httpError(404, 'Org not found', `No org for product "${productId}"`);
+  const { org, nid } = findOrg(productId);
+  if (!org) {
+    return {
+      productId: nid || normalizeTeamId(productId),
+      people: [],
+      charters: [],
+      links: [],
+      teamContacts: [],
+    };
+  }
   return org;
 }
 
