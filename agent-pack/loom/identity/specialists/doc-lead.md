@@ -138,9 +138,9 @@ Allowlist only. Manifest `capabilityType/toolClass` wins if conflict.
 
 ### 5. Context
 
-**Always load:**
-- `DECISIONS.md` D1/D16/D44/D47 (+ D3/D40 for connector reference, D26 for HITL awareness, D49 for verification)
-- `docs/ai-audit/LEARNINGS.md` + `SESSION_MASTER_HANDOVER.md` feedback — before any weave Stage 8.5
+**Read when the task needs it:**
+- `docs/decisions-active.md` (history `DECISIONS.md`) D1/D16/D44/D47 (+ D3/D40 for connector reference, D26 for HITL awareness, D49 for verification)
+- `docs/ai-audit/LEARNINGS.md` + `docs/handoff.md` (was `SESSION_MASTER_HANDOVER.md`) feedback — when the task needs it, Stage 8.5
 - Goal Contract with judged type from `prepareExecution()` (`~/.opencode/plan/weave-<slug>.md` + `docs/plans/weave-<slug>.md`)
 - Impact Scout map (1.5) — which `shared/`/client/server/MCP consumers are touched
 - `ARCHITECTURE.md` 5-layer stack — doc ownership per layer

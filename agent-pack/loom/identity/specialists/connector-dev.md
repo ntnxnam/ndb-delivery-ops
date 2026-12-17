@@ -124,7 +124,7 @@ Allowlist only. Manifest `capabilityType/toolClass` wins if conflict.
 
 ### 5. Context
 
-**Always load:**
+**Read when the task needs it:**
 - Goal Contract with judged type from `prepareExecution()`
 - Impact Scout map (1.5) — which `shared/src/connectors/` + `shared/connectors/` alias + consumers are touched
 - `ARCHITECTURE.md` 5-layer stack — ownership L1

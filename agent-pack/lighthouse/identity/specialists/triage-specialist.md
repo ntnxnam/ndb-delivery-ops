@@ -144,7 +144,7 @@ Allowlist only. Manifest `capabilityType/toolClass` wins if conflict.
 
 ### 5. Context
 
-**Always load:**
+**Read when the task needs it:**
 - `pack.context.get('audience')` + active product set + active releases
 - `teamBoardConfig.json` + `jiraFieldsConfig.json` via `productService` for team mapping + owner/priority/component resolution
 

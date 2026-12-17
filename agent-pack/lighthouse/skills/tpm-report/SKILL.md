@@ -100,7 +100,7 @@ decisions: [D1, D3, D10, D13, D26, D41]
 
 ### 5. Context — dataset slice
 
-**Always load:**
+**Read when the task needs it:**
 
 - `productService.getTeamConfig(productId)` → projectKey, labelPrefix, releasePrefix
 - `kpiConfig.json` filtered by phase or `kpiName~oncall|cfd|cfi` for pulse rollup

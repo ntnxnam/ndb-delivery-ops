@@ -109,7 +109,7 @@ decisions: [D1, D3, D10, D26, D30, D31, D41]
 
 ### 5. Context — dataset slice
 
-**Always load:**
+**Read when the task needs it:**
 
 - `productService.getProduct(productId)` → `baseFilter` (base_jql), `confluenceDateChangeLogPageId`, `releasePrefix`
 - `apps/delivery-ops/server/config/releaseVersionsEmailConfig.json` → `releaseGateDates[release]` (GA/CCM/CG/PG + sprints)

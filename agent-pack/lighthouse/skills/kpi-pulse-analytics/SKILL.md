@@ -110,7 +110,7 @@ keywords: [kpi, pulse, mttr, oncall, throughput, component, health, aged-share, 
 
 ### 5. Context — dataset slice
 
-**Always load:**
+**Read when the task needs it:**
 
 - `productService.getBaseFilter(productId)` → team baseFilter (no default — throw if missing)
 - `kpiConfig.json` filtered by `kpiName ~ oncall|cfd|cfi|kpi` for matched baseQueries

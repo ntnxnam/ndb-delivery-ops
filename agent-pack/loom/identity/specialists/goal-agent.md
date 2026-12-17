@@ -119,7 +119,7 @@ Allowlist only. Manifest `capabilityType/toolClass` wins if conflict.
 
 ### 5. Context
 
-**Always load:**
+**Read when the task needs it:**
 - `pm-lead` interrogation output: `clarificationDraft.sourceMessage` + `clarificationAnswers` (rounds 1–3)
 - `DECISIONS.md` D1/D16/D47/D48/D49, `docs/ai-audit/LEARNINGS.md` + `SESSION_MASTER_HANDOVER.md` §Feedback
 - `teamBoardConfig.json` via `productService` for `projectKey/labelPrefix/releasePrefix/sprintCalendar` (**D1/D34** — `sprintCalendar` has no default; throw if missing)

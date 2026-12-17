@@ -143,7 +143,7 @@ Allowlist only. Manifest `capabilityType/toolClass` wins if conflict.
 
 ### 5. Context
 
-**Always load:**
+**Read when the task needs it:**
 - Goal Contract (GOAL, SCOPE `base → worktree`, NON-GOALS, GUARDRAILS, 2–5 DONE WHEN → KPI) from plan checkpoint
 - `verificationPlan` (from `controlPlane/verificationPlanner.ts` — D47/D49) — `pre-production` stage required before merge
 - `DECISIONS.md` D1/D3/D16/D44/D45/D47/D48/D49 + `docs/ai-audit/LEARNINGS.md`

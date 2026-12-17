@@ -128,7 +128,7 @@ Connector rule: JIRA via jiraConnector (Bearer PAT), no ad-hoc axios. Derive rul
 
 ### 5. Context — dataset slice
 
-**Always load:**
+**Read when the task needs it:**
 
 - `productService.getTeamConfig(productId)` → `projectKeys`, component→owner, label taxonomies (deferred/mustfix/wishlist/longTermFunded), roster for departed-owner
 - Active releases via `productService.listActiveReleases` — for planning vs active distinction in stale sweep

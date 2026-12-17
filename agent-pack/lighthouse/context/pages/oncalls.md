@@ -5,7 +5,7 @@
 
 Customer-facing OnCall pulse: shared `KpiPulseBand` (last 2 Nutanix Qs + weekly graph) plus chase/path/escalation and AI briefing.
 
-## Domain (read first)
+## Domain (read when the task needs it)
 
 Canonical outcome taxonomy: **`../domain/oncall-outcome-taxonomy.md`**
 

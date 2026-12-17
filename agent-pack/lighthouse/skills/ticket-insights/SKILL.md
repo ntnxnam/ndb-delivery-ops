@@ -113,7 +113,7 @@ Connector rule: JIRA via `jiraConnector` (Bearer PAT), no direct fetch. Derive r
 
 ### 5. Context — dataset slice
 
-**Always load:**
+**Read when the task needs it:**
 
 - `productService.getJiraProjects(productId)` → `projectKeys` (no default — throw if missing)
 - `payloadJqlService` bucket builders — for release payload base

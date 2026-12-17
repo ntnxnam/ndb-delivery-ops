@@ -136,7 +136,7 @@ Allowlist only. Manifest `capabilityType/toolClass` wins if conflict.
 
 ### 5. Context
 
-**Always load:**
+**Read when the task needs it:**
 - `pack.context.get('audience')` + active product set + active releases (`status:active` per D13)
 - `teamBoardConfig.json` + `jiraFieldsConfig.json` via `productService` for `customfield_11067`/`customfield_35863`/`customfield_35864` etc. (never hardcode `customfield_*`)
 

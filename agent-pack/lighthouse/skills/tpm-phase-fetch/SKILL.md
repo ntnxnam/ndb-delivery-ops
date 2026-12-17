@@ -121,7 +121,7 @@ Public aliases resolve here:
 
 ### 5. Context — dataset slice
 
-**Always load:**
+**Read when the task needs it:**
 
 - `productService.getTeamConfig(productId)` → `projectKey`, `labelPrefix`, `releasePrefix`, `futureReleases` (no default — throw if missing)
 - `kpiConfig.json` filtered by `kpi.lifecyclePhase === phase`

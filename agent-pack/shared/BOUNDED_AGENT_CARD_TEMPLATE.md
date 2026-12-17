@@ -111,7 +111,7 @@ decisions: [D1, D6, D10, D16, D26] # subset relevant; keep D1 always
 
 > Fill: minimal domain/page/context to load per turn. Intent before context (D47/D48).
 
-**Always load:**
+**Read when the task needs it:**
 - `pack.context.get('audience')` + active product set + active releases (`status:active` per D13, cached per D11)
 
 **Conditionally (routing metadata `intents`/`keywords`):**

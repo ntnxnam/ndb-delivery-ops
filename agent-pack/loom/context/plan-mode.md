@@ -42,12 +42,12 @@ so it changes the contract's scope, constraints, and acceptance criteria.
 
 Extraction reuses existing project knowledge — do **not** invent:
 
-- **DECISIONS.md D1/D3/D34/D40** — product-agnostic values, 5 connectors, gate field IDs via productService.
+- **docs/decisions-active.md (history `DECISIONS.md`) D1/D3/D34/D40** — product-agnostic values, 5 connectors, gate field IDs via productService.
 - **audience.md** — recipient roles (portfolio_mgr, tpm, rm, feat, etc.) → audience for PM/UX KPIs.
 - **jiraFieldsConfig.json + productService.getCustomFields()** — gate dates are per-issue customfield_11067/35863/35864 (Q1 B), not Versions API. Do not invent field IDs.
 - **teamBoardConfig.json** — product registry (NDB, Prism-Infra, NCN) → product scoping.
 - **agent-pack/lighthouse/context/domain/** — gates, workflows, hygiene, deferrals, velocity briefs.
-- **docs/ai-audit/LEARNINGS.md + SESSION_MASTER_HANDOVER.md §Feedback** — verbatim corrections survive sessions; pre-weave read prevents repeat.
+- **docs/ai-audit/LEARNINGS.md + docs/handoff.md (was `SESSION_MASTER_HANDOVER.md`) §Feedback** — verbatim corrections survive sessions; read when the task needs it to prevent repeat.
 
 SCOPE base selection follows `weave.mdc` §0.2.1 (main → feature → bug vs main → new feature). If current branch holds another GOAL, Plan Mode asks the §0.2.1 disambiguation (one question) then creates worktree.
 

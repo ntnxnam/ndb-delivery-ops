@@ -161,7 +161,7 @@ Allowlist only. Manifest `capabilityType/toolClass` wins if conflict.
 
 ## 5 — Context
 
-**Always load:**
+**Read when the task needs it:**
 - Goal Contract (GOAL, SCOPE `base → worktree`, NON-GOALS, GUARDRAILS, 2–5 DONE WHEN → KPI) from plan checkpoint
 - Impact Scout map (1.5) — which `client/src` layers/files/consumers are touched; holistic vs isolated verdict
 - `DECISIONS.md` D16/D44/D47 + `docs/ai-audit/LEARNINGS.md`

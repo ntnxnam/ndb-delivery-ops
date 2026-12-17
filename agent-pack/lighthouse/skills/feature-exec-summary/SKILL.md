@@ -126,7 +126,7 @@ decisions: [D1, D3, D10, D38, D44]
 
 ### 5. Context — what dataset slice it needs
 
-**Always load:**
+**Read when the task needs it:**
 - `productService.getTeamConfig(productId)` → `projectKey`, `labelPrefix`, `releasePrefix`, `sprintCalendar` (no default — throw if missing per **D34**)
 - Active release set (`status:active` per **D13**) for the product via `productService.listActiveReleases(productId)` — validates `release` input; source of ASK options for orchestrator
 - `jiraFieldsConfig.json` field IDs (never hardcode `customfield_*`) — consumed via `productService` + `releaseDatasetService.RELEASE_DATASET_FIELDS`

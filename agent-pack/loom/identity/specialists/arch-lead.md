@@ -124,7 +124,7 @@ Allowlist only. Manifest `capabilityType/toolClass` wins if conflict.
 
 ### 5. Context
 
-**Always load:**
+**Read when the task needs it:**
 - Goal Contract (GOAL, SCOPE, DONE WHEN→KPI) from plan checkpoint
 - `ARCHITECTURE.md` 5-layer stack — layer map for Impact Map
 - `DECISIONS.md` D1/D3/D16/D41/D44/D45/D47/D48/D49

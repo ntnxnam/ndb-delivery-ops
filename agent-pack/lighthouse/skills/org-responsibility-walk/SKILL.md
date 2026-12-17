@@ -106,7 +106,7 @@ Connector rule: JIRA via `jiraConnector` (Bearer PAT only) if live fetch needed,
 
 ### 5. Context — dataset slice
 
-**Always load:**
+**Read when the task needs it:**
 
 - `productService.getProduct(team)` → `leadership, componentOwnership, labelPrefix, projectKey` (`apps/delivery-ops/server/config/teamBoardConfig.json:162 leadership.root` + `teamBoardConfig.json:208 componentOwnership`)
 - `ndbLeaderOrgConfig.json` leaders/managers/reports when `team===ndb` fallback (`apps/delivery-ops/server/config/ndbLeaderOrgConfig.json:31 leaders[]`)

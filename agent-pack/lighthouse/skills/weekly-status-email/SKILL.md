@@ -116,7 +116,7 @@ Connector rule: JIRA via `jiraConnector` (Bearer PAT), Confluence via `confluenc
 
 ### 5. Context — dataset slice
 
-**Always load:**
+**Read when the task needs it:**
 
 - `productService.getTeamConfig(productId)` → `projectKeys`, `labelPrefix`, `releasePrefix`, `teamBoardConfig`, `sprintCalendar` (no default — throw if missing)
 - Active release set via `productService.listActiveReleases(productIds)` (D13)

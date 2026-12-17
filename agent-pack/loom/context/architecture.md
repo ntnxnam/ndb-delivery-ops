@@ -18,6 +18,6 @@ Run: /weave <slug> resume — worktree at ../ndb-delivery-ops-<slug> continues f
 Checkpoint: ~/.opencode/plan/weave-<slug>.md + docs/plans/weave-<slug>.md
 ```
 
-**Handover durability:** Every user correction appended verbatim to `SESSION_MASTER_HANDOVER.md` §Feedback — the only in-repo verbatim trail surviving harness switches. Next weave's Discovery reads handover + `docs/ai-audit/LEARNINGS.md`.
+**Handover durability:** Every user correction appended verbatim to `docs/handoff.md` (was `SESSION_MASTER_HANDOVER.md`) §Feedback — the only in-repo verbatim trail surviving harness switches. Next weave's Discovery reads handover + `docs/ai-audit/LEARNINGS.md` when the task needs it.
 
 See `agent-pack/loom/context/goal-kpi-card.md` for card shape, `agent-pack/loom/rules/weave.mdc` Stage 0 Shape Check and § Resumption appendix.

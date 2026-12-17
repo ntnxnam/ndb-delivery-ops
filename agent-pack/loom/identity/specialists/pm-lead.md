@@ -115,7 +115,7 @@ Allowlist only. Manifest `capabilityType/toolClass` wins if conflict.
 
 ### 5. Context
 
-**Always load:**
+**Read when the task needs it:**
 - `DECISIONS.md` D1/D16/D47/D48/D49, `docs/ai-audit/LEARNINGS.md` + `SESSION_MASTER_HANDOVER.md` §Feedback (verbatim corrections)
 - `teamBoardConfig.json` via `productService` for `projectKey/labelPrefix/releasePrefix/sprintCalendar` (**D1/D34** — `sprintCalendar` has no default; throw if missing)
 - Goal Contract draft (ask + round-1/2/3 answers as `clarificationAnswers` + `clarificationDraft.sourceMessage`)

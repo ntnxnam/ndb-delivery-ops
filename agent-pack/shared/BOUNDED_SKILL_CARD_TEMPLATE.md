@@ -130,7 +130,7 @@ decisions: [D1, D3, D10]             # keep D1 always; add others only if releva
 
 > Fill: minimal data this SOP needs. Product-agnostic — resolve product config via `productService`, never hardcode.
 
-**Always load:**
+**Read when the task needs it:**
 
 - `productService.getTeamConfig(productId)` → `projectKey`, `labelPrefix`, `releasePrefix`, `sprintCalendar` (no default — throw if missing)
 - Active release set (`status:active`) for the product

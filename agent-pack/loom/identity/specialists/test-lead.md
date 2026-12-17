@@ -151,7 +151,7 @@ Explicitly NOT in bouquet: unrelated page tests, full `npm test`, e2e of untouch
 
 ## 5 — Context — What I load
 
-**Always:**
+**Read when the task needs it:**
 - Goal Card with judged type (feature/fix/minor-improvement) from `prepareExecution()`
 - Impact Scout map (1.5)
 - `verificationPlan` (from `controlPlane/verificationPlanner.ts` — D47/D49)

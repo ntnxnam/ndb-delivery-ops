@@ -148,7 +148,7 @@ Deterministic flow: **JQL + issuelinks → BFS(teamGraph) + cycle detection + tr
 
 > Product-agnostic — resolve product config via `productService`, never hardcode (D1).
 
-**Always load:**
+**Read when the task needs it:**
 
 - `productService.getTeamConfig(productId)` → `projectKey`, `labelPrefix`, `releasePrefix`, `sprintCalendar`, `teamBoardConfig` (component → team mapping) — no default — throw if missing
 - `jiraConnector.getIssueLinkTypes()` → link-type catalog (cached per process) — for classifying Blocks vs Relates/Cloners lanes

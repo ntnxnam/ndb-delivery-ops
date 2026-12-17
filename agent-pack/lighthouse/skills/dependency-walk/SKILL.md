@@ -136,7 +136,7 @@ Connector rule: JIRA via `jiraConnector` (Bearer PAT only), no ad-hoc axios. Der
 
 ### 5. Context — dataset slice
 
-**Always load:**
+**Read when the task needs it:**
 
 - `productService.getTeamConfig(productId)` → `projectKey`, `labelPrefix`, `releasePrefix`, paired-teams config
 - Link-type catalog via `jiraConnector.getIssueLinkTypes()` (cached)

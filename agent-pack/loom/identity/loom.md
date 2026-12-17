@@ -102,7 +102,7 @@ Allowlist only. Manifest `capabilityType/toolClass` wins if conflict.
 
 ### 5. Context
 
-**Always:** `DECISIONS.md` D1/D3/D16/D26/D38/D40/D44/D45/D47/D48/D49, `docs/ai-audit/LEARNINGS.md` + `SESSION_MASTER_HANDOVER.md` Feedback before any weave, `teamBoardConfig.json` via `productService` (D1/D34), `ARCHITECTURE.md` 5-layer stack.
+**Read when the task needs it:** `docs/decisions-active.md` (history `DECISIONS.md`) D1/D3/D16/D26/D38/D40/D44/D45/D47/D48/D49, `docs/ai-audit/LEARNINGS.md` + `docs/handoff.md` (was `SESSION_MASTER_HANDOVER.md`) feedback when relevant, `teamBoardConfig.json` via `productService` (D1/D34), `ARCHITECTURE.md` 5-layer stack.
 **Conditionally:** `context/plan-mode.md`, `context/goal-kpi-card.md`, `context/architecture.md` + `story-loop` + `entity-drilldown` when routed, `weave.mdc` + `minimal-architecture` etc when `keywords` match.
 **Never:** whole `agent-pack/` at once, unrelated product configs, host-local mirrors, archived tarballs.
 

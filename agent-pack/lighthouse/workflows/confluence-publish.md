@@ -138,7 +138,7 @@ Deterministic flow: **template + data → storage XML → width-cleanup → upse
 
 > Product-agnostic — resolve product config via `productService`, never hardcode (D1).
 
-**Always load:**
+**Read when the task needs it:**
 
 - `productService.getTeamConfig(productId)` → `spaceKey`, `defaultParentId`, `templateRegistry`, `sprintCalendar` (no default — throw if missing)
 - Active release set (`status:active`) for the product when `data.release` references a release
