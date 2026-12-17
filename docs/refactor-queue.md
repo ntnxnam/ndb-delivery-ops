@@ -14,12 +14,12 @@
 - [x] A6 | authService.js:247 '@nutanix.com' → config constant — done (central organizationConfig DEFAULT_EMAIL_SUFFIX/@nutanix.com + getEmailSuffix(), same value; 9cc3284)
 - [x] A7 | OncallsV2Page.js:45 ERA prefix logic → product config — done (oncallConfig gapProjectPrefixes top + ndb team ERA, same values; 1f23f97)
 - [x] A8 | TeamForm.js KNOWN_COMPONENTS + ERA_DEDICATED_COMPONENTS → per-product team config (same values for NDB) — done (client teamComponentsConfig DEFAULT_KNOWN/ERA_DEDICATED, same values; f2a078b)
-- [ ] A9 | jqlTemplates.js RELEASE_PROJECTS / COMPANION_RELEASE_PROJECTS (server+client) → per-product release config (same values, ERA-backed)
+- [x] A9 | jqlTemplates.js RELEASE_PROJECTS / COMPANION_RELEASE_PROJECTS (server+client) → per-product release config (same values, ERA-backed) — done (releaseProjectsConfig client/server, same values; 78ed62b)
 - [ ] A10 | isNdbHomeIssue / HOME_PROJECTS / dependencyView home check (ERA/FEAT/NDB*) client+server → per-product home-project config
 - [ ] A11 | fallback team.projectKey || 'ERA' defaults (componentReport, outstandingWorkbench, deferredInsights, pastReleases, qualityLoopPeriod, myWork, systemTestScale) → per-product default project config
 - [ ] A12 | jqlAutocompleteLogic.js FIELD_VALUES.project + routes/config.js ['FEAT','ERA'] → per-product project registry
 - [ ] A13 | outstandingWorkbench DEFAULT_COMPANION_PROJECTS / BY_PROJECT_EXCLUDE → per-product companion config (same values)
-- [ ] A-GUARD | create scripts/check-hardcoding: fail on NDB|Era|ERA|customfield_\d+|nutanix\.com|internal hostnames outside config dirs; allowlist file with a reason per entry; seed the allowlist with whatever remains after A13; wire it into check:compile; add one rule line to AGENTS.md: 'Product-specific values live only in config/. check:hardcoding must pass.'
+- [x] A-GUARD | create scripts/check-hardcoding: fail on NDB|Era|ERA|customfield_\d+|nutanix\.com|internal hostnames outside config dirs; allowlist file with a reason per entry; seed the allowlist with whatever remains after A13; wire it into check:compile; add one rule line to AGENTS.md: 'Product-specific values live only in config/. check:hardcoding must pass.' — done (scripts/check-hardcoding.js + hardcoding-allowlist.json 240→242, wired into check:compile, AGENTS.md rule; 0b9722c; will reseed after A13)
 - [ ] B1 | nutanixQuarters.js client + server → one shared copy
 - [ ] B2 | three email HTML renderers → report the overlap only (no merge)
 - [ ] B3 | JQL builders + auth role constants → report the overlap only
@@ -41,3 +41,5 @@
 - 2026-12-18 A6: 9cc3284 authService email domain → organizationConfig (client DEFAULT_EMAIL_SUFFIX + server organizationConfig.json/utils, 6 files, 59+/5-), check:compile PASS, shared PASS, ndb 7/49 == baseline
 - 2026-12-18 A7: 1f23f97 ERA gap prefix → oncallConfig gapProjectPrefixes (top [NDB,NDB-] + ndb team [NDB,NDB-,ERA], 4 files, 8+/5-), check:compile PASS, shared PASS, ndb 7/49 == baseline
 - 2026-12-18 A8: f2a078b TeamForm known components → teamComponentsConfig (client config 2 arrays, 3 files + lint fix, 43+/23- + queue A9-A13), check:compile PASS, shared PASS, ndb 7/49 == baseline
+- 2026-12-18 A-GUARD: 0b9722c check-hardcoding guard + 240 allowlist (scripts/check-hardcoding.js + hardcoding-allowlist.json, 6 files, wired into check:compile, AGENTS.md rule), check:compile PASS, shared PASS, ndb 7/49 == baseline
+- 2026-12-18 A9: 78ed62b jqlTemplates release projects → releaseProjectsConfig (client/server config 3 files, 2 jqlTemplates, allowlist 240→242), check:compile PASS, shared PASS, ndb 7/49 == baseline
