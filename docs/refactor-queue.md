@@ -13,7 +13,7 @@
 - [x] A5 | sidebarNavConfig.js:18 internal VM URL → config — done (central externalUrlsConfig DEFAULT_PROJECT_PLAN_CREATOR_URL, same value; e094074)
 - [x] A6 | authService.js:247 '@nutanix.com' → config constant — done (central organizationConfig DEFAULT_EMAIL_SUFFIX/@nutanix.com + getEmailSuffix(), same value; 9cc3284)
 - [x] A7 | OncallsV2Page.js:45 ERA prefix logic → product config — done (oncallConfig gapProjectPrefixes top + ndb team ERA, same values; 1f23f97)
-- [ ] A8 | TeamForm.js KNOWN_COMPONENTS + ERA_DEDICATED_COMPONENTS → per-product team config (same values for NDB)
+- [x] A8 | TeamForm.js KNOWN_COMPONENTS + ERA_DEDICATED_COMPONENTS → per-product team config (same values for NDB) — done (client teamComponentsConfig DEFAULT_KNOWN/ERA_DEDICATED, same values; f2a078b)
 - [ ] A9 | jqlTemplates.js RELEASE_PROJECTS / COMPANION_RELEASE_PROJECTS (server+client) → per-product release config (same values, ERA-backed)
 - [ ] A10 | isNdbHomeIssue / HOME_PROJECTS / dependencyView home check (ERA/FEAT/NDB*) client+server → per-product home-project config
 - [ ] A11 | fallback team.projectKey || 'ERA' defaults (componentReport, outstandingWorkbench, deferredInsights, pastReleases, qualityLoopPeriod, myWork, systemTestScale) → per-product default project config
@@ -39,3 +39,4 @@
 ## Log
 - 2026-12-18 A6: 9cc3284 authService email domain → organizationConfig (client DEFAULT_EMAIL_SUFFIX + server organizationConfig.json/utils, 6 files, 59+/5-), check:compile PASS, shared PASS, ndb 7/49 == baseline
 - 2026-12-18 A7: 1f23f97 ERA gap prefix → oncallConfig gapProjectPrefixes (top [NDB,NDB-] + ndb team [NDB,NDB-,ERA], 4 files, 8+/5-), check:compile PASS, shared PASS, ndb 7/49 == baseline
+- 2026-12-18 A8: f2a078b TeamForm known components → teamComponentsConfig (client config 2 arrays, 3 files + lint fix, 43+/23- + queue A9-A13), check:compile PASS, shared PASS, ndb 7/49 == baseline
