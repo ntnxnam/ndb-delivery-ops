@@ -12,10 +12,12 @@ function getBinPackingUrl() {
   return `${window.location.protocol}//${window.location.hostname}:${binPackingPort}/`;
 }
 
+import { DEFAULT_PROJECT_PLAN_CREATOR_URL } from '../../config/externalUrlsConfig';
+
 function getProjectPlanCreatorUrl() {
   return (
     process.env.REACT_APP_PROJECT_PLAN_CREATOR_URL ||
-    'http://shuryakumar-ns.r8.ubvm.nutanix.com:8080/'
+    DEFAULT_PROJECT_PLAN_CREATOR_URL
   );
 }
 
