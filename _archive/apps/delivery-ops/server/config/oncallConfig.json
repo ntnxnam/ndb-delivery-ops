@@ -1,0 +1,81 @@
+{
+  "defaultTeamId": "ndb",
+  "onCallProject": "OnCall",
+  "techHelpProjects": ["TH", "TechHelp"],
+  "knowledgeProjects": ["SR"],
+  "techPubsProjects": ["TECHPUBS"],
+  "engFixProjects": [],
+  "_learningRef": "agent-pack/context/domain/oncall-outcome-taxonomy.md",
+  "_note_linkedOut": "Portfolio linkedOut is full linkedIssuesOf(OnCalls KPI baseQuery) — no project exclude clause",
+  "outcomeCategories": [
+    "customer_environment",
+    "documentation_miss",
+    "known_issue_knowledge_byte",
+    "genuine_engineering_miss"
+  ],
+  "agedOpenDays": 14,
+  "needInfoDays": 10,
+  "waitingForCustomerDays": 21,
+  "_note_needInfoDays": "UI threshold for How long open + AI workflow pressure (status-only JQL; dwell filter via changelog planned)",
+  "_note_waitingForCustomerDays": "UI threshold for Waiting >21d nudge; not in JQL status filter — status-only",
+  "_note_Overall": "Overall = no date clause handled in service (oncallDashboardV2 timeframeClause returns null)",
+  "gapProjectPrefixes": ["NDB", "NDB-"],
+  "pastLookbackDays": 30,
+  "openStatusJql": "statusCategory != Done",
+  "doneStatusJql": "statusCategory = Done",
+  "maxOpenIssuesFetch": 200,
+  "maxPastIssuesFetch": 200,
+  "maxSeedsForNarrative": 12,
+  "maxComments": 10,
+  "staleCommentAgeDays": 90,
+  "jiraBaseUrl": "https://jira.nutanix.com",
+  "wowWeeks": 6,
+  "escalation": {
+    "kpiNamePattern": "CFD|CFI",
+    "lookbackDays": 180,
+    "maxOncallsFetch": 300,
+    "maxRows": 40,
+    "clock": "oncall_created_to_linked_resolved"
+  },
+  "rag": {
+    "redOpenP0": 1,
+    "yellowAgedOpen": 8,
+    "yellowCreatedWowPct": 30
+  },
+  "teams": {
+    "ndb": {
+      "onCallProject": "OnCall",
+      "techHelpProjects": ["TH", "TechHelp"],
+      "gapProjectPrefixes": ["NDB", "NDB-", "ERA"]
+    }
+  },
+  "slaThresholds": {
+    "p0Hours": 4,
+    "p1Hours": 24,
+    "p2Hours": 72,
+    "breachWarningPct": 80
+  },
+  "customFields": {
+    "_note": "OnCall screen fields — CF IDs discovered via Loom field scan 2026-11-24 (jira.nutanix.com/rest/api/2/field + ONCALL-25289). Single source per D1 product-agnostic.",
+    "correctiveActionCompleted": { "id": "customfield_12674", "label": "Corrective Action(s) Completed?", "jiraName": "Corrective Action(s) Completed?" },
+    "onCallRelief": { "id": "customfield_14374", "label": "OnCall Relief", "jiraName": "OnCall Relief" },
+    "preliminaryAnalysis": { "id": "customfield_15963", "label": "Preliminary Analysis", "jiraName": "Preliminary Analysis", "_note": "Template holds Technical Category_/Problem_/RootCause_/Key Takeaways_/Gaps_/New/Known/Config/Other Issue _" },
+    "workaroundUsed": { "id": "customfield_12284", "label": "Workaround used", "jiraName": "Workaround used" },
+    "rootCause": { "id": "customfield_12670", "label": "Root Cause", "jiraName": "Root Cause" },
+    "testEscape": { "id": "customfield_12672", "label": "Test Escape?", "jiraName": "Test Escape?" },
+    "rcaStatus": { "id": "customfield_40067", "label": "RCA Status", "jiraName": "RCA Status" },
+    "panaceaFeedback": { "id": "customfield_55360", "label": "Panacea.ai feedback", "jiraName": "Panacea.ai feedback" },
+    "panaceaHoursSaved": { "id": "customfield_54883", "label": "No of hours  saved by Panacea.ai", "jiraName": "No of hours  saved by Panacea.ai" },
+    "panaceaUsefulChat": { "id": "customfield_55962", "label": "How useful is Panacea.ai CHAT", "jiraName": "How useful is Panacea.ai CHAT" }
+  },
+  "reportDefaults": {
+    "_note": "Optional tenant-aware email defaults; when absent, server falls back to NDB tenant defaults in oncallReportService.js",
+    "to": ["ndb-exec-updates@nutanix.com"],
+    "cc": ["ndb-tech-leads@nutanix.com", "ndb-managers@nutanix.com"]
+  },
+  "notificationChannels": {
+    "slackEnabled": false,
+    "slackChannel": "",
+    "emailOnBreach": false
+  }
+}

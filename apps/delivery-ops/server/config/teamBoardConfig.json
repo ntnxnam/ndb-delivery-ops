@@ -240,7 +240,12 @@
           "LEG",
           "SR"
         ]
-      }
+      },
+      "gapProjectPrefixes": [
+        "NDB",
+        "NDB-",
+        "ERA"
+      ]
     },
     {
       "id": "prism-infra",
@@ -331,7 +336,8 @@
       "releaseProjects": {
         "primary": "ENG",
         "companions": []
-      }
+      },
+      "gapProjectPrefixes": []
     },
     {
       "id": "ncn",
@@ -401,7 +407,8 @@
       "releaseProjects": {
         "primary": "NCN",
         "companions": []
-      }
+      },
+      "gapProjectPrefixes": []
     },
     {
       "id": "cerebro-dr",
@@ -458,7 +465,8 @@
       "releaseProjects": {
         "primary": "ENG",
         "companions": []
-      }
+      },
+      "gapProjectPrefixes": []
     }
   ],
   "defaultTeamId": "ndb"

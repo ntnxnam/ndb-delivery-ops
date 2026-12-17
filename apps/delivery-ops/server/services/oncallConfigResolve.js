@@ -7,6 +7,22 @@ const path = require('path');
 const { loadKpiConfigSync, getKpisForTeam, normalizeTeamId, getTeamBaseFilter, getTeamById } = require('../utils/teamConfig');
 
 const CONFIG_PATH = path.join(__dirname, '../config/oncallConfig.json');
+const TEAM_BOARD_CONFIG_PATH = path.join(__dirname, '../config/teamBoardConfig.json');
+
+function _getGapPrefixesForTeam(productId) {
+  try {
+    const raw = fs.readFileSync(TEAM_BOARD_CONFIG_PATH, 'utf8');
+    const parsed = JSON.parse(raw);
+    const team = (parsed.teams || []).find((t) => String(t.id).trim().toLowerCase() === String(productId).trim().toLowerCase());
+    if (team && Array.isArray(team.gapProjectPrefixes)) {
+      return team.gapProjectPrefixes.map((p) => String(p).trim()).filter(Boolean);
+    }
+    // Explicit: no fallback to NDB literals; other teams have [].
+    return [];
+  } catch {
+    return [];
+  }
+}
 
 let configCache = { data: null, mtimeMs: -1 };
 function loadConfig() {
@@ -123,7 +139,7 @@ function resolveRuntimeConfig(teamId) {
     knowledgeProjects: teamCfg.knowledgeProjects || cfg.knowledgeProjects || ['SR'],
     techPubsProjects: teamCfg.techPubsProjects || cfg.techPubsProjects || ['TECHPUBS'],
     engFixProjects: teamCfg.engFixProjects || cfg.engFixProjects || [],
-    gapProjectPrefixes: teamCfg.gapProjectPrefixes || cfg.gapProjectPrefixes || ['NDB', 'NDB-'],
+    gapProjectPrefixes: _getGapPrefixesForTeam(requested),
     agedOpenDays: teamCfg.agedOpenDays || cfg.agedOpenDays || 14,
     needInfoDays: teamCfg.needInfoDays || cfg.needInfoDays || 10,
     waitingForCustomerDays: teamCfg.waitingForCustomerDays || cfg.waitingForCustomerDays || 21,

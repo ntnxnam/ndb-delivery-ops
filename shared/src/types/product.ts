@@ -173,6 +173,8 @@ export interface ProductConfig {
     companions: string[];
   };
   /** JIRA project-key prefixes that indicate an NDB-family linked fix (e.g. NDB, NDB-, ERA). Per-product. */
+  gapProjectPrefixes?: string[];
+  /** JIRA project-key prefixes that indicate an NDB-family linked fix (e.g. NDB, NDB-, ERA). Per-product. */
 }
 
 export interface LeadershipNode {

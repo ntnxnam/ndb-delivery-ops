@@ -351,6 +351,17 @@ export class ProductService {
   }
 
 
+  /**
+   * Gap project prefixes for OnCall gap taxonomy — e.g. NDB's ["NDB","NDB-","ERA"].
+   * Returns [] when not configured (non-NDB teams legitimately have none).
+   * Never falls back to hardcoded NDB literals.
+   */
+  getGapProjectPrefixes(productId: string): string[] {
+    const p = this.getProduct(productId);
+    if (!Array.isArray(p.gapProjectPrefixes)) return [];
+    return p.gapProjectPrefixes.map((v) => String(v).trim()).filter(Boolean);
+  }
+
   // ── internals ─────────────────────────────────────────────────────────────
 
   private normalise(parsed: ProductRegistry): ProductRegistry {

@@ -32,11 +32,9 @@ function classifyGapBuckets(closedStacks, cfg) {
   // as per requirement: linked projectKey startsWith NDB or component contains NDB.
   // But allow config override: if engFixProjects provided, treat those as NDB candidates.
   // Product-agnostic: derive gap prefixes from config (gapProjectPrefixes / engFixProjects) — no hardcoded tenant check
-  const ndbProjectPrefixes = Array.isArray(cfg.gapProjectPrefixes) && cfg.gapProjectPrefixes.length
+  const ndbProjectPrefixes = Array.isArray(cfg.gapProjectPrefixes)
     ? cfg.gapProjectPrefixes.map((p) => String(p).toUpperCase())
-    : (cfg.engFixProjects || []).length
-      ? (cfg.engFixProjects || []).map((p) => String(p).toUpperCase())
-      : ['NDB', 'NDB-'];
+    : [];
   const engProjectsUpper = (cfg.engFixProjects || []).map((p) => String(p).toUpperCase()).filter(Boolean);
 
   for (const s of stacks) {
