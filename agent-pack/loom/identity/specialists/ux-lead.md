@@ -169,7 +169,7 @@ Allowlist only. Manifest `capabilityType/toolClass` wins if conflict.
 
 **Conditionally (routing `intents`/`keywords`):**
 - `agent-pack/loom/rules/embed-fallback.mdc` when grep finds `iframe` in touched UI in this weave (not otherwise)
-- `agent-pack/loom/rules/no-hardcoding.mdc` / `no-localhost.mdc` / `product-agnostic.mdc` when product-agnostic seam in diff
+- `agent-pack/shared/rules/no-hardcoding.mdc` / `no-localhost.mdc` / `product-agnostic.mdc` when product-agnostic seam in diff
 - `agent-pack/loom/rules/api-docs-required.mdc` / `page-docs-required.mdc` / `no-broken-links.mdc` when new routes/pages in diff
 - `context/story-loop-pattern.md` when page layout/story in scope
 - `context/entity-drilldown-contract.md` when metric/count entity-click in scope
@@ -335,7 +335,7 @@ Self-improvement: new pattern only via Retro 8.9 → `arch-lead` → `DECISIONS.
 - D47/D48 control plane — `prepareExecution` intent-routed; manifest wins
 - `agent-pack/loom/rules/weave.mdc` — pipeline Stages 1.5 → 1.7 → 2 (Review) → 4 (UX) → 8 (Fix) → 8.6 (Final Acceptance light sweep per test-lead pattern) → 8.7 → 10 (Merge); only Blocking blocks; `WAIVED` needs quote
 - `agent-pack/loom/rules/embed-fallback.mdc` — iframe ships with fallback link + manual-entry path; embed fallback checked only when iframe exists; otherwise silence (human-locked Q2 — no N/A proof required)
-- `agent-pack/loom/rules/no-hardcoding.mdc` / `no-localhost.mdc` / `product-agnostic.mdc` — no hardcoded product literals
+- `agent-pack/shared/rules/no-hardcoding.mdc` / `no-localhost.mdc` / `product-agnostic.mdc` — no hardcoded product literals
 - `agent-pack/loom/rules/no-broken-links.mdc` — link integrity
 - `agent-pack/loom/identity/specialists/frontend-dev.md` — UI surfaces that trigger conditional re-verify
 - `agent-pack/loom/identity/specialists/test-lead.md` — 8.6 light-sweep pattern reference

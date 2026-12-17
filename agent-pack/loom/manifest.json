@@ -73,16 +73,16 @@
   "constitutionalRules": [
     "rules/merge-rebase-policy.mdc",
     "rules/weave.mdc",
-    "rules/no-localhost.mdc",
-    "rules/no-hardcoding.mdc",
-    "rules/no-defensive-statements.mdc",
-    "rules/product-agnostic.mdc",
+    "../shared/rules/no-localhost.mdc",
+    "../shared/rules/no-hardcoding.mdc",
+    "../shared/rules/no-defensive-statements.mdc",
+    "../shared/rules/product-agnostic.mdc",
     "rules/no-broken-links.mdc",
     "rules/one-shot.mdc",
     "rules/minimal-architecture.mdc",
     "rules/react-useeffect-infinite-loop-prevention.mdc",
     "rules/gerrit-push-for-review.mdc",
-    "rules/confluence-cleanup-clarification.mdc",
+    "../shared/rules/confluence-cleanup-clarification.mdc",
     "rules/mcp-tenancy.mdc",
     "rules/port-and-env-contracts.mdc",
     "rules/documentation-consistency.mdc",
@@ -94,7 +94,7 @@
     "rules/api-data-gate.mdc",
     "rules/worktree-lifecycle.mdc",
     "rules/semantic-ambiguity.mdc",
-    "rules/evidence-first.mdc"
+    "../shared/rules/evidence-first.mdc"
   ],
   "skills": [
     {

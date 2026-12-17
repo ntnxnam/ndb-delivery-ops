@@ -137,7 +137,7 @@ Allowlist only. Manifest `capabilityType/toolClass` wins if conflict.
 - `agent-pack/loom/skills/review/SKILL.md` when multi-model triggered or comments-check needed (always in Review when code ships)
 - `agent-pack/loom/rules/api-docs-required.mdc` / `page-docs-required.mdc` when new routes/pages in diff
 - `agent-pack/loom/rules/api-data-gate.mdc` when API/MCP/config touched
-- `agent-pack/loom/rules/no-hardcoding.mdc` / `no-localhost.mdc` / `product-agnostic.mdc` when product-agnostic seam in diff
+- `agent-pack/shared/rules/no-hardcoding.mdc` / `no-localhost.mdc` / `product-agnostic.mdc` when product-agnostic seam in diff
 - `agent-pack/loom/rules/react-useeffect-infinite-loop-prevention.mdc` when `apps/delivery-ops/client/**` in diff
 - `teamBoardConfig.json` via `productService` + `jiraFieldsConfig` when DONE WHEN involves JQL/counts/field IDs
 - Touched changed files (only those in diff + Impact Map — read on demand)

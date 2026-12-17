@@ -25,7 +25,7 @@ Input: { html: string, scope?: "page" | "table" }
 Output: { cleanedHtml: string, removedCount: number }
 
 1. Read the Confluence HTML/XML input
-2. Ask for clarification if scope is ambiguous (per agent-pack/lighthouse/rules/confluence-cleanup-clarification.mdc)
+2. Ask for clarification if scope is ambiguous (per agent-pack/shared/rules/confluence-cleanup-clarification.mdc)
 3. Remove style="width: ...; ..." attributes from <table> tags
 4. Delete <colgroup> sections
 5. Normalize fixed-width <div> wrappers to Confluence default
@@ -56,7 +56,7 @@ Owner: `confluence-publisher-specialist`. Triggered by `ops-assistant` or direct
 
 ## Cross-references
 
-- `agent-pack/lighthouse/rules/confluence-cleanup-clarification.mdc`
+- `agent-pack/shared/rules/confluence-cleanup-clarification.mdc`
 - `agent-pack/lighthouse/rules/citation-first-output.mdc`
 - `agent-pack/lighthouse/identity/specialists/confluence-publisher-specialist.md`
 - `agent-pack/harness/install.sh` — symlink sync

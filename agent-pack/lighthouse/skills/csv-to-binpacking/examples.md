@@ -52,7 +52,7 @@ Sl No,FEAT NUMBER,SUMMARY,Priority,STATUS,"How much of this is Completed in % (d
 { "csvText": "<above>", "warnings": ["Optional column missing: \"Target Month\" — related features will use defaults.", "…"], "stats": { "rows":2,"cols":9,"mappedCols":9,"unmappedCols":0 }, "validation": { "projectsParsed":2,"errors":[],"warnings":["Optional column missing: \"…\""] } }
 ```
 
-**Why it works:** Product-agnostic alias map resolved JIRA-native headers without hardcoding `NDB` strings outside config [source: `agent-pack/lighthouse/rules/product-agnostic.mdc`].
+**Why it works:** Product-agnostic alias map resolved JIRA-native headers without hardcoding `NDB` strings outside config [source: `agent-pack/shared/rules/product-agnostic.mdc`].
 
 ---
 
@@ -200,7 +200,7 @@ FEAT-14,Empty fallback,,,,None
 
 | Anti-pattern | What goes wrong | Do this instead |
 |---|---|---|
-| **Hardcode `NDB` column names** in conversion logic (`if (h==="FEAT NUMBER")` outside config) | Breaks other products (DataLens etc.) — violates D1 [source: `agent-pack/lighthouse/rules/product-agnostic.mdc`] | Read aliases from `getColumnAliases({productId})` / `PRODUCT_COLUMN_ALIASES[{productId}]` [source: `shared/src/services/productColumnAliases.ts:133-137`] |
+| **Hardcode `NDB` column names** in conversion logic (`if (h==="FEAT NUMBER")` outside config) | Breaks other products (DataLens etc.) — violates D1 [source: `agent-pack/shared/rules/product-agnostic.mdc`] | Read aliases from `getColumnAliases({productId})` / `PRODUCT_COLUMN_ALIASES[{productId}]` [source: `shared/src/services/productColumnAliases.ts:133-137`] |
 | **Reimplement `parseCSV` / `SIZING_MONTHS` inline** | Diverges from `apps/bin-packing/js/csv-parser.js` + `sizing.js` → duration/packing mismatches [source: `shared/src/constants/binPackingSizing.ts:1-11`] | Call `CsvConverterService.extractRawRows` / `sizingToMonths` / `SIZING_MONTHS` [source: `shared/src/services/csvConverterService.ts:558-596`, `shared/src/constants/binPackingSizing.ts:32-38`] |
 | **Execute `python` from inside the upload dir** (e.g. `cd $UPLOAD && python extract.py`) | Planted `json.py` / `csv.py` in upload executes on `import json` — code execution | Extract from a **different directory**; run `python -I` with absolute `{filePath}` arg in isolated `mkdtemp` per file [source: env `isolated_python` / `no_execution_from_upload_dir`, `mcp/shared/tools/convertToBinPackingCsv.ts:29-42`] |
 | **Conflate bin-packing and Lighthouse** ("Lighthouse bin-packing tool") | Repo will be renamed `portfolio-delivery-ops`; bin-packing is the capacity planner at `/bin-packing/*`, Lighthouse is the product MCP server — different apps, different owners [source: `ARCHITECTURE.md`, `DECISIONS.md` D44/D45] | Say "bin-packing capacity planner (`apps/bin-packing/`) via Lighthouse-hosted skill `csv-to-binpacking` (`loadAgentPack('lighthouse')`)" [source: `agent-pack/harness/cursor.json`] |

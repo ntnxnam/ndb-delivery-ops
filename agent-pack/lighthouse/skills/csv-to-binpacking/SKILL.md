@@ -141,7 +141,7 @@ Note: `devResources` and `totalPersonMonthsNum` are parsed with comma stripping 
 
 ## Product Alias Map (D1 Product-Agnostic)
 
-**No hardcoded NDB-only column names outside config** per `product-agnostic.mdc` [source: `agent-pack/lighthouse/rules/product-agnostic.mdc`]:
+**No hardcoded NDB-only column names outside config** per `product-agnostic.mdc` [source: `agent-pack/shared/rules/product-agnostic.mdc`]:
 
 - Config lives in `shared/src/services/productColumnAliases.ts` [source: `shared/src/services/productColumnAliases.ts:12-119`]:
   - `NDB_COLUMN_ALIASES` — canonical Sheet1 header → accepted synonyms (first entry is canonical itself) [source: `shared/src/services/productColumnAliases.ts:22-101`]
@@ -212,7 +212,7 @@ Preview text is truncated to 6000 chars in `structuredContent` companion (`csvTe
 
 - [ ] `audience: portfolio_mgr` declared (frontmatter) per `persona-aware-output.mdc` [source: `agent-pack/lighthouse/rules/persona-aware-output.mdc`]
 - [ ] Every claim in output cites a source per `citation-first-output.mdc` (JIRA key / query / `[source: …]` / `[snapshot: …]`) [source: `agent-pack/lighthouse/rules/citation-first-output.mdc`]
-- [ ] No hardcoded NDB-only column strings outside `productColumnAliases.ts` / `binPackingSizing.ts` per `product-agnostic.mdc` [source: `agent-pack/lighthouse/rules/product-agnostic.mdc`]
+- [ ] No hardcoded NDB-only column strings outside `productColumnAliases.ts` / `binPackingSizing.ts` per `product-agnostic.mdc` [source: `agent-pack/shared/rules/product-agnostic.mdc`]
 - [ ] Canonical header table present: 2 mandatory vs 24 optional (26 total, spec shorthand 2 vs 21) — cites `csv-parser.js:128` [source: `apps/bin-packing/js/csv-parser.js:128`]
 - [ ] Sizing map table present: 9 bands `None=0` through `4L=55` — cites `sizing.js` and `binPackingSizing.ts` [source: `apps/bin-packing/js/sizing.js:8-18`, `shared/src/constants/binPackingSizing.ts:13-23`]
 - [ ] Dependency syntax documented: examples `33 (dev-blocker)` / `6, 27` / `6 (rel-blocker)` with regex `\d+\s*\(\s*dev-blocker\s*\)` — cites `csv-parser.js:73` [source: `apps/bin-packing/js/csv-parser.js:73-86`]
@@ -245,7 +245,7 @@ Preview text is truncated to 6000 chars in `structuredContent` companion (`csvTe
 - `agent-pack/lighthouse/identity/ops-assistant.md` — orchestrator delegation [source: `agent-pack/lighthouse/identity/ops-assistant.md`]
 - `agent-pack/lighthouse/rules/persona-aware-output.mdc` — `audience: portfolio_mgr` requirement [source: `agent-pack/lighthouse/rules/persona-aware-output.mdc`]
 - `agent-pack/lighthouse/rules/citation-first-output.mdc` — every claim cites source [source: `agent-pack/lighthouse/rules/citation-first-output.mdc`]
-- `agent-pack/lighthouse/rules/product-agnostic.mdc` — D1 config-driven aliases [source: `agent-pack/lighthouse/rules/product-agnostic.mdc`]
+- `agent-pack/shared/rules/product-agnostic.mdc` — D1 config-driven aliases [source: `agent-pack/shared/rules/product-agnostic.mdc`]
 - `agent-pack/harness/` — symlink generation for `.cursor/skills` / `.claude/skills` / `.codex/skills` / `.agents/skills` [source: `agent-pack/harness/cursor.json`, `agent-pack/harness/install.sh`]
 - `ARCHITECTURE.md` — 5-layer model: bin-packing is a UI-layer vanilla app, not the MCP layer [source: `ARCHITECTURE.md`]
 - `DECISIONS.md` — D1 (product-agnostic), D3 (5 connectors), D16 (orchestrator-workers), D44/D45 (Lighthouse vs Loom tenancy)
