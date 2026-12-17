@@ -1,0 +1,33 @@
+# Refactor Queue — token-diet-step3
+
+## Baseline (2026-12-18, branch token-diet-step3 from main@f30fe57)
+- `npm run check:compile`: PASS — zero compile-time errors across all workspaces (shared, mcp/lighthouse, mcp/loom, client eslint, server canary)
+- `npm --workspace @portfolio-delivery-ops/shared run test`: PASS — 2 test files, 45 assertions, all pass
+- `npm --workspace ndb-status-sender run test`: FAIL — 8 failed suites, 55 passed, 63 total; 50 failed, 597 passed, 647 total (existing failures not to fix)
+
+## Queue
+- [ ] A1 | TeamForm.js:53,65 PRODUCT_TEAMS + ALLOWED_TEAM_NAMES → one config source
+- [ ] A2 | customfield IDs: jiraFieldsConfig.js:5, myWorkJqlService.js:35, routes/myWork.js:54, jqlFieldValidator.js:5 → read from jira fields config
+- [ ] A3 | default jiraBaseUrl 'https://jira.nutanix.com' (emailTableGenerator.js:34, releaseVersionUtils.js:127, downloadUtils, componentReportJql) → one client config constant
+- [ ] A4 | tcmsUtils.js:2 TCMS URL + 'NDB' segment → config
+- [ ] A5 | sidebarNavConfig.js:18 internal VM URL → config
+- [ ] A6 | authService.js:247 '@nutanix.com' → config constant
+- [ ] A7 | OncallsV2Page.js:45 ERA prefix logic → product config
+- [ ] B1 | nutanixQuarters.js client + server → one shared copy
+- [ ] B2 | three email HTML renderers → report the overlap only (no merge)
+- [ ] B3 | JQL builders + auth role constants → report the overlap only
+- [ ] C1 | server/services/naiService.js (2052) → split ≤300 lines, barrel re-export
+- [ ] C2 | server/services/dependencyViewService.js (1916) → split
+- [ ] C3 | server/services/releaseOutstandingDeferralService.js (1443) → split
+- [ ] C4 | server/services/outstandingWorkbenchService.js (1176) → split
+- [ ] C5 | shared/src/services/releaseDatasetService.ts (1463) → split
+- [ ] C6 | client ReleaseVersionTableCell.js (1126) → split
+- [ ] C7 | client DependencyViewPage/index.js (993) + DependencySwimlanes.js (852) → split
+- [ ] C8 | client ReleaseConfigPage.js (949) → split
+- [ ] C9 | client ReleaseOutstandingWorkPage.js (932) → split
+- [ ] C10 | client KPIPage.js (841) → split
+- [ ] D1 | archive agent-pack/harness/opencode.json if it's referenced only in comments or docs
+- [ ] D2 | fix stale docs/ references to rule files archived in step 1
+- [ ] D3 | remove .opencode/commands/ from .gitignore so command edits are tracked
+
+## Log
