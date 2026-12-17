@@ -1,0 +1,6 @@
+{
+  "defaultReleaseProject": "ERA",
+  "companionReleaseProjects": ["FEAT", "SDL", "LBDR", "TECHPUBS", "LEG", "SR"],
+  "releaseProjects": ["ERA", "FEAT", "SDL", "LBDR", "TECHPUBS", "LEG", "SR"],
+  "description": "Release project registry — default + companion projects for filter/version chains; override via RELEASE_DEFAULT_PROJECT / RELEASE_COMPANION_PROJECTS env if needed"
+}

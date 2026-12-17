@@ -1,3 +1,8 @@
+import {
+  DEFAULT_RELEASE_PROJECTS,
+  releaseProjectsForTeam,
+} from '../config/releaseProjectsConfig.js';
+
 /**
  * Generates the chain of 5 JIRA saved filter definitions for a release version.
  *
@@ -64,24 +69,9 @@ export function generateFilterChain(version, excludeVersion) {
   ];
 }
 
-const COMPANION_RELEASE_PROJECTS = ['FEAT', 'SDL', 'LBDR', 'TECHPUBS', 'LEG', 'SR'];
+export { releaseProjectsForTeam };
 
-/**
- * Version checkboxes for Release Setup. The first project is the selected
- * team's JIRA project (ENG for Cerebro / DR). SDL, LBDR, TECHPUBS, LEG, SR
- * stay in the chain.
- */
-export function releaseProjectsForTeam(projectKey) {
-  const key = String(projectKey || '').trim().toUpperCase();
-  const projects = [];
-  if (key) projects.push(key);
-  for (const companion of COMPANION_RELEASE_PROJECTS) {
-    if (companion !== key) projects.push(companion);
-  }
-  return projects.length ? projects : ['ERA', ...COMPANION_RELEASE_PROJECTS];
-}
-
-export const RELEASE_PROJECTS = releaseProjectsForTeam('ERA');
+export const RELEASE_PROJECTS = [...DEFAULT_RELEASE_PROJECTS];
 
 /**
  * Validates that a version name is non-empty.

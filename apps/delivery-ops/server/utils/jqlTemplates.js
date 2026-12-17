@@ -60,7 +60,9 @@ function generateFilterChain(version, excludeVersion) {
   ];
 }
 
-const RELEASE_PROJECTS = ['ERA', 'FEAT', 'SDL', 'LBDR', 'TECHPUBS', 'LEG', 'SR'];
+const { getReleaseProjects, releaseProjectsForTeam } = require('./releaseProjectsConfig');
+
+const RELEASE_PROJECTS = getReleaseProjects();
 
 function isValidVersionName(version) {
   return (version || '').trim().length > 0;
@@ -69,5 +71,6 @@ function isValidVersionName(version) {
 module.exports = {
   generateFilterChain,
   RELEASE_PROJECTS,
+  releaseProjectsForTeam,
   isValidVersionName,
 };
