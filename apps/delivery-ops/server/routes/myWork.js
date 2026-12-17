@@ -7,6 +7,9 @@ const { buildMyWorkJql, buildForPreview } = require('../services/myWorkJqlServic
 const path = require('path');
 const fs = require('fs');
 
+let QA_CONTACT_FIELD_MYWORK;
+try { const { getFieldId } = require('../utils/jiraFieldsConfig'); QA_CONTACT_FIELD_MYWORK = getFieldId('qaContact') || 'customfield_10860'; } catch { QA_CONTACT_FIELD_MYWORK = 'customfield_10860'; }
+
 function getTeam(teamId) {
   const cfg = loadTeamBoardConfig();
   return (cfg.teams || []).find((t) => t.id === (teamId || '').toLowerCase()) || cfg.teams?.[0] || null;
@@ -51,7 +54,7 @@ router.get('/tab', async (req, res) => {
       try {
         const jira = await getJira(jiraToken);
         total = await jira.searchCount(jql);
-        const issues = await jira.searchAll(jql, 'key,summary,issuetype,priority,status,assignee,customfield_10860,updated', { pageSize: 50 });
+        const issues = await jira.searchAll(jql, `key,summary,issuetype,priority,status,assignee,${QA_CONTACT_FIELD_MYWORK},updated`, { pageSize: 50 });
         issuesSample = issues.slice(0, 5).map((iss) => ({ key: iss.key, summary: iss.fields?.summary, status: iss.fields?.status?.name }));
         jqlUrl = `${jira.env?.jiraBaseUrl || 'https://jira.nutanix.com'}/issues/?jql=${encodeURIComponent(jql)}`;
       } catch (_) {}
