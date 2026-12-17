@@ -1,8 +1,8 @@
-# Handoff — 2026-12-18 token-diet-step2
+# Handoff — 2026-12-18 token-diet-step3 session 1
 
-**State now:** Context 200k, AGENTS 48 lines, active decisions 50 lines, eager reads pruned (36 files).
-**Next step:** Finish Part E commands + verify `npm run check:compile` then PR token-diet-step2 → main.
+**State now:** branch token-diet-step3 @ 8f26bf8 (main@f30fe57), 3/22 done: A1 skipped (57f77b7), A2 done (a1979ec), A3 done (8f26bf8), check:compile PASS, tests at baseline.
+**Next step:** Continue queue A4 → A7 (hardcoding), then B1-B3, then C/D — next is A4 tcmsUtils TCMS URL→config.
 **Files that matter:**
-- `AGENTS.md` + `docs/decisions-active.md` + `docs/handoff.md`
-- `~/.config/opencode/opencode.jsonc` (200k) + `.opencode/commands/*`
-- `agent-pack/loom/identity/loom.md` + specialists (lean headers)
+- `docs/refactor-queue.md` (3 marked, 19 todo) + `docs/handoff.md`
+- `~/Desktop/NutanixDeliveryOps/step3-report.txt` (3 lines)
+- `client/src/utils/jiraConfig.js` (DEFAULT_JIRA_BASE_URL) + `server/services/myWorkJqlService.js`
