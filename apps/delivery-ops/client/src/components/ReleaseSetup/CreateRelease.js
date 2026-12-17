@@ -8,10 +8,13 @@ import { JchFallbackBanner } from './JchFallbackBanner';
 // audience: rm — Release Manager creating fixVersions + saved filters; needs JCH fallback when not project admin
 function CreateRelease() {
   const { selectedTeam } = useTeam();
-  const releaseProjects = useMemo(
-    () => releaseProjectsForTeam(selectedTeam?.projectKey),
-    [selectedTeam?.projectKey]
-  );
+  const releaseProjects = useMemo(() => {
+    try {
+      return releaseProjectsForTeam(selectedTeam);
+    } catch {
+      return [];
+    }
+  }, [selectedTeam]);
   const [version, setVersion] = useState('');
   const [excludeVersion, setExcludeVersion] = useState('');
   const [releaseDate, setReleaseDate] = useState('');

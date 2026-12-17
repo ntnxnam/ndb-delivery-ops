@@ -304,6 +304,53 @@ export class ProductService {
     return p.sprintCalendar;
   }
 
+  /**
+   * Release projects for a product — primary + companions.
+   * Throws if releaseProjects is absent or primary is empty (no NDB fallback).
+   * Returns [] for companions when not configured.
+   */
+  getReleaseProjects(productId: string): string[] {
+    const p = this.getProduct(productId);
+    if (!p.releaseProjects || !p.releaseProjects.primary) {
+      throw new Error(
+        `ProductService: product '${productId}' has no releaseProjects.primary configured. ` +
+          `Add teams[].releaseProjects = { primary, companions } in teamBoardConfig.json.`
+      );
+    }
+    const primary = String(p.releaseProjects.primary).trim().toUpperCase();
+    const companions = Array.isArray(p.releaseProjects.companions)
+      ? p.releaseProjects.companions.map((c) => String(c).trim().toUpperCase()).filter(Boolean)
+      : [];
+    const seen = new Set<string>();
+    const out: string[] = [];
+    for (const k of [primary, ...companions]) {
+      if (!seen.has(k)) {
+        seen.add(k);
+        out.push(k);
+      }
+    }
+    return out;
+  }
+
+  getDefaultReleaseProject(productId: string): string {
+    return this.getReleaseProjects(productId)[0]!;
+  }
+
+  getCompanionReleaseProjects(productId: string): string[] {
+    const all = this.getReleaseProjects(productId);
+    return all.slice(1);
+  }
+
+  /**
+   * Projects for a team-aware release cascade — primary first, then companions
+   * (deduped). Identical to getReleaseProjects but kept as semantic alias
+   * for releaseProjectsForTeam call sites.
+   */
+  releaseProjectsForTeam(productId: string): string[] {
+    return this.getReleaseProjects(productId);
+  }
+
+
   // ── internals ─────────────────────────────────────────────────────────────
 
   private normalise(parsed: ProductRegistry): ProductRegistry {

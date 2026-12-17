@@ -1,13 +1,27 @@
-export const DEFAULT_RELEASE_PROJECT = 'ERA';
-export const DEFAULT_COMPANION_RELEASE_PROJECTS = ['FEAT', 'SDL', 'LBDR', 'TECHPUBS', 'LEG', 'SR'];
-export const DEFAULT_RELEASE_PROJECTS = [DEFAULT_RELEASE_PROJECT, ...DEFAULT_COMPANION_RELEASE_PROJECTS];
+/**
+ * @deprecated — per-product releaseProjects now live in teamBoardConfig.json teams[].releaseProjects.
+ * This file is kept as a shim that throws to surface missed call sites. Use
+ * getReleaseProjectsFromTeam(selectedTeam) from utils/jqlTemplates.js instead.
+ */
 
-export function releaseProjectsForTeam(projectKey) {
-  const key = String(projectKey || '').trim().toUpperCase();
-  const projects = [];
-  if (key) projects.push(key);
-  for (const companion of DEFAULT_COMPANION_RELEASE_PROJECTS) {
-    if (companion !== key) projects.push(companion);
+export function getReleaseProjectsFromTeamShim(selectedTeam) {
+  if (!selectedTeam || !selectedTeam.releaseProjects || !selectedTeam.releaseProjects.primary) {
+    throw new Error('releaseProjectsConfig shim: pass selectedTeam with releaseProjects.primary');
   }
-  return projects.length ? projects : [...DEFAULT_RELEASE_PROJECTS];
+  const primary = String(selectedTeam.releaseProjects.primary).trim().toUpperCase();
+  const companions = Array.isArray(selectedTeam.releaseProjects.companions)
+    ? selectedTeam.releaseProjects.companions.map((c) => String(c).trim().toUpperCase()).filter(Boolean)
+    : [];
+  const seen = new Set();
+  const out = [];
+  for (const k of [primary, ...companions]) if (!seen.has(k)) { seen.add(k); out.push(k); }
+  return out;
+}
+
+export const DEFAULT_RELEASE_PROJECT = undefined;
+export const DEFAULT_COMPANION_RELEASE_PROJECTS = undefined;
+export const DEFAULT_RELEASE_PROJECTS = undefined;
+
+export function releaseProjectsForTeam() {
+  throw new Error('client releaseProjectsConfig.releaseProjectsForTeam removed — use getReleaseProjectsFromTeam(selectedTeam) from utils/jqlTemplates');
 }

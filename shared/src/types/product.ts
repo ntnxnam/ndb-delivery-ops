@@ -163,6 +163,16 @@ export interface ProductConfig {
    * @example {"NDB":{"owner":"akshay","ownerDisplayName":"Akshay"}}
    */
   componentOwnership?: Record<string, { owner: string; ownerDisplayName: string }>;
+  /**
+   * Release project registry — primary + companion JIRA projects for
+   * fixVersion/filter chains. Per-product; no NDB fallback.
+   * NDB: primary ERA + 6 companions (FEAT,SDL,LBDR,TECHPUBS,LEG,SR).
+   */
+  releaseProjects?: {
+    primary: string;
+    companions: string[];
+  };
+  /** JIRA project-key prefixes that indicate an NDB-family linked fix (e.g. NDB, NDB-, ERA). Per-product. */
 }
 
 export interface LeadershipNode {

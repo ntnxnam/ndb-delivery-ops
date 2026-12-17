@@ -1,8 +1,3 @@
-import {
-  DEFAULT_RELEASE_PROJECTS,
-  releaseProjectsForTeam,
-} from '../config/releaseProjectsConfig.js';
-
 /**
  * Generates the chain of 5 JIRA saved filter definitions for a release version.
  *
@@ -69,9 +64,38 @@ export function generateFilterChain(version, excludeVersion) {
   ];
 }
 
-export { releaseProjectsForTeam };
+/**
+ * Per-product release projects — derive from selectedTeam.releaseProjects.
+ * selectedTeam is the product's team entry from teamBoardConfig.json.
+ * Throws if missing (no NDB fallback).
+ */
+export function getReleaseProjectsFromTeam(selectedTeam) {
+  if (!selectedTeam || !selectedTeam.releaseProjects || !selectedTeam.releaseProjects.primary) {
+    const pid = selectedTeam?.id || 'unknown';
+    throw new Error(`getReleaseProjects: team '${pid}' has no releaseProjects.primary — configure teams[].releaseProjects in teamBoardConfig.json`);
+  }
+  const primary = String(selectedTeam.releaseProjects.primary).trim().toUpperCase();
+  const companions = Array.isArray(selectedTeam.releaseProjects.companions)
+    ? selectedTeam.releaseProjects.companions.map((c) => String(c).trim().toUpperCase()).filter(Boolean)
+    : [];
+  const seen = new Set();
+  const out = [];
+  for (const k of [primary, ...companions]) {
+    if (!seen.has(k)) { seen.add(k); out.push(k); }
+  }
+  return out;
+}
 
-export const RELEASE_PROJECTS = [...DEFAULT_RELEASE_PROJECTS];
+export function releaseProjectsForTeam(selectedTeam) {
+  if (!selectedTeam) return [];
+  // Back-compat: if passed a string projectKey, throw ясно — caller must pass team object
+  if (typeof selectedTeam === 'string') {
+    throw new Error('releaseProjectsForTeam(team) now requires selectedTeam object with releaseProjects, not projectKey string');
+  }
+  return getReleaseProjectsFromTeam(selectedTeam);
+}
+
+export const RELEASE_PROJECTS = undefined;
 
 /**
  * Validates that a version name is non-empty.

@@ -6,10 +6,13 @@ import { statusLabel, statusColor, statusIcon, cardStyle, sectionHeading } from 
 
 function RenameRelease() {
   const { selectedTeam } = useTeam();
-  const releaseProjects = useMemo(
-    () => releaseProjectsForTeam(selectedTeam?.projectKey),
-    [selectedTeam?.projectKey]
-  );
+  const releaseProjects = useMemo(() => {
+    try {
+      return releaseProjectsForTeam(selectedTeam);
+    } catch {
+      return [];
+    }
+  }, [selectedTeam]);
   const [oldVersion, setOldVersion] = useState('');
   const [newVersion, setNewVersion] = useState('');
   const [excludeVersion, setExcludeVersion] = useState('');
@@ -53,6 +56,7 @@ function RenameRelease() {
         newVersion: newVersion.trim(),
         excludeVersion: excludeVersion.trim() || undefined,
         projects: selectedProjects,
+        productId: selectedTeam?.id,
         dryRun: !!dryRun,
       }, { jiraToken, username });
       setResult(res.data);
@@ -66,7 +70,7 @@ function RenameRelease() {
     } finally {
       setLoading(false);
     }
-  }, [oldVersion, newVersion, excludeVersion, selectedProjects, jiraToken, username]);
+  }, [oldVersion, newVersion, excludeVersion, selectedProjects, selectedTeam?.id, jiraToken, username]);
 
   const toggleProject = (proj) => {
     setSelectedProjects(prev => prev.includes(proj) ? prev.filter(p => p !== proj) : [...prev, proj]);

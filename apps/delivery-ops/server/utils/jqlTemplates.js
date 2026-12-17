@@ -62,15 +62,15 @@ function generateFilterChain(version, excludeVersion) {
 
 const { getReleaseProjects, releaseProjectsForTeam } = require('./releaseProjectsConfig');
 
-const RELEASE_PROJECTS = getReleaseProjects();
-
 function isValidVersionName(version) {
   return (version || '').trim().length > 0;
 }
 
 module.exports = {
   generateFilterChain,
-  RELEASE_PROJECTS,
+  // RELEASE_PROJECTS removed — per-product via getReleaseProjects(productId); kept as undefined for callers that still import it
+  RELEASE_PROJECTS: undefined,
+  getReleaseProjects,
   releaseProjectsForTeam,
   isValidVersionName,
 };

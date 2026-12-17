@@ -1,6 +1,6 @@
 {
   "_schema_version": "2.0-team-agnostic",
-  "_description": "Multi-team registry. Each Admin-onboarded team is one entry (NDB, Prism-Infra, …). NDB remains the default tenant. ProductService reads this file. D43 — the 2026-05-20 NDB-only freeze is lifted.",
+  "_description": "Multi-team registry. Each Admin-onboarded team is one entry (NDB, Prism-Infra, \u2026). NDB remains the default tenant. ProductService reads this file. D43 \u2014 the 2026-05-20 NDB-only freeze is lifted.",
   "sprintFieldId": "customfield_10360",
   "storyPointsFieldId": "customfield_10002",
   "completedStatusName": "Closed",
@@ -229,6 +229,17 @@
           "owner": "akshay",
           "ownerDisplayName": "Akshay Chandak"
         }
+      },
+      "releaseProjects": {
+        "primary": "ERA",
+        "companions": [
+          "FEAT",
+          "SDL",
+          "LBDR",
+          "TECHPUBS",
+          "LEG",
+          "SR"
+        ]
       }
     },
     {
@@ -316,7 +327,11 @@
       "defaultRelease": "AOS 5.11",
       "storyPointsField": "customfield_10002",
       "companionDisciplines": [],
-      "displayName": "Prism Infra"
+      "displayName": "Prism Infra",
+      "releaseProjects": {
+        "primary": "ENG",
+        "companions": []
+      }
     },
     {
       "id": "ncn",
@@ -382,7 +397,11 @@
       "defaultRelease": "NCN-2025.1",
       "storyPointsField": "customfield_10002",
       "companionDisciplines": [],
-      "displayName": "Nutanix Cloud Native"
+      "displayName": "Nutanix Cloud Native",
+      "releaseProjects": {
+        "primary": "NCN",
+        "companions": []
+      }
     },
     {
       "id": "cerebro-dr",
@@ -435,7 +454,11 @@
       "defaultRelease": "AOS 5.11",
       "storyPointsField": "customfield_10002",
       "companionDisciplines": [],
-      "displayName": "Cerebro / DR"
+      "displayName": "Cerebro / DR",
+      "releaseProjects": {
+        "primary": "ENG",
+        "companions": []
+      }
     }
   ],
   "defaultTeamId": "ndb"

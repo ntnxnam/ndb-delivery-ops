@@ -153,7 +153,7 @@ router.post('/create-filter', validateJiraTokenMiddleware, requireAuth('releaseS
 
 router.post('/rename-release-cascade', validateJiraTokenMiddleware, requireAuth('releaseSetup'), async (req, res) => {
   try {
-    const { oldVersion, newVersion, excludeVersion, projects, dryRun } = req.body || {};
+    const { oldVersion, newVersion, excludeVersion, projects, dryRun, productId, teamId } = req.body || {};
     if (!oldVersion || !newVersion) {
       return res.status(400).json({ success: false, error: 'oldVersion and newVersion are required' });
     }
@@ -163,7 +163,7 @@ router.post('/rename-release-cascade', validateJiraTokenMiddleware, requireAuth(
     const { renameReleaseCascade } = require('../../services/jiraFilterService');
     const actor = req.username || req.headers['x-username'] || 'unknown';
     const result = await renameReleaseCascade(req.jiraToken, {
-      oldVersion, newVersion, excludeVersion, projects, dryRun: !!dryRun, actor,
+      oldVersion, newVersion, excludeVersion, projects, productId: productId || teamId, teamId, dryRun: !!dryRun, actor,
     });
     return res.json({ success: true, ...result });
   } catch (error) {
