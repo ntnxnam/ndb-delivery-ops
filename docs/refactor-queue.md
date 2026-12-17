@@ -19,6 +19,7 @@
 - [ ] A11 | fallback team.projectKey || 'ERA' defaults (componentReport, outstandingWorkbench, deferredInsights, pastReleases, qualityLoopPeriod, myWork, systemTestScale) → per-product default project config
 - [ ] A12 | jqlAutocompleteLogic.js FIELD_VALUES.project + routes/config.js ['FEAT','ERA'] → per-product project registry
 - [ ] A13 | outstandingWorkbench DEFAULT_COMPANION_PROJECTS / BY_PROJECT_EXCLUDE → per-product companion config (same values)
+- [ ] A-GUARD | create scripts/check-hardcoding: fail on NDB|Era|ERA|customfield_\d+|nutanix\.com|internal hostnames outside config dirs; allowlist file with a reason per entry; seed the allowlist with whatever remains after A13; wire it into check:compile; add one rule line to AGENTS.md: 'Product-specific values live only in config/. check:hardcoding must pass.'
 - [ ] B1 | nutanixQuarters.js client + server → one shared copy
 - [ ] B2 | three email HTML renderers → report the overlap only (no merge)
 - [ ] B3 | JQL builders + auth role constants → report the overlap only

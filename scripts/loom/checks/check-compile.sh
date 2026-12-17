@@ -114,6 +114,18 @@ if [ -f "apps/delivery-ops/server/index.js" ]; then
   echo ""
 fi
 
+# Hardcoding guard — product-specific values must live only in config/
+if [ -f "scripts/check-hardcoding.js" ]; then
+  echo "▶ hardcoding: node scripts/check-hardcoding.js"
+  if ! node scripts/check-hardcoding.js; then
+    echo "✗ hardcoding FAILED — product-specific values outside config/ (see AGENTS.md)"
+    FAIL=1
+  else
+    echo "✓ hardcoding OK"
+  fi
+  echo ""
+fi
+
 if [ $FAIL -ne 0 ]; then
   echo "check:compile FAIL — fix type/syntax errors above before Merge. No waivers."
   exit 1
