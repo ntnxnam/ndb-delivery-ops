@@ -1,0 +1,19 @@
+step3-report — per-product config fix (A9→A7→A8→A10-A13) — 2026-12-18
+
+Baseline (branch token-diet-step3 from main@f30fe57 @081395c): check:compile PASS, shared 45 pass, ndb-status 7 failed 56 passed (598/647) — unchanged throughout.
+
+A9 per-product (fbb3a1f) — releaseProjects ERA+companions:
+- Call sites: server releaseProjectsConfig.js (no productId → requires productId throw), jqlTemplates.js RELEASE_PROJECTS, jiraFilterService.renameReleaseCascade fallback RELEASE_PROJECTS, routes/jira/setup.js handler, client releaseProjectsConfig.js DEFAULT_*, client jqlTemplates.js, CreateRelease.js/RenameRelease.js via selectedTeam?.projectKey (no productId in config utils, productId via selectedTeam object).
+- Backfill: teamBoardConfig.json ndb primary ERA companions [FEAT,SDL,LBDR,TECHPUBS,LEG,SR] (7 total byte-identical), prism-infra ENG [], ncn NCN [], cerebro-dr ENG [].
+- Read: ProductService getReleaseProjects(productId)/getDefaultReleaseProject/getCompanionReleaseProjects/releaseProjectsForTeam throw if absent (no ERA fallback); server shim reads teamBoardConfig.json directly, client getReleaseProjectsFromTeam(selectedTeam) throw.
+- Archived: server/config/releaseProjectsConfig.json + client/src/config/releaseProjectsConfig.js → _archive/ (byte-identical), allowlist still 242.
+- Tests: check:compile PASS, shared PASS, ndb-status 7/49 == baseline.
+
+A7 per-product (8f4ca45) — gapProjectPrefixes NDB/NDB-/ERA:
+- Call sites: server oncallConfig.json gapProjectPrefixes [NDB,NDB-] + teams.ndb [NDB,NDB-,ERA], server oncallConfigResolve.js (flatline cfg.gapProjectPrefixes), server oncallGapService.js (fallback ['NDB','NDB-'] or engFixProjects), client OncallsV2Page.js:45 ERA prefix logic (display only).
+- Backfill: teamBoardConfig.json ndb [NDB,NDB-,ERA] (merged top+team), other teams [] (explicit, no fallback).
+- Read: ProductService getGapProjectPrefixes(productId) returns [] if absent (never hardcoded NDB); oncallConfigResolve _getGapPrefixesForTeam(productId) reads teamBoardConfig, oncallGapService now cfg.gapProjectPrefixes ? map : [].
+- Archived: server/config/oncallConfig.json (pre-move with gapProjectPrefixes) → _archive/, global key replaced with _note_gapProjectPrefixes, allowlist still 242.
+- Tests: check:compile PASS, shared PASS, ndb-status 7/49 == baseline.
+
+Next: A8 teamComponentsConfig.js KNOWN_COMPONENTS/ERA_DEDICATED → teamBoardConfig suggestedComponents/featureComponents per per-product-config-proposal.txt line 3.

@@ -12,9 +12,9 @@
 - [x] A4 | tcmsUtils.js:2 TCMS URL + 'NDB' segment → config — done (central tcmsConfig DEFAULT_TCMS_BASE_URL/SEGMENT, same values; f844236)
 - [x] A5 | sidebarNavConfig.js:18 internal VM URL → config — done (central externalUrlsConfig DEFAULT_PROJECT_PLAN_CREATOR_URL, same value; e094074)
 - [x] A6 | authService.js:247 '@nutanix.com' → config constant — done (central organizationConfig DEFAULT_EMAIL_SUFFIX/@nutanix.com + getEmailSuffix(), same value; 9cc3284)
-- [x] A7 | OncallsV2Page.js:45 ERA prefix logic → product config — done (oncallConfig gapProjectPrefixes top + ndb team ERA, same values; 1f23f97)
+- [x] A7 | OncallsV2Page.js:45 ERA prefix logic → product config — done per-product redo (teamBoardConfig teams[].gapProjectPrefixes NDB 3, others [], 7 files, throw/[] no NDB fallback; 8f4ca45) was global 1f23f97 archived
 - [x] A8 | TeamForm.js KNOWN_COMPONENTS + ERA_DEDICATED_COMPONENTS → per-product team config (same values for NDB) — done (client teamComponentsConfig DEFAULT_KNOWN/ERA_DEDICATED, same values; f2a078b)
-- [x] A9 | jqlTemplates.js RELEASE_PROJECTS / COMPANION_RELEASE_PROJECTS (server+client) → per-product release config (same values, ERA-backed) — done (releaseProjectsConfig client/server, same values; 78ed62b)
+- [x] A9 | jqlTemplates.js RELEASE_PROJECTS / COMPANION_RELEASE_PROJECTS (server+client) → per-product release config (same values, ERA-backed) — done per-product redo (teamBoardConfig teams[].releaseProjects NDB ERA+6, others ENG/NCN, 13 files, throw if missing; fbb3a1f) was global 78ed62b archived
 - [ ] A10 | isNdbHomeIssue / HOME_PROJECTS / dependencyView home check (ERA/FEAT/NDB*) client+server → per-product home-project config
 - [ ] A11 | fallback team.projectKey || 'ERA' defaults (componentReport, outstandingWorkbench, deferredInsights, pastReleases, qualityLoopPeriod, myWork, systemTestScale) → per-product default project config
 - [ ] A12 | jqlAutocompleteLogic.js FIELD_VALUES.project + routes/config.js ['FEAT','ERA'] → per-product project registry
@@ -43,3 +43,5 @@
 - 2026-12-18 A8: f2a078b TeamForm known components → teamComponentsConfig (client config 2 arrays, 3 files + lint fix, 43+/23- + queue A9-A13), check:compile PASS, shared PASS, ndb 7/49 == baseline
 - 2026-12-18 A-GUARD: 0b9722c check-hardcoding guard + 240 allowlist (scripts/check-hardcoding.js + hardcoding-allowlist.json, 6 files, wired into check:compile, AGENTS.md rule), check:compile PASS, shared PASS, ndb 7/49 == baseline
 - 2026-12-18 A9: 78ed62b jqlTemplates release projects → releaseProjectsConfig (client/server config 3 files, 2 jqlTemplates, allowlist 240→242), check:compile PASS, shared PASS, ndb 7/49 == baseline
+- 2026-12-18 A9-per-product: fbb3a1f releaseProjects ERA+6 → teamBoardConfig teams[].releaseProjects (NDB ERA+6, prism ENG, ncn NCN, cerebro ENG; 13 files, ProductService throw, archived releaseProjectsConfig.json), check:compile PASS, hardcoding 242, shared PASS, ndb 7/49 == baseline
+- 2026-12-18 A7-per-product: 8f4ca45 gapProjectPrefixes NDB/NDB-/ERA → teamBoardConfig teams[].gapProjectPrefixes (NDB 3, others []; 7 files, ProductService [] not fallback, archived oncallConfig.json gap), check:compile PASS, hardcoding 242, shared PASS, ndb 7/49 == baseline
