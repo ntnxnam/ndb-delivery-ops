@@ -12,6 +12,7 @@
  */
 
 const path = require('path');
+const { getEmailSuffix } = require('../utils/organizationConfig');
 
 /** Normalize username/email to username format (avoids circular dependency on userService) */
 function normalizeToUsername(input) {
@@ -182,7 +183,7 @@ function checkFeatureAccess(username, feature, options = {}) {
     return { authorized: false, normalizedUsername: null, error };
   }
 
-  const userEmail = `${normalizedUsername}@nutanix.com`;
+  const userEmail = `${normalizedUsername}${getEmailSuffix()}`;
 
   switch (feature) {
     case 'releaseVersions': {

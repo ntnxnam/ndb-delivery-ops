@@ -1,4 +1,5 @@
 import { getApiBase } from '../../shared/services/apiService';
+import { DEFAULT_EMAIL_SUFFIX } from '../../config/organizationConfig';
 
 /**
  * Clean Authentication Service
@@ -244,7 +245,7 @@ class AuthService {
     
     return {
       username: normalizedUsername,
-      email: `${normalizedUsername}@nutanix.com`,
+      email: `${normalizedUsername}${DEFAULT_EMAIL_SUFFIX}`,
       hasJiraToken: !!jiraToken,
       ...permissions
     };
@@ -308,7 +309,7 @@ class AuthService {
         if (oldKey.includes('username') || oldKey.includes('user_name')) {
           if (!localStorage.getItem('username')) {
             localStorage.setItem('username', oldValue);
-            localStorage.setItem('userEmail', `${oldValue}@nutanix.com`);
+            localStorage.setItem('userEmail', `${oldValue}${DEFAULT_EMAIL_SUFFIX}`);
             migrated = true;
           }
         } else if (oldKey.includes('token')) {
