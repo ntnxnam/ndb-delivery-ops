@@ -123,6 +123,7 @@ function resolveRuntimeConfig(teamId) {
     knowledgeProjects: teamCfg.knowledgeProjects || cfg.knowledgeProjects || ['SR'],
     techPubsProjects: teamCfg.techPubsProjects || cfg.techPubsProjects || ['TECHPUBS'],
     engFixProjects: teamCfg.engFixProjects || cfg.engFixProjects || [],
+    gapProjectPrefixes: teamCfg.gapProjectPrefixes || cfg.gapProjectPrefixes || ['NDB', 'NDB-'],
     agedOpenDays: teamCfg.agedOpenDays || cfg.agedOpenDays || 14,
     needInfoDays: teamCfg.needInfoDays || cfg.needInfoDays || 10,
     waitingForCustomerDays: teamCfg.waitingForCustomerDays || cfg.waitingForCustomerDays || 21,

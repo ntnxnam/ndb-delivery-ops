@@ -19,6 +19,7 @@
   "_note_needInfoDays": "UI threshold for How long open + AI workflow pressure (status-only JQL; dwell filter via changelog planned)",
   "_note_waitingForCustomerDays": "UI threshold for Waiting >21d nudge; not in JQL status filter — status-only",
   "_note_Overall": "Overall = no date clause handled in service (oncallDashboardV2 timeframeClause returns null)",
+  "gapProjectPrefixes": ["NDB", "NDB-"],
   "pastLookbackDays": 30,
   "openStatusJql": "statusCategory != Done",
   "doneStatusJql": "statusCategory = Done",
@@ -44,7 +45,8 @@
   "teams": {
     "ndb": {
       "onCallProject": "OnCall",
-      "techHelpProjects": ["TH", "TechHelp"]
+      "techHelpProjects": ["TH", "TechHelp"],
+      "gapProjectPrefixes": ["NDB", "NDB-", "ERA"]
     }
   },
   "slaThresholds": {
