@@ -3,7 +3,7 @@
 ## Baseline (2026-12-18, branch token-diet-step3 from main@f30fe57)
 - `npm run check:compile`: PASS — zero compile-time errors across all workspaces (shared, mcp/lighthouse, mcp/loom, client eslint, server canary)
 - `npm --workspace @portfolio-delivery-ops/shared run test`: PASS — 2 test files, 45 assertions, all pass
-- `npm --workspace ndb-status-sender run test`: FAIL — 8 failed suites, 55 passed, 63 total; 50 failed, 597 passed, 647 total (existing failures not to fix)
+- `npm --workspace ndb-status-sender run test`: FAIL — 7 failed suites, 56 passed, 63 total; 49 failed, 598 passed, 647 total (existing failures not to fix — stable: aiConnector, qualityLoop, teamOverallReport, releaseItemsLive, teamOverallReportService, skill-contract, teamScope; admin/teamConfig/jiraDigging are flaky timeouts)
 
 ## Queue
 - [~] A1 | TeamForm.js:53,65 PRODUCT_TEAMS + ALLOWED_TEAM_NAMES → one config source — skipped: no PRODUCT_TEAMS/ALLOWED_TEAM_NAMES literals found (checked grep, file 676 lines, already config-driven; 57f77b7)
