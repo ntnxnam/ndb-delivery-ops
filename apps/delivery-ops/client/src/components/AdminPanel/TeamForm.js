@@ -141,7 +141,7 @@ function ChipInput({ value, onChange, placeholder, suggestions = [], error }) {
       {showSug && filtered.length > 0 && (
         <div role="listbox" style={{ borderTop: '1px solid #e5e7eb', marginTop: '4px', maxHeight: '120px', overflowY: 'auto' }}>
           {filtered.map(s => (
-            <div key={s} role="option" onMouseDown={() => addChip(s)} style={{ padding: '4px 8px', cursor: 'pointer', fontSize: '13px', background: value.includes(s) ? '#f3f4f6' : 'white' }}>{s}</div>
+            <div key={s} role="option" aria-selected={value.includes(s)} onMouseDown={() => addChip(s)} style={{ padding: '4px 8px', cursor: 'pointer', fontSize: '13px', background: value.includes(s) ? '#f3f4f6' : 'white' }}>{s}</div>
           ))}
         </div>
       )}
@@ -437,7 +437,7 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
   const nameError = triedSave && !name.trim() ? 'Team name is required' : '';
   const compError = triedSave && components.length === 0 ? 'Add at least one component' : '';
   const customError = triedSave && !isShared && !customKey.trim() ? 'Custom project key is required' : '';
-  const boardError = triedSave && !selection.boardId ? '' : ''; // board optional per spec, warn only
+  const _boardError = triedSave && !selection.boardId ? '' : ''; // board optional per spec, warn only
 
   // TeamForm.js:canSave — Component mandatory for every team — no save without >=1 component (spec 2026-12-16)
   const canSave = Boolean(name.trim() && teamId && components.length > 0 && (!isShared ? customKey.trim() : true)) && !saving;

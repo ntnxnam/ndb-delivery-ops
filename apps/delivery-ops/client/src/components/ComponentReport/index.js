@@ -44,7 +44,7 @@ export const ComponentReport = () => {
   } = useComponentReport(resolvedTeamId);
 
   const [orgChain, setOrgChain] = useState(null);
-  const [orgChainLoading, setOrgChainLoading] = useState(false);
+  const [_orgChainLoading, setOrgChainLoading] = useState(false);
 
   useEffect(() => {
     if (!healthData || !selectedComponent) {

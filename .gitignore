@@ -49,3 +49,7 @@ shared/.cache/jira-digging/
 test-project-breakdown.js
 mcp/**/dist
 .opencode/
+
+# temp harness output — never commit
+mrcl-run/
+out/
