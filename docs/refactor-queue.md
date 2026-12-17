@@ -8,7 +8,7 @@
 ## Queue
 - [~] A1 | TeamForm.js:53,65 PRODUCT_TEAMS + ALLOWED_TEAM_NAMES → one config source — skipped: no PRODUCT_TEAMS/ALLOWED_TEAM_NAMES literals found (checked grep, file 676 lines, already config-driven; 57f77b7)
 - [x] A2 | customfield IDs: jiraFieldsConfig.js:5, myWorkJqlService.js:35, routes/myWork.js:54, jqlFieldValidator.js:5 → read from jira fields config — done (config-driven with fallback, same values; a268454)
-- [x] A3 | default jiraBaseUrl 'https://jira.nutanix.com' (emailTableGenerator.js:34, releaseVersionUtils.js:127, downloadUtils, componentReportJql) → one client config constant — done (central DEFAULT_JIRA_BASE_URL, same value; pending hash)
+- [x] A3 | default jiraBaseUrl 'https://jira.nutanix.com' (emailTableGenerator.js:34, releaseVersionUtils.js:127, downloadUtils, componentReportJql) → one client config constant — done (central DEFAULT_JIRA_BASE_URL, same value; f102981)
 - [ ] A4 | tcmsUtils.js:2 TCMS URL + 'NDB' segment → config
 - [ ] A5 | sidebarNavConfig.js:18 internal VM URL → config
 - [ ] A6 | authService.js:247 '@nutanix.com' → config constant
