@@ -13,6 +13,12 @@
 - [x] A5 | sidebarNavConfig.js:18 internal VM URL → config — done (central externalUrlsConfig DEFAULT_PROJECT_PLAN_CREATOR_URL, same value; e094074)
 - [x] A6 | authService.js:247 '@nutanix.com' → config constant — done (central organizationConfig DEFAULT_EMAIL_SUFFIX/@nutanix.com + getEmailSuffix(), same value; 9cc3284)
 - [x] A7 | OncallsV2Page.js:45 ERA prefix logic → product config — done (oncallConfig gapProjectPrefixes top + ndb team ERA, same values; 1f23f97)
+- [ ] A8 | TeamForm.js KNOWN_COMPONENTS + ERA_DEDICATED_COMPONENTS → per-product team config (same values for NDB)
+- [ ] A9 | jqlTemplates.js RELEASE_PROJECTS / COMPANION_RELEASE_PROJECTS (server+client) → per-product release config (same values, ERA-backed)
+- [ ] A10 | isNdbHomeIssue / HOME_PROJECTS / dependencyView home check (ERA/FEAT/NDB*) client+server → per-product home-project config
+- [ ] A11 | fallback team.projectKey || 'ERA' defaults (componentReport, outstandingWorkbench, deferredInsights, pastReleases, qualityLoopPeriod, myWork, systemTestScale) → per-product default project config
+- [ ] A12 | jqlAutocompleteLogic.js FIELD_VALUES.project + routes/config.js ['FEAT','ERA'] → per-product project registry
+- [ ] A13 | outstandingWorkbench DEFAULT_COMPANION_PROJECTS / BY_PROJECT_EXCLUDE → per-product companion config (same values)
 - [ ] B1 | nutanixQuarters.js client + server → one shared copy
 - [ ] B2 | three email HTML renderers → report the overlap only (no merge)
 - [ ] B3 | JQL builders + auth role constants → report the overlap only

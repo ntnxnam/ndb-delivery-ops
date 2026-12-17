@@ -3,7 +3,7 @@ import { PageLoading } from '../../shared/components/PageLoading';
 import { useOncallsV2, TIMEFRAMES } from '../../hooks/useOncallsV2';
 import { useTeam } from '../../contexts/TeamContext';
 import { TeamRequiredGate } from '../../layout/components/TeamRequiredGate';
-import { Hero, jiraHref, ticketHref, linkify } from '../Oncalls/OncallsParts';
+import { jiraHref, ticketHref, linkify } from '../Oncalls/OncallsParts';
 import KpiPulseBand from '../KpiPulse/KpiPulseBand';
 import PathDrill from '../Oncalls/PathDrill';
 import '../Oncalls/Oncalls.css';

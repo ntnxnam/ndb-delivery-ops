@@ -4,6 +4,7 @@ import { useComponentCoverage } from '../../hooks/useComponentCoverage';
 import LeadershipTree from './LeadershipTree';
 import ComponentCoverage from './ComponentCoverage';
 import { useTeamAdmin } from '../../hooks/useTeamAdmin';
+import { DEFAULT_KNOWN_COMPONENTS, DEFAULT_ERA_DEDICATED_COMPONENTS } from '../../config/teamComponentsConfig';
 
 export function slugifyTeamId(name) {
   return String(name || '')
@@ -49,28 +50,13 @@ const chipStyle = {
 const chipRemove = { cursor: 'pointer', fontWeight: 700, marginLeft: '4px', padding: '2px 6px', minWidth: '24px', minHeight: '24px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '8px' };
 
 // Known components across ENG + horizontals — used for autocomplete suggestions (NDB Databases / NDB Service removed — not valid in JIRA primary component as of 2026-12)
-const KNOWN_COMPONENTS = [
-  'NDB', 'Era', 'ERA',
-  'NDB-API-Infra', 'NDB-Backup-Restore', 'NDB-CP-Availability',
-  'DB Migration', 'NDB-IAM', 'NDB-UI', 'Platform',
-  'Era-MSSQL', 'Era-Platform',
-  'Cerebro', 'Xi-DR', 'DR', 'DR-Backup',
-  'Infrastructure', 'MSP-PC', 'MSP-SMSP', 'LCM-Framework',
-  'NKP - Konvoy', 'NDK-Dev', 'NDK-Blocks-Sync',
-];
+// Centralized in config/teamComponentsConfig.js — per-product team config (same values for NDB)
+const KNOWN_COMPONENTS = DEFAULT_KNOWN_COMPONENTS;
 
 // ERA dedicated components list — 39 entries for private-project teams (ERA project)
 // Source: teamBoardConfig.json:15 projectKey ERA + featureComponents + GET /rest/api/2/project/ERA/components (spec 2026-12-16)
-const ERA_DEDICATED_COMPONENTS = [
-  'NDB', 'Era', 'NDB-API-Infra', 'NDB-Backup-Restore', 'NDB-CP-Availability',
-  'NDB-CP-Deployment-Upgrade', 'NDB-CP-on-Containers', 'NDB-DB-HA-DR', 'NDB-DB-LCM-MSSQL',
-  'NDB-DB-LCM-MongoDB', 'NDB-DB-LCM-MySQL', 'NDB-DB-LCM-Oracle', 'NDB-DB-LCM-Postgres',
-  'NDB-DB-in-Containers', 'NDB-IAM', 'NDB-InfraProv', 'NDB-Monitoring', 'NDB-Nutanix-Integration',
-  'NDB-Security', 'NDB-Tenant-Management', 'NDB-UI', 'Platform', 'Era-MSSQL', 'Era-Platform',
-  'DB Migration', 'DB specialists & DB LCM', 'Functional', 'Storage', 'Networking',
-  'Era-Storage', 'Era-Compute', 'Era-Nutanix-Integration', 'Era-Infra', 'Era-Security',
-  'Era-UI', 'Era-API', 'Era-Monitoring', 'Era-Backup', 'Era-Restore', 'Era-LCM',
-];
+// Centralized in config/teamComponentsConfig.js — per-product team config (same values for NDB)
+const ERA_DEDICATED_COMPONENTS = DEFAULT_ERA_DEDICATED_COMPONENTS;
 
 const CONTACT_ROWS = [
   { key: 'team', label: 'Team' },
