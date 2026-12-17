@@ -42,6 +42,7 @@ import TeamOverallReportPage from './components/TeamOverallReportPage';
 import SchedulePage from './components/SchedulePage';
 import TpmPulsePage from './components/tpm/TpmPulsePage';
 import JqlBuilder from './components/tpm/JqlBuilder';
+import TpmDailyBriefPage from './components/TpmDailyBrief/TpmDailyBriefPage';
 import QualityLoopPage from './components/QualityLoop/QualityLoopPage';
 import MyWorkDashboardPage from './components/MyWorkDashboard/MyWorkDashboardPage';
 
@@ -472,6 +473,16 @@ const AuthenticatedApp = () => {
                     <ProtectedRoute permissions={['release_versions_view']}>
                       <Layout>
                         <JqlBuilder />
+                      </Layout>
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/tpm/daily-brief"
+                  element={
+                    <ProtectedRoute permissions={['release_versions_view']}>
+                      <Layout wide>
+                        <TpmDailyBriefPage />
                       </Layout>
                     </ProtectedRoute>
                   }

@@ -130,7 +130,20 @@ async function checkFilterExists(jiraToken, { filterName }) {
     };
   } catch (error) {
     if (error.response?.status === 404) {
-      return { exists: false, filterId: null, jql: null, filterName };
+      // JIRA 10.x DC: /filter/search returns 404 — fall back to /filter/favourite which lists all favourite filters
+      try {
+        const favRes = await jira.get(`${JIRA_API_V2.BASE_URL}/rest/api/2/filter/favourite`, { timeout: JIRA_TIMEOUT_MS });
+        const favs = Array.isArray(favRes.data) ? favRes.data : [];
+        const match = favs.find(f => f.name && String(f.name).trim() === filterName.trim());
+        return {
+          exists: !!match,
+          filterId: match ? match.id : null,
+          jql: match ? match.jql : null,
+          filterName,
+        };
+      } catch (_) {
+        return { exists: false, filterId: null, jql: null, filterName };
+      }
     }
     throw wrapJiraError(error, 'Failed to check filter');
   }

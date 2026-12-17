@@ -575,21 +575,58 @@ function CreateRelease() {
                 {companionTickets.map(t => {
                   const s = companionStatuses[t.id];
                   const selectable = s === STATUS.MISSING;
+                  const hasMismatch = t.hasMismatches || (Array.isArray(t.mismatches) && t.mismatches.length > 0);
+                  const hasDupes = t.hasDupes || (Array.isArray(t.dupes) && t.dupes.length > 1);
+                  const mismatches = Array.isArray(t.mismatches) ? t.mismatches : [];
+                  const dupes = Array.isArray(t.dupes) ? t.dupes : [];
+                  const borderColor = hasDupes ? '#dc3545' : hasMismatch && t.exists ? '#fd7e14' : statusColor(s);
+                  const bg = hasDupes ? '#fde8e8' : hasMismatch ? '#fff8f0' : '#fff';
                   return (
-                    <div key={t.id} style={{ ...cardStyle, marginBottom: 0, borderLeft: `4px solid ${statusColor(s)}`, opacity: s === STATUS.SKIPPED ? 0.6 : 1 }}>
+                    <div key={t.id} style={{ ...cardStyle, marginBottom: 0, borderLeft: `4px solid ${borderColor}`, opacity: s === STATUS.SKIPPED ? 0.6 : 1, background: bg }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                         <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: selectable ? 'pointer' : 'default', minWidth: 0, flex: 1 }}>
                           <input type="checkbox" disabled={!selectable} checked={!!selectedCompanion[t.id]} onChange={e => setSelectedCompanion(prev => ({ ...prev, [t.id]: e.target.checked }))} style={{ cursor: selectable ? 'pointer' : 'not-allowed' }} />
                           <span style={{ fontSize: '0.82rem', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                             <strong>{t.projectKey}</strong> — {t.summary} {t.isSecurity || t.priority === 'High' ? <span style={{ background: '#dc3545', color: '#fff', fontSize: '0.65rem', padding: '1px 5px', borderRadius: 3, marginLeft: 4 }}>Security</span> : null}
+                            {hasMismatch && <span style={{ background: '#fd7e14', color: '#fff', fontSize: '0.65rem', padding: '1px 5px', borderRadius: 3, marginLeft: 4 }}>⚠ Mismatch</span>}
+                            {hasDupes && <span style={{ background: '#dc3545', color: '#fff', fontSize: '0.65rem', padding: '1px 5px', borderRadius: 3, marginLeft: 4 }}>⚠ Dupe ×{dupes.length}</span>}
                           </span>
                         </label>
-                        <span style={{ color: statusColor(s), fontSize: '0.78rem', fontWeight: 500, whiteSpace: 'nowrap' }}>
-                          {statusIcon(s)} {statusLabel(s)}{t.issueKey ? ` ${t.issueKey}` : ''}
+                        <span style={{ color: hasDupes ? '#dc3545' : hasMismatch ? '#fd7e14' : statusColor(s), fontSize: '0.78rem', fontWeight: 500, whiteSpace: 'nowrap' }}>
+                          {hasDupes ? '⚠ ' : hasMismatch ? '⚠ ' : statusIcon(s)} {hasDupes ? `Dupe (${dupes.length})` : hasMismatch ? 'Mismatch' : statusLabel(s)}{t.issueKey ? ` ${t.issueKey}` : ''}
                         </span>
                       </div>
                       {t.exists && t.issueKey && (
                         <div style={{ fontSize: '0.75rem', marginTop: 4 }}><a href={`https://jira.nutanix.com/browse/${t.issueKey}`} target="_blank" rel="noreferrer" style={{ color: '#007bff' }}>{t.issueKey}</a> {t.status ? `· ${t.status}` : ''}</div>
+                      )}
+                      {hasMismatch && (
+                        <div style={{ marginTop: 6, padding: '6px 8px', background: '#fff3cd', border: '1px solid #fd7e14', borderRadius: 4, fontSize: '0.73rem', lineHeight: 1.4 }}>
+                          <strong style={{ color: '#856404' }}>Mismatched fields: {mismatches.join(', ')}</strong>
+                          {mismatches.includes('fixVersion') && (
+                            <div style={{ color: '#856404', marginTop: 3 }}>FixVersion: expected <code>{t.fixVersion}</code> but found <code>{(t.fixVersions || []).join(', ') || 'none'}</code></div>
+                          )}
+                          {mismatches.includes('label') && (
+                            <div style={{ color: '#856404', marginTop: 3 }}>Label missing: <code>{(t.missingLabels || t.labels || []).join(', ')}</code> {t.labels ? `· actual: [${(t.labels || []).join(', ')}]` : ''}</div>
+                          )}
+                          {mismatches.includes('summary') && (
+                            <div style={{ color: '#856404', marginTop: 3 }}>Summary: expected “{t.summary}” {t.actualSummary ? <>but found “{t.actualSummary}”</> : null} {t.mismatchDetail ? <div style={{ marginTop: 2, fontStyle: 'italic' }}>{t.mismatchDetail}</div> : null}</div>
+                          )}
+                          {!mismatches.length && t.mismatchDetail && <div style={{ color: '#856404', marginTop: 3 }}>{t.mismatchDetail}</div>}
+                        </div>
+                      )}
+                      {hasDupes && (
+                        <div style={{ marginTop: 6, padding: '6px 8px', background: '#f8d7da', border: '1px solid #dc3545', borderRadius: 4, fontSize: '0.73rem', lineHeight: 1.4 }}>
+                          <strong style={{ color: '#721c24' }}>Duplicate tickets detected ({dupes.length}) — same fixVersion/summary/label</strong>
+                          <div style={{ marginTop: 4, display: 'flex', flexDirection: 'column', gap: 3 }}>
+                            {dupes.map((d, idx) => (
+                              <div key={d.issueKey} style={{ display: 'flex', gap: 6, alignItems: 'center', color: idx === 0 ? '#155724' : '#721c24' }}>
+                                <a href={`https://jira.nutanix.com/browse/${d.issueKey}`} target="_blank" rel="noreferrer" style={{ color: idx === 0 ? '#155724' : '#dc3545', fontWeight: idx === 0 ? 600 : 400 }}>{d.issueKey}</a>
+                                <span>· {d.status} {d.created ? `· ${new Date(d.created).toLocaleDateString()}` : ''} {idx === 0 ? ' — Keeper (oldest)' : ''}</span>
+                              </div>
+                            ))}
+                          </div>
+                          <div style={{ marginTop: 6, color: '#721c24', fontStyle: 'italic' }}>Action: Close {dupes.slice(1).map(d => d.issueKey).join(', ')} as <code>Duplicate</code> (link to {t.keeper?.issueKey || dupes[0]?.issueKey}) — HITL approval required. Loom helper can draft the transition.</div>
+                        </div>
                       )}
                       {companionErrors[t.id] && <div style={{ color: '#dc3545', fontSize: '0.75rem', marginTop: 6 }}>{companionErrors[t.id]}</div>}
                       {selectable && (

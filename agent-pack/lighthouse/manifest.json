@@ -210,6 +210,15 @@
       "path": "skills/tpm-schedule/SKILL.md"
     },
     {
+      "name": "tpm-daily-brief",
+      "capabilityType": "agentic",
+      "toolClass": "read",
+      "owner": "tpm-specialist",
+      "path": "skills/tpm-daily-brief/SKILL.md",
+      "aliases": ["tpm-daily-actions", "tpm-morning-brief", "tpm-daily-digest"],
+      "notes": "Read-only daily tactical brief from Jira + Outlook + Slack — top 5 ranked, deadlines/blockers, meeting prep, focus blocks. Never sends or mutates."
+    },
+    {
       "name": "confluence-publish",
       "capabilityType": "deterministic",
       "toolClass": "draft",
@@ -669,6 +678,10 @@
       "tpm-schedule": {
         "intents": ["release", "build"],
         "keywords": ["tpm", "schedule", "cron"]
+      },
+      "tpm-daily-brief": {
+        "intents": ["release", "answer"],
+        "keywords": ["tpm", "daily", "brief", "today", "actions", "morning", "digest", "outlook", "slack", "my actions", "focus blocks", "meeting prep"]
       }
     }
   }
