@@ -1,3 +1,5 @@
+import { DEFAULT_JIRA_BASE_URL } from './jiraConfig';
+
 /**
  * Shared JQL builders for Component Report — single source of truth (D3, D41).
  * Mirrors shared/src/domain/componentReportDerive.ts buildComponentKpiJql for browser use.
@@ -22,11 +24,11 @@ export function buildCellJql(component, colKey, releases) {
 }
 
 export function jiraSearchUrl(jiraBaseUrl, jql) {
-  const base = (jiraBaseUrl || 'https://jira.nutanix.com').replace(/\/+$/, '');
+  const base = (jiraBaseUrl || DEFAULT_JIRA_BASE_URL).replace(/\/+$/, '');
   return `${base}/issues/?jql=${encodeURIComponent(jql)}`;
 }
 
 export function jiraBrowseUrl(jiraBaseUrl, jiraKey) {
-  const base = (jiraBaseUrl || 'https://jira.nutanix.com').replace(/\/+$/, '');
+  const base = (jiraBaseUrl || DEFAULT_JIRA_BASE_URL).replace(/\/+$/, '');
   return `${base}/browse/${jiraKey}`;
 }

@@ -7,6 +7,7 @@
 import { formatDateWithHistoryHTML } from './dateHistoryDisplay';
 import { RAG_COLORS, getRagColor, riskWord, formatRiskWithHistoryHTML } from './riskHistoryDisplay';
 import { getFieldValue, getFieldId } from './jiraFields';
+import { DEFAULT_JIRA_BASE_URL } from './jiraConfig';
 
 /**
  * Generate HTML table for email from release version items
@@ -31,7 +32,7 @@ export function generateTableHTMLForEmail(
   extractExecutiveSummary,
   getExtensionLabelInfo,
   getExtensionColor,
-  jiraBaseUrl = 'https://jira.nutanix.com',
+  jiraBaseUrl = DEFAULT_JIRA_BASE_URL,
   sectionMetadata = null
 ) {
   let html = '';

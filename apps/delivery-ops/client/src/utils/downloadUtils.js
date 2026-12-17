@@ -11,6 +11,7 @@
 
 import { getFieldValue } from './jiraFields';
 import { formatters } from '../shared/utils/formatters';
+import { DEFAULT_JIRA_BASE_URL } from './jiraConfig';
 
 import html2canvas from 'html2canvas';
 import * as XLSX from '@e965/xlsx';
@@ -267,7 +268,7 @@ function buildHTMLSection(rows, checkpointHistory, sectionTitle, jiraBaseUrl) {
     </div>`;
 }
 
-export function downloadHTML({ filteredItems, checkpointHistory, version, jiraBaseUrl = 'https://jira.nutanix.com' }) {
+export function downloadHTML({ filteredItems, checkpointHistory, version, jiraBaseUrl = DEFAULT_JIRA_BASE_URL }) {
   const commitSection = buildHTMLSection(filteredItems.commit || [], checkpointHistory, 'Section 1: Commit', jiraBaseUrl);
   const ltfSection = buildHTMLSection(filteredItems.longTermFunded || [], checkpointHistory, 'Section 2: Long-term-funded', jiraBaseUrl);
   const total = (filteredItems.commit?.length || 0) + (filteredItems.longTermFunded?.length || 0);

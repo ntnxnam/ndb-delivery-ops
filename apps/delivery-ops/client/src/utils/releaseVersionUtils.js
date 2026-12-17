@@ -6,6 +6,7 @@
 import React from 'react';
 import '../styles/shared.css'; /* shared .rv-notset — avoids utils → components inversion */
 import { getLabelPattern } from './jiraFields';
+import { DEFAULT_JIRA_BASE_URL } from './jiraConfig';
 
 /**
  * Check if a date is older than specified days
@@ -124,7 +125,7 @@ export function getColumnMinWidth(columnsConfig, columnKey) {
  * @param {string} jiraBaseUrl - JIRA base URL for links
  * @returns {string} HTML string
  */
-export function formatJiraWikiMarkup(text, jiraBaseUrl = 'https://jira.nutanix.com') {
+export function formatJiraWikiMarkup(text, jiraBaseUrl = DEFAULT_JIRA_BASE_URL) {
   if (!text || typeof text !== 'string') return '';
   
   // Escape HTML first
