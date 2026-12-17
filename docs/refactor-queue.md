@@ -12,7 +12,7 @@
 - [x] A4 | tcmsUtils.js:2 TCMS URL + 'NDB' segment → config — done (central tcmsConfig DEFAULT_TCMS_BASE_URL/SEGMENT, same values; f844236)
 - [x] A5 | sidebarNavConfig.js:18 internal VM URL → config — done (central externalUrlsConfig DEFAULT_PROJECT_PLAN_CREATOR_URL, same value; e094074)
 - [x] A6 | authService.js:247 '@nutanix.com' → config constant — done (central organizationConfig DEFAULT_EMAIL_SUFFIX/@nutanix.com + getEmailSuffix(), same value; 9cc3284)
-- [ ] A7 | OncallsV2Page.js:45 ERA prefix logic → product config
+- [x] A7 | OncallsV2Page.js:45 ERA prefix logic → product config — done (oncallConfig gapProjectPrefixes top + ndb team ERA, same values; 1f23f97)
 - [ ] B1 | nutanixQuarters.js client + server → one shared copy
 - [ ] B2 | three email HTML renderers → report the overlap only (no merge)
 - [ ] B3 | JQL builders + auth role constants → report the overlap only
@@ -32,3 +32,4 @@
 
 ## Log
 - 2026-12-18 A6: 9cc3284 authService email domain → organizationConfig (client DEFAULT_EMAIL_SUFFIX + server organizationConfig.json/utils, 6 files, 59+/5-), check:compile PASS, shared PASS, ndb 7/49 == baseline
+- 2026-12-18 A7: 1f23f97 ERA gap prefix → oncallConfig gapProjectPrefixes (top [NDB,NDB-] + ndb team [NDB,NDB-,ERA], 4 files, 8+/5-), check:compile PASS, shared PASS, ndb 7/49 == baseline
