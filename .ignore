@@ -1,0 +1,13 @@
+# Token diet step 1 — ripgrep-only ignore (git still tracks). See .gitignore for git rules.
+# Generated/huge dirs excluded from agent grep/search to save tokens.
+mrcl-run/
+out/
+generated/
+apps/delivery-ops/client/build/
+**/node_modules/
+**/package-lock.json
+apps/delivery-ops/server/data/*.json
+reports/*.json
+reports/*.zip
+.claude/worktrees/
+_archive/
