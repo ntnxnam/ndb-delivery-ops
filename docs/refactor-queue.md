@@ -6,7 +6,7 @@
 - `npm --workspace ndb-status-sender run test`: FAIL — 8 failed suites, 55 passed, 63 total; 50 failed, 597 passed, 647 total (existing failures not to fix)
 
 ## Queue
-- [~] A1 | TeamForm.js:53,65 PRODUCT_TEAMS + ALLOWED_TEAM_NAMES → one config source — skipped: no PRODUCT_TEAMS/ALLOWED_TEAM_NAMES literals found (checked grep, file 676 lines, already config-driven; b1e5882)
+- [~] A1 | TeamForm.js:53,65 PRODUCT_TEAMS + ALLOWED_TEAM_NAMES → one config source — skipped: no PRODUCT_TEAMS/ALLOWED_TEAM_NAMES literals found (checked grep, file 676 lines, already config-driven; 57f77b7)
 - [ ] A2 | customfield IDs: jiraFieldsConfig.js:5, myWorkJqlService.js:35, routes/myWork.js:54, jqlFieldValidator.js:5 → read from jira fields config
 - [ ] A3 | default jiraBaseUrl 'https://jira.nutanix.com' (emailTableGenerator.js:34, releaseVersionUtils.js:127, downloadUtils, componentReportJql) → one client config constant
 - [ ] A4 | tcmsUtils.js:2 TCMS URL + 'NDB' segment → config
