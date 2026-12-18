@@ -20,6 +20,30 @@
 - [ ] A12 | jqlAutocompleteLogic.js FIELD_VALUES.project + routes/config.js ['FEAT','ERA'] → per-product project registry
 - [ ] A13 | outstandingWorkbench DEFAULT_COMPANION_PROJECTS / BY_PROJECT_EXCLUDE → per-product companion config (same values)
 - [x] A-GUARD | create scripts/check-hardcoding: fail on NDB|Era|ERA|customfield_\d+|nutanix\.com|internal hostnames outside config dirs; allowlist file with a reason per entry; seed the allowlist with whatever remains after A13; wire it into check:compile; add one rule line to AGENTS.md: 'Product-specific values live only in config/. check:hardcoding must pass.' — done (scripts/check-hardcoding.js + hardcoding-allowlist.json 240→242, wired into check:compile, AGENTS.md rule; 0b9722c; will reseed after A13)
+## T — team config readers (team-config-storage-report.txt §4 — ~22 direct sites; canonical shim is server/utils/teamConfig.js loadTeamBoardConfig/saveTeamBoardConfig which honours TEAM_BOARD_CONFIG_PATH and invalidates on save)
+- Goal: every read goes through server/utils/teamConfig.js (loadTeamBoardConfig) or productService (getProductService). No `require('../config/teamBoardConfig.json')`, no own PRODUCT_CONFIG_PATH/loadJson of that file. Reads must honour TEAM_BOARD_CONFIG_PATH and see fresh data after UI save (no module-level caching; if cache needed invalidate in saveTeamBoardConfig).
+- Scope: one item per direct reader from §4; server/routes/jira/*.js grouped into one item.
+- [ ] T1 | server/utils/jiraContext.js:28 require('../config/teamBoardConfig.json') → via teamConfig.loadTeamBoardConfig (remove module-level cache, honour env, fresh)
+- [ ] T2 | server/utils/sprintCache.js:7 require('../config/teamBoardConfig.json') (completedStatusName/pendingQAStatusName) → via teamConfig.loadTeamBoardConfig per-call
+- [ ] T3 | server/utils/chatSnapshotBuilder.js:15 PRODUCT_CONFIG_PATH path.resolve → via teamConfig.loadTeamBoardConfig (productConfigPath in sourceInfo)
+- [ ] T4 | server/utils/releaseProjectsConfig.js:15 PRODUCT_CONFIG_PATH (deprecated shim) → via teamConfig.loadTeamBoardConfig (remove fs.readFileSync(PRODUCT_CONFIG_PATH))
+- [ ] T5 | server/services/ganttService.js:6 require + 14/29 teamBoardConfig.teams/defaultTeamId → via teamConfig.loadTeamBoardConfig
+- [ ] T6 | server/services/weeklySkimService.js:17 PRODUCT_CONFIG_PATH → via teamConfig.loadTeamBoardConfig
+- [ ] T7 | server/services/jiraFilterService.js:21 PRODUCT_CONFIG_PATH → via teamConfig.loadTeamBoardConfig
+- [ ] T8 | server/services/dependencyViewService.js:643 require('../config/teamBoardConfig.json') fallback labelPrefix → via teamConfig.loadTeamBoardConfig
+- [ ] T9 | server/services/releaseItemsDataService.js:170 require labelPrefix fallback → via teamConfig.loadTeamBoardConfig
+- [ ] T10 | server/routes/tpmReports.js:6 require + 59/132 direct find → via teamConfig.loadTeamBoardConfig/getTeamById
+- [ ] T11 | server/routes/tpmPulse.js:3 require + 7 defaultTeamId → via teamConfig.loadTeamBoardConfig
+- [ ] T12 | server/routes/jqlBuilder.js:14/23 loadJson('config/teamBoardConfig.json') → via teamConfig.loadTeamBoardConfig
+- [ ] T13 | server/routes/feature.js:11 PRODUCT_CONFIG_PATH → via teamConfig.loadTeamBoardConfig
+- [ ] T14 | server/routes/releaseDataset.js:71 loadJson list baseFilters → via teamConfig.loadTeamBoardConfig
+- [ ] T15 | server/routes/jira/*.js grouped (component.js:44, exec-summary.js:31, versions.js:44, setup.js:44, changelog.js:45, diagnostic.js:45, shared.js:45, misc.js:45, sprints.js indirect) each require → via teamConfig.loadTeamBoardConfig
+- [ ] T16 | server/utils/jiraQueryUtils.js:30 require fallback labelPrefix → via teamConfig.loadTeamBoardConfig (resolveLabelPrefix)
+- [ ] T17 | shared/src/services/labelDiscovery.cjs:19 direct path scan → via productService or teamConfig (no hard path)
+- [ ] T18 | server/jobs/syncScheduler.js:9 product label fallback → via teamConfig.loadTeamBoardConfig
+- [ ] T19 | server/routes/releaseSync.js:29 teamBoardConfig.json reference → via teamConfig.loadTeamBoardConfig
+- [ ] T-GUARD | extend check:hardcoding (or add check:team-config) to fail on any direct teamBoardConfig.json read outside teamConfig.js/productService (no require('../config/teamBoardConfig.json'), no PRODUCT_CONFIG_PATH/loadJson of that file). Wire into check:compile (scripts/loom/checks/check-compile.sh).
+
 - [ ] B1 | nutanixQuarters.js client + server → one shared copy
 - [ ] B2 | three email HTML renderers → report the overlap only (no merge)
 - [ ] B3 | JQL builders + auth role constants → report the overlap only
