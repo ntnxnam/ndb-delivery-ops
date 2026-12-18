@@ -17,12 +17,11 @@ const { JIRA_API_V2 } = require('../config/api');
 const { getJira } = require('../utils/jiraClient');
 const { generateFilterChain } = require('../utils/jqlTemplates');
 const logger = require('../utils/logger');
+const { loadTeamBoardConfig } = require('../utils/teamConfig');
 
-const PRODUCT_CONFIG_PATH = path.join(__dirname, '../config/teamBoardConfig.json');
 function _getReleaseProjectsForService(productId) {
-  const raw = fs.readFileSync(PRODUCT_CONFIG_PATH, 'utf8');
-  const parsed = JSON.parse(raw);
-  const team = (parsed.teams || []).find((t) => String(t.id).trim().toLowerCase() === String(productId).trim().toLowerCase());
+  const cfg = loadTeamBoardConfig();
+  const team = (cfg.teams || []).find((t) => String(t.id).trim().toLowerCase() === String(productId).trim().toLowerCase());
   if (!team || !team.releaseProjects || !team.releaseProjects.primary) {
     throw new Error(`jiraFilterService: product '${productId}' has no releaseProjects.primary — configure teams[].releaseProjects in teamBoardConfig.json`);
   }
