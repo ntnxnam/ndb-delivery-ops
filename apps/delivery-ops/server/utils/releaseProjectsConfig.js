@@ -5,19 +5,7 @@
  * productId. No NDB fallback — throws if missing.
  */
 
-let _sharedPromise = null;
-function getShared() {
-  if (!_sharedPromise) _sharedPromise = import('@portfolio-delivery-ops/shared');
-  return _sharedPromise;
-}
-const path = require('path');
-
-const PRODUCT_CONFIG_PATH = path.join(__dirname, '../config/teamBoardConfig.json');
-
-async function _getProductService() {
-  const { getProductService } = await getShared();
-  return getProductService(PRODUCT_CONFIG_PATH);
-}
+const { loadTeamBoardConfig } = require('./teamConfig');
 
 function _requireProductId(productId) {
   if (!productId || !String(productId).trim()) {
@@ -29,29 +17,21 @@ function _requireProductId(productId) {
 // Sync shim for callers that already have product config in memory; prefer async version
 function getReleaseProjectsSync(productId) {
   const pid = _requireProductId(productId);
-  // Lazy require to avoid ESM sync issue — use sync read via productService singleton if available
-  // Fallback: try sync load via direct JSON read if shared not loaded
-  try {
-    const fs = require('fs');
-    const raw = fs.readFileSync(PRODUCT_CONFIG_PATH, 'utf8');
-    const parsed = JSON.parse(raw);
-    const team = (parsed.teams || []).find((t) => String(t.id).trim().toLowerCase() === pid.toLowerCase());
-    if (!team || !team.releaseProjects || !team.releaseProjects.primary) {
-      throw new Error(`ProductService: product '${pid}' has no releaseProjects.primary configured.`);
-    }
-    const primary = String(team.releaseProjects.primary).trim().toUpperCase();
-    const companions = Array.isArray(team.releaseProjects.companions)
-      ? team.releaseProjects.companions.map((c) => String(c).trim().toUpperCase()).filter(Boolean)
-      : [];
-    const seen = new Set();
-    const out = [];
-    for (const k of [primary, ...companions]) {
-      if (!seen.has(k)) { seen.add(k); out.push(k); }
-    }
-    return out;
-  } catch (e) {
-    throw e;
+  const cfg = loadTeamBoardConfig();
+  const team = (cfg.teams || []).find((t) => String(t.id).trim().toLowerCase() === pid.toLowerCase());
+  if (!team || !team.releaseProjects || !team.releaseProjects.primary) {
+    throw new Error(`ProductService: product '${pid}' has no releaseProjects.primary configured.`);
   }
+  const primary = String(team.releaseProjects.primary).trim().toUpperCase();
+  const companions = Array.isArray(team.releaseProjects.companions)
+    ? team.releaseProjects.companions.map((c) => String(c).trim().toUpperCase()).filter(Boolean)
+    : [];
+  const seen = new Set();
+  const out = [];
+  for (const k of [primary, ...companions]) {
+    if (!seen.has(k)) { seen.add(k); out.push(k); }
+  }
+  return out;
 }
 
 function getReleaseProjects(productId) {
