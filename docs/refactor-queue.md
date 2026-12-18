@@ -15,11 +15,20 @@
 - [x] A7 | OncallsV2Page.js:45 ERA prefix logic → product config — done per-product redo (teamBoardConfig teams[].gapProjectPrefixes NDB 3, others [], 7 files, throw/[] no NDB fallback; 8f4ca45) was global 1f23f97 archived
 - [x] A8 | TeamForm.js KNOWN_COMPONENTS + ERA_DEDICATED_COMPONENTS → per-product team config (same values for NDB) — done (client teamComponentsConfig DEFAULT_KNOWN/ERA_DEDICATED, same values; f2a078b)
 - [x] A9 | jqlTemplates.js RELEASE_PROJECTS / COMPANION_RELEASE_PROJECTS (server+client) → per-product release config (same values, ERA-backed) — done per-product redo (teamBoardConfig teams[].releaseProjects NDB ERA+6, others ENG/NCN, 13 files, throw if missing; fbb3a1f) was global 78ed62b archived
-- [ ] A10 | isNdbHomeIssue / HOME_PROJECTS / dependencyView home check (ERA/FEAT/NDB*) client+server → per-product home-project config
-- [ ] A11 | fallback team.projectKey || 'ERA' defaults (componentReport, outstandingWorkbench, deferredInsights, pastReleases, qualityLoopPeriod, myWork, systemTestScale) → per-product default project config
-- [ ] A12 | jqlAutocompleteLogic.js FIELD_VALUES.project + routes/config.js ['FEAT','ERA'] → per-product project registry
-- [ ] A13 | outstandingWorkbench DEFAULT_COMPANION_PROJECTS / BY_PROJECT_EXCLUDE → per-product companion config (same values)
 - [x] A-GUARD | create scripts/check-hardcoding: fail on NDB|Era|ERA|customfield_\d+|nutanix\.com|internal hostnames outside config dirs; allowlist file with a reason per entry; seed the allowlist with whatever remains after A13; wire it into check:compile; add one rule line to AGENTS.md: 'Product-specific values live only in config/. check:hardcoding must pass.' — done (scripts/check-hardcoding.js + hardcoding-allowlist.json 240→242, wired into check:compile, AGENTS.md rule; 0b9722c; will reseed after A13)
+
+## Queue — FINISH LINE (2026-12-18) — replaces remaining queue; rules: behaviour unchanged unless stated, tests vs baseline 7 suites (shared 45 pass, ndb 7/49), no test edits to force passes, check:compile incl. hardcoding + team-config guards, commit per item, ≤3 items per session then /handoff, never deploy or push, never fall back to NDB
+### U — Admin UI gaps (TeamForm "Advanced" section, validated, saved via existing admin API) — goal: new product can be fully onboarded from UI alone; one item per 2–3 fields
+- [x] U1 | releaseProjects (primary + companions) + gapProjectPrefixes — Advanced section, validated PROJECT_KEY_PATTERN, saved via teamAdminService pickManagedFields → teamBoardConfig.json teams[].releaseProjects/gapProjectPrefixes — done (TeamForm Advanced validated, admin API; check:compile PASS, shared 45 pass, ndb 7/49 == baseline)
+- [ ] U2 | suggestedComponents + dedicatedComponents — Advanced section chip inputs, validated non-empty per-product, saved via teamAdminService → teams[].suggestedComponents/dedicatedComponents
+- [ ] U3 | homeProjects + companionDisciplines + companionComponentProjects — Advanced section, validated project keys/labels, saved → teams[].homeProjects/companionDisciplines/companionComponentProjects
+- [ ] U4 | featureProjectKey + labelPrefix + releasePrefix — Advanced section, validated patterns (project key, lowercase prefix, uppercase prefix), saved → teams[].featureProjectKey/labelPrefix/releasePrefix
+- [ ] U5 | confluenceSpaceKey + componentOwnership — Advanced section, validated space key + ownership map (component→owner), saved → teams[].confluenceSpaceKey/componentOwnership
+### A — per-team reads via productService (reading EXISTING per-team fields, no new team data written to files; if field missing from UI add it there instead)
+- [ ] A10 | isNdbHomeIssue / HOME_PROJECTS / dependencyView home check (ERA/FEAT/NDB*) client+server → per-product home-project config via productService.getHomeProjects(productId) (no fallback)
+- [ ] A11 | fallback team.projectKey || 'ERA' defaults (componentReport, outstandingWorkbench, deferredInsights, pastReleases, qualityLoopPeriod, myWork, systemTestScale) → per-product default project via productService.getDefaultReleaseProject / getJiraProjects
+- [ ] A12 | jqlAutocompleteLogic.js FIELD_VALUES.project + routes/config.js ['FEAT','ERA'] → per-product project registry via productService.releaseProjectsForTeam / getFeatureProjectKey
+- [ ] A13 | outstandingWorkbench DEFAULT_COMPANION_PROJECTS / BY_PROJECT_EXCLUDE → per-product companion config via productService.getCompanionDisciplines/getCompanionComponentProjects (same values)
 ## T — team config readers (team-config-storage-report.txt §4 — ~22 direct sites; canonical shim is server/utils/teamConfig.js loadTeamBoardConfig/saveTeamBoardConfig which honours TEAM_BOARD_CONFIG_PATH and invalidates on save)
 - Goal: every read goes through server/utils/teamConfig.js (loadTeamBoardConfig) or productService (getProductService). No `require('../config/teamBoardConfig.json')`, no own PRODUCT_CONFIG_PATH/loadJson of that file. Reads must honour TEAM_BOARD_CONFIG_PATH and see fresh data after UI save (no module-level caching; if cache needed invalidate in saveTeamBoardConfig).
 - Scope: one item per direct reader from §4; server/routes/jira/*.js grouped into one item.
@@ -47,6 +56,9 @@
 - [ ] B1 | nutanixQuarters.js client + server → one shared copy
 - [ ] B2 | three email HTML renderers → report the overlap only (no merge)
 - [ ] B3 | JQL builders + auth role constants → report the overlap only
+- [ ] D1 | archive agent-pack/harness/opencode.json if it's referenced only in comments or docs
+- [ ] D2 | fix stale docs/ references to rule files archived in step 1
+- [ ] D3 | remove .opencode/commands/ from .gitignore so command edits are tracked
 - [ ] C1 | server/services/naiService.js (2052) → split ≤300 lines, barrel re-export
 - [ ] C2 | server/services/dependencyViewService.js (1916) → split
 - [ ] C3 | server/services/releaseOutstandingDeferralService.js (1443) → split
@@ -57,9 +69,14 @@
 - [ ] C8 | client ReleaseConfigPage.js (949) → split
 - [ ] C9 | client ReleaseOutstandingWorkPage.js (932) → split
 - [ ] C10 | client KPIPage.js (841) → split
-- [ ] D1 | archive agent-pack/harness/opencode.json if it's referenced only in comments or docs
-- [ ] D2 | fix stale docs/ references to rule files archived in step 1
-- [ ] D3 | remove .opencode/commands/ from .gitignore so command edits are tracked
+- [ ] S1 | client/src/pages/TeamExecPage → client/src/pages/<page>/ (git mv + fix imports)
+- [ ] S2 | client/src/pages/ReleaseQualityPage → one folder per page
+- [ ] S3 | client/src/pages/DependencyViewPage → shared bits → client/src/shared/
+- [ ] S4 | client/src/pages/AdminPage + remaining pages → one page per item until structure complete
+- [ ] G1 | docs/guides/SETUP.md — install/run/env (update DEVELOPER_GUIDE.md instead of duplicating)
+- [ ] G2 | docs/guides/USER_GUIDE.md — product-agnostic usage, linked only from AGENTS.md "read when needed" table
+- [ ] BOW | /decide entries for: per-product config, runtime config storage outside repo, hardcoding/team-config guards; refresh AGENTS.md (≤80 lines), docs/decisions-active.md, docs/handoff.md; write final summary ≤30 lines to /Users/namratha.singh/Desktop/NutanixDeliveryOps/final-summary.txt
+- [ ] R | BLOCKED until "prod migrated": empty repo's teamBoardConfig.json to skeleton + example file, add guard that fails if team data comes back (check-team-config or new guard)
 
 ## Log
 - 2026-12-18 A6: 9cc3284 authService email domain → organizationConfig (client DEFAULT_EMAIL_SUFFIX + server organizationConfig.json/utils, 6 files, 59+/5-), check:compile PASS, shared PASS, ndb 7/49 == baseline
@@ -78,3 +95,5 @@
 - 2026-12-18 T8+T9: 07fcbf9 dependencyViewService + releaseItemsDataService → loadTeamBoardConfig (honour TEAM_BOARD_CONFIG_PATH, fresh), check:compile PASS, shared PASS, ndb 7/49 == baseline
 - 2026-12-18 T10-T14: d63b4d2 tpmReports/tpmPulse/jqlBuilder/feature/releaseDataset → loadTeamBoardConfig/TEAM_CONFIG_PATH (honour TEAM_BOARD_CONFIG_PATH, fresh), check:compile PASS, shared PASS, ndb 7/49 == baseline
 - 2026-12-18 T15-T19+T-GUARD: this commit — jira/*.js grouped (removed dead require) + jiraQueryUtils + labelDiscovery + syncScheduler + releaseSync → loadTeamBoardConfig/TEAM_CONFIG_PATH (honour TEAM_BOARD_CONFIG_PATH, fresh); check-team-config.js wired into check:compile; check:compile PASS, team-config PASS, hardcoding 242, shared PASS, ndb 7/49 == baseline
+- 2026-12-18 FINISH-LINE queue: replace remaining queue with U1-U5 + A10-A13 + B1-B3 + D1-D3 + C1-C10 + S1-S4 + G1-G2 + BOW + R (behaviour unchanged, commit per item, ≤3 per session, never deploy/push, never fallback)
+- 2026-12-18 U1: releaseProjects primary+companions + gapProjectPrefixes — TeamForm Advanced section (validated PROJECT_KEY_PATTERN) + teamAdminService pickManagedFields/normalize + update preservation; check:compile PASS, shared PASS, ndb 7/49 == baseline

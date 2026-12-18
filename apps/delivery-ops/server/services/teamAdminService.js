@@ -157,6 +157,38 @@ function normalizeComponentOwnership(raw) {
   return out;
 }
 
+function normalizeReleaseProjects(raw) {
+  if (raw == null) return null;
+  if (typeof raw !== 'object' || Array.isArray(raw)) {
+    throw httpError(400, 'releaseProjects must be an object { primary, companions }');
+  }
+  const primaryRaw = raw.primary ?? raw.primaryProject ?? raw.primary_project ?? '';
+  const primary = String(primaryRaw || '').trim().toUpperCase();
+  if (!primary) throw httpError(400, 'releaseProjects.primary is required');
+  if (!PROJECT_KEY_PATTERN.test(primary)) throw httpError(400, `releaseProjects.primary "${primary}" is not a valid JIRA project key`);
+  let companions = [];
+  const companionsRaw = raw.companions ?? raw.companion ?? raw.companionProjects ?? [];
+  if (Array.isArray(companionsRaw)) {
+    companions = dedupeTrim(companionsRaw.map((v) => String(v || '').trim().toUpperCase()).filter(Boolean));
+  } else if (typeof companionsRaw === 'string') {
+    companions = dedupeTrim(String(companionsRaw).split(/[,;\n]+/).map((s) => s.trim().toUpperCase()).filter(Boolean));
+  }
+  for (const c of companions) {
+    if (!PROJECT_KEY_PATTERN.test(c)) throw httpError(400, `releaseProjects.companions "${c}" is not a valid JIRA project key`);
+  }
+  companions = companions.filter((c) => c !== primary);
+  return { primary, companions };
+}
+
+function normalizeGapProjectPrefixes(raw) {
+  if (raw == null) return null;
+  let list = [];
+  if (Array.isArray(raw)) list = raw.map((v) => String(v || '').trim()).filter(Boolean);
+  else if (typeof raw === 'string') list = parseCommaList(raw);
+  else throw httpError(400, 'gapProjectPrefixes must be an array or comma-separated string');
+  return dedupeTrim(list);
+}
+
 function buildBaseJqlFromTeam(team, opts = {}) {
   // teamAdminService.js:157 buildBaseJqlFromTeam — respects primaryComponents (optional); only adds primary clause if non-empty (spec 2026-12-16)
   const comps = Array.isArray(team.components) ? dedupeTrim(team.components) : [];
@@ -300,6 +332,16 @@ function pickManagedFields(body) {
     const raw = body.componentOwnership ?? body.component_ownership;
     if (raw == null) fields.componentOwnership = null;
     else fields.componentOwnership = normalizeComponentOwnership(raw);
+  }
+  if (body.releaseProjects !== undefined || body.release_projects !== undefined) {
+    const raw = body.releaseProjects ?? body.release_projects;
+    if (raw == null) fields.releaseProjects = null;
+    else fields.releaseProjects = normalizeReleaseProjects(raw);
+  }
+  if (body.gapProjectPrefixes !== undefined || body.gap_project_prefixes !== undefined || body.gapPrefixes !== undefined) {
+    const raw = body.gapProjectPrefixes ?? body.gap_project_prefixes ?? body.gapPrefixes;
+    if (raw == null) fields.gapProjectPrefixes = null;
+    else fields.gapProjectPrefixes = normalizeGapProjectPrefixes(raw);
   }
   // Support legacy contacts shape from old admin: contacts as flat
   if (body.documentation_contacts !== undefined || body.devex_contacts !== undefined || body.serviceability_contacts !== undefined) {
@@ -470,6 +512,10 @@ function updateTeam(teamId, body = {}, opts = {}) {
   if (incomingFields.leadership === null) delete merged.leadership;
   if (body.componentOwnership === undefined && body.component_ownership === undefined && existing.componentOwnership) merged.componentOwnership = existing.componentOwnership;
   if (incomingFields.componentOwnership === null) delete merged.componentOwnership;
+  if (body.releaseProjects === undefined && body.release_projects === undefined && existing.releaseProjects) merged.releaseProjects = existing.releaseProjects;
+  if (incomingFields.releaseProjects === null) delete merged.releaseProjects;
+  if (body.gapProjectPrefixes === undefined && body.gap_project_prefixes === undefined && body.gapPrefixes === undefined && existing.gapProjectPrefixes) merged.gapProjectPrefixes = existing.gapProjectPrefixes;
+  if (incomingFields.gapProjectPrefixes === null) delete merged.gapProjectPrefixes;
   if (body.contacts !== undefined) {
     const incomingRaw = body.contacts || {};
     const normalized = pickManagedFields(body).contacts || {};
@@ -506,6 +552,10 @@ async function updateTeamValidated(teamId, body = {}, jira) {
   if (incomingFields.leadership === null) delete merged.leadership;
   if (body.componentOwnership === undefined && body.component_ownership === undefined && existing.componentOwnership) merged.componentOwnership = existing.componentOwnership;
   if (incomingFields.componentOwnership === null) delete merged.componentOwnership;
+  if (body.releaseProjects === undefined && body.release_projects === undefined && existing.releaseProjects) merged.releaseProjects = existing.releaseProjects;
+  if (incomingFields.releaseProjects === null) delete merged.releaseProjects;
+  if (body.gapProjectPrefixes === undefined && body.gap_project_prefixes === undefined && body.gapPrefixes === undefined && existing.gapProjectPrefixes) merged.gapProjectPrefixes = existing.gapProjectPrefixes;
+  if (incomingFields.gapProjectPrefixes === null) delete merged.gapProjectPrefixes;
   if (body.contacts !== undefined) {
     const incomingRaw = body.contacts || {};
     const normalized = pickManagedFields(body).contacts || {};

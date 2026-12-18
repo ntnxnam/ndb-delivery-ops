@@ -297,6 +297,10 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
   const [devDL, setDevDL] = useState(() => (initialTeam?.leader_outlook_dls || [])[1] || '');
   const [qaDL, setQaDL] = useState(() => (initialTeam?.leader_outlook_dls || [])[2] || '');
   const leaderDLs = [pmDL, devDL, qaDL].map(s => String(s || '').trim()).filter(Boolean);
+  const [releasePrimary, setReleasePrimary] = useState(() => String(initialTeam?.releaseProjects?.primary || '').trim().toUpperCase());
+  const [releaseCompanions, setReleaseCompanions] = useState(() => (initialTeam?.releaseProjects?.companions || []).map((v) => String(v).trim().toUpperCase()).filter(Boolean));
+  const [gapPrefixes, setGapPrefixes] = useState(() => (initialTeam?.gapProjectPrefixes || []).map((v) => String(v).trim()).filter(Boolean));
+  const [advancedOpen, setAdvancedOpen] = useState(false);
   const [baseFilter, setBaseFilter] = useState(initialTeam?.baseFilter || initialTeam?.base_jql || '');
   const [leadership, setLeadership] = useState(() => initialTeam?.leadership || null);
   const [contactRows, setContactRows] = useState(() => {
@@ -399,6 +403,9 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
     setComponents(initialComponentsFor(initialTeam));
     setPrimaryComponents(initialPrimaryComponentsFor(initialTeam));
     setPrimaryParentFilter('');
+    setReleasePrimary(String(initialTeam?.releaseProjects?.primary || '').trim().toUpperCase());
+    setReleaseCompanions((initialTeam?.releaseProjects?.companions || []).map((v) => String(v).trim().toUpperCase()).filter(Boolean));
+    setGapPrefixes((initialTeam?.gapProjectPrefixes || []).map((v) => String(v).trim()).filter(Boolean));
     setBaseFilter(initialTeam?.baseFilter || initialTeam?.base_jql || '');
     setLeadership(initialTeam?.leadership || null);
     setBaseFilterTouched(false);
@@ -424,9 +431,14 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
   const compError = triedSave && components.length === 0 ? 'Add at least one component' : '';
   const customError = triedSave && !isShared && !customKey.trim() ? 'Custom project key is required' : '';
   const _boardError = triedSave && !selection.boardId ? '' : ''; // board optional per spec, warn only
+  const releasePrimaryError = triedSave && !releasePrimary.trim() ? 'Primary release project is required' : (releasePrimary.trim() && !/^[A-Z][A-Z0-9_]+$/.test(releasePrimary.trim().toUpperCase()) ? 'Invalid project key (A-Z, 0-9, _)' : '');
+  const releaseCompanionsError = (() => {
+    const bad = (releaseCompanions || []).filter((v) => !/^[A-Z][A-Z0-9_]+$/.test(String(v || '').trim().toUpperCase()));
+    return bad.length ? `Invalid companion keys: ${bad.join(', ')}` : '';
+  })();
 
   // TeamForm.js:canSave — Component mandatory for every team — no save without >=1 component (spec 2026-12-16)
-  const canSave = Boolean(name.trim() && teamId && components.length > 0 && (!isShared ? customKey.trim() : true)) && !saving;
+  const canSave = Boolean(name.trim() && teamId && components.length > 0 && (!isShared ? customKey.trim() : true) && releasePrimary.trim() && !releasePrimaryError && !releaseCompanionsError) && !saving;
 
   const handleSave = async () => {
     setTriedSave(true);
@@ -450,6 +462,8 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
       leader_outlook_dls: leaderDLs,
       contacts,
       leadership,
+      releaseProjects: releasePrimary.trim() ? { primary: releasePrimary.trim().toUpperCase(), companions: dedupeTrim(releaseCompanions.map((v) => String(v || '').trim().toUpperCase()).filter(Boolean)) } : null,
+      gapProjectPrefixes: dedupeTrim(gapPrefixes),
       boardId: Number.isInteger(boardIdNum) && boardIdNum > 0 ? boardIdNum : null,
       sprintCalendar: selection.sprintCalendar,
       baseFilter: baseFilter.trim() || previewJql,
@@ -649,6 +663,31 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
         {selection.sprintCalendar && <div style={{ fontSize: '12px', color: '#065f46', marginTop: '6px', background: '#ecfdf5', padding: '6px 8px', borderRadius: '4px' }}>S1 {selection.sprintCalendar.s1StartIso} · {selection.sprintCalendar.sprintDays} days</div>}
         {!selection.sprintCalendar && selection.calendarManual && <div style={{ fontSize: '12px', color: '#92400e', marginTop: '6px' }}>Could not detect calendar — fill manually below or check board ID.</div>}
         {editMode && <div style={{ fontSize: '12px', color: '#374151', marginTop: '6px' }}>Current: {summary(initialTeam)}</div>}
+      </div>
+
+      <div style={{ marginBottom: '12px', border: '1px solid #dbeafe', borderRadius: '6px', padding: '12px', background: '#f0f9ff' }}>
+        <button type="button" onClick={() => setAdvancedOpen((v) => !v)} aria-expanded={advancedOpen} style={{ ...button('#e0e7ff', '#3730a3'), fontWeight: 600 }}>{advancedOpen ? '▾ Advanced — Release & Gap config' : '▸ Advanced — Release & Gap config'}</button>
+        {advancedOpen && (
+          <div style={{ marginTop: '12px' }}>
+            <div style={{ marginBottom: '12px' }}>
+              <label htmlFor="release-primary" style={fieldLabel}>Release Primary Project *</label>
+              <input id="release-primary" aria-required="true" aria-invalid={Boolean(releasePrimaryError)} style={releasePrimaryError ? inputError : input} value={releasePrimary} onChange={(e) => setReleasePrimary(e.target.value.toUpperCase())} placeholder="ERA" />
+              {releasePrimaryError && <div style={fieldError}>{releasePrimaryError}</div>}
+              <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>Primary JIRA project for fixVersion/release cascade (e.g. ERA, ENG, NCN). Saved as teams[].releaseProjects.primary.</p>
+            </div>
+            <div style={{ marginBottom: '12px' }}>
+              <label style={fieldLabel}>Companion Release Projects</label>
+              <ChipInput value={releaseCompanions} onChange={setReleaseCompanions} placeholder="Add companion project and press Enter (e.g. FEAT)" suggestions={[]} error={Boolean(releaseCompanionsError)} />
+              {releaseCompanionsError && <div style={fieldError}>{releaseCompanionsError}</div>}
+              <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>Additional projects for version cascade (NDB: FEAT, SDL, LBDR, TECHPUBS, LEG, SR). Saved as teams[].releaseProjects.companions.</p>
+            </div>
+            <div style={{ marginBottom: '12px' }}>
+              <label style={fieldLabel}>Gap Project Prefixes</label>
+              <ChipInput value={gapPrefixes} onChange={setGapPrefixes} placeholder="Add gap prefix and press Enter (e.g. NDB)" suggestions={[]} />
+              <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>Prefixes that indicate NDB-family linked fixes for OnCall gap taxonomy (NDB: NDB, NDB-, ERA; others: empty). Saved as teams[].gapProjectPrefixes.</p>
+            </div>
+          </div>
+        )}
       </div>
 
       {saveError && <div role="alert" style={{ color: '#dc2626', fontSize: '14px', marginTop: '8px', background: '#fef2f2', border: '1px solid #fca5a5', padding: '8px', borderRadius: '4px' }}>{saveError}</div>}
