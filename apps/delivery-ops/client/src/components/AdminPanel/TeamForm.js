@@ -300,6 +300,8 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
   const [releasePrimary, setReleasePrimary] = useState(() => String(initialTeam?.releaseProjects?.primary || '').trim().toUpperCase());
   const [releaseCompanions, setReleaseCompanions] = useState(() => (initialTeam?.releaseProjects?.companions || []).map((v) => String(v).trim().toUpperCase()).filter(Boolean));
   const [gapPrefixes, setGapPrefixes] = useState(() => (initialTeam?.gapProjectPrefixes || []).map((v) => String(v).trim()).filter(Boolean));
+  const [suggestedComponents, setSuggestedComponents] = useState(() => (initialTeam?.suggestedComponents || []).map((v) => String(v).trim()).filter(Boolean));
+  const [dedicatedComponents, setDedicatedComponents] = useState(() => (initialTeam?.dedicatedComponents || []).map((v) => String(v).trim()).filter(Boolean));
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [baseFilter, setBaseFilter] = useState(initialTeam?.baseFilter || initialTeam?.base_jql || '');
   const [leadership, setLeadership] = useState(() => initialTeam?.leadership || null);
@@ -406,6 +408,8 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
     setReleasePrimary(String(initialTeam?.releaseProjects?.primary || '').trim().toUpperCase());
     setReleaseCompanions((initialTeam?.releaseProjects?.companions || []).map((v) => String(v).trim().toUpperCase()).filter(Boolean));
     setGapPrefixes((initialTeam?.gapProjectPrefixes || []).map((v) => String(v).trim()).filter(Boolean));
+    setSuggestedComponents((initialTeam?.suggestedComponents || []).map((v) => String(v).trim()).filter(Boolean));
+    setDedicatedComponents((initialTeam?.dedicatedComponents || []).map((v) => String(v).trim()).filter(Boolean));
     setBaseFilter(initialTeam?.baseFilter || initialTeam?.base_jql || '');
     setLeadership(initialTeam?.leadership || null);
     setBaseFilterTouched(false);
@@ -464,6 +468,8 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
       leadership,
       releaseProjects: releasePrimary.trim() ? { primary: releasePrimary.trim().toUpperCase(), companions: dedupeTrim(releaseCompanions.map((v) => String(v || '').trim().toUpperCase()).filter(Boolean)) } : null,
       gapProjectPrefixes: dedupeTrim(gapPrefixes),
+      suggestedComponents: dedupeTrim(suggestedComponents),
+      dedicatedComponents: dedupeTrim(dedicatedComponents),
       boardId: Number.isInteger(boardIdNum) && boardIdNum > 0 ? boardIdNum : null,
       sprintCalendar: selection.sprintCalendar,
       baseFilter: baseFilter.trim() || previewJql,
@@ -666,7 +672,7 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
       </div>
 
       <div style={{ marginBottom: '12px', border: '1px solid #dbeafe', borderRadius: '6px', padding: '12px', background: '#f0f9ff' }}>
-        <button type="button" onClick={() => setAdvancedOpen((v) => !v)} aria-expanded={advancedOpen} style={{ ...button('#e0e7ff', '#3730a3'), fontWeight: 600 }}>{advancedOpen ? '▾ Advanced — Release & Gap config' : '▸ Advanced — Release & Gap config'}</button>
+        <button type="button" onClick={() => setAdvancedOpen((v) => !v)} aria-expanded={advancedOpen} style={{ ...button('#e0e7ff', '#3730a3'), fontWeight: 600 }}>{advancedOpen ? '▾ Advanced — Release, Gap & Components' : '▸ Advanced — Release, Gap & Components'}</button>
         {advancedOpen && (
           <div style={{ marginTop: '12px' }}>
             <div style={{ marginBottom: '12px' }}>
@@ -685,6 +691,16 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
               <label style={fieldLabel}>Gap Project Prefixes</label>
               <ChipInput value={gapPrefixes} onChange={setGapPrefixes} placeholder="Add gap prefix and press Enter (e.g. NDB)" suggestions={[]} />
               <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>Prefixes that indicate NDB-family linked fixes for OnCall gap taxonomy (NDB: NDB, NDB-, ERA; others: empty). Saved as teams[].gapProjectPrefixes.</p>
+            </div>
+            <div style={{ marginBottom: '12px' }}>
+              <label style={fieldLabel}>Suggested Components (autocomplete)</label>
+              <ChipInput value={suggestedComponents} onChange={setSuggestedComponents} placeholder="Add suggested component and press Enter (e.g. NDB-API-Infra)" suggestions={KNOWN_COMPONENTS} />
+              <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>Per-product autocomplete list replacing DEFAULT_KNOWN_COMPONENTS (NDB: 23). Served via ProductService.getSuggestedComponents; empty allowed for new product. Saved as teams[].suggestedComponents.</p>
+            </div>
+            <div style={{ marginBottom: '12px' }}>
+              <label style={fieldLabel}>Dedicated Components (private project inventory)</label>
+              <ChipInput value={dedicatedComponents} onChange={setDedicatedComponents} placeholder="Add dedicated component and press Enter (e.g. NDB-CP-Availability)" suggestions={ERA_DEDICATED_COMPONENTS} />
+              <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>Private-project component inventory replacing DEFAULT_ERA_DEDICATED_COMPONENTS (NDB: 40 for ERA). Served via ProductService.getDedicatedComponents; empty for shared-project teams. Saved as teams[].dedicatedComponents.</p>
             </div>
           </div>
         )}

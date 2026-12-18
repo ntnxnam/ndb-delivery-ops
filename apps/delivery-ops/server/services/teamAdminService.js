@@ -343,6 +343,16 @@ function pickManagedFields(body) {
     if (raw == null) fields.gapProjectPrefixes = null;
     else fields.gapProjectPrefixes = normalizeGapProjectPrefixes(raw);
   }
+  if (body.suggestedComponents !== undefined || body.suggested_components !== undefined) {
+    const raw = body.suggestedComponents ?? body.suggested_components;
+    if (raw == null) fields.suggestedComponents = null;
+    else fields.suggestedComponents = Array.isArray(raw) ? dedupeTrim(raw.map((v) => String(v || '').trim()).filter(Boolean)) : parseCommaList(String(raw));
+  }
+  if (body.dedicatedComponents !== undefined || body.dedicated_components !== undefined) {
+    const raw = body.dedicatedComponents ?? body.dedicated_components;
+    if (raw == null) fields.dedicatedComponents = null;
+    else fields.dedicatedComponents = Array.isArray(raw) ? dedupeTrim(raw.map((v) => String(v || '').trim()).filter(Boolean)) : parseCommaList(String(raw));
+  }
   // Support legacy contacts shape from old admin: contacts as flat
   if (body.documentation_contacts !== undefined || body.devex_contacts !== undefined || body.serviceability_contacts !== undefined) {
     fields.contacts = fields.contacts || {};
@@ -516,6 +526,10 @@ function updateTeam(teamId, body = {}, opts = {}) {
   if (incomingFields.releaseProjects === null) delete merged.releaseProjects;
   if (body.gapProjectPrefixes === undefined && body.gap_project_prefixes === undefined && body.gapPrefixes === undefined && existing.gapProjectPrefixes) merged.gapProjectPrefixes = existing.gapProjectPrefixes;
   if (incomingFields.gapProjectPrefixes === null) delete merged.gapProjectPrefixes;
+  if (body.suggestedComponents === undefined && body.suggested_components === undefined && existing.suggestedComponents) merged.suggestedComponents = existing.suggestedComponents;
+  if (incomingFields.suggestedComponents === null) delete merged.suggestedComponents;
+  if (body.dedicatedComponents === undefined && body.dedicated_components === undefined && existing.dedicatedComponents) merged.dedicatedComponents = existing.dedicatedComponents;
+  if (incomingFields.dedicatedComponents === null) delete merged.dedicatedComponents;
   if (body.contacts !== undefined) {
     const incomingRaw = body.contacts || {};
     const normalized = pickManagedFields(body).contacts || {};
@@ -556,6 +570,10 @@ async function updateTeamValidated(teamId, body = {}, jira) {
   if (incomingFields.releaseProjects === null) delete merged.releaseProjects;
   if (body.gapProjectPrefixes === undefined && body.gap_project_prefixes === undefined && body.gapPrefixes === undefined && existing.gapProjectPrefixes) merged.gapProjectPrefixes = existing.gapProjectPrefixes;
   if (incomingFields.gapProjectPrefixes === null) delete merged.gapProjectPrefixes;
+  if (body.suggestedComponents === undefined && body.suggested_components === undefined && existing.suggestedComponents) merged.suggestedComponents = existing.suggestedComponents;
+  if (incomingFields.suggestedComponents === null) delete merged.suggestedComponents;
+  if (body.dedicatedComponents === undefined && body.dedicated_components === undefined && existing.dedicatedComponents) merged.dedicatedComponents = existing.dedicatedComponents;
+  if (incomingFields.dedicatedComponents === null) delete merged.dedicatedComponents;
   if (body.contacts !== undefined) {
     const incomingRaw = body.contacts || {};
     const normalized = pickManagedFields(body).contacts || {};
