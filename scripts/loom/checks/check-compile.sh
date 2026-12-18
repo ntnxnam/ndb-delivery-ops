@@ -126,6 +126,18 @@ if [ -f "scripts/check-hardcoding.js" ]; then
   echo ""
 fi
 
+# Team-config guard — direct teamBoardConfig.json reads must go through teamConfig shim
+if [ -f "scripts/check-team-config.js" ]; then
+  echo "▶ team-config: node scripts/check-team-config.js"
+  if ! node scripts/check-team-config.js; then
+    echo "✗ team-config FAILED — direct teamBoardConfig.json read outside teamConfig.js/productService (see T-GUARD)"
+    FAIL=1
+  else
+    echo "✓ team-config OK"
+  fi
+  echo ""
+fi
+
 if [ $FAIL -ne 0 ]; then
   echo "check:compile FAIL — fix type/syntax errors above before Merge. No waivers."
   exit 1

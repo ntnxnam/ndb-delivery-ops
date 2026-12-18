@@ -26,23 +26,23 @@
 - [x] T1 | server/utils/jiraContext.js:28 require('../config/teamBoardConfig.json') → via teamConfig.loadTeamBoardConfig (remove module-level cache, honour env, fresh) — done (getter live, TEAM_BOARD_CONFIG_PATH, mtime cache; c3d352b)
 - [x] T2 | server/utils/sprintCache.js:7 require('../config/teamBoardConfig.json') (completedStatusName/pendingQAStatusName) → via teamConfig.loadTeamBoardConfig per-call — done (per-call, no module cache; 399afac)
 - [x] T3 | server/utils/chatSnapshotBuilder.js:15 PRODUCT_CONFIG_PATH path.resolve → via teamConfig.loadTeamBoardConfig (productConfigPath in sourceInfo) — done (TEAM_CONFIG_PATH export, env honour; 4d885f1)
-- [ ] T4 | server/utils/releaseProjectsConfig.js:15 PRODUCT_CONFIG_PATH (deprecated shim) → via teamConfig.loadTeamBoardConfig (remove fs.readFileSync(PRODUCT_CONFIG_PATH))
-- [ ] T5 | server/services/ganttService.js:6 require + 14/29 teamBoardConfig.teams/defaultTeamId → via teamConfig.loadTeamBoardConfig
-- [ ] T6 | server/services/weeklySkimService.js:17 PRODUCT_CONFIG_PATH → via teamConfig.loadTeamBoardConfig
-- [ ] T7 | server/services/jiraFilterService.js:21 PRODUCT_CONFIG_PATH → via teamConfig.loadTeamBoardConfig
-- [ ] T8 | server/services/dependencyViewService.js:643 require('../config/teamBoardConfig.json') fallback labelPrefix → via teamConfig.loadTeamBoardConfig
-- [ ] T9 | server/services/releaseItemsDataService.js:170 require labelPrefix fallback → via teamConfig.loadTeamBoardConfig
-- [ ] T10 | server/routes/tpmReports.js:6 require + 59/132 direct find → via teamConfig.loadTeamBoardConfig/getTeamById
-- [ ] T11 | server/routes/tpmPulse.js:3 require + 7 defaultTeamId → via teamConfig.loadTeamBoardConfig
-- [ ] T12 | server/routes/jqlBuilder.js:14/23 loadJson('config/teamBoardConfig.json') → via teamConfig.loadTeamBoardConfig
-- [ ] T13 | server/routes/feature.js:11 PRODUCT_CONFIG_PATH → via teamConfig.loadTeamBoardConfig
-- [ ] T14 | server/routes/releaseDataset.js:71 loadJson list baseFilters → via teamConfig.loadTeamBoardConfig
-- [ ] T15 | server/routes/jira/*.js grouped (component.js:44, exec-summary.js:31, versions.js:44, setup.js:44, changelog.js:45, diagnostic.js:45, shared.js:45, misc.js:45, sprints.js indirect) each require → via teamConfig.loadTeamBoardConfig
-- [ ] T16 | server/utils/jiraQueryUtils.js:30 require fallback labelPrefix → via teamConfig.loadTeamBoardConfig (resolveLabelPrefix)
-- [ ] T17 | shared/src/services/labelDiscovery.cjs:19 direct path scan → via productService or teamConfig (no hard path)
-- [ ] T18 | server/jobs/syncScheduler.js:9 product label fallback → via teamConfig.loadTeamBoardConfig
-- [ ] T19 | server/routes/releaseSync.js:29 teamBoardConfig.json reference → via teamConfig.loadTeamBoardConfig
-- [ ] T-GUARD | extend check:hardcoding (or add check:team-config) to fail on any direct teamBoardConfig.json read outside teamConfig.js/productService (no require('../config/teamBoardConfig.json'), no PRODUCT_CONFIG_PATH/loadJson of that file). Wire into check:compile (scripts/loom/checks/check-compile.sh).
+- [x] T4 | server/utils/releaseProjectsConfig.js:15 PRODUCT_CONFIG_PATH (deprecated shim) → via teamConfig.loadTeamBoardConfig (remove fs.readFileSync(PRODUCT_CONFIG_PATH)) — done (loadTeamBoardConfig mtime cache; 5d2ef17)
+- [x] T5 | server/services/ganttService.js:6 require + 14/29 teamBoardConfig.teams/defaultTeamId → via teamConfig.loadTeamBoardConfig — done (per-call, sprintFieldId; 5d2ef17)
+- [x] T6 | server/services/weeklySkimService.js:17 PRODUCT_CONFIG_PATH → via teamConfig.loadTeamBoardConfig — done (TEAM_CONFIG_PATH; 6f18bba)
+- [x] T7 | server/services/jiraFilterService.js:21 PRODUCT_CONFIG_PATH → via teamConfig.loadTeamBoardConfig — done (loadTeamBoardConfig; 6f18bba)
+- [x] T8 | server/services/dependencyViewService.js:643 require('../config/teamBoardConfig.json') fallback labelPrefix → via teamConfig.loadTeamBoardConfig — done (resolveLabelPrefix; 07fcbf9)
+- [x] T9 | server/services/releaseItemsDataService.js:170 require labelPrefix fallback → via teamConfig.loadTeamBoardConfig — done (TEAM_CONFIG_PATH/_resolvePrefix; 07fcbf9)
+- [x] T10 | server/routes/tpmReports.js:6 require + 59/132 direct find → via teamConfig.loadTeamBoardConfig/getTeamById — done (loadTeamBoardConfig per-request; d63b4d2)
+- [x] T11 | server/routes/tpmPulse.js:3 require + 7 defaultTeamId → via teamConfig.loadTeamBoardConfig — done (per-request; d63b4d2)
+- [x] T12 | server/routes/jqlBuilder.js:14/23 loadJson('config/teamBoardConfig.json') → via teamConfig.loadTeamBoardConfig — done (loadTeamBoardConfig; d63b4d2)
+- [x] T13 | server/routes/feature.js:11 PRODUCT_CONFIG_PATH → via teamConfig.loadTeamBoardConfig — done (TEAM_CONFIG_PATH; d63b4d2)
+- [x] T14 | server/routes/releaseDataset.js:71 loadJson list baseFilters → via teamConfig.loadTeamBoardConfig — done (TEAM_CONFIG_PATH ×14; d63b4d2)
+- [x] T15 | server/routes/jira/*.js grouped (component.js:44, exec-summary.js:31, versions.js:44, setup.js:44, changelog.js:45, diagnostic.js:45, shared.js:45, misc.js:45, sprints.js indirect) each require → via teamConfig.loadTeamBoardConfig — done (removed dead require, via jiraContext/teamConfig; this commit)
+- [x] T16 | server/utils/jiraQueryUtils.js:30 require fallback labelPrefix → via teamConfig.loadTeamBoardConfig (resolveLabelPrefix) — done (loadTeamBoardConfig; this commit)
+- [x] T17 | shared/src/services/labelDiscovery.cjs:19 direct path scan → via productService or teamConfig (no hard path) — done (delegate to teamConfig.loadTeamBoardConfig, env fallback; this commit)
+- [x] T18 | server/jobs/syncScheduler.js:9 product label fallback → via teamConfig.loadTeamBoardConfig — done (TEAM_CONFIG_PATH; this commit)
+- [x] T19 | server/routes/releaseSync.js:29 teamBoardConfig.json reference → via teamConfig.loadTeamBoardConfig — done (TEAM_CONFIG_PATH; this commit)
+- [x] T-GUARD | extend check:hardcoding (or add check:team-config) to fail on any direct teamBoardConfig.json read outside teamConfig.js/productService (no require('../config/teamBoardConfig.json'), no PRODUCT_CONFIG_PATH/loadJson of that file). Wire into check:compile (scripts/loom/checks/check-compile.sh). — done (scripts/check-team-config.js wired into check:compile; this commit)
 
 - [ ] B1 | nutanixQuarters.js client + server → one shared copy
 - [ ] B2 | three email HTML renderers → report the overlap only (no merge)
@@ -73,3 +73,8 @@
 - 2026-12-18 T1: c3d352b jiraContext.js direct require → loadTeamBoardConfig getter (TEAM_BOARD_CONFIG_PATH, fresh), check:compile PASS, shared PASS, ndb 7/49 == baseline
 - 2026-12-18 T2: 399afac sprintCache.js direct require → loadTeamBoardConfig per-call in classifySprintIssue, check:compile PASS, shared PASS, ndb 7/49 == baseline
 - 2026-12-18 T3: 4d885f1 chatSnapshotBuilder.js PRODUCT_CONFIG_PATH → TEAM_CONFIG_PATH via teamConfig (env honour), check:compile PASS, shared PASS, ndb 7/49 == baseline
+- 2026-12-18 T4+T5: 5d2ef17 releaseProjectsConfig + ganttService → loadTeamBoardConfig (honour TEAM_BOARD_CONFIG_PATH, fresh), check:compile PASS, shared PASS, ndb 7/49 == baseline
+- 2026-12-18 T6+T7: 6f18bba weeklySkimService + jiraFilterService → loadTeamBoardConfig/TEAM_CONFIG_PATH (honour TEAM_BOARD_CONFIG_PATH, fresh), check:compile PASS, shared PASS, ndb 7/49 == baseline
+- 2026-12-18 T8+T9: 07fcbf9 dependencyViewService + releaseItemsDataService → loadTeamBoardConfig (honour TEAM_BOARD_CONFIG_PATH, fresh), check:compile PASS, shared PASS, ndb 7/49 == baseline
+- 2026-12-18 T10-T14: d63b4d2 tpmReports/tpmPulse/jqlBuilder/feature/releaseDataset → loadTeamBoardConfig/TEAM_CONFIG_PATH (honour TEAM_BOARD_CONFIG_PATH, fresh), check:compile PASS, shared PASS, ndb 7/49 == baseline
+- 2026-12-18 T15-T19+T-GUARD: this commit — jira/*.js grouped (removed dead require) + jiraQueryUtils + labelDiscovery + syncScheduler + releaseSync → loadTeamBoardConfig/TEAM_CONFIG_PATH (honour TEAM_BOARD_CONFIG_PATH, fresh); check-team-config.js wired into check:compile; check:compile PASS, team-config PASS, hardcoding 242, shared PASS, ndb 7/49 == baseline

@@ -42,7 +42,6 @@ const { getAllFields, getFieldId, getFieldValue, buildFieldIdsString, getFieldId
 const { processAllMilestones } = require('../../utils/milestoneProcessor');
 const jiraFieldsConfig = require('../../config/jiraFieldsConfig.json');
 const { runSearchByJql } = require('../../utils/jiraSearchByJql');
-const teamBoardConfig = require('../../config/teamBoardConfig.json');
 const { getSprintsForBoard, resolveSprintState, classifySprintIssue, getAddedToSprintAt } = require('../../utils/sprintCache');
 const { runWithConcurrency } = require('../../utils/concurrency');
 const releaseSetupService = require('../../services/releaseSetupService');

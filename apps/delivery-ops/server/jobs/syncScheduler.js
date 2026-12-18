@@ -1,13 +1,8 @@
 const path = require('path');
 const syncLocking = require('../utils/syncLocking');
 const { isUnreleasedVersion } = require('../utils/teamScope');
+const { TEAM_CONFIG_PATH } = require('../utils/teamConfig');
 
-const PRODUCT_CONFIG_PATH = path.resolve(
-  __dirname,
-  '..',
-  'config',
-  'teamBoardConfig.json'
-);
 const RELEASE_DATASET_CACHE_DIR = path.resolve(
   __dirname,
   '..', '..', '..', '..', 'shared', '.cache', 'release-dataset'
@@ -83,7 +78,7 @@ class SyncScheduler {
         syncReleaseDataset,
       } = shared;
 
-      const productService = getProductService(PRODUCT_CONFIG_PATH);
+      const productService = getProductService(TEAM_CONFIG_PATH);
       const product = productService.getProduct(productId);
       const projectKey = product.projectKey;
       const labelPrefix = productService.getLabelPrefix(productId);

@@ -33,4 +33,19 @@ T2 (sprintCache) — server/utils/sprintCache.js:7 require('../config/teamBoardC
 T3 (chatSnapshotBuilder) — server/utils/chatSnapshotBuilder.js:15 PRODUCT_CONFIG_PATH path.resolve → via teamConfig.TEAM_CONFIG_PATH (honour TEAM_BOARD_CONFIG_PATH env, fresh via loadTeamBoardConfig mtime cache) — same behaviour (sourceInfo.productConfigPath still path string, now env-aware; no direct require of teamBoardConfig.json; delegates to canonical shim); check:compile PASS, shared PASS, ndb 7/49 == baseline.
 - Files: apps/delivery-ops/server/utils/teamConfig.js (export TEAM_CONFIG_PATH/KPI_CONFIG_PATH) + apps/delivery-ops/server/utils/chatSnapshotBuilder.js (path.resolve → TEAM_CONFIG_PATH delegation).
 
-Next: T4-T19 + T-GUARD per team-config-storage-report.txt §4 (HOLD A10-A13). Do NOT deploy token-diet-step3.
+T4+T5 (5d2ef17) — releaseProjectsConfig + ganttService: require teamBoardConfig.json → loadTeamBoardConfig per-call (honour TEAM_BOARD_CONFIG_PATH, fresh via mtime cache); check:compile PASS, team-config PASS, hardcoding 242, shared PASS, ndb 7/49 == baseline.
+- Files: apps/delivery-ops/server/utils/releaseProjectsConfig.js + apps/delivery-ops/server/services/ganttService.js
+
+T6+T7 (6f18bba) — weeklySkimService + jiraFilterService: PRODUCT_CONFIG_PATH → TEAM_CONFIG_PATH/loadTeamBoardConfig (honour TEAM_BOARD_CONFIG_PATH, fresh); check:compile PASS, team-config PASS, shared PASS, ndb 7/49 == baseline.
+- Files: apps/delivery-ops/server/services/weeklySkimService.js + apps/delivery-ops/server/services/jiraFilterService.js
+
+T8+T9 (07fcbf9) — dependencyViewService + releaseItemsDataService: require fallback labelPrefix → loadTeamBoardConfig (resolveLabelPrefix/_resolvePrefix honour TEAM_BOARD_CONFIG_PATH, fresh); check:compile PASS, team-config PASS, shared PASS, ndb 7/49 == baseline.
+- Files: apps/delivery-ops/server/services/dependencyViewService.js + apps/delivery-ops/server/services/releaseItemsDataService.js
+
+T10-T14 (d63b4d2) — tpmReports/tpmPulse/jqlBuilder/feature/releaseDataset: direct reads → loadTeamBoardConfig/TEAM_CONFIG_PATH (honour TEAM_BOARD_CONFIG_PATH, fresh after save); check:compile PASS, team-config PASS, hardcoding 242, shared PASS, ndb 7/49 == baseline.
+- Files: apps/delivery-ops/server/routes/tpmReports.js + tpmPulse.js + jqlBuilder.js + feature.js + releaseDataset.js (×14 PRODUCT_CONFIG_PATH→TEAM_CONFIG_PATH)
+
+T15-T19+T-GUARD (this commit) — jira/*.js grouped (remove dead require teamBoardConfig.json) + jiraQueryUtils resolveLabelPrefix → loadTeamBoardConfig + labelDiscovery.cjs path scan → teamConfig.loadTeamBoardConfig (env honour) + syncScheduler/releaseSync PRODUCT_CONFIG_PATH → TEAM_CONFIG_PATH + check-team-config.js wired into check:compile; every teamBoardConfig read now via loadTeamBoardConfig/TEAM_CONFIG_PATH (honour TEAM_BOARD_CONFIG_PATH, fresh after save); check:compile PASS (hardcoding 242 + team-config PASS), shared PASS, ndb 7/49 == baseline.
+- Files: 8× server/routes/jira/*.js + server/utils/jiraQueryUtils.js + shared/src/services/labelDiscovery.cjs + server/jobs/syncScheduler.js + server/routes/releaseSync.js + scripts/check-team-config.js + scripts/loom/checks/check-compile.sh
+
+Next: A10-A13 + B + C + D — HOLD until T done (T now done, but still HOLD A10-A13 per plan). Do NOT deploy token-diet-step3.

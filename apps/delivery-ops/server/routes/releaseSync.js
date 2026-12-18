@@ -21,13 +21,7 @@ const path = require('path');
 const router = express.Router();
 const { apiLimiter } = require('../middleware/security');
 const { validateJiraTokenMiddleware, extractToken } = require('../middleware/auth/jira');
-
-const PRODUCT_CONFIG_PATH = path.resolve(
-  __dirname,
-  '..',
-  'config',
-  'teamBoardConfig.json'
-);
+const { TEAM_CONFIG_PATH } = require('../utils/teamConfig');
 
 const auth = [apiLimiter, validateJiraTokenMiddleware];
 
@@ -197,7 +191,7 @@ router.post('/sync', auth, async (req, res) => {
       listFixVersionsForTeam,
     } = shared;
 
-    const productService = getProductService(PRODUCT_CONFIG_PATH);
+    const productService = getProductService(TEAM_CONFIG_PATH);
     let product;
     try {
       product = productService.getProduct(productId);

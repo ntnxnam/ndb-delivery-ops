@@ -14,17 +14,16 @@ function cleanToken(token) {
 }
 
 function loadTeamBoardConfigSync() {
-  // Try shared fs path first
-  const candidates = [
-    path.join(__dirname, '..', '..', '..', 'apps', 'delivery-ops', 'server', 'config', 'teamBoardConfig.json'),
-    path.join(process.cwd(), 'apps', 'delivery-ops', 'server', 'config', 'teamBoardConfig.json'),
-  ];
-  for (const p of candidates) {
+  try {
+    const teamConfig = require('../../../apps/delivery-ops/server/utils/teamConfig');
+    if (teamConfig && typeof teamConfig.loadTeamBoardConfig === 'function') {
+      return teamConfig.loadTeamBoardConfig();
+    }
+  } catch {}
+  const envPath = process.env.TEAM_BOARD_CONFIG_PATH;
+  if (envPath) {
     try {
-      if (fs.existsSync(p)) {
-        const raw = fs.readFileSync(p, 'utf8');
-        return JSON.parse(raw);
-      }
+      return JSON.parse(fs.readFileSync(envPath, 'utf8'));
     } catch {}
   }
   return { teams: [] };
