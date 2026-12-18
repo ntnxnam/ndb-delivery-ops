@@ -81,7 +81,7 @@ router.get('/kpi-cards', async (req, res) => {
     const team = getTeam(teamId);
     if (!team) return res.status(404).json({ error: 'team not found' });
     const handle = handleFromReq(req);
-    const kpiPath = path.join(__dirname, '../config/kpiConfig.json');
+    const kpiPath = process.env.NODE_ENV === 'test' ? path.join(__dirname, '../config/kpiConfig.json') : require('../utils/teamConfig').KPI_CONFIG_PATH;
     const raw = fs.readFileSync(kpiPath, 'utf8');
     const cfg = raw ? JSON.parse(raw) : { teams: {}, standardKpis: [] };
     const teamKpis = (cfg.teams?.[team.id] || []);

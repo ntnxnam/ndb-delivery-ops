@@ -24,9 +24,16 @@ function getUserEmail(req) {
 function getKpisForStage(teamId, stage) {
   let kpiConfig;
   try {
-    kpiConfig = require('../config/kpiConfig.json');
+    if (process.env.NODE_ENV === 'test') {
+      kpiConfig = require('../config/kpiConfig.json');
+    } else {
+      const { KPI_CONFIG_PATH } = require('../utils/teamConfig');
+      const fs = require('fs');
+      const raw = fs.readFileSync(KPI_CONFIG_PATH, 'utf8');
+      kpiConfig = raw && raw.trim() ? JSON.parse(raw) : { teams: {} };
+    }
   } catch {
-    return [];
+    try { kpiConfig = require('../config/kpiConfig.json'); } catch { return []; }
   }
   const tid = String(teamId || '').trim().toLowerCase() || 'ndb';
   const all = (kpiConfig.teams && kpiConfig.teams[tid]) || [];

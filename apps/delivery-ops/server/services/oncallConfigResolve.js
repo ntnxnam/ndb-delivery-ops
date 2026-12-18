@@ -7,7 +7,7 @@ const path = require('path');
 const { loadKpiConfigSync, getKpisForTeam, normalizeTeamId, getTeamBaseFilter, getTeamById } = require('../utils/teamConfig');
 
 const CONFIG_PATH = path.join(__dirname, '../config/oncallConfig.json');
-const TEAM_BOARD_CONFIG_PATH = path.join(__dirname, '../config/teamBoardConfig.json');
+const { TEAM_CONFIG_PATH: TEAM_BOARD_CONFIG_PATH } = require('../utils/teamConfig');
 
 function _getGapPrefixesForTeam(productId) {
   try {

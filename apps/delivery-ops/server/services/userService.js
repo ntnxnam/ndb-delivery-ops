@@ -7,7 +7,28 @@
  * - User authorization checks
  */
 
-const allowedUsersConfig = require('../config/allowedUsers.json');
+const fs = require('fs');
+const path = require('path');
+const { ALLOWED_USERS_PATH } = require('../utils/teamConfig');
+function loadAllowedUsersConfig() {
+  const defaultPath = path.join(__dirname, '../config/allowedUsers.json');
+  try {
+    if (ALLOWED_USERS_PATH === defaultPath) {
+      delete require.cache[require.resolve(defaultPath)];
+      return require(defaultPath);
+    }
+    const raw = fs.readFileSync(ALLOWED_USERS_PATH, 'utf8');
+    return raw && raw.trim() ? JSON.parse(raw) : {};
+  } catch (_) {
+    return {};
+  }
+}
+let allowedUsersConfig = loadAllowedUsersConfig();
+// Refresh on each call site via helper — expose getter for freshness
+function getAllowedUsersConfig() {
+  allowedUsersConfig = loadAllowedUsersConfig();
+  return allowedUsersConfig;
+}
 
 /**
  * Normalize username/email to username format

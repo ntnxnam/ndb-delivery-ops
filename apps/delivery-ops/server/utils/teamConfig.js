@@ -18,6 +18,7 @@ const { sprintScopeFromBaseFilter } = require('./teamScope');
 
 const KPI_CONFIG_PATH = process.env.KPI_CONFIG_PATH || path.join(__dirname, '..', 'config', 'kpiConfig.json');
 const TEAM_CONFIG_PATH = process.env.TEAM_BOARD_CONFIG_PATH || path.join(__dirname, '..', 'config', 'teamBoardConfig.json');
+const ALLOWED_USERS_PATH = process.env.ALLOWED_USERS_PATH || process.env.ALLOWED_USERS_CONFIG_PATH || path.join(__dirname, '..', 'config', 'allowedUsers.json');
 
 const EMPTY_BOARD_CONFIG = { teams: [], defaultTeamId: null };
 
@@ -289,6 +290,7 @@ function getComponentOwnerForComponent(teamId, componentName) {
 module.exports = {
   TEAM_CONFIG_PATH,
   KPI_CONFIG_PATH,
+  ALLOWED_USERS_PATH,
   normalizeTeamId,
   normalizeTeamsList,
   findTeamInList,

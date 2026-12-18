@@ -7,10 +7,18 @@ const { plaintextToJql } = require('../services/plaintextToJqlService');
 function loadJson(rel) {
   try { return JSON.parse(fs.readFileSync(path.join(__dirname, '..', rel), 'utf8')); } catch { return null; }
 }
+function loadKpiConfig() {
+  try {
+    if (process.env.NODE_ENV === 'test') return loadJson('config/kpiConfig.json');
+    const { KPI_CONFIG_PATH } = require('../utils/teamConfig');
+    const raw = fs.readFileSync(KPI_CONFIG_PATH, 'utf8');
+    return raw && raw.trim() ? JSON.parse(raw) : null;
+  } catch { return loadJson('config/kpiConfig.json'); }
+}
 
 router.post('/preview', (req, res) => {
   const { plaintext, teamId, releaseVersion } = req.body || {};
-  const kpiConfig = loadJson('config/kpiConfig.json');
+  const kpiConfig = loadKpiConfig();
   const { loadTeamBoardConfig } = require('../utils/teamConfig');
   const teamBoardConfig = loadTeamBoardConfig();
   const jiraFieldsConfig = loadJson('config/jiraFieldsConfig.json');
@@ -20,7 +28,7 @@ router.post('/preview', (req, res) => {
 });
 
 router.get('/corpus', (req, res) => {
-  const kpiConfig = loadJson('config/kpiConfig.json');
+  const kpiConfig = loadKpiConfig();
   const { loadTeamBoardConfig } = require('../utils/teamConfig');
   const teamBoardConfig = loadTeamBoardConfig();
   const kpiExamples = [];
