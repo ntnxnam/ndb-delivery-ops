@@ -305,6 +305,9 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
   const [homeProjects, setHomeProjects] = useState(() => (initialTeam?.homeProjects || []).map((v) => String(v).trim().toUpperCase()).filter(Boolean));
   const [companionDisciplines, setCompanionDisciplines] = useState(() => (initialTeam?.companionDisciplines || []).map((d) => ({ projectKey: String(d.projectKey || d.key || '').trim().toUpperCase(), label: String(d.label || '').trim(), hardGate: String(d.hardGate || 'GA').trim().toUpperCase() })).filter((d) => d.projectKey));
   const [companionComponentProjects, setCompanionComponentProjects] = useState(() => (initialTeam?.companionComponentProjects || []).map((v) => String(v).trim().toUpperCase()).filter(Boolean));
+  const [featureProjectKey, setFeatureProjectKey] = useState(() => String(initialTeam?.featureProjectKey || '').trim().toUpperCase());
+  const [labelPrefix, setLabelPrefix] = useState(() => String(initialTeam?.labelPrefix || '').trim());
+  const [releasePrefix, setReleasePrefix] = useState(() => String(initialTeam?.releasePrefix || '').trim());
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [baseFilter, setBaseFilter] = useState(initialTeam?.baseFilter || initialTeam?.base_jql || '');
   const [leadership, setLeadership] = useState(() => initialTeam?.leadership || null);
@@ -416,6 +419,9 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
     setHomeProjects((initialTeam?.homeProjects || []).map((v) => String(v).trim().toUpperCase()).filter(Boolean));
     setCompanionDisciplines((initialTeam?.companionDisciplines || []).map((d) => ({ projectKey: String(d.projectKey || d.key || '').trim().toUpperCase(), label: String(d.label || '').trim(), hardGate: String(d.hardGate || 'GA').trim().toUpperCase() })).filter((d) => d.projectKey));
     setCompanionComponentProjects((initialTeam?.companionComponentProjects || []).map((v) => String(v).trim().toUpperCase()).filter(Boolean));
+    setFeatureProjectKey(String(initialTeam?.featureProjectKey || '').trim().toUpperCase());
+    setLabelPrefix(String(initialTeam?.labelPrefix || '').trim());
+    setReleasePrefix(String(initialTeam?.releasePrefix || '').trim());
     setBaseFilter(initialTeam?.baseFilter || initialTeam?.base_jql || '');
     setLeadership(initialTeam?.leadership || null);
     setBaseFilterTouched(false);
@@ -446,9 +452,12 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
     const bad = (releaseCompanions || []).filter((v) => !/^[A-Z][A-Z0-9_]+$/.test(String(v || '').trim().toUpperCase()));
     return bad.length ? `Invalid companion keys: ${bad.join(', ')}` : '';
   })();
+  const featureProjectKeyError = featureProjectKey.trim() && !/^[A-Z][A-Z0-9_]+$/.test(featureProjectKey.trim().toUpperCase()) ? 'Invalid project key (A-Z, 0-9, _)' : '';
+  const labelPrefixError = labelPrefix.trim() && !/^[a-z0-9-]+$/.test(labelPrefix.trim()) ? 'Must be lowercase letters, numbers, hyphen' : '';
+  const releasePrefixError = releasePrefix.trim() && !/^[A-Z0-9\- ]+$/.test(releasePrefix.trim()) ? 'Must be uppercase letters, numbers, hyphen, space' : '';
 
   // TeamForm.js:canSave — Component mandatory for every team — no save without >=1 component (spec 2026-12-16)
-  const canSave = Boolean(name.trim() && teamId && components.length > 0 && (!isShared ? customKey.trim() : true) && releasePrimary.trim() && !releasePrimaryError && !releaseCompanionsError) && !saving;
+  const canSave = Boolean(name.trim() && teamId && components.length > 0 && (!isShared ? customKey.trim() : true) && releasePrimary.trim() && !releasePrimaryError && !releaseCompanionsError && !featureProjectKeyError && !labelPrefixError && !releasePrefixError) && !saving;
 
   const handleSave = async () => {
     setTriedSave(true);
@@ -479,6 +488,9 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
       homeProjects: dedupeTrim(homeProjects.map((v) => String(v).trim().toUpperCase()).filter(Boolean)),
       companionDisciplines: companionDisciplines.map((d) => ({ projectKey: String(d.projectKey).trim().toUpperCase(), label: String(d.label).trim(), hardGate: String(d.hardGate).trim().toUpperCase() === 'PG' ? 'PG' : 'GA' })).filter((d) => d.projectKey && d.label),
       companionComponentProjects: dedupeTrim(companionComponentProjects.map((v) => String(v).trim().toUpperCase()).filter(Boolean)),
+      featureProjectKey: featureProjectKey.trim() ? featureProjectKey.trim().toUpperCase() : null,
+      labelPrefix: labelPrefix.trim() ? labelPrefix.trim() : null,
+      releasePrefix: releasePrefix.trim() ? releasePrefix.trim() : null,
       boardId: Number.isInteger(boardIdNum) && boardIdNum > 0 ? boardIdNum : null,
       sprintCalendar: selection.sprintCalendar,
       baseFilter: baseFilter.trim() || previewJql,
@@ -736,6 +748,24 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
               <label style={fieldLabel}>Companion Component Projects</label>
               <ChipInput value={companionComponentProjects} onChange={setCompanionComponentProjects} placeholder="Add companion project and press Enter (e.g. ENG)" suggestions={[]} />
               <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>Projects for component coverage check (NDB: ENG, ONCALL, TH, SDL, TECHPUBS, SR, LEG, ACP, LBDR, PAT). Used by componentCoverage. Saved as teams[].companionComponentProjects.</p>
+            </div>
+            <div style={{ marginBottom: '12px' }}>
+              <label htmlFor="feature-project-key" style={fieldLabel}>Feature Project Key</label>
+              <input id="feature-project-key" aria-invalid={Boolean(featureProjectKeyError)} style={featureProjectKeyError ? inputError : input} value={featureProjectKey} onChange={(e) => setFeatureProjectKey(e.target.value.toUpperCase())} placeholder="FEAT" />
+              {featureProjectKeyError && <div style={fieldError}>{featureProjectKeyError}</div>}
+              <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>Dedicated feature tracking project (NDB: FEAT). Used by JQL autocomplete and feature linkage. Saved as teams[].featureProjectKey.</p>
+            </div>
+            <div style={{ marginBottom: '12px' }}>
+              <label htmlFor="label-prefix" style={fieldLabel}>Label Prefix</label>
+              <input id="label-prefix" aria-invalid={Boolean(labelPrefixError)} style={labelPrefixError ? inputError : input} value={labelPrefix} onChange={(e) => setLabelPrefix(e.target.value)} placeholder="ndb-ew-issue" />
+              {labelPrefixError && <div style={fieldError}>{labelPrefixError}</div>}
+              <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>Prefix for early-warning / POR labels (NDB: ndb-ew-issue, ndb-por). Used by label discovery. Saved as teams[].labelPrefix.</p>
+            </div>
+            <div style={{ marginBottom: '12px' }}>
+              <label htmlFor="release-prefix" style={fieldLabel}>Release Prefix</label>
+              <input id="release-prefix" aria-invalid={Boolean(releasePrefixError)} style={releasePrefixError ? inputError : input} value={releasePrefix} onChange={(e) => setReleasePrefix(e.target.value)} placeholder="NDB-" />
+              {releasePrefixError && <div style={fieldError}>{releasePrefixError}</div>}
+              <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>Prefix for release version strings (NDB: NDB-, AOS uses &quot;AOS &quot;). Used by version regex. Saved as teams[].releasePrefix.</p>
             </div>
           </div>
         )}
