@@ -30,4 +30,7 @@ T1 (jiraContext) — server/utils/jiraContext.js:28 require('../config/teamBoard
 T2 (sprintCache) — server/utils/sprintCache.js:7 require('../config/teamBoardConfig.json') (completedStatusName/pendingQAStatusName) → via teamConfig.loadTeamBoardConfig per-call in classifySprintIssue — same behaviour (classifySprintIssue now calls loadTeamBoardConfig() each invocation, defaults Closed/Resolved unchanged, honours TEAM_BOARD_CONFIG_PATH, fresh after save); no module-level cache; check:compile PASS, shared PASS, ndb 7/49 == baseline.
 - Files: apps/delivery-ops/server/utils/sprintCache.js (require → loadTeamBoardConfig per-call).
 
-Next: T3-T19 + T-GUARD per team-config-storage-report.txt §4 (HOLD A10-A13). Do NOT deploy token-diet-step3.
+T3 (chatSnapshotBuilder) — server/utils/chatSnapshotBuilder.js:15 PRODUCT_CONFIG_PATH path.resolve → via teamConfig.TEAM_CONFIG_PATH (honour TEAM_BOARD_CONFIG_PATH env, fresh via loadTeamBoardConfig mtime cache) — same behaviour (sourceInfo.productConfigPath still path string, now env-aware; no direct require of teamBoardConfig.json; delegates to canonical shim); check:compile PASS, shared PASS, ndb 7/49 == baseline.
+- Files: apps/delivery-ops/server/utils/teamConfig.js (export TEAM_CONFIG_PATH/KPI_CONFIG_PATH) + apps/delivery-ops/server/utils/chatSnapshotBuilder.js (path.resolve → TEAM_CONFIG_PATH delegation).
+
+Next: T4-T19 + T-GUARD per team-config-storage-report.txt §4 (HOLD A10-A13). Do NOT deploy token-diet-step3.

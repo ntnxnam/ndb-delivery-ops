@@ -287,6 +287,8 @@ function getComponentOwnerForComponent(teamId, componentName) {
 }
 
 module.exports = {
+  TEAM_CONFIG_PATH,
+  KPI_CONFIG_PATH,
   normalizeTeamId,
   normalizeTeamsList,
   findTeamInList,

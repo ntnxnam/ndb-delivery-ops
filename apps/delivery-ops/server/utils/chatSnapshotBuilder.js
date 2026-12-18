@@ -1,6 +1,8 @@
 const fs = require('fs');
 const path = require('path');
 
+const { TEAM_CONFIG_PATH: PRODUCT_CONFIG_PATH } = require('./teamConfig');
+
 const RELEASE_DATASET_CACHE_DIR = path.resolve(
   __dirname,
   '..',
@@ -12,7 +14,6 @@ const RELEASE_DATASET_CACHE_DIR = path.resolve(
   'release-dataset'
 );
 
-const PRODUCT_CONFIG_PATH = path.resolve(__dirname, '..', 'config', 'teamBoardConfig.json');
 const RELEASE_GATE_CONFIG_PATH = path.resolve(
   __dirname,
   '..',
