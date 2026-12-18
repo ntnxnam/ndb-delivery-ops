@@ -1,8 +1,7 @@
-# Handoff — 2026-12-18 @U5 done (no push) — app 8001/8899
-State now: main @U5 ahead origin/main (no push/deploy) — A9/A7/A8 per-product + T1-T19 teamConfig shim (loadTeamBoardConfig, TEAM_BOARD_CONFIG_PATH mtime cache) + U1-U5 Advanced (all 12 fields) validated via teamAdminService; check:compile PASS, shared 45 pass, ndb 7/49 baseline.
-Next: A10 — isNdbHomeIssue/HOME_PROJECTS → per-product home-project config via productService.getHomeProjects (no fallback) → A11-A13 → B1-B3 → D1-D3 → C1-C10 → S → G → BOW → R (BLOCKED until "prod migrated").
+# Handoff — 2026-12-18 @P1+P2+D4 done (no push)
+State now: main @9168a04 P1(1718889)+P2(98568bc)+D4(b2a9628)+queue tick ahead origin (no push/deploy) — 10 configs env-pathed+deploy-guarded, reports/ai-audit/docs decluttered; check:compile PASS, shared 45 pass, ndb 7/49 baseline.
+Next: A10 homeProjects via productService.getHomeProjects → A11→A13→B→D→C→S→G→BOW→R (BLOCKED). P1 unblocks prod migration.
 Files that matter:
-- apps/delivery-ops/client/src/components/AdminPanel/TeamForm.js + server/services/teamAdminService.js (U1)
-- apps/delivery-ops/server/utils/teamConfig.js + scripts/migrate-team-config.js + docs/runbooks/team-config-migration.md
-- apps/delivery-ops/server/config/teamBoardConfig.json + kpiConfig.json + allowedUsers.json + server/.env.example
-- docs/refactor-queue.md (FINISH LINE) + docs/step3-report.txt
+- apps/delivery-ops/server/utils/teamConfig.js + 11 services wired (release* + tpmSchedules + dependencyView) + both deploy scripts (zip/rsync/backup)
+- docs/runbooks/team-config-migration.md + scripts/migrate-team-config.js + server/.env.example (10 env vars)
+- docs/refactor-queue.md (P/D4 ticked, A14 flagged) + docs/ai-audit/* + docs/guides + _archive/*
