@@ -10,7 +10,7 @@ const { getCached, setCached } = require('../utils/simpleCache');
 const { extractTextFieldValue, extractPlainTextFieldValue } = require('../utils/adfText');
 const { getSprintsForBoard, resolveSprintState } = require('../utils/sprintCache');
 const { resolveRequestedTeam } = require('../utils/jiraRouteHelpers');
-const { getTeamBaseFilter, getTeamSosBaseFilter } = require('../utils/teamConfig');
+const { getTeamBaseFilter, getTeamSosBaseFilter, loadTeamBoardConfig } = require('../utils/teamConfig');
 const { wrapTeamScope } = require('../utils/teamScope');
 const { getPrimaryComponentField, parsePrimaryComponent } = require('../utils/primaryComponent');
 const { getFieldId, getFieldValue } = require('../utils/jiraFieldsConfig');
@@ -167,7 +167,7 @@ async function loadItemsFromCache(fixVersion, productId) {
       const p = String(pid || '').trim().toLowerCase();
       if (!p) return 'ndb';
       try {
-        const cfg = require('../config/teamBoardConfig.json');
+        const cfg = loadTeamBoardConfig();
         const t = (cfg.teams || []).find((x) => x.id === p);
         if (t && t.labelPrefix) return String(t.labelPrefix).trim().toLowerCase().replace(/-+$/, '');
       } catch {}
