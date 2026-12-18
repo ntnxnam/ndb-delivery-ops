@@ -4,7 +4,7 @@
  */
 
 const { getJira } = require('./jiraClient');
-const teamBoardConfig = require('../config/teamBoardConfig.json');
+const { loadTeamBoardConfig } = require('./teamConfig');
 const { getFieldId, getFieldValue } = require('./jiraFieldsConfig');
 
 const CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
@@ -111,6 +111,7 @@ function classifySprintIssue(issue) {
   const status = (issue && issue.fields && issue.fields.status) || {};
   const statusName = (status.name || '').trim();
   const statusCategoryKey = (status.statusCategory && status.statusCategory.key) || '';
+  const teamBoardConfig = loadTeamBoardConfig();
   const completed = (teamBoardConfig.completedStatusName || 'Closed').trim();
   const pendingQA = (teamBoardConfig.pendingQAStatusName || 'Resolved').trim();
   if (statusName === completed) return 'completedInSprint';
