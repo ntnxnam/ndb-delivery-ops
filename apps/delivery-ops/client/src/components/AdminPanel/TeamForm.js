@@ -4,7 +4,6 @@ import { useComponentCoverage } from '../../hooks/useComponentCoverage';
 import LeadershipTree from './LeadershipTree';
 import ComponentCoverage from './ComponentCoverage';
 import { useTeamAdmin } from '../../hooks/useTeamAdmin';
-import { DEFAULT_KNOWN_COMPONENTS, DEFAULT_ERA_DEDICATED_COMPONENTS } from '../../config/teamComponentsConfig';
 
 export function slugifyTeamId(name) {
   return String(name || '')
@@ -48,15 +47,6 @@ const chipStyle = {
   margin: '2px',
 };
 const chipRemove = { cursor: 'pointer', fontWeight: 700, marginLeft: '4px', padding: '2px 6px', minWidth: '24px', minHeight: '24px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '8px' };
-
-// Known components across ENG + horizontals — used for autocomplete suggestions (NDB Databases / NDB Service removed — not valid in JIRA primary component as of 2026-12)
-// Centralized in config/teamComponentsConfig.js — per-product team config (same values for NDB)
-const KNOWN_COMPONENTS = DEFAULT_KNOWN_COMPONENTS;
-
-// ERA dedicated components list — 39 entries for private-project teams (ERA project)
-// Source: teamBoardConfig.json:15 projectKey ERA + featureComponents + GET /rest/api/2/project/ERA/components (spec 2026-12-16)
-// Centralized in config/teamComponentsConfig.js — per-product team config (same values for NDB)
-const ERA_DEDICATED_COMPONENTS = DEFAULT_ERA_DEDICATED_COMPONENTS;
 
 const CONTACT_ROWS = [
   { key: 'team', label: 'Team' },
@@ -314,6 +304,11 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
     return Object.entries(raw).map(([k, v]) => ({ pattern: String(k).trim(), owner: String(v?.owner || v || '').trim(), ownerDisplayName: String(v?.ownerDisplayName || v?.owner || v || '').trim() })).filter((r) => r.pattern);
   });
   const [advancedOpen, setAdvancedOpen] = useState(false);
+  // Per-team component registry via productService/teamBoardConfig (D1) — replaces global teamComponentsConfig constants
+  // For ndb: 23 suggested / 40 dedicated; for ncn/prism-infra empty → [] (no fallback, empty list for teams with none)
+  // NDB Databases / NDB Service removed — not valid in JIRA primary component as of 2026-12 (enforced by jqlBlacklist gate)
+  const KNOWN_COMPONENTS = useMemo(() => dedupeTrim(suggestedComponents), [suggestedComponents]);
+  const ERA_DEDICATED_COMPONENTS = useMemo(() => dedupeTrim(dedicatedComponents), [dedicatedComponents]);
   const [baseFilter, setBaseFilter] = useState(initialTeam?.baseFilter || initialTeam?.base_jql || '');
   const [leadership, setLeadership] = useState(() => initialTeam?.leadership || null);
   const [contactRows, setContactRows] = useState(() => {
@@ -396,7 +391,7 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
     const isDedicatedERA = !isShared && customKeys.includes('ERA');
     if (isDedicatedERA) return ERA_DEDICATED_COMPONENTS;
     return dedupeTrim(components);
-  }, [components, customKey, isShared]);
+  }, [components, customKey, isShared, ERA_DEDICATED_COMPONENTS]);
 
   const filteredPrimarySuggestions = useMemo(() => {
     if (!primaryParentFilter) return primarySuggestions;

@@ -59,5 +59,6 @@ out/
 # generated docs — rebuild via scripts/lighthouse/docs/docs-build.js
 docs/guides/*.html
 logs/
-apps/delivery-ops/server/data/
-apps/delivery-ops/server/logs/
+apps/delivery-ops/server/data/*
+!apps/delivery-ops/server/data/.gitkeep
+apps/delivery-ops/server/logs/*

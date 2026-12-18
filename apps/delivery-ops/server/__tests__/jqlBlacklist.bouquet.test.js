@@ -154,20 +154,25 @@ describe('jql-blacklist gate', () => {
       expect(lowerStripped.includes(b.toLowerCase())).toBe(false);
     }
 
-    // Also ensure KNOWN_COMPONENTS array literal does not contain blacklisted entries
-    // After A8, literal lives in client/src/config/teamComponentsConfig.js (imported by TeamForm)
-    let knownMatch = stripped.match(/KNOWN_COMPONENTS\s*=\s*\[([\s\S]*?)\]/);
-    let knownBlock = null;
-    if (knownMatch) {
-      knownBlock = knownMatch[1].toLowerCase();
-    } else {
-      const cfgSrc = stripComments(read('apps/delivery-ops/client/src/config/teamComponentsConfig.js'));
+    // Per-team registry: TeamForm now derives KNOWN_COMPONENTS from suggestedComponents state (productService/teamBoardConfig), not a hardcoded literal
+    // Verify no hardcoded literal import remains and per-team source is clean (archived constant lives in _archive)
+    expect(teamFormSrc).not.toMatch(/from\s+['\"]\.\.\/\.\.\/config\/teamComponentsConfig['\"]/);
+    expect(teamFormSrc).toMatch(/suggestedComponents.*KNOWN_COMPONENTS|KNOWN_COMPONENTS.*suggestedComponents/s);
+    // Archived literal must not contain blacklist (preserved for audit, but not used at runtime)
+    const archivedPath = '_archive/apps/delivery-ops/client/src/config/teamComponentsConfig.js';
+    if (fs.existsSync(path.join(REPO, archivedPath))) {
+      const cfgSrc = stripComments(read(archivedPath));
       const cfgMatch = cfgSrc.match(/DEFAULT_KNOWN_COMPONENTS\s*=\s*\[([\s\S]*?)\]/);
-      expect(cfgMatch).not.toBeNull();
-      knownBlock = cfgMatch[1].toLowerCase();
+      if (cfgMatch) {
+        const knownBlock = cfgMatch[1].toLowerCase();
+        for (const b of BLACKLIST) expect(knownBlock.includes(b.toLowerCase())).toBe(false);
+      }
     }
-    for (const b of BLACKLIST) {
-      expect(knownBlock.includes(b.toLowerCase())).toBe(false);
+    // Live per-team source: teamBoardConfig.json teams[].suggestedComponents must be clean
+    const teamCfg = JSON.parse(read('apps/delivery-ops/server/config/teamBoardConfig.json'));
+    for (const t of teamCfg.teams) {
+      const vals = [...(t.suggestedComponents || []), ...(t.dedicatedComponents || [])];
+      for (const v of vals) for (const b of BLACKLIST) expect(String(v).toLowerCase() === b.toLowerCase()).toBe(false);
     }
   });
 
