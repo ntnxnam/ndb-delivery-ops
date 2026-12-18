@@ -61,15 +61,7 @@ function loadReleaseGateConfig() {
   }
 }
 
-// Explicit absolute path to the productService config, so the singleton
-// is bound regardless of where the server is started from. This is the
-// canonical location of teamBoardConfig.json in this monorepo.
-const PRODUCT_CONFIG_PATH = path.resolve(
-  __dirname,
-  '..',
-  'config',
-  'teamBoardConfig.json'
-);
+const { TEAM_CONFIG_PATH } = require('../utils/teamConfig');
 const RELEASE_DATASET_CACHE_DIR = path.resolve(
   __dirname,
   '..', '..', '..', '..', 'shared', '.cache', 'release-dataset'
@@ -174,7 +166,7 @@ router.get('/releases', auth, async (req, res) => {
     const productId = (req.query.productId || '').toString();
     const shared = await getShared();
     const { getProductService } = shared;
-    const productService = getProductService(PRODUCT_CONFIG_PATH);
+    const productService = getProductService(TEAM_CONFIG_PATH);
 
     let product;
     try {
@@ -287,7 +279,7 @@ router.get('/synopsis', auth, async (req, res) => {
     // D1: every input comes from productService. Pass the explicit
     // config path so the singleton can't bind to the wrong location
     // when the server is started from a non-monorepo-root cwd.
-    const productService = getProductService(PRODUCT_CONFIG_PATH);
+    const productService = getProductService(TEAM_CONFIG_PATH);
     let product;
     try {
       product = productService.getProduct(productId);
@@ -463,7 +455,7 @@ router.get('/velocity', auth, async (req, res) => {
       computeRecentSprintVelocityFromTickets,
     } = shared;
 
-    const productService = getProductService(PRODUCT_CONFIG_PATH);
+    const productService = getProductService(TEAM_CONFIG_PATH);
     let product;
     try {
       product = productService.getProduct(productId);
@@ -569,7 +561,7 @@ router.get('/forecast', auth, async (req, res) => {
       computeLandingForecastFromTickets,
     } = shared;
 
-    const productService = getProductService(PRODUCT_CONFIG_PATH);
+    const productService = getProductService(TEAM_CONFIG_PATH);
     let product;
     try {
       product = productService.getProduct(productId);
@@ -734,7 +726,7 @@ router.get('/outstanding', auth, async (req, res) => {
       computeOutstandingCounts,
     } = shared;
 
-    const productService = getProductService(PRODUCT_CONFIG_PATH);
+    const productService = getProductService(TEAM_CONFIG_PATH);
     let product;
     try {
       product = productService.getProduct(productId);
@@ -820,7 +812,7 @@ router.post('/component-counts', auth, async (req, res) => {
 
     const shared = await getShared();
     const { JiraConnector, loadEnv, getProductService } = shared;
-    const productService = getProductService(PRODUCT_CONFIG_PATH);
+    const productService = getProductService(TEAM_CONFIG_PATH);
     try {
       productService.getProduct(productId);
     } catch (e) {
@@ -1405,7 +1397,7 @@ router.get('/burndown', auth, async (req, res) => {
     const shared = await getShared();
     const { JiraConnector, loadEnv, getProductService, buildReleasePayloadJql } = shared;
 
-    const productService = getProductService(PRODUCT_CONFIG_PATH);
+    const productService = getProductService(TEAM_CONFIG_PATH);
     let product;
     try {
       product = productService.getProduct(productId);
@@ -1501,7 +1493,7 @@ router.get('/retrospective', auth, async (req, res) => {
       runNaughtyList,
     } = shared;
 
-    const productService = getProductService(PRODUCT_CONFIG_PATH);
+    const productService = getProductService(TEAM_CONFIG_PATH);
     let product;
     try {
       product = productService.getProduct(productId);
@@ -1626,7 +1618,7 @@ router.get('/retrospective/bootstrap', auth, async (req, res) => {
       runRetroGateChecks,
     } = shared;
 
-    const productService = getProductService(PRODUCT_CONFIG_PATH);
+    const productService = getProductService(TEAM_CONFIG_PATH);
     const product = productService.getProduct(productId);
     const featureProjectKey = productService.getFeatureProjectKey(productId);
     const companionDisciplines = productService.getCompanionDisciplines(productId);
@@ -1711,7 +1703,7 @@ router.get('/retrospective/projects', auth, async (req, res) => {
 
     const shared = await getShared();
     const { JiraConnector, loadEnv, getProductService, getRetroProjectsPage, parseReleaseGateTimeline, resolveGateDates } = shared;
-    const productService = getProductService(PRODUCT_CONFIG_PATH);
+    const productService = getProductService(TEAM_CONFIG_PATH);
     const product = productService.getProduct(productId);
     const featureProjectKey = productService.getFeatureProjectKey(productId);
 
@@ -1798,7 +1790,7 @@ router.get('/retrospective/project/:key', auth, async (req, res) => {
       parseReleaseGateTimeline,
       getRetroProjectDetail,
     } = shared;
-    const productService = getProductService(PRODUCT_CONFIG_PATH);
+    const productService = getProductService(TEAM_CONFIG_PATH);
     const product = productService.getProduct(productId);
     const featureProjectKey = productService.getFeatureProjectKey(productId);
     const companionDisciplines = productService.getCompanionDisciplines(productId);
@@ -1865,7 +1857,7 @@ router.get('/sync-status', auth, async (req, res) => {
     }
     const shared = await getShared();
     const { getProductService, ReleaseDatasetCache } = shared;
-    const productService = getProductService(PRODUCT_CONFIG_PATH);
+    const productService = getProductService(TEAM_CONFIG_PATH);
 
     let product;
     try {
@@ -2207,7 +2199,7 @@ router.post('/sync', auth, async (req, res) => {
     acquireLockOrThrow(lockKey, 'api-sync');
     acquiredLocks.push(lockKey);
 
-    const productService = getProductService(PRODUCT_CONFIG_PATH);
+    const productService = getProductService(TEAM_CONFIG_PATH);
     let product;
     try {
       product = productService.getProduct(productId);
@@ -2420,7 +2412,7 @@ router.post('/sync/bucket', auth, async (req, res) => {
     const shared = await getShared();
     const { JiraConnector, loadEnv, getProductService, ReleaseDatasetCache, syncReleaseBucket } = shared;
 
-    const productService = getProductService(PRODUCT_CONFIG_PATH);
+    const productService = getProductService(TEAM_CONFIG_PATH);
     let product;
     try {
       product = productService.getProduct(productId);

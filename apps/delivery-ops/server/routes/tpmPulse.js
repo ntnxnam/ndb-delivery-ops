@@ -1,9 +1,10 @@
 const express = require('express');
 const router = express.Router();
-const teamBoardConfig = require('../config/teamBoardConfig.json');
+const { loadTeamBoardConfig } = require('../utils/teamConfig');
 const releaseVersionsEmailConfig = require('../config/releaseVersionsEmailConfig.json');
 
 router.get('/', (req, res) => {
+  const teamBoardConfig = loadTeamBoardConfig();
   const teamId = req.query.teamId || teamBoardConfig.defaultTeamId || 'ndb';
   const team = (teamBoardConfig.teams || []).find((t) => t.id === teamId) || null;
   const allReleases = Object.keys(releaseVersionsEmailConfig.releaseGateDates || {});

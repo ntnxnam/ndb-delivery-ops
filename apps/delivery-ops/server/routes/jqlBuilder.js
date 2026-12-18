@@ -11,7 +11,8 @@ function loadJson(rel) {
 router.post('/preview', (req, res) => {
   const { plaintext, teamId, releaseVersion } = req.body || {};
   const kpiConfig = loadJson('config/kpiConfig.json');
-  const teamBoardConfig = loadJson('config/teamBoardConfig.json');
+  const { loadTeamBoardConfig } = require('../utils/teamConfig');
+  const teamBoardConfig = loadTeamBoardConfig();
   const jiraFieldsConfig = loadJson('config/jiraFieldsConfig.json');
   const releaseGateDates = loadJson('config/releaseVersionsEmailConfig.json')?.releaseGateDates || null;
   const result = plaintextToJql({ plaintext, teamId, releaseVersion, kpiConfig, teamBoardConfig, jiraFieldsConfig, releaseGateDates, now: new Date() });
@@ -20,7 +21,8 @@ router.post('/preview', (req, res) => {
 
 router.get('/corpus', (req, res) => {
   const kpiConfig = loadJson('config/kpiConfig.json');
-  const teamBoardConfig = loadJson('config/teamBoardConfig.json');
+  const { loadTeamBoardConfig } = require('../utils/teamConfig');
+  const teamBoardConfig = loadTeamBoardConfig();
   const kpiExamples = [];
   if (kpiConfig?.teams) for (const [teamId, kpis] of Object.entries(kpiConfig.teams)) for (const k of kpis) kpiExamples.push({ teamId, name: k.name, baseQuery: k.baseQuery });
   const baseFilters = (teamBoardConfig?.teams || []).map(t => ({ teamId: t.id, baseFilter: t.baseFilter }));
