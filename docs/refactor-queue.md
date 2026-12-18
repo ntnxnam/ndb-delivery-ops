@@ -23,9 +23,9 @@
 ## T — team config readers (team-config-storage-report.txt §4 — ~22 direct sites; canonical shim is server/utils/teamConfig.js loadTeamBoardConfig/saveTeamBoardConfig which honours TEAM_BOARD_CONFIG_PATH and invalidates on save)
 - Goal: every read goes through server/utils/teamConfig.js (loadTeamBoardConfig) or productService (getProductService). No `require('../config/teamBoardConfig.json')`, no own PRODUCT_CONFIG_PATH/loadJson of that file. Reads must honour TEAM_BOARD_CONFIG_PATH and see fresh data after UI save (no module-level caching; if cache needed invalidate in saveTeamBoardConfig).
 - Scope: one item per direct reader from §4; server/routes/jira/*.js grouped into one item.
-- [ ] T1 | server/utils/jiraContext.js:28 require('../config/teamBoardConfig.json') → via teamConfig.loadTeamBoardConfig (remove module-level cache, honour env, fresh)
-- [ ] T2 | server/utils/sprintCache.js:7 require('../config/teamBoardConfig.json') (completedStatusName/pendingQAStatusName) → via teamConfig.loadTeamBoardConfig per-call
-- [ ] T3 | server/utils/chatSnapshotBuilder.js:15 PRODUCT_CONFIG_PATH path.resolve → via teamConfig.loadTeamBoardConfig (productConfigPath in sourceInfo)
+- [x] T1 | server/utils/jiraContext.js:28 require('../config/teamBoardConfig.json') → via teamConfig.loadTeamBoardConfig (remove module-level cache, honour env, fresh) — done (getter live, TEAM_BOARD_CONFIG_PATH, mtime cache; c3d352b)
+- [x] T2 | server/utils/sprintCache.js:7 require('../config/teamBoardConfig.json') (completedStatusName/pendingQAStatusName) → via teamConfig.loadTeamBoardConfig per-call — done (per-call, no module cache; 399afac)
+- [x] T3 | server/utils/chatSnapshotBuilder.js:15 PRODUCT_CONFIG_PATH path.resolve → via teamConfig.loadTeamBoardConfig (productConfigPath in sourceInfo) — done (TEAM_CONFIG_PATH export, env honour; 4d885f1)
 - [ ] T4 | server/utils/releaseProjectsConfig.js:15 PRODUCT_CONFIG_PATH (deprecated shim) → via teamConfig.loadTeamBoardConfig (remove fs.readFileSync(PRODUCT_CONFIG_PATH))
 - [ ] T5 | server/services/ganttService.js:6 require + 14/29 teamBoardConfig.teams/defaultTeamId → via teamConfig.loadTeamBoardConfig
 - [ ] T6 | server/services/weeklySkimService.js:17 PRODUCT_CONFIG_PATH → via teamConfig.loadTeamBoardConfig
@@ -69,3 +69,7 @@
 - 2026-12-18 A9: 78ed62b jqlTemplates release projects → releaseProjectsConfig (client/server config 3 files, 2 jqlTemplates, allowlist 240→242), check:compile PASS, shared PASS, ndb 7/49 == baseline
 - 2026-12-18 A9-per-product: fbb3a1f releaseProjects ERA+6 → teamBoardConfig teams[].releaseProjects (NDB ERA+6, prism ENG, ncn NCN, cerebro ENG; 13 files, ProductService throw, archived releaseProjectsConfig.json), check:compile PASS, hardcoding 242, shared PASS, ndb 7/49 == baseline
 - 2026-12-18 A7-per-product: 8f4ca45 gapProjectPrefixes NDB/NDB-/ERA → teamBoardConfig teams[].gapProjectPrefixes (NDB 3, others []; 7 files, ProductService [] not fallback, archived oncallConfig.json gap), check:compile PASS, hardcoding 242, shared PASS, ndb 7/49 == baseline
+- 2026-12-18 T-queue: 803e584 add T1-T19+T-GUARD (team-config-storage-report.txt §4, HOLD A10-A13, Do NOT deploy)
+- 2026-12-18 T1: c3d352b jiraContext.js direct require → loadTeamBoardConfig getter (TEAM_BOARD_CONFIG_PATH, fresh), check:compile PASS, shared PASS, ndb 7/49 == baseline
+- 2026-12-18 T2: 399afac sprintCache.js direct require → loadTeamBoardConfig per-call in classifySprintIssue, check:compile PASS, shared PASS, ndb 7/49 == baseline
+- 2026-12-18 T3: 4d885f1 chatSnapshotBuilder.js PRODUCT_CONFIG_PATH → TEAM_CONFIG_PATH via teamConfig (env honour), check:compile PASS, shared PASS, ndb 7/49 == baseline
