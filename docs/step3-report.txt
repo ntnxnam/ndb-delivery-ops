@@ -24,4 +24,7 @@ A8 per-product (51fe4dd) — suggestedComponents + dedicatedComponents (verified
 - (5) Tests: check:compile PASS (shared+mcp+lighthouse+mcp/loom+client eslint+server canary+hardcoding 242), shared PASS (45), ndb-status 7 failed 56 passed 49 failed 598 passed == baseline (7/49).
 - Files: shared/src/types/product.ts + shared/src/services/productService.ts + apps/delivery-ops/server/config/teamBoardConfig.json (3 files) + docs/step3-report.txt update; _archive verification retained.
 
-Next: A10-A13 per per-product-config-proposal.txt lines 5-8 (HOME_PROJECTS, fallback projectKey, FIELD_VALUES, companionProjects) — same pattern: add field to ProductConfig, backfill NDB in teamBoardConfig.json, read via getProductService(productId) throw/[].
+T1 (jiraContext) — server/utils/jiraContext.js:28 require('../config/teamBoardConfig.json') → via teamConfig.loadTeamBoardConfig (getter, honour TEAM_BOARD_CONFIG_PATH, fresh after save via mtime cache + invalidateTeamBoardCache) — same behaviour (barrel re-export, dead code no current importer; now live getter not module-level cache); check:compile PASS (hardcoding 242), shared PASS (45), ndb-status 7 failed 56 passed 49 failed 598 passed == baseline (7/49).
+- Files: apps/delivery-ops/server/utils/jiraContext.js (require → loadTeamBoardConfig + getter live) + docs/refactor-queue.md T-queue (T1-T19+T-GUARD) + docs/handoff.md Next T HOLD A10-A13 Do NOT deploy.
+
+Next: T2-T19 + T-GUARD per team-config-storage-report.txt §4 (HOLD A10-A13). Do NOT deploy token-diet-step3.

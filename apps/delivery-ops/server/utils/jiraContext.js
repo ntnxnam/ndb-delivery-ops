@@ -25,7 +25,7 @@ const path    = require('path');
 // ── Config ────────────────────────────────────────────────────────────────────
 const { JIRA_API_V2, JIRA_AGILE }    = require('../config/api');
 const jiraFieldsConfig               = require('../config/jiraFieldsConfig.json');
-const teamBoardConfig                = require('../config/teamBoardConfig.json');
+const { loadTeamBoardConfig }        = require('./teamConfig');
 const allowedUsersConfig             = require('../config/allowedUsers.json');
 const releaseVersionsEmailConfig     = require('../config/releaseVersionsEmailConfig.json');
 
@@ -134,7 +134,8 @@ module.exports = {
   JIRA_API_V2,
   JIRA_AGILE,
   jiraFieldsConfig,
-  teamBoardConfig,
+  get teamBoardConfig() { return loadTeamBoardConfig(); },
+  loadTeamBoardConfig,
   allowedUsersConfig,
   releaseVersionsEmailConfig,
 
