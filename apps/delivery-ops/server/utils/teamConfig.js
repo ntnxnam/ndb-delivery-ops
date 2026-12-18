@@ -158,10 +158,15 @@ function bustRequireCache() {
  */
 function loadTeamBoardConfig() {
   try {
-    // Jest mocks teamBoardConfig.json; skip mtime cache so the mock is always read.
-    const skipCache = process.env.NODE_ENV === 'test';
-    const stat = skipCache ? { mtimeMs: -2 } : fs.statSync(TEAM_CONFIG_PATH);
-    if (!skipCache && boardCache.config && boardCache.mtimeMs === stat.mtimeMs) {
+    let stat;
+    try {
+      stat = fs.statSync(TEAM_CONFIG_PATH);
+      if (!stat || typeof stat.mtimeMs !== 'number') throw new Error('invalid stat');
+    } catch {
+      // fs is mocked in some tests (jest.mock('fs')) — fall back to uncached load
+      stat = { mtimeMs: -1 };
+    }
+    if (boardCache.config && stat.mtimeMs !== -1 && boardCache.mtimeMs === stat.mtimeMs) {
       return boardCache.config;
     }
     bustRequireCache();

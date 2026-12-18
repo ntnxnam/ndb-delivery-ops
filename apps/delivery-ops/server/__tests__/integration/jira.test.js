@@ -101,6 +101,9 @@ jest.mock('@portfolio-delivery-ops/shared', () => {
   };
 });
 
+// Mocked teamBoardConfig.json must bust mtime cache (NODE_ENV skipCache removed)
+try { require('../../utils/teamConfig').invalidateTeamBoardCache(); } catch {}
+
 const request = require('supertest');
 const app = require('../../index');
 const { getSprintsForBoard } = require('../../utils/sprintCache');
@@ -113,6 +116,7 @@ const columnsConfig = JSON.parse(fs.readFileSync(columnsConfigPath, 'utf8'));
 const defaultVersion = columnsConfig.defaultReleaseVersion;
 
 describe('JIRA API Integration Tests', () => {
+  beforeEach(() => { try { require('../../utils/teamConfig').invalidateTeamBoardCache(); } catch {} });
   const validToken = process.env.TEST_JIRA_TOKEN || 'test-token';
   const baseHeaders = {
     'Content-Type': 'application/json'

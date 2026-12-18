@@ -9,7 +9,6 @@ function loadJson(rel) {
 }
 function loadKpiConfig() {
   try {
-    if (process.env.NODE_ENV === 'test') return loadJson('config/kpiConfig.json');
     const { KPI_CONFIG_PATH } = require('../utils/teamConfig');
     const raw = fs.readFileSync(KPI_CONFIG_PATH, 'utf8');
     return raw && raw.trim() ? JSON.parse(raw) : null;
