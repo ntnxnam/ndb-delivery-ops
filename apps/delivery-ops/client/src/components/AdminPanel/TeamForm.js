@@ -302,6 +302,9 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
   const [gapPrefixes, setGapPrefixes] = useState(() => (initialTeam?.gapProjectPrefixes || []).map((v) => String(v).trim()).filter(Boolean));
   const [suggestedComponents, setSuggestedComponents] = useState(() => (initialTeam?.suggestedComponents || []).map((v) => String(v).trim()).filter(Boolean));
   const [dedicatedComponents, setDedicatedComponents] = useState(() => (initialTeam?.dedicatedComponents || []).map((v) => String(v).trim()).filter(Boolean));
+  const [homeProjects, setHomeProjects] = useState(() => (initialTeam?.homeProjects || []).map((v) => String(v).trim().toUpperCase()).filter(Boolean));
+  const [companionDisciplines, setCompanionDisciplines] = useState(() => (initialTeam?.companionDisciplines || []).map((d) => ({ projectKey: String(d.projectKey || d.key || '').trim().toUpperCase(), label: String(d.label || '').trim(), hardGate: String(d.hardGate || 'GA').trim().toUpperCase() })).filter((d) => d.projectKey));
+  const [companionComponentProjects, setCompanionComponentProjects] = useState(() => (initialTeam?.companionComponentProjects || []).map((v) => String(v).trim().toUpperCase()).filter(Boolean));
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [baseFilter, setBaseFilter] = useState(initialTeam?.baseFilter || initialTeam?.base_jql || '');
   const [leadership, setLeadership] = useState(() => initialTeam?.leadership || null);
@@ -410,6 +413,9 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
     setGapPrefixes((initialTeam?.gapProjectPrefixes || []).map((v) => String(v).trim()).filter(Boolean));
     setSuggestedComponents((initialTeam?.suggestedComponents || []).map((v) => String(v).trim()).filter(Boolean));
     setDedicatedComponents((initialTeam?.dedicatedComponents || []).map((v) => String(v).trim()).filter(Boolean));
+    setHomeProjects((initialTeam?.homeProjects || []).map((v) => String(v).trim().toUpperCase()).filter(Boolean));
+    setCompanionDisciplines((initialTeam?.companionDisciplines || []).map((d) => ({ projectKey: String(d.projectKey || d.key || '').trim().toUpperCase(), label: String(d.label || '').trim(), hardGate: String(d.hardGate || 'GA').trim().toUpperCase() })).filter((d) => d.projectKey));
+    setCompanionComponentProjects((initialTeam?.companionComponentProjects || []).map((v) => String(v).trim().toUpperCase()).filter(Boolean));
     setBaseFilter(initialTeam?.baseFilter || initialTeam?.base_jql || '');
     setLeadership(initialTeam?.leadership || null);
     setBaseFilterTouched(false);
@@ -470,6 +476,9 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
       gapProjectPrefixes: dedupeTrim(gapPrefixes),
       suggestedComponents: dedupeTrim(suggestedComponents),
       dedicatedComponents: dedupeTrim(dedicatedComponents),
+      homeProjects: dedupeTrim(homeProjects.map((v) => String(v).trim().toUpperCase()).filter(Boolean)),
+      companionDisciplines: companionDisciplines.map((d) => ({ projectKey: String(d.projectKey).trim().toUpperCase(), label: String(d.label).trim(), hardGate: String(d.hardGate).trim().toUpperCase() === 'PG' ? 'PG' : 'GA' })).filter((d) => d.projectKey && d.label),
+      companionComponentProjects: dedupeTrim(companionComponentProjects.map((v) => String(v).trim().toUpperCase()).filter(Boolean)),
       boardId: Number.isInteger(boardIdNum) && boardIdNum > 0 ? boardIdNum : null,
       sprintCalendar: selection.sprintCalendar,
       baseFilter: baseFilter.trim() || previewJql,
@@ -701,6 +710,32 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
               <label style={fieldLabel}>Dedicated Components (private project inventory)</label>
               <ChipInput value={dedicatedComponents} onChange={setDedicatedComponents} placeholder="Add dedicated component and press Enter (e.g. NDB-CP-Availability)" suggestions={ERA_DEDICATED_COMPONENTS} />
               <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>Private-project component inventory replacing DEFAULT_ERA_DEDICATED_COMPONENTS (NDB: 40 for ERA). Served via ProductService.getDedicatedComponents; empty for shared-project teams. Saved as teams[].dedicatedComponents.</p>
+            </div>
+            <div style={{ marginBottom: '12px' }}>
+              <label style={fieldLabel}>Home Projects</label>
+              <ChipInput value={homeProjects} onChange={setHomeProjects} placeholder="Add home project and press Enter (e.g. ERA)" suggestions={[]} />
+              <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>JIRA projects considered home for dependency view (NDB: NDB, ERA, FEAT). Served via ProductService.getHomeProjects; used by isNdbHomeIssue/HOME_PROJECTS. Saved as teams[].homeProjects.</p>
+            </div>
+            <div style={{ marginBottom: '12px', border: '1px solid #e5e7eb', borderRadius: '6px', padding: '10px', background: 'white' }}>
+              <label style={fieldLabel}>Companion Disciplines (retro readiness)</label>
+              <p style={{ fontSize: '11px', color: '#6b7280', margin: '0 0 8px' }}>Non-engineering projects for retro PG/GA gates (NDB: TECHPUBS, SDL, LEG, SR, NDBQUAL). Each needs projectKey, label, hardGate GA/PG. Saved as teams[].companionDisciplines.</p>
+              {companionDisciplines.map((d, idx) => (
+                <div key={idx} style={{ display: 'flex', gap: '6px', alignItems: 'center', marginBottom: '6px' }}>
+                  <input aria-label={`Discipline ${idx} projectKey`} style={{ ...input, flex: '0 0 110px' }} value={d.projectKey} onChange={(e) => setCompanionDisciplines((prev) => prev.map((x, i) => i === idx ? { ...x, projectKey: e.target.value.toUpperCase() } : x))} placeholder="TECHPUBS" />
+                  <input aria-label={`Discipline ${idx} label`} style={{ ...input, flex: '1 1 160px' }} value={d.label} onChange={(e) => setCompanionDisciplines((prev) => prev.map((x, i) => i === idx ? { ...x, label: e.target.value } : x))} placeholder="TechPubs / Docs" />
+                  <select aria-label={`Discipline ${idx} hardGate`} value={d.hardGate} onChange={(e) => setCompanionDisciplines((prev) => prev.map((x, i) => i === idx ? { ...x, hardGate: e.target.value } : x))} style={{ ...input, flex: '0 0 80px' }}>
+                    <option value="GA">GA</option>
+                    <option value="PG">PG</option>
+                  </select>
+                  <button type="button" onClick={() => setCompanionDisciplines((prev) => prev.filter((_, i) => i !== idx))} style={button('#fee2e2', '#991b1b')} aria-label={`Remove discipline ${d.projectKey}`}>×</button>
+                </div>
+              ))}
+              <button type="button" onClick={() => setCompanionDisciplines((prev) => [...prev, { projectKey: '', label: '', hardGate: 'GA' }])} style={button('#e0e7ff', '#3730a3')}>+ Add discipline</button>
+            </div>
+            <div style={{ marginBottom: '12px' }}>
+              <label style={fieldLabel}>Companion Component Projects</label>
+              <ChipInput value={companionComponentProjects} onChange={setCompanionComponentProjects} placeholder="Add companion project and press Enter (e.g. ENG)" suggestions={[]} />
+              <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>Projects for component coverage check (NDB: ENG, ONCALL, TH, SDL, TECHPUBS, SR, LEG, ACP, LBDR, PAT). Used by componentCoverage. Saved as teams[].companionComponentProjects.</p>
             </div>
           </div>
         )}

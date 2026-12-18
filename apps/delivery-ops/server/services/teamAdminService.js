@@ -189,6 +189,48 @@ function normalizeGapProjectPrefixes(raw) {
   return dedupeTrim(list);
 }
 
+function normalizeHomeProjects(raw) {
+  if (raw == null) return null;
+  let list = [];
+  if (Array.isArray(raw)) list = raw.map((v) => String(v || '').trim().toUpperCase()).filter(Boolean);
+  else if (typeof raw === 'string') list = parseCommaList(String(raw)).map((v) => v.toUpperCase());
+  else throw httpError(400, 'homeProjects must be an array or comma-separated string');
+  for (const k of list) if (!PROJECT_KEY_PATTERN.test(k)) throw httpError(400, `homeProjects "${k}" is not a valid JIRA project key`);
+  return dedupeTrim(list);
+}
+
+function normalizeCompanionDisciplines(raw) {
+  if (raw == null) return null;
+  if (!Array.isArray(raw)) throw httpError(400, 'companionDisciplines must be an array of { projectKey, label, hardGate }');
+  const out = [];
+  const seen = new Set();
+  for (const entry of raw) {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) throw httpError(400, 'companionDisciplines entry must be { projectKey, label, hardGate }');
+    const pk = String(entry.projectKey || entry.key || '').trim().toUpperCase();
+    if (!pk) throw httpError(400, 'companionDisciplines.projectKey is required');
+    if (!PROJECT_KEY_PATTERN.test(pk)) throw httpError(400, `companionDisciplines projectKey "${pk}" is not a valid JIRA project key`);
+    const label = String(entry.label || '').trim();
+    if (!label) throw httpError(400, `companionDisciplines label for ${pk} is required`);
+    const hgRaw = String(entry.hardGate || entry.gate || 'GA').trim().toUpperCase();
+    if (!['GA', 'PG'].includes(hgRaw)) throw httpError(400, `companionDisciplines hardGate must be GA or PG, got "${hgRaw}"`);
+    const key = pk.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ projectKey: pk, label, hardGate: hgRaw });
+  }
+  return out;
+}
+
+function normalizeCompanionComponentProjects(raw) {
+  if (raw == null) return null;
+  let list = [];
+  if (Array.isArray(raw)) list = raw.map((v) => String(v || '').trim().toUpperCase()).filter(Boolean);
+  else if (typeof raw === 'string') list = parseCommaList(String(raw)).map((v) => v.toUpperCase());
+  else throw httpError(400, 'companionComponentProjects must be an array or comma-separated string');
+  for (const k of list) if (!PROJECT_KEY_PATTERN.test(k)) throw httpError(400, `companionComponentProjects "${k}" is not a valid JIRA project key`);
+  return dedupeTrim(list);
+}
+
 function buildBaseJqlFromTeam(team, opts = {}) {
   // teamAdminService.js:157 buildBaseJqlFromTeam — respects primaryComponents (optional); only adds primary clause if non-empty (spec 2026-12-16)
   const comps = Array.isArray(team.components) ? dedupeTrim(team.components) : [];
@@ -352,6 +394,21 @@ function pickManagedFields(body) {
     const raw = body.dedicatedComponents ?? body.dedicated_components;
     if (raw == null) fields.dedicatedComponents = null;
     else fields.dedicatedComponents = Array.isArray(raw) ? dedupeTrim(raw.map((v) => String(v || '').trim()).filter(Boolean)) : parseCommaList(String(raw));
+  }
+  if (body.homeProjects !== undefined || body.home_projects !== undefined) {
+    const raw = body.homeProjects ?? body.home_projects;
+    if (raw == null) fields.homeProjects = null;
+    else fields.homeProjects = normalizeHomeProjects(raw);
+  }
+  if (body.companionDisciplines !== undefined || body.companion_disciplines !== undefined) {
+    const raw = body.companionDisciplines ?? body.companion_disciplines;
+    if (raw == null) fields.companionDisciplines = null;
+    else fields.companionDisciplines = normalizeCompanionDisciplines(raw);
+  }
+  if (body.companionComponentProjects !== undefined || body.companion_component_projects !== undefined || body.companionProjects !== undefined) {
+    const raw = body.companionComponentProjects ?? body.companion_component_projects ?? body.companionProjects;
+    if (raw == null) fields.companionComponentProjects = null;
+    else fields.companionComponentProjects = normalizeCompanionComponentProjects(raw);
   }
   // Support legacy contacts shape from old admin: contacts as flat
   if (body.documentation_contacts !== undefined || body.devex_contacts !== undefined || body.serviceability_contacts !== undefined) {
@@ -530,6 +587,12 @@ function updateTeam(teamId, body = {}, opts = {}) {
   if (incomingFields.suggestedComponents === null) delete merged.suggestedComponents;
   if (body.dedicatedComponents === undefined && body.dedicated_components === undefined && existing.dedicatedComponents) merged.dedicatedComponents = existing.dedicatedComponents;
   if (incomingFields.dedicatedComponents === null) delete merged.dedicatedComponents;
+  if (body.homeProjects === undefined && body.home_projects === undefined && existing.homeProjects) merged.homeProjects = existing.homeProjects;
+  if (incomingFields.homeProjects === null) delete merged.homeProjects;
+  if (body.companionDisciplines === undefined && body.companion_disciplines === undefined && existing.companionDisciplines) merged.companionDisciplines = existing.companionDisciplines;
+  if (incomingFields.companionDisciplines === null) delete merged.companionDisciplines;
+  if (body.companionComponentProjects === undefined && body.companion_component_projects === undefined && body.companionProjects === undefined && existing.companionComponentProjects) merged.companionComponentProjects = existing.companionComponentProjects;
+  if (incomingFields.companionComponentProjects === null) delete merged.companionComponentProjects;
   if (body.contacts !== undefined) {
     const incomingRaw = body.contacts || {};
     const normalized = pickManagedFields(body).contacts || {};
@@ -574,6 +637,12 @@ async function updateTeamValidated(teamId, body = {}, jira) {
   if (incomingFields.suggestedComponents === null) delete merged.suggestedComponents;
   if (body.dedicatedComponents === undefined && body.dedicated_components === undefined && existing.dedicatedComponents) merged.dedicatedComponents = existing.dedicatedComponents;
   if (incomingFields.dedicatedComponents === null) delete merged.dedicatedComponents;
+  if (body.homeProjects === undefined && body.home_projects === undefined && existing.homeProjects) merged.homeProjects = existing.homeProjects;
+  if (incomingFields.homeProjects === null) delete merged.homeProjects;
+  if (body.companionDisciplines === undefined && body.companion_disciplines === undefined && existing.companionDisciplines) merged.companionDisciplines = existing.companionDisciplines;
+  if (incomingFields.companionDisciplines === null) delete merged.companionDisciplines;
+  if (body.companionComponentProjects === undefined && body.companion_component_projects === undefined && body.companionProjects === undefined && existing.companionComponentProjects) merged.companionComponentProjects = existing.companionComponentProjects;
+  if (incomingFields.companionComponentProjects === null) delete merged.companionComponentProjects;
   if (body.contacts !== undefined) {
     const incomingRaw = body.contacts || {};
     const normalized = pickManagedFields(body).contacts || {};
