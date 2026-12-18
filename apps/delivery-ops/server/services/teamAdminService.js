@@ -255,6 +255,14 @@ function normalizeReleasePrefix(raw) {
   return v;
 }
 
+function normalizeConfluenceSpaceKey(raw) {
+  if (raw == null) return null;
+  const v = String(raw).trim().toUpperCase();
+  if (!v) return null;
+  if (!/^[A-Z][A-Z0-9]+$/.test(v)) throw httpError(400, `confluenceSpaceKey "${v}" must be uppercase letters/numbers, start with letter`);
+  return v;
+}
+
 function buildBaseJqlFromTeam(team, opts = {}) {
   // teamAdminService.js:157 buildBaseJqlFromTeam — respects primaryComponents (optional); only adds primary clause if non-empty (spec 2026-12-16)
   const comps = Array.isArray(team.components) ? dedupeTrim(team.components) : [];
@@ -449,6 +457,11 @@ function pickManagedFields(body) {
     if (raw == null || String(raw).trim() === '') fields.releasePrefix = null;
     else fields.releasePrefix = normalizeReleasePrefix(raw);
   }
+  if (body.confluenceSpaceKey !== undefined || body.confluence_space_key !== undefined || body.confluenceSpace !== undefined) {
+    const raw = body.confluenceSpaceKey ?? body.confluence_space_key ?? body.confluenceSpace;
+    if (raw == null || String(raw).trim() === '') fields.confluenceSpaceKey = null;
+    else fields.confluenceSpaceKey = normalizeConfluenceSpaceKey(raw);
+  }
   // Support legacy contacts shape from old admin: contacts as flat
   if (body.documentation_contacts !== undefined || body.devex_contacts !== undefined || body.serviceability_contacts !== undefined) {
     fields.contacts = fields.contacts || {};
@@ -638,6 +651,8 @@ function updateTeam(teamId, body = {}, opts = {}) {
   if (incomingFields.labelPrefix === null) delete merged.labelPrefix;
   if (body.releasePrefix === undefined && body.release_prefix === undefined && existing.releasePrefix) merged.releasePrefix = existing.releasePrefix;
   if (incomingFields.releasePrefix === null) delete merged.releasePrefix;
+  if (body.confluenceSpaceKey === undefined && body.confluence_space_key === undefined && body.confluenceSpace === undefined && existing.confluenceSpaceKey) merged.confluenceSpaceKey = existing.confluenceSpaceKey;
+  if (incomingFields.confluenceSpaceKey === null) delete merged.confluenceSpaceKey;
   if (body.contacts !== undefined) {
     const incomingRaw = body.contacts || {};
     const normalized = pickManagedFields(body).contacts || {};
@@ -694,6 +709,8 @@ async function updateTeamValidated(teamId, body = {}, jira) {
   if (incomingFields.labelPrefix === null) delete merged.labelPrefix;
   if (body.releasePrefix === undefined && body.release_prefix === undefined && existing.releasePrefix) merged.releasePrefix = existing.releasePrefix;
   if (incomingFields.releasePrefix === null) delete merged.releasePrefix;
+  if (body.confluenceSpaceKey === undefined && body.confluence_space_key === undefined && body.confluenceSpace === undefined && existing.confluenceSpaceKey) merged.confluenceSpaceKey = existing.confluenceSpaceKey;
+  if (incomingFields.confluenceSpaceKey === null) delete merged.confluenceSpaceKey;
   if (body.contacts !== undefined) {
     const incomingRaw = body.contacts || {};
     const normalized = pickManagedFields(body).contacts || {};

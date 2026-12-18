@@ -308,6 +308,11 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
   const [featureProjectKey, setFeatureProjectKey] = useState(() => String(initialTeam?.featureProjectKey || '').trim().toUpperCase());
   const [labelPrefix, setLabelPrefix] = useState(() => String(initialTeam?.labelPrefix || '').trim());
   const [releasePrefix, setReleasePrefix] = useState(() => String(initialTeam?.releasePrefix || '').trim());
+  const [confluenceSpaceKey, setConfluenceSpaceKey] = useState(() => String(initialTeam?.confluenceSpaceKey || '').trim().toUpperCase());
+  const [componentOwnership, setComponentOwnership] = useState(() => {
+    const raw = initialTeam?.componentOwnership || {};
+    return Object.entries(raw).map(([k, v]) => ({ pattern: String(k).trim(), owner: String(v?.owner || v || '').trim(), ownerDisplayName: String(v?.ownerDisplayName || v?.owner || v || '').trim() })).filter((r) => r.pattern);
+  });
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [baseFilter, setBaseFilter] = useState(initialTeam?.baseFilter || initialTeam?.base_jql || '');
   const [leadership, setLeadership] = useState(() => initialTeam?.leadership || null);
@@ -422,6 +427,11 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
     setFeatureProjectKey(String(initialTeam?.featureProjectKey || '').trim().toUpperCase());
     setLabelPrefix(String(initialTeam?.labelPrefix || '').trim());
     setReleasePrefix(String(initialTeam?.releasePrefix || '').trim());
+    setConfluenceSpaceKey(String(initialTeam?.confluenceSpaceKey || '').trim().toUpperCase());
+    setComponentOwnership(() => {
+      const raw = initialTeam?.componentOwnership || {};
+      return Object.entries(raw).map(([k, v]) => ({ pattern: String(k).trim(), owner: String(v?.owner || v || '').trim(), ownerDisplayName: String(v?.ownerDisplayName || v?.owner || v || '').trim() })).filter((r) => r.pattern);
+    });
     setBaseFilter(initialTeam?.baseFilter || initialTeam?.base_jql || '');
     setLeadership(initialTeam?.leadership || null);
     setBaseFilterTouched(false);
@@ -455,9 +465,10 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
   const featureProjectKeyError = featureProjectKey.trim() && !/^[A-Z][A-Z0-9_]+$/.test(featureProjectKey.trim().toUpperCase()) ? 'Invalid project key (A-Z, 0-9, _)' : '';
   const labelPrefixError = labelPrefix.trim() && !/^[a-z0-9-]+$/.test(labelPrefix.trim()) ? 'Must be lowercase letters, numbers, hyphen' : '';
   const releasePrefixError = releasePrefix.trim() && !/^[A-Z0-9\- ]+$/.test(releasePrefix.trim()) ? 'Must be uppercase letters, numbers, hyphen, space' : '';
+  const confluenceSpaceKeyError = confluenceSpaceKey.trim() && !/^[A-Z][A-Z0-9]+$/.test(confluenceSpaceKey.trim().toUpperCase()) ? 'Invalid space key (A-Z, 0-9, start with letter)' : '';
 
   // TeamForm.js:canSave — Component mandatory for every team — no save without >=1 component (spec 2026-12-16)
-  const canSave = Boolean(name.trim() && teamId && components.length > 0 && (!isShared ? customKey.trim() : true) && releasePrimary.trim() && !releasePrimaryError && !releaseCompanionsError && !featureProjectKeyError && !labelPrefixError && !releasePrefixError) && !saving;
+  const canSave = Boolean(name.trim() && teamId && components.length > 0 && (!isShared ? customKey.trim() : true) && releasePrimary.trim() && !releasePrimaryError && !releaseCompanionsError && !featureProjectKeyError && !labelPrefixError && !releasePrefixError && !confluenceSpaceKeyError) && !saving;
 
   const handleSave = async () => {
     setTriedSave(true);
@@ -491,6 +502,17 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
       featureProjectKey: featureProjectKey.trim() ? featureProjectKey.trim().toUpperCase() : null,
       labelPrefix: labelPrefix.trim() ? labelPrefix.trim() : null,
       releasePrefix: releasePrefix.trim() ? releasePrefix.trim() : null,
+      confluenceSpaceKey: confluenceSpaceKey.trim() ? confluenceSpaceKey.trim().toUpperCase() : null,
+      componentOwnership: (() => {
+        const out = {};
+        for (const r of componentOwnership) {
+          const pat = String(r.pattern || '').trim();
+          const own = String(r.owner || '').trim();
+          if (!pat || !own) continue;
+          out[pat] = { owner: own, ownerDisplayName: String(r.ownerDisplayName || own).trim() || own };
+        }
+        return Object.keys(out).length ? out : null;
+      })(),
       boardId: Number.isInteger(boardIdNum) && boardIdNum > 0 ? boardIdNum : null,
       sprintCalendar: selection.sprintCalendar,
       baseFilter: baseFilter.trim() || previewJql,
@@ -766,6 +788,24 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
               <input id="release-prefix" aria-invalid={Boolean(releasePrefixError)} style={releasePrefixError ? inputError : input} value={releasePrefix} onChange={(e) => setReleasePrefix(e.target.value)} placeholder="NDB-" />
               {releasePrefixError && <div style={fieldError}>{releasePrefixError}</div>}
               <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>Prefix for release version strings (NDB: NDB-, AOS uses &quot;AOS &quot;). Used by version regex. Saved as teams[].releasePrefix.</p>
+            </div>
+            <div style={{ marginBottom: '12px' }}>
+              <label htmlFor="confluence-space" style={fieldLabel}>Confluence Space Key</label>
+              <input id="confluence-space" aria-invalid={Boolean(confluenceSpaceKeyError)} style={confluenceSpaceKeyError ? inputError : input} value={confluenceSpaceKey} onChange={(e) => setConfluenceSpaceKey(e.target.value.toUpperCase())} placeholder="NDB" />
+              {confluenceSpaceKeyError && <div style={fieldError}>{confluenceSpaceKeyError}</div>}
+              <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>Confluence space for release docs (NDB: NDB, ENG: ENG). Used by publish. Saved as teams[].confluenceSpaceKey.</p>
+            </div>
+            <div style={{ marginBottom: '12px', border: '1px solid #e5e7eb', borderRadius: '6px', padding: '10px', background: 'white' }}>
+              <label style={fieldLabel}>Component Ownership (pattern → owner)</label>
+              <p style={{ fontSize: '11px', color: '#6b7280', margin: '0 0 8px' }}>Regex or exact component → owner handle (NDB owns via ERA project mappings). Saved as teams[].componentOwnership.</p>
+              {componentOwnership.map((r, idx) => (
+                <div key={idx} style={{ display: 'flex', gap: '6px', alignItems: 'center', marginBottom: '6px' }}>
+                  <input aria-label={`Ownership ${idx} pattern`} style={{ ...input, flex: '1 1 160px' }} value={r.pattern} onChange={(e) => setComponentOwnership((prev) => prev.map((x, i) => i === idx ? { ...x, pattern: e.target.value } : x))} placeholder="NDB-.* or exact name" />
+                  <input aria-label={`Ownership ${idx} owner`} style={{ ...input, flex: '0 0 140px' }} value={r.owner} onChange={(e) => setComponentOwnership((prev) => prev.map((x, i) => i === idx ? { ...x, owner: e.target.value } : x))} placeholder="owner.handle" />
+                  <button type="button" onClick={() => setComponentOwnership((prev) => prev.filter((_, i) => i !== idx))} style={button('#fee2e2', '#991b1b')} aria-label={`Remove ownership ${r.pattern}`}>×</button>
+                </div>
+              ))}
+              <button type="button" onClick={() => setComponentOwnership((prev) => [...prev, { pattern: '', owner: '', ownerDisplayName: '' }])} style={button('#e0e7ff', '#3730a3')}>+ Add ownership</button>
             </div>
           </div>
         )}
