@@ -16,4 +16,12 @@ A7 per-product (8f4ca45) — gapProjectPrefixes NDB/NDB-/ERA:
 - Archived: server/config/oncallConfig.json (pre-move with gapProjectPrefixes) → _archive/, global key replaced with _note_gapProjectPrefixes, allowlist still 242.
 - Tests: check:compile PASS, shared PASS, ndb-status 7/49 == baseline.
 
-Next: A8 teamComponentsConfig.js KNOWN_COMPONENTS/ERA_DEDICATED → teamBoardConfig suggestedComponents/featureComponents per per-product-config-proposal.txt line 3.
+A8 per-product (commit pending) — suggestedComponents + dedicatedComponents (corrected 2026-12-18):
+- (1) getSuggestedComponents now returns [] when absent/empty — never throws (new product onboarded via config page has none yet). Changed shared/src/services/productService.ts:364-375 throw→return [] and shared/src/types/product.ts:177-183 doc update.
+- (2) NDB identical proof: main:apps/delivery-ops/client/src/components/AdminPanel/TeamForm.js:52 KNOWN_COMPONENTS (23) vs teamBoardConfig.json:249 ndb suggestedComponents (23) — diff 0, identical true; main:TeamForm.js:64 ERA_DEDICATED_COMPONENTS (40) vs teamBoardConfig.json:274 ndb dedicatedComponents (40) — diff 0, identical true. Counts both shown via python diff (only_in_main=[], only_in_config=[]).
+- (3) releaseProjects source: prism-infra projectKey ENG @teamBoardConfig.json:320 → releaseProjects primary ENG @403 (companions []), ncn projectKey NCN @414 → releaseProjects primary NCN @476, cerebro-dr projectKey ENG @488 → releaseProjects primary ENG @536 — all verified via getProductService, not invented. suggestedComponents for prism-infra (4), ncn (3), cerebro-dr (4) were invented (no source file:line in main or teamBoardConfig history) → set to [] (corrected from 4/3/4 to 0/0/0), dedicatedComponents already [] correct.
+- (4) prism-infra homeProjects: teamBoardConfig.json:366-370 ["ENG","ERA","FEAT"] — git history: added in fcdcbc3 2026-11-18 13:54:55 +0530 by namratha.singh (chore: jiraDigging + teamBoardConfig + chatbot + pipeline rule updates); prior file had no homeProjects, this commit added ERA+FEAT for prism-infra. Report only, not changed.
+- (5) Tests: check:compile PASS (shared+mcp+lighthouse+mcp/loom+client eslint+server canary+hardcoding 242), shared PASS (45), ndb-status 7 failed 56 passed 49 failed 598 passed == baseline (7/49).
+- Files: shared/src/types/product.ts + shared/src/services/productService.ts + apps/delivery-ops/server/config/teamBoardConfig.json (3 files) + docs/step3-report.txt update; _archive verification retained.
+
+Next: A10-A13 per per-product-config-proposal.txt lines 5-8 (HOME_PROJECTS, fallback projectKey, FIELD_VALUES, companionProjects) — same pattern: add field to ProductConfig, backfill NDB in teamBoardConfig.json, read via getProductService(productId) throw/[].

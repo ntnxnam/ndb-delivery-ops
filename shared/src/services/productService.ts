@@ -362,6 +362,28 @@ export class ProductService {
     return p.gapProjectPrefixes.map((v) => String(v).trim()).filter(Boolean);
   }
 
+  /**
+   * Suggested component values for TeamForm autocomplete — per-product
+   * replacement for client/src/config/teamComponentsConfig DEFAULT_KNOWN_COMPONENTS.
+   * Returns [] when absent/empty (new product onboarded via config page has none yet) — never throws.
+   */
+  getSuggestedComponents(productId: string): string[] {
+    const p = this.getProduct(productId);
+    if (!Array.isArray(p.suggestedComponents)) return [];
+    return p.suggestedComponents.map((v) => String(v).trim()).filter(Boolean);
+  }
+
+  /**
+   * Dedicated-project component inventory for private-project teams —
+   * per-product replacement for DEFAULT_ERA_DEDICATED_COMPONENTS (39 for NDB).
+   * Returns [] when not configured (shared-project teams legitimately have none).
+   */
+  getDedicatedComponents(productId: string): string[] {
+    const p = this.getProduct(productId);
+    if (!Array.isArray(p.dedicatedComponents)) return [];
+    return p.dedicatedComponents.map((v) => String(v).trim()).filter(Boolean);
+  }
+
   // ── internals ─────────────────────────────────────────────────────────────
 
   private normalise(parsed: ProductRegistry): ProductRegistry {
