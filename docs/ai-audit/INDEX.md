@@ -4,32 +4,32 @@ Per-page chronological AI audit trails. See [`LEARNINGS.md`](./LEARNINGS.md) for
 
 | Page | Route | Audit Path |
 |------|-------|------------|
-| EmailSender | `/` | [`apps/delivery-ops/client/src/components/EmailSender/ai-audit-docs`](../../apps/delivery-ops/client/src/components/EmailSender/ai-audit-docs/) · [INDEX](../../apps/delivery-ops/client/src/components/EmailSender/ai-audit-docs/INDEX.md) |
-| ProjectStatus | `/project-status` | [`apps/delivery-ops/client/src/components/ai-audit-docs/ProjectStatus`](../../apps/delivery-ops/client/src/components/ai-audit-docs/ProjectStatus/) · [INDEX](../../apps/delivery-ops/client/src/components/ai-audit-docs/ProjectStatus/INDEX.md) |
-| FeatureDashboard | `/feature-dashboard` | [`apps/delivery-ops/client/src/feature/ai-audit-docs`](../../apps/delivery-ops/client/src/feature/ai-audit-docs/) · [INDEX](../../apps/delivery-ops/client/src/feature/ai-audit-docs/INDEX.md) |
-| Retrospective | `/release/retrospective` | [`apps/delivery-ops/client/src/release/ai-audit-docs/Retrospective`](../../apps/delivery-ops/client/src/release/ai-audit-docs/Retrospective/) · [INDEX](../../apps/delivery-ops/client/src/release/ai-audit-docs/Retrospective/INDEX.md) |
-| ReleaseSetup | `/release-setup` | [`apps/delivery-ops/client/src/components/ReleaseSetup/ai-audit-docs`](../../apps/delivery-ops/client/src/components/ReleaseSetup/ai-audit-docs/) · [INDEX](../../apps/delivery-ops/client/src/components/ReleaseSetup/ai-audit-docs/INDEX.md) |
-| JiraEmailer | `/generic-emailer` | [`apps/delivery-ops/client/src/components/ai-audit-docs/JiraEmailer`](../../apps/delivery-ops/client/src/components/ai-audit-docs/JiraEmailer/) · [INDEX](../../apps/delivery-ops/client/src/components/ai-audit-docs/JiraEmailer/INDEX.md) |
-| EmailHistory | `/email-history` | [`apps/delivery-ops/client/src/components/ai-audit-docs/EmailHistory`](../../apps/delivery-ops/client/src/components/ai-audit-docs/EmailHistory/) · [INDEX](../../apps/delivery-ops/client/src/components/ai-audit-docs/EmailHistory/INDEX.md) |
-| SprintReport | `/sprint-report` | [`apps/delivery-ops/client/src/components/ai-audit-docs/SprintReport`](../../apps/delivery-ops/client/src/components/ai-audit-docs/SprintReport/) · [INDEX](../../apps/delivery-ops/client/src/components/ai-audit-docs/SprintReport/INDEX.md) |
-| SprintPerformance | `/sprint-performance` | [`apps/delivery-ops/client/src/components/SprintPerformancePage/ai-audit-docs`](../../apps/delivery-ops/client/src/components/SprintPerformancePage/ai-audit-docs/) · [INDEX](../../apps/delivery-ops/client/src/components/SprintPerformancePage/ai-audit-docs/INDEX.md) |
-| ComponentReport | `/component-report` | [`apps/delivery-ops/client/src/components/ai-audit-docs/ComponentReport`](../../apps/delivery-ops/client/src/components/ai-audit-docs/ComponentReport/) · [INDEX](../../apps/delivery-ops/client/src/components/ai-audit-docs/ComponentReport/INDEX.md) |
-| DependencyView | `/dependency-view` | [`apps/delivery-ops/client/src/components/DependencyViewPage/ai-audit-docs`](../../apps/delivery-ops/client/src/components/DependencyViewPage/ai-audit-docs/) · [INDEX](../../apps/delivery-ops/client/src/components/DependencyViewPage/ai-audit-docs/INDEX.md) |
-| ReleaseOutstandingWork | `/release-outstanding-work` | [`apps/delivery-ops/client/src/components/ai-audit-docs/ReleaseOutstandingWork`](../../apps/delivery-ops/client/src/components/ai-audit-docs/ReleaseOutstandingWork/) · [INDEX](../../apps/delivery-ops/client/src/components/ai-audit-docs/ReleaseOutstandingWork/INDEX.md) |
-| TeamOverallReport | `/team-overall-report` | [`apps/delivery-ops/client/src/components/ai-audit-docs/TeamOverallReport`](../../apps/delivery-ops/client/src/components/ai-audit-docs/TeamOverallReport/) · [INDEX](../../apps/delivery-ops/client/src/components/ai-audit-docs/TeamOverallReport/INDEX.md) |
-| Chatbot | `/chatbot` | [`apps/delivery-ops/client/src/release/ai-audit-docs/Chatbot`](../../apps/delivery-ops/client/src/release/ai-audit-docs/Chatbot/) · [INDEX](../../apps/delivery-ops/client/src/release/ai-audit-docs/Chatbot/INDEX.md) |
-| KPIPage | `/kpis` | [`apps/delivery-ops/client/src/components/ai-audit-docs/KPIPage`](../../apps/delivery-ops/client/src/components/ai-audit-docs/KPIPage/) · [INDEX](../../apps/delivery-ops/client/src/components/ai-audit-docs/KPIPage/INDEX.md) |
-| SystemTestScale | `/system-test-scale` | [`apps/delivery-ops/client/src/components/SystemTestScale/ai-audit-docs`](../../apps/delivery-ops/client/src/components/SystemTestScale/ai-audit-docs/) · [INDEX](../../apps/delivery-ops/client/src/components/SystemTestScale/ai-audit-docs/INDEX.md) |
-| Oncalls | `/oncalls` | [`apps/delivery-ops/client/src/components/Oncalls/ai-audit-docs`](../../apps/delivery-ops/client/src/components/Oncalls/ai-audit-docs/) · [INDEX](../../apps/delivery-ops/client/src/components/Oncalls/ai-audit-docs/INDEX.md) |
-| CfdCfi | `/cfdcfi` | [`apps/delivery-ops/client/src/components/CfdCfi/ai-audit-docs`](../../apps/delivery-ops/client/src/components/CfdCfi/ai-audit-docs/) · [INDEX](../../apps/delivery-ops/client/src/components/CfdCfi/ai-audit-docs/INDEX.md) |
-| SosSummary | `/sos-summary` | [`apps/delivery-ops/client/src/components/ai-audit-docs/SosSummary`](../../apps/delivery-ops/client/src/components/ai-audit-docs/SosSummary/) · [INDEX](../../apps/delivery-ops/client/src/components/ai-audit-docs/SosSummary/INDEX.md) |
-| SosLeaderSummary | `/sos-leader-summary` | [`apps/delivery-ops/client/src/components/ai-audit-docs/SosLeaderSummary`](../../apps/delivery-ops/client/src/components/ai-audit-docs/SosLeaderSummary/) · [INDEX](../../apps/delivery-ops/client/src/components/ai-audit-docs/SosLeaderSummary/INDEX.md) |
-| ReleaseBrief | `/release/brief` | [`apps/delivery-ops/client/src/release/ai-audit-docs/ReleaseBrief`](../../apps/delivery-ops/client/src/release/ai-audit-docs/ReleaseBrief/) · [INDEX](../../apps/delivery-ops/client/src/release/ai-audit-docs/ReleaseBrief/INDEX.md) |
-| WeeklySkim | `/release/weekly-skim` | [`apps/delivery-ops/client/src/release/ai-audit-docs/WeeklySkim`](../../apps/delivery-ops/client/src/release/ai-audit-docs/WeeklySkim/) · [INDEX](../../apps/delivery-ops/client/src/release/ai-audit-docs/WeeklySkim/INDEX.md) |
-| ReleaseConfig | `/release-config` | [`apps/delivery-ops/client/src/components/ai-audit-docs/ReleaseConfig`](../../apps/delivery-ops/client/src/components/ai-audit-docs/ReleaseConfig/) · [INDEX](../../apps/delivery-ops/client/src/components/ai-audit-docs/ReleaseConfig/INDEX.md) |
-| AdminPanel | `/team-management` | [`apps/delivery-ops/client/src/components/AdminPanel/ai-audit-docs`](../../apps/delivery-ops/client/src/components/AdminPanel/ai-audit-docs/) · [INDEX](../../apps/delivery-ops/client/src/components/AdminPanel/ai-audit-docs/INDEX.md) |
-| DeferredInsights | `/deferred-insights` | [`apps/delivery-ops/client/src/components/DeferredInsights/ai-audit-docs`](../../apps/delivery-ops/client/src/components/DeferredInsights/ai-audit-docs/) · [INDEX](../../apps/delivery-ops/client/src/components/DeferredInsights/ai-audit-docs/INDEX.md) |
-| QualityLoop | `/release-quality` | [`apps/delivery-ops/client/src/components/QualityLoop/ai-audit-docs`](../../apps/delivery-ops/client/src/components/QualityLoop/ai-audit-docs/) · [INDEX](../../apps/delivery-ops/client/src/components/QualityLoop/ai-audit-docs/INDEX.md) |
+| EmailSender | `/` | [`docs/ai-audit/EmailSender`](../../docs/ai-audit/EmailSender/) · [INDEX](../../docs/ai-audit/EmailSender/INDEX.md) |
+| ProjectStatus | `/project-status` | [`docs/ai-audit/ProjectStatus`](../../docs/ai-audit/ProjectStatus/) · [INDEX](../../docs/ai-audit/ProjectStatus/INDEX.md) |
+| FeatureDashboard | `/feature-dashboard` | [`docs/ai-audit/FeatureDashboard`](../../docs/ai-audit/FeatureDashboard/) · [INDEX](../../docs/ai-audit/FeatureDashboard/INDEX.md) |
+| Retrospective | `/release/retrospective` | [`docs/ai-audit/Retrospective`](../../docs/ai-audit/Retrospective/) · [INDEX](../../docs/ai-audit/Retrospective/INDEX.md) |
+| ReleaseSetup | `/release-setup` | [`docs/ai-audit/ReleaseSetup`](../../docs/ai-audit/ReleaseSetup/) · [INDEX](../../docs/ai-audit/ReleaseSetup/INDEX.md) |
+| JiraEmailer | `/generic-emailer` | [`docs/ai-audit/JiraEmailer`](../../docs/ai-audit/JiraEmailer/) · [INDEX](../../docs/ai-audit/JiraEmailer/INDEX.md) |
+| EmailHistory | `/email-history` | [`docs/ai-audit/EmailHistory`](../../docs/ai-audit/EmailHistory/) · [INDEX](../../docs/ai-audit/EmailHistory/INDEX.md) |
+| SprintReport | `/sprint-report` | [`docs/ai-audit/SprintReport`](../../docs/ai-audit/SprintReport/) · [INDEX](../../docs/ai-audit/SprintReport/INDEX.md) |
+| SprintPerformance | `/sprint-performance` | [`docs/ai-audit/SprintPerformance`](../../docs/ai-audit/SprintPerformance/) · [INDEX](../../docs/ai-audit/SprintPerformance/INDEX.md) |
+| ComponentReport | `/component-report` | [`docs/ai-audit/ComponentReport`](../../docs/ai-audit/ComponentReport/) · [INDEX](../../docs/ai-audit/ComponentReport/INDEX.md) |
+| DependencyView | `/dependency-view` | [`docs/ai-audit/DependencyView`](../../docs/ai-audit/DependencyView/) · [INDEX](../../docs/ai-audit/DependencyView/INDEX.md) |
+| ReleaseOutstandingWork | `/release-outstanding-work` | [`docs/ai-audit/ReleaseOutstandingWork`](../../docs/ai-audit/ReleaseOutstandingWork/) · [INDEX](../../docs/ai-audit/ReleaseOutstandingWork/INDEX.md) |
+| TeamOverallReport | `/team-overall-report` | [`docs/ai-audit/TeamOverallReport`](../../docs/ai-audit/TeamOverallReport/) · [INDEX](../../docs/ai-audit/TeamOverallReport/INDEX.md) |
+| Chatbot | `/chatbot` | [`docs/ai-audit/Chatbot`](../../docs/ai-audit/Chatbot/) · [INDEX](../../docs/ai-audit/Chatbot/INDEX.md) |
+| KPIPage | `/kpis` | [`docs/ai-audit/KPIPage`](../../docs/ai-audit/KPIPage/) · [INDEX](../../docs/ai-audit/KPIPage/INDEX.md) |
+| SystemTestScale | `/system-test-scale` | [`docs/ai-audit/SystemTestScale`](../../docs/ai-audit/SystemTestScale/) · [INDEX](../../docs/ai-audit/SystemTestScale/INDEX.md) |
+| Oncalls | `/oncalls` | [`docs/ai-audit/Oncalls`](../../docs/ai-audit/Oncalls/) · [INDEX](../../docs/ai-audit/Oncalls/INDEX.md) |
+| CfdCfi | `/cfdcfi` | [`docs/ai-audit/CfdCfi`](../../docs/ai-audit/CfdCfi/) · [INDEX](../../docs/ai-audit/CfdCfi/INDEX.md) |
+| SosSummary | `/sos-summary` | [`docs/ai-audit/SosSummary`](../../docs/ai-audit/SosSummary/) · [INDEX](../../docs/ai-audit/SosSummary/INDEX.md) |
+| SosLeaderSummary | `/sos-leader-summary` | [`docs/ai-audit/SosLeaderSummary`](../../docs/ai-audit/SosLeaderSummary/) · [INDEX](../../docs/ai-audit/SosLeaderSummary/INDEX.md) |
+| ReleaseBrief | `/release/brief` | [`docs/ai-audit/ReleaseBrief`](../../docs/ai-audit/ReleaseBrief/) · [INDEX](../../docs/ai-audit/ReleaseBrief/INDEX.md) |
+| WeeklySkim | `/release/weekly-skim` | [`docs/ai-audit/WeeklySkim`](../../docs/ai-audit/WeeklySkim/) · [INDEX](../../docs/ai-audit/WeeklySkim/INDEX.md) |
+| ReleaseConfig | `/release-config` | [`docs/ai-audit/ReleaseConfig`](../../docs/ai-audit/ReleaseConfig/) · [INDEX](../../docs/ai-audit/ReleaseConfig/INDEX.md) |
+| AdminPanel | `/team-management` | [`docs/ai-audit/AdminPanel`](../../docs/ai-audit/AdminPanel/) · [INDEX](../../docs/ai-audit/AdminPanel/INDEX.md) |
+| DeferredInsights | `/deferred-insights` | [`docs/ai-audit/DeferredInsights`](../../docs/ai-audit/DeferredInsights/) · [INDEX](../../docs/ai-audit/DeferredInsights/INDEX.md) |
+| QualityLoop | `/release-quality` | [`docs/ai-audit/QualityLoop`](../../docs/ai-audit/QualityLoop/) · [INDEX](../../docs/ai-audit/QualityLoop/INDEX.md) |
 
 - Timeline: [timeline.md](./timeline.md) — all pages chronological
 - Learnings: [LEARNINGS.md](./LEARNINGS.md) — anti-repeat log

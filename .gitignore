@@ -48,8 +48,16 @@ node_modules/
 shared/.cache/jira-digging/
 test-project-breakdown.js
 mcp/**/dist
-.opencode/
+.opencode/*
+!.opencode/commands/
+!.opencode/commands/*
 
 # temp harness output — never commit
 mrcl-run/
 out/
+
+# generated docs — rebuild via scripts/lighthouse/docs/docs-build.js
+docs/guides/*.html
+logs/
+apps/delivery-ops/server/data/
+apps/delivery-ops/server/logs/

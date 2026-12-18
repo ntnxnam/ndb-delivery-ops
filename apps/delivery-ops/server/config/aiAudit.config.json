@@ -12,7 +12,7 @@
       "route": "/",
       "title": "Email Sender",
       "source": "apps/delivery-ops/client/src/components/EmailSender",
-      "auditPath": "apps/delivery-ops/client/src/components/EmailSender/ai-audit-docs",
+      "auditPath": "docs/ai-audit/EmailSender",
       "kind": "folder-page"
     },
     "ProjectStatus": {
@@ -20,28 +20,28 @@
       "title": "Project Status",
       "source": "apps/delivery-ops/client/src/components",
       "file": "ProjectStatusPage.js",
-      "auditPath": "apps/delivery-ops/client/src/components/ai-audit-docs/ProjectStatus",
+      "auditPath": "docs/ai-audit/ProjectStatus",
       "kind": "file-page"
     },
     "FeatureDashboard": {
       "route": "/feature-dashboard",
       "title": "Feature Dashboard",
       "source": "apps/delivery-ops/client/src/feature",
-      "auditPath": "apps/delivery-ops/client/src/feature/ai-audit-docs",
+      "auditPath": "docs/ai-audit/FeatureDashboard",
       "kind": "folder-page"
     },
     "Retrospective": {
       "route": "/release/retrospective",
       "title": "Retrospective",
       "source": "apps/delivery-ops/client/src/release",
-      "auditPath": "apps/delivery-ops/client/src/release/ai-audit-docs/Retrospective",
+      "auditPath": "docs/ai-audit/Retrospective",
       "kind": "file-page"
     },
     "ReleaseSetup": {
       "route": "/release-setup",
       "title": "Release Setup",
       "source": "apps/delivery-ops/client/src/components/ReleaseSetup",
-      "auditPath": "apps/delivery-ops/client/src/components/ReleaseSetup/ai-audit-docs",
+      "auditPath": "docs/ai-audit/ReleaseSetup",
       "kind": "folder-page"
     },
     "JiraEmailer": {
@@ -49,7 +49,7 @@
       "title": "JIRA Emailer",
       "source": "apps/delivery-ops/client/src/components",
       "file": "GenericEmailer.js",
-      "auditPath": "apps/delivery-ops/client/src/components/ai-audit-docs/JiraEmailer",
+      "auditPath": "docs/ai-audit/JiraEmailer",
       "kind": "file-page"
     },
     "EmailHistory": {
@@ -57,7 +57,7 @@
       "title": "Email History",
       "source": "apps/delivery-ops/client/src/components",
       "file": "EmailHistoryTab.js",
-      "auditPath": "apps/delivery-ops/client/src/components/ai-audit-docs/EmailHistory",
+      "auditPath": "docs/ai-audit/EmailHistory",
       "kind": "file-page"
     },
     "SprintReport": {
@@ -65,14 +65,14 @@
       "title": "Sprint Report",
       "source": "apps/delivery-ops/client/src/components",
       "file": "SprintReportPage.js",
-      "auditPath": "apps/delivery-ops/client/src/components/ai-audit-docs/SprintReport",
+      "auditPath": "docs/ai-audit/SprintReport",
       "kind": "file-page"
     },
     "SprintPerformance": {
       "route": "/sprint-performance",
       "title": "Sprint Performance",
       "source": "apps/delivery-ops/client/src/components/SprintPerformancePage",
-      "auditPath": "apps/delivery-ops/client/src/components/SprintPerformancePage/ai-audit-docs",
+      "auditPath": "docs/ai-audit/SprintPerformance",
       "kind": "folder-page"
     },
     "ComponentReport": {
@@ -80,14 +80,14 @@
       "title": "Component Report",
       "source": "apps/delivery-ops/client/src/components",
       "file": "ComponentReport.js",
-      "auditPath": "apps/delivery-ops/client/src/components/ai-audit-docs/ComponentReport",
+      "auditPath": "docs/ai-audit/ComponentReport",
       "kind": "file-page"
     },
     "DependencyView": {
       "route": "/dependency-view",
       "title": "Post EC Dependency View",
       "source": "apps/delivery-ops/client/src/components/DependencyViewPage",
-      "auditPath": "apps/delivery-ops/client/src/components/DependencyViewPage/ai-audit-docs",
+      "auditPath": "docs/ai-audit/DependencyView",
       "kind": "folder-page"
     },
     "ReleaseOutstandingWork": {
@@ -95,7 +95,7 @@
       "title": "Release Outstanding Work",
       "source": "apps/delivery-ops/client/src/components",
       "file": "ReleaseOutstandingWorkPage.js",
-      "auditPath": "apps/delivery-ops/client/src/components/ai-audit-docs/ReleaseOutstandingWork",
+      "auditPath": "docs/ai-audit/ReleaseOutstandingWork",
       "kind": "file-page"
     },
     "TeamOverallReport": {
@@ -103,14 +103,14 @@
       "title": "Team Overall Report",
       "source": "apps/delivery-ops/client/src/components",
       "file": "TeamOverallReportPage.js",
-      "auditPath": "apps/delivery-ops/client/src/components/ai-audit-docs/TeamOverallReport",
+      "auditPath": "docs/ai-audit/TeamOverallReport",
       "kind": "file-page"
     },
     "Chatbot": {
       "route": "/chatbot",
       "title": "AI Chatbot",
       "source": "apps/delivery-ops/client/src/release",
-      "auditPath": "apps/delivery-ops/client/src/release/ai-audit-docs/Chatbot",
+      "auditPath": "docs/ai-audit/Chatbot",
       "kind": "file-page"
     },
     "KPIPage": {
@@ -118,28 +118,28 @@
       "title": "KPIs",
       "source": "apps/delivery-ops/client/src/components",
       "file": "KPIPage.js",
-      "auditPath": "apps/delivery-ops/client/src/components/ai-audit-docs/KPIPage",
+      "auditPath": "docs/ai-audit/KPIPage",
       "kind": "file-page"
     },
     "SystemTestScale": {
       "route": "/system-test-scale",
       "title": "System-Test Scale",
       "source": "apps/delivery-ops/client/src/components/SystemTestScale",
-      "auditPath": "apps/delivery-ops/client/src/components/SystemTestScale/ai-audit-docs",
+      "auditPath": "docs/ai-audit/SystemTestScale",
       "kind": "folder-page"
     },
     "Oncalls": {
       "route": "/oncalls",
       "title": "OnCalls",
       "source": "apps/delivery-ops/client/src/components/Oncalls",
-      "auditPath": "apps/delivery-ops/client/src/components/Oncalls/ai-audit-docs",
+      "auditPath": "docs/ai-audit/Oncalls",
       "kind": "folder-page"
     },
     "CfdCfi": {
       "route": "/cfdcfi",
       "title": "CFD / CFI",
       "source": "apps/delivery-ops/client/src/components/CfdCfi",
-      "auditPath": "apps/delivery-ops/client/src/components/CfdCfi/ai-audit-docs",
+      "auditPath": "docs/ai-audit/CfdCfi",
       "kind": "folder-page"
     },
     "SosSummary": {
@@ -147,7 +147,7 @@
       "title": "SoS Summary",
       "source": "apps/delivery-ops/client/src/components",
       "file": "SosSummaryPage.js",
-      "auditPath": "apps/delivery-ops/client/src/components/ai-audit-docs/SosSummary",
+      "auditPath": "docs/ai-audit/SosSummary",
       "kind": "file-page"
     },
     "SosLeaderSummary": {
@@ -155,21 +155,21 @@
       "title": "SoS by Leader",
       "source": "apps/delivery-ops/client/src/components",
       "file": "SosLeaderSummaryPage.js",
-      "auditPath": "apps/delivery-ops/client/src/components/ai-audit-docs/SosLeaderSummary",
+      "auditPath": "docs/ai-audit/SosLeaderSummary",
       "kind": "file-page"
     },
     "ReleaseBrief": {
       "route": "/release/brief",
       "title": "Release Brief",
       "source": "apps/delivery-ops/client/src/release",
-      "auditPath": "apps/delivery-ops/client/src/release/ai-audit-docs/ReleaseBrief",
+      "auditPath": "docs/ai-audit/ReleaseBrief",
       "kind": "file-page"
     },
     "WeeklySkim": {
       "route": "/release/weekly-skim",
       "title": "Weekly Skim",
       "source": "apps/delivery-ops/client/src/release",
-      "auditPath": "apps/delivery-ops/client/src/release/ai-audit-docs/WeeklySkim",
+      "auditPath": "docs/ai-audit/WeeklySkim",
       "kind": "file-page"
     },
     "ReleaseConfig": {
@@ -177,37 +177,37 @@
       "title": "Release Config",
       "source": "apps/delivery-ops/client/src/components",
       "file": "ReleaseConfigPage.js",
-      "auditPath": "apps/delivery-ops/client/src/components/ai-audit-docs/ReleaseConfig",
+      "auditPath": "docs/ai-audit/ReleaseConfig",
       "kind": "file-page"
     },
     "AdminPanel": {
       "route": "/team-management",
       "title": "Team Management",
       "source": "apps/delivery-ops/client/src/components/AdminPanel",
-      "auditPath": "apps/delivery-ops/client/src/components/AdminPanel/ai-audit-docs",
+      "auditPath": "docs/ai-audit/AdminPanel",
       "kind": "folder-page"
     },
     "DeferredInsights": {
       "route": "/deferred-insights",
       "title": "Deferred Insights",
       "source": "apps/delivery-ops/client/src/components/DeferredInsights",
-      "auditPath": "apps/delivery-ops/client/src/components/DeferredInsights/ai-audit-docs",
+      "auditPath": "docs/ai-audit/DeferredInsights",
       "kind": "folder-page"
     },
     "QualityLoop": {
       "route": "/release-quality",
       "title": "Release Quality",
       "source": "apps/delivery-ops/client/src/components/QualityLoop",
-      "auditPath": "apps/delivery-ops/client/src/components/QualityLoop/ai-audit-docs",
+      "auditPath": "docs/ai-audit/QualityLoop",
       "kind": "folder-page"
     }
   },
   "learnings": {
     "path": "docs/ai-audit/LEARNINGS.md",
-    "description": "Cross-page mistake log \u2014 Loom reads this before every weave to avoid repeating errors"
+    "description": "Cross-page mistake log — Loom reads this before every weave to avoid repeating errors"
   },
   "timeline": {
     "path": "docs/ai-audit/timeline.md",
-    "description": "Cross-page chronological index \u2014 generated by docs-build"
+    "description": "Cross-page chronological index — generated by docs-build"
   }
 }
