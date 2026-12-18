@@ -1,0 +1,58 @@
+[
+  {
+    "control_id": "CG-27",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Security single, scope Cross-team",
+    "evidence": "source 560088757 v43 table 4 row 20"
+  },
+  {
+    "control_id": "CG-29",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T3, 2.10 R=Security single, scope Cross-team",
+    "evidence": "source 560088757 v43 table 4 row 22"
+  },
+  {
+    "control_id": "CG-30",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Security single, scope Cross-team",
+    "evidence": "source 560088757 v43 table 4 row 23"
+  },
+  {
+    "control_id": "CG-31",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T3, 2.10 R=Security single, scope Cross-team",
+    "evidence": "source 560088757 v43 table 4 row 24"
+  },
+  {
+    "control_id": "CG-56",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T3, 2.10 R=Security single, scope Cross-team",
+    "evidence": "source 554369071 v38 table 2 row 1"
+  },
+  {
+    "control_id": "CG-57",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T3, 2.10 R=Security single, scope Cross-team",
+    "evidence": "source 554369071 v38 table 2 row 2"
+  },
+  {
+    "control_id": "REL-79",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T3, 2.10 R=Security single, scope Cross-team",
+    "evidence": "source 611044434 v25 table 1 row 22"
+  }
+]

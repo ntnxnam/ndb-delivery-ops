@@ -1,0 +1,50 @@
+[
+  {
+    "page_id": "560088757",
+    "version": 43,
+    "tables": 5,
+    "rows": 85,
+    "file": "mrcl-run/extracted/560088757.json",
+    "status": "EXTRACTED"
+  },
+  {
+    "page_id": "554391196",
+    "version": 24,
+    "tables": 4,
+    "rows": 95,
+    "file": "mrcl-run/extracted/554391196.json",
+    "status": "EXTRACTED"
+  },
+  {
+    "page_id": "223332609",
+    "version": 99,
+    "tables": 3,
+    "rows": 19,
+    "file": "mrcl-run/extracted/223332609.json",
+    "status": "EXTRACTED"
+  },
+  {
+    "page_id": "554369071",
+    "version": 38,
+    "tables": 7,
+    "rows": 62,
+    "file": "mrcl-run/extracted/554369071.json",
+    "status": "EXTRACTED"
+  },
+  {
+    "page_id": "611044434",
+    "version": 25,
+    "tables": 2,
+    "rows": 65,
+    "file": "mrcl-run/extracted/611044434.json",
+    "status": "EXTRACTED"
+  },
+  {
+    "page_id": "560101517",
+    "version": 30,
+    "tables": 5,
+    "rows": 67,
+    "file": "mrcl-run/extracted/560101517.json",
+    "status": "EXTRACTED"
+  }
+]

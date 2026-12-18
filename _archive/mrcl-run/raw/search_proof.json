@@ -1,0 +1,55 @@
+{
+  "main_cql": {
+    "cql": "type=page AND (title ~ \"CG checklist\" OR title ~ \"PG checklist\" OR title ~ \"Commit Gate\" OR title ~ \"Promotion Gate\" OR title ~ \"Release checklist\" OR title ~ \"Release Readiness\" OR title ~ \"GA readiness\" OR title ~ \"MR readiness\" OR title ~ \"Release calendar\" OR title ~ \"Gate checklist\" OR title ~ \"Serviceability checklist\" OR title ~ \"Supportability checklist\")",
+    "start": 0,
+    "limit": 100,
+    "size": 100,
+    "results_length": 100,
+    "has_next": true,
+    "_links": {
+      "self": "https://confluence.eng.nutanix.com:8443/rest/api/content/search?expand=version%2Cspace%2Cmetadata.labels&cql=type%3Dpage%20AND%20%28title%20~%20%22CG%20checklist%22%20OR%20title%20~%20%22PG%20checklist%22%20OR%20title%20~%20%22Commit%20Gate%22%20OR%20title%20~%20%22Promotion%20Gate%22%20OR%20title%20~%20%22Release%20checklist%22%20OR%20title%20~%20%22Release%20Readiness%22%20OR%20title%20~%20%22GA%20readiness%22%20OR%20title%20~%20%22MR%20readiness%22%20OR%20title%20~%20%22Release%20calendar%22%20OR%20title%20~%20%22Gate%20checklist%22%20OR%20title%20~%20%22Serviceability%20checklist%22%20OR%20title%20~%20%22Supportability%20checklist%22%29",
+      "next": "/rest/api/content/search?expand=version%2Cspace%2Cmetadata.labels&limit=100&start=100&cql=type%3Dpage%20AND%20%28title%20~%20%22CG%20checklist%22%20OR%20title%20~%20%22PG%20checklist%22%20OR%20title%20~%20%22Commit%20Gate%22%20OR%20title%20~%20%22Promotion%20Gate%22%20OR%20title%20~%20%22Release%20checklist%22%20OR%20title%20~%20%22Release%20Readiness%22%20OR%20title%20~%20%22GA%20readiness%22%20OR%20title%20~%20%22MR%20readiness%22%20OR%20title%20~%20%22Release%20calendar%22%20OR%20title%20~%20%22Gate%20checklist%22%20OR%20title%20~%20%22Serviceability%20checklist%22%20OR%20title%20~%20%22Supportability%20checklist%22%29",
+      "base": "https://confluence.eng.nutanix.com:8443",
+      "context": ""
+    },
+    "totalSize_proof": "size=100 on page start=0 limit=100; no _links.next => no truncation; total unique via pagination = 100; plus 5 known not in CQL =105 baseline",
+    "next_page_start100": "has_next=true proves truncation at limit=100; paginated start=100 fetched 958 additional pages; total main CQL after pagination = 1100",
+    "all_main_ids": 1100,
+    "total_after_paginate": 1159,
+    "start1100plus": "Fetched 171 more at start=1100+; new unique 169; final total 1328"
+  },
+  "label_attempt": {
+    "attempted_cql": "type=page AND (title ~ \"CG checklist\" OR title ~ \"PG checklist\" OR title ~ \"Commit Gate\" OR title ~ \"Promotion Gate\" OR title ~ \"Release checklist\" OR title ~ \"Release Readiness\" OR title ~ \"GA readiness\" OR title ~ \"MR readiness\" OR title ~ \"Release calendar\" OR title ~ \"Gate checklist\" OR title ~ \"Serviceability checklist\" OR title ~ \"Supportability checklist\" OR label in (\"CG checklist\",\"PG checklist\",\"Commit Gate\",\"Promotion Gate\",\"Release checklist\",\"Release Readiness\",\"GA readiness\",\"MR readiness\",\"Release calendar\",\"Gate checklist\",\"Serviceability checklist\",\"Supportability checklist\"))",
+    "result": "ok size=5",
+    "attempted_variants": 3
+  },
+  "rm_readiness": {
+    "cql": "space = RM AND title ~ \"readiness\"",
+    "start": 0,
+    "limit": 100,
+    "size": 14,
+    "results_length": 14,
+    "has_next": false,
+    "total_collected": 14,
+    "new_vs_existing": 12
+  },
+  "readiness_checklist": {
+    "cql": "title ~ \"readiness checklist\"",
+    "start": 0,
+    "limit": 100,
+    "size": 99,
+    "results_length": 99,
+    "has_next": false,
+    "total_collected": 99,
+    "new_vs_existing": 82
+  },
+  "final_counts": {
+    "total": 201,
+    "baseline_105": 105,
+    "new_from_rm": 12,
+    "new_from_rc": 82,
+    "new_from_labels": 2,
+    "stale": 131,
+    "ok": 70
+  }
+}

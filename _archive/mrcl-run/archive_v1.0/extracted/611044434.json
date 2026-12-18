@@ -1,0 +1,818 @@
+{
+  "page_id": "611044434",
+  "version": 25,
+  "tables": [
+    {
+      "table_index": 0,
+      "headers": [
+        "N/A",
+        "Pending",
+        "In Progress",
+        "Activity At Ga",
+        "Done"
+      ],
+      "rows": [],
+      "header_inferred": false,
+      "col_count": 5,
+      "raw_row_count": 1
+    },
+    {
+      "table_index": 1,
+      "headers": [
+        "Department",
+        "Description",
+        "Status",
+        "Comments",
+        "GA Sign Off",
+        "Collateral"
+      ],
+      "rows": [
+        {
+          "row_index": 0,
+          "cells": [
+            "Product Management",
+            "Key Features identified and given to Product Marketing",
+            "Done",
+            "Current POR is published - [Janus-AllFeats-POR] Issue Navigator - Jira (https://jira.nutanix.com/issues/?filter=170173)",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 1,
+          "cells": [
+            "[UNREADABLE]",
+            "Release Notes for all products Reviewed/Approved",
+            "Done",
+            "AOS 7.6.1 (https://drive.google.com/file/d/1zi5x0s4J0zt1CwlsDpbYt5-CspCfoHmH/view?usp=sharing)AHV 11.2.1 (https://drive.google.com/file/d/1yNAQ5pbViMCWpoNQ70mlezDQ_21wd6ZZ/view?usp=sharing)NGT 4.6.1 (https://drive.google.com/file/d/1JF_UgR7PRPUKRnWWvvX7IV0XIGGF3uMY/view?usp=sharing)pc.7.6.1 (https://drive.google.com/file/d/1YazG4AEFKmDmKP9MV4EbDStCjunx8Up3/view?usp=drive_link)Intelligent Operations (https://drive.google.com/file/d/1_drnLyFmYAA4rrRqTshxtgrEd3edg2WA/view?usp=drive_link)",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 2,
+          "cells": [
+            "Engineering - Development",
+            "All new feature content finalized, and GA ready",
+            "Done",
+            "Janus.1 Combined Dashboard - Jira (https://jira.nutanix.com/secure/Dashboard.jspa?selectPageId=90125)*Active triage until GATCMS 7.6.1 Milestone (https://tcms.eng.nutanix.com/#/milestone/dashboard?query_name=QI&milestone=7.6.1&time_range=overall&type=all&tab=summary)",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 3,
+          "cells": [
+            "[UNREADABLE]",
+            "TOI training materials generated and provided to Support",
+            "Done",
+            "7.6.1 and pc.7.6.1 TOIs - Janus (https://confluence.eng.nutanix.com:8443/spaces/RM/pages/623871234/7.6.1+and+pc.7.6.1+TOIs+-+Janus.1)",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 4,
+          "cells": [
+            "[UNREADABLE]",
+            "All component leads completed final review of all bugs",
+            "Done",
+            "Need sign off from Dev leads and Karan/Rishi0 Release Blocking Bugs:&#xa0;filter=\"Janus.1ReleaseBlockers\"0 Total Open Bugs:&#xa0;filter=\"Janus.1AllOpenBugs\"0 TBTs: filter=Janus.1TBTBugs0 TBFs: filter=Janus.1TBFBugs0 TBVs:&#xa0;filter=Janus.1TBVCombined0 FEATs Pending PG labels in (sc-janus.1) and type = Feature",
+            "Signed off in RCT and Scrum of Scrums",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 5,
+          "cells": [
+            "[UNREADABLE]",
+            "All bug deferrals reviewed and accepted&#xa0;",
+            "Done",
+            "0 deferrals pending sign-off: &#xa0; filter = \"Janus.1BugsPendingDefferralSignOff\"0 unreviewed deferrals: filter=\"Janus.1UnreviewedDeferrals\"0 rejected deferrals:&#xa0;filter = \"Janus.1BugsDeferralRejected\"",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 6,
+          "cells": [
+            "[UNREADABLE]",
+            "Witness Service Readiness - Sign off",
+            "N/A",
+            "No Witness release for Janus.1",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 7,
+          "cells": [
+            "Engineering - Quality",
+            "All planned tests executed and passed satisfactorily",
+            "Done",
+            "Need sign off from QA leads and RanjithPAGE:Janus.1 QA Sign off",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 8,
+          "cells": [
+            "[UNREADABLE]",
+            "All issues reviewed tickets with Tech Lead counterparts",
+            "Done",
+            "Need sign off from QA and Ranjith",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 9,
+          "cells": [
+            "[UNREADABLE]",
+            "NCM Testing",
+            "Done",
+            "NCM Testing of Janus.1 is happening against NCM 2.2.1 and NCM 2.1",
+            "[x]",
+            "&#xa0;"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 10,
+          "cells": [
+            "[UNREADABLE]",
+            "NUS Testing",
+            "Done",
+            "QA Tracker link:PAGE:Janus.1 QA Sign off",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 11,
+          "cells": [
+            "[UNREADABLE]",
+            "Licensing",
+            "Done",
+            "QA Tracker link:PAGE:Janus.1 QA Sign off",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 12,
+          "cells": [
+            "[UNREADABLE]",
+            "Customer Zero testing on Internal Servers, as applicable",
+            "Done",
+            "QA Tracker link:PAGE:Janus.1 QA Sign off",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 13,
+          "cells": [
+            "Engineering - Performance",
+            "Performance Testing Matrix of Tests Completed and Exceptions Reviewed",
+            "Done",
+            "QA Tracker link:PAGE:Janus.1 QA Sign off",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 14,
+          "cells": [
+            "Release Management",
+            "Upgrade Path Documented and Confluence Page Updated",
+            "Activity At Ga",
+            "PAGE:Approved Upgrade Paths for AOSPAGE:Compatibility and Upgrade Matrix",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 15,
+          "cells": [
+            "[UNREADABLE]",
+            "Portal Posting Checklist Updated",
+            "Done",
+            "AOS: AOS - Release bits to Portal Team Checklist - Google Sheets (https://docs.google.com/spreadsheets/d/1OSx_1lfdAnfkRMa6GRVdx_gfKZaHzHNjGFhi5rT2R7k/edit?gid=1672280559#gid=1672280559)PC: PC Releases Portal Posting - Google Sheets (https://docs.google.com/spreadsheets/d/1bXTm3Afq-O2S4aROBqzk2sKM2byN6p-BATgO8eyYIWI/edit?gid=394552390#gid=394552390)",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 16,
+          "cells": [
+            "[UNREADABLE]",
+            "Sign Off Meeting Held",
+            "Done",
+            "Multiple sign offs at RCT and SoS meetings or offline in and captured in slack.&#xa0;",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 17,
+          "cells": [
+            "[UNREADABLE]",
+            "Dashboards Clear at GA",
+            "Done",
+            "See Collateral for TBT, TBF, TBV (https://jira.nutanix.com/secure/Dashboard.jspa?selectPageId=90125)",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 18,
+          "cells": [
+            "[UNREADABLE]",
+            "Release Announcement Drafted - Eng Leadership",
+            "N/A",
+            "Scheduled for delivery immediately following posting, if applicable.",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 19,
+          "cells": [
+            "[UNREADABLE]",
+            "Release Announcement Drafted - Release Management",
+            "Done",
+            "Scheduled for delivery immediately following posting.&#xa0;",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 20,
+          "cells": [
+            "Engineering - Security",
+            "Security Design Review Complete",
+            "Done",
+            "Completed at Gate Reviews.",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 21,
+          "cells": [
+            "[UNREADABLE]",
+            "Penetration Test Complete and Resulting Issues fixed according to SLA",
+            "Done",
+            "Completed at Gate Reviews.",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 22,
+          "cells": [
+            "[UNREADABLE]",
+            "SCA / Black Duck scan complete and resulting issues fixed according to SLA",
+            "Done",
+            "Final Black Duck Scans signed off by Security team. See tickets for sign off.ENG-1013225&#xa0;ENG-1013226",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 23,
+          "cells": [
+            "[UNREADABLE]",
+            "Static Code Analysis (Veracode/Verity) scan complete",
+            "Done",
+            "Completed at Gate Reviews.",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 24,
+          "cells": [
+            "Engineering - v4 API/SDK Documentation",
+            "Phase 1 API version signed off - After RC1Phase 2 SDK documentation - After Final RC",
+            "In Progress",
+            "ENG-1015223PAGE:Janus.1 PC SDK Release Sign-off",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 25,
+          "cells": [
+            "Engineering - Platform",
+            "NCI Partner Review and sign off",
+            "Done",
+            "No NCI partner platform releases tied to Janus.1.&#xa0; Extended support of Cascade Lake Platforms for NX and and select OEMs was added for Janus.1 and that testing was completed/tracked as part of FEAT-19145 (https://jira.nutanix.com/browse/FEAT-19145) (all tracked items resolved/completed).",
+            "[x]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 26,
+          "cells": [
+            "[UNREADABLE]",
+            "NCI Compute nodes for external storage",
+            "Done",
+            "No NCI compute for external storage platform releases tied to tied to Janus.1.",
+            "[x]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 27,
+          "cells": [
+            "[UNREADABLE]",
+            "NCI Self-Cert partners",
+            "N/A",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 28,
+          "cells": [
+            "[UNREADABLE]",
+            "Foundation sign-off",
+            "Done",
+            "Foundation 5.11.2 and FC 2.20.2 is GA ready and is aligned/bundled with Janus.1. GA release will be planned a week before the Janus.1 AOS release.&#xa0;",
+            "[x]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 29,
+          "cells": [
+            "Engineering - Solutions",
+            "Nutanix Architecture (NVD) Documents Updated per new Feature Set",
+            "N/A",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 30,
+          "cells": [
+            "[UNREADABLE]",
+            "Data Base Use Cases Verified and Performance Benchmarks",
+            "N/A",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 31,
+          "cells": [
+            "[UNREADABLE]",
+            "Solutions Testing - OtherExamples: Citrix Performance Benchmarks and LCM Upgrade Process and SAP HANA",
+            "N/A",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 32,
+          "cells": [
+            "Engineering - Third Party",
+            "Backup Vender Testing",
+            "N/A",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 33,
+          "cells": [
+            "[UNREADABLE]",
+            "Citrix Integration signoff&#xa0;",
+            "N/A",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 34,
+          "cells": [
+            "[UNREADABLE]",
+            "Posting collateral as necessary",
+            "N/A",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 35,
+          "cells": [
+            "Engineering - Technical Publications",
+            "Release Notes Created, Sent Around for Review, and Ready to Post",
+            "Done",
+            "See links for Release Notes for all products above",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 36,
+          "cells": [
+            "[UNREADABLE]",
+            "User Manuals and Product Documentation Updated for new Feature Set",
+            "Done",
+            "See links for Release Notes for all products above",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 37,
+          "cells": [
+            "Legal",
+            "Open-Source Software (OSS) Files Reviewed and Approved (done at CG)",
+            "Done",
+            "Done at CG; Refreshed below for OSS Disclosure, see below",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 38,
+          "cells": [
+            "[UNREADABLE]",
+            "Privacy by Design Checklist Reviewed and Approved (done at CG)",
+            "Done",
+            "Done at CG",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 39,
+          "cells": [
+            "[UNREADABLE]",
+            "Patentable Items Reviewed and Submitted (done by CG)",
+            "Done",
+            "Done at CG",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 40,
+          "cells": [
+            "[UNREADABLE]",
+            "Trade Compliance Checklist Finalized and Submitted (done by CG)",
+            "Done",
+            "Done at CG",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 41,
+          "cells": [
+            "[UNREADABLE]",
+            "OSS Disclosure Txt File Uploaded to Portal",
+            "Done",
+            "LBDR-1185LBDR-1186Links to OSS files here:AOS: https://hoth.corp.nutanix.com/nessus/BlackDuck/AOS/ganges-7.6.1-stable/Nutanix%20AOS%207.6.1%20OSS%20Disclosure.txt (https://hoth.corp.nutanix.com/nessus/BlackDuck/AOS/ganges-7.6.1-stable/Nutanix%20AOS%207.6.1%20OSS%20Disclosure.txt)PC: https://hoth.corp.nutanix.com/nessus/BlackDuck/PC/ganges-7.6.1-stable-pc/Nutanix%20Prism%20Central%207.6.1%20OSS%20Disclosure.txt (https://hoth.corp.nutanix.com/nessus/BlackDuck/PC/ganges-7.6.1-stable-pc/Nutanix%20Prism%20Central%207.6.1%20OSS%20Disclosure.txt)",
+            "[x] Signed off by",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 42,
+          "cells": [
+            "[UNREADABLE]",
+            "OSS file bundling verified.&#xa0;",
+            "Done",
+            "ENG-1013787",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 43,
+          "cells": [
+            "Portal Team",
+            "Portal Posting Checklist Received from Eng and Staging Work Done",
+            "Done",
+            "Completes with GA posting of bits",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 44,
+          "cells": [
+            "[UNREADABLE]",
+            "Bits Staging Testing Performed",
+            "Done",
+            "Extra testing done by QA for Janus",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 45,
+          "cells": [
+            "[UNREADABLE]",
+            "Upgrade Matrix Verified",
+            "Done",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 46,
+          "cells": [
+            "Operations",
+            "New Platforms/SKUs Ready for Production",
+            "N/A",
+            "Drives, NICs, etcDrive whitelisting in Foundation 5.11.2 which is bundled in Janus.1",
+            "[x] 22 926ac273-c91e-4f91-97cc-3052c0f001c0 complete",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 47,
+          "cells": [
+            "[UNREADABLE]",
+            "New Partner Products/SKUs Ready for Production&#xa0;",
+            "N/A",
+            "[UNREADABLE]",
+            "[x] 22 926ac273-c91e-4f91-97cc-3052c0f001c0 complete",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 48,
+          "cells": [
+            "Product Marketing",
+            "Product Marketing Materials Prepared",
+            "N/A",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 49,
+          "cells": [
+            "[UNREADABLE]",
+            "Blogs Prepared and Ready for Posting",
+            "N/A",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 50,
+          "cells": [
+            "[UNREADABLE]",
+            "Sales Training Materials Generated",
+            "N/A",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 51,
+          "cells": [
+            "[UNREADABLE]",
+            "Sales Materials for Channel Sales Generated and Ready",
+            "N/A",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 52,
+          "cells": [
+            "[UNREADABLE]",
+            "Webinar Training",
+            "N/A",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 53,
+          "cells": [
+            "Nutanix Website",
+            "Key New Feature Information updates prepared to be put on the website&#xa0;",
+            "N/A",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 54,
+          "cells": [
+            "[UNREADABLE]",
+            "New Feature Information Enabled on Website",
+            "N/A",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 55,
+          "cells": [
+            "Sales",
+            "Sales Training Materials Shared with Nutanix Sales Team",
+            "N/A",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 56,
+          "cells": [
+            "[UNREADABLE]",
+            "Sales Training Materials Shared with Nutanix Channels and Partners",
+            "N/A",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 57,
+          "cells": [
+            "Support Team",
+            "SRE Training Materials Generated",
+            "N/A",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 58,
+          "cells": [
+            "[UNREADABLE]",
+            "SRE Training Provided to Support Personnel",
+            "N/A",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 59,
+          "cells": [
+            "[UNREADABLE]",
+            "Support and Maintenance Reference Materials Updates, as necessary(Joint activity with RM)",
+            "Done",
+            "EoL Information - Software Releases - AOS (https://portal.nutanix.com/page/documents/eol/list?type=aos)EoL Information - Software Releases - PC (https://portal.nutanix.com/page/documents/eol/list?type=pc)Compatibility and Interoperability Matrix (https://portal.nutanix.com/page/documents/compatibility-interoperability-matrix/interoperability)Respective teams will update their milestones.&#xa0;",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 60,
+          "cells": [
+            "[UNREADABLE]",
+            "TOIs Reviewed",
+            "Done",
+            "7.6.1 and pc.7.6.1 TOIs - Janus (https://confluence.eng.nutanix.com:8443/spaces/RM/pages/623871234/7.6.1+and+pc.7.6.1+TOIs+-+Janus.1)",
+            "Done per PG Review.",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 61,
+          "cells": [
+            "[UNREADABLE]",
+            "Staged Release Roll-out information reviewed, and plan finalized",
+            "Done",
+            "Sticking with the standard approach for this release.PAGE:Staged Release - Onboarded Products",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 62,
+          "cells": [
+            "[UNREADABLE]",
+            "Reviewed Release Notes",
+            "Done",
+            "See links above",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 63,
+          "cells": [
+            "DevEx Team",
+            "Team Training on new Feature Set Completed",
+            "Done",
+            "[UNREADABLE]",
+            "[x]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 64,
+          "cells": [
+            "[UNREADABLE]",
+            "Reviewed Release Notes",
+            "Done",
+            "See links above",
+            "[x]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        }
+      ],
+      "header_inferred": false,
+      "col_count": 6,
+      "raw_row_count": 66
+    }
+  ],
+  "parser": "cheerio xmlMode",
+  "storage_sha256": "fbcd25cbd8dd473deb66bedf5d202c1e74932c8d98f977d999f7d9b8f84af7ce"
+}

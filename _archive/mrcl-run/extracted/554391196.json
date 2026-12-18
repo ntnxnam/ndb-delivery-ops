@@ -1,0 +1,1075 @@
+{
+  "page_id": "554391196",
+  "version": 24,
+  "tables": [
+    {
+      "table_index": 0,
+      "headers": [
+        "Checkpoint",
+        "Owner",
+        "Status",
+        "ETA",
+        "Date Completed",
+        "Comments"
+      ],
+      "rows": [
+        {
+          "row_index": 0,
+          "cells": [
+            "0 P0/P1 Bugs",
+            "Dev/QA",
+            "DONE",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 1,
+          "cells": [
+            "All Deferred Bugs triaged, deferred bugs moved to the next release (not master), documented in release notes",
+            "Dev/QA",
+            "DONE",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 2,
+          "cells": [
+            "Overall QI > 90% with Links",
+            "QA / ST",
+            "DONE",
+            "",
+            "",
+            "L1 signed off by USER:8a847a9962b960f6016368430e250123 for FVN and FNS"
+          ]
+        },
+        {
+          "row_index": 3,
+          "cells": [
+            "Feat Level QI > 90% across a minimum of 10 automation runs with Links",
+            "QA",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 4,
+          "cells": [
+            "90% UT Code Coverage (Overall) with Links",
+            "Dev",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 5,
+          "cells": [
+            "Advanced VLAN Qualification",
+            "QA",
+            "DONE",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 6,
+          "cells": [
+            "VPC Qualification",
+            "QA",
+            "DONE",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 7,
+          "cells": [
+            "AWS Qualification",
+            "QA",
+            "DONE",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 8,
+          "cells": [
+            "Azure Qualification",
+            "QA",
+            "DONE",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 9,
+          "cells": [
+            "Cross compatibility tests with different versions of PC/AOS/AHV",
+            "QA",
+            "DONE",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 10,
+          "cells": [
+            "Backward Compatibility - Legacy features",
+            "QA",
+            "DONE",
+            "",
+            "",
+            "-2 Releases covered (7.5 and 7.3)"
+          ]
+        },
+        {
+          "row_index": 11,
+          "cells": [
+            "PC/ANC Upgrade tests (inclusive of dark site testing)",
+            "QA",
+            "DONE",
+            "",
+            "",
+            "7.5,7.5.2,7.6.0.6 → 7.6.17.3 → 7.6.1"
+          ]
+        },
+        {
+          "row_index": 12,
+          "cells": [
+            "PM sign-off of all Feats",
+            "PM",
+            "NA",
+            "",
+            "",
+            "No feats in Janus.1"
+          ]
+        },
+        {
+          "row_index": 13,
+          "cells": [
+            "Blackduck Scanning Complete",
+            "Dev",
+            "DONE",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 14,
+          "cells": [
+            "OSS Disclosures",
+            "Dev",
+            "DONE",
+            "",
+            "",
+            "Published to Staging, will be pushed to Prod during GA"
+          ]
+        },
+        {
+          "row_index": 15,
+          "cells": [
+            "Trade Compliance",
+            "Dev",
+            "NA",
+            "",
+            "",
+            "NA for MRs"
+          ]
+        },
+        {
+          "row_index": 16,
+          "cells": [
+            "Security Scan - Overall",
+            "Dev",
+            "NA",
+            "",
+            "",
+            "NA for Patch Release"
+          ]
+        },
+        {
+          "row_index": 17,
+          "cells": [
+            "TOI Published with required sessions (serviceability/support/PM)",
+            "Dev",
+            "NA",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 18,
+          "cells": [
+            "Support Portal - Config Maximums",
+            "ST",
+            "NA",
+            "",
+            "",
+            "Same as Janus, no change"
+          ]
+        },
+        {
+          "row_index": 19,
+          "cells": [
+            "Support Portal - InterOp / Compatibility",
+            "Dev/PM",
+            "DONE",
+            "",
+            "",
+            "Published to Production"
+          ]
+        },
+        {
+          "row_index": 20,
+          "cells": [
+            "Support Portal - Downloads page (Dark Site Bundle)(Needs to be done in sync with PC availability)",
+            "Dev",
+            "DONE",
+            "",
+            "",
+            "Published to Production"
+          ]
+        },
+        {
+          "row_index": 21,
+          "cells": [
+            "Support Portal - Direct Upload Bundle - Dark Site",
+            "Dev",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 22,
+          "cells": [
+            "Support Portal - Upgrade Paths page(Meta file updates)",
+            "Dev/PM",
+            "DONE",
+            "",
+            "",
+            "Published to Production"
+          ]
+        },
+        {
+          "row_index": 23,
+          "cells": [
+            "Support Portal - Announcements Page",
+            "PM",
+            "N/A",
+            "",
+            "",
+            "USER:8a96dfdf7a10ae92017a56b085e80060"
+          ]
+        },
+        {
+          "row_index": 24,
+          "cells": [
+            "Support Portal - KBs",
+            "Serviceability",
+            "?",
+            "",
+            "",
+            "ENG-963636 USER:8a96dfdf7a10ae92017a56b085e80060 anything else?"
+          ]
+        },
+        {
+          "row_index": 25,
+          "cells": [
+            "RC Build Available",
+            "",
+            "DONE",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 26,
+          "cells": [
+            "FT Regression Complete on the RC build",
+            "QA",
+            "DONE",
+            "",
+            "",
+            "FT TCMS - Link (https://tcms.eng.nutanix.com/#/testcases/milestone/7.6.1?search=%5B%7B%22field%22%3A%22Test%20Sets%22%2C%22value%22%3A%5B%22test_sets%2Fmilestones%2F7.6.1%2F%22%5D%2C%22op%22%3A%22%24contains%22%7D%2C%7B%22field%22%3A%22Team%22%2C%22op%22%3A%22%24eq%22%2C%22value%22%3A%5B%227.6.1%2Fflow_networking%22%5D%7D%2C%7B%22field%22%3A%22Test%20Sets%22%2C%22op%22%3A%22%24contains%22%2C%22value%22%3A%5B%22overlay%22%5D%7D%5D&tab=package_type&pass=overall&type=Regression)ST TCMS - https://tcms.eng.nutanix.com/#/tiny/karthik.subramaniam/sgd5pk2"
+          ]
+        },
+        {
+          "row_index": 27,
+          "cells": [
+            "ST upgrade and longevity tests completion on RC build",
+            "ST",
+            "DONE (https://tcms.eng.nutanix.com/#/tiny/karthik.subramaniam/sgd5pk2)",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 28,
+          "cells": [
+            "Final QA Sign-off with all required bug fixes and new changes validated",
+            "QA",
+            "DONE",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 29,
+          "cells": [
+            "Final ST Sign-off with all required bug fixes and new changes validated",
+            "ST",
+            "DONE",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 30,
+          "cells": [
+            "Staging release (final bits)",
+            "Dev",
+            "DONE",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 31,
+          "cells": [
+            "Basic sanity on Staging release",
+            "QA",
+            "DONE",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 32,
+          "cells": [
+            "Darksite Posting - Pre release Validation",
+            "QA",
+            "DONE",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 33,
+          "cells": [
+            "Darksite Posting - Post release Validation",
+            "QA",
+            "DONE",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 34,
+          "cells": [
+            "Release notes/Documentation",
+            "Documentation",
+            "PENDING",
+            "",
+            "",
+            "USER:8a96dfdf7a10ae92017a56b085e80060 Anand"
+          ]
+        },
+        {
+          "row_index": 35,
+          "cells": [
+            "Review of Release Notes/Documentation",
+            "Dev/QA/PM",
+            "PENDING",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 36,
+          "cells": [
+            "Release Announcement (Email)",
+            "PM/TPM",
+            "NA",
+            "",
+            "",
+            "As discussed with USER:8a96dfdf7a10ae92017a56b085e80060"
+          ]
+        },
+        {
+          "row_index": 37,
+          "cells": [
+            "Bundle ANC builds in PC?",
+            "Dev",
+            "DONE",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 38,
+          "cells": [
+            "Marketing/Sales - Marketing Collaterals",
+            "PM",
+            "NA",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 39,
+          "cells": [
+            "Marketing/Sales - Field/Customer ppt / FAQ",
+            "PM/TME",
+            "NA",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 40,
+          "cells": [
+            "Update End of Support dates for previous release in metadata/portal",
+            "Dev",
+            "DONE",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 41,
+          "cells": [
+            "Document Performance numbers (perf.nutanix)- Release Level",
+            "ST",
+            "NA",
+            "",
+            "",
+            ""
+          ]
+        }
+      ],
+      "header_inferred": true,
+      "col_count": 6,
+      "raw_row_count": 43
+    },
+    {
+      "table_index": 1,
+      "headers": [
+        "Checkpoint",
+        "Owner",
+        "Status",
+        "ETA",
+        "Date Completed",
+        "Comments"
+      ],
+      "rows": [
+        {
+          "row_index": 0,
+          "cells": [
+            "AWS Qualification",
+            "QA",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 1,
+          "cells": [
+            "Azure Qualification",
+            "QA",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 2,
+          "cells": [
+            "Cross compatibility tests with different versions of PC/AOS/AHV/ANC",
+            "QA",
+            "DONE",
+            "",
+            "",
+            "N-2 covered"
+          ]
+        },
+        {
+          "row_index": 3,
+          "cells": [
+            "Backward Compatibility",
+            "QA",
+            "DONE",
+            "",
+            "",
+            "N-2"
+          ]
+        },
+        {
+          "row_index": 4,
+          "cells": [
+            "Flow Controller Upgrade tests (inclusive of dark site testing)",
+            "QA",
+            "DONE",
+            "",
+            "",
+            "Validated on PC7.6.0.8/7.5.2 with FC-7.6.2 upgrade."
+          ]
+        },
+        {
+          "row_index": 5,
+          "cells": [
+            "Blackduck Scanning Complete",
+            "Dev",
+            "DONE",
+            "",
+            "",
+            "LBDR-1235 (https://jira.nutanix.com/browse/LBDR-1235)"
+          ]
+        },
+        {
+          "row_index": 6,
+          "cells": [
+            "OSS Disclosures",
+            "Dev",
+            "DONE",
+            "",
+            "",
+            "LBDR-1235 (https://jira.nutanix.com/browse/LBDR-1235)"
+          ]
+        },
+        {
+          "row_index": 7,
+          "cells": [
+            "Legal Approvals",
+            "Dev",
+            "DONE",
+            "",
+            "",
+            "LBDR-1235 (https://jira.nutanix.com/browse/LBDR-1235)"
+          ]
+        },
+        {
+          "row_index": 8,
+          "cells": [
+            "Product Questionnaire / Trade & Compliance",
+            "Dev",
+            "DONE",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 9,
+          "cells": [
+            "Security Scan - Overall",
+            "Dev",
+            "DONE",
+            "",
+            "",
+            "SDL-14048 (https://jira.nutanix.com/browse/SDL-14048) - Security review and approval for Flow Helm Chart repo for Flow Controller 7.6 release"
+          ]
+        },
+        {
+          "row_index": 10,
+          "cells": [
+            "Support Portal - Downloads page (Dark Site Bundle) (Needs to be done in sync with PC availability)",
+            "Dev",
+            "DONE",
+            "",
+            "",
+            "Bits are available, but will need to be updated once QA finishes their upgrade testing. This is the same for all portal asks."
+          ]
+        },
+        {
+          "row_index": 11,
+          "cells": [
+            "Support Portal - Upgrade Paths page(Meta file updates)",
+            "Dev/PM",
+            "DONE",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 12,
+          "cells": [
+            "Support Portal - Config Maximums",
+            "ST",
+            "NA",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 13,
+          "cells": [
+            "Support Portal - Interop and compatibility details",
+            "Dev",
+            "DONE",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 14,
+          "cells": [
+            "Ports and Protocols",
+            "Dev",
+            "NA",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 15,
+          "cells": [
+            "Sizer",
+            "PM/Dev",
+            "NA",
+            "",
+            "",
+            "No sizing changes"
+          ]
+        },
+        {
+          "row_index": 16,
+          "cells": [
+            "RC Build Available",
+            "Dev",
+            "DONE",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 17,
+          "cells": [
+            "FT Regression Complete on the RC build",
+            "QA",
+            "DONE",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 18,
+          "cells": [
+            "ST upgrade and longevity tests completion on RC1 build",
+            "ST",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 19,
+          "cells": [
+            "Final QA Sign-off with all required bug fixes and new changes validated",
+            "QA",
+            "DONE",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 20,
+          "cells": [
+            "Final ST Sign-off with all required bug fixes and new changes validated",
+            "ST",
+            "DONE",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 21,
+          "cells": [
+            "Staging release (final bits)",
+            "Dev",
+            "DONE",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 22,
+          "cells": [
+            "Basic sanity on Staging release",
+            "QA",
+            "DONE",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 23,
+          "cells": [
+            "Darksite Posting - Pre release Validation",
+            "QA",
+            "DONE",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 24,
+          "cells": [
+            "Darksite Posting - Post release ValidationManual testing of network gateway upgrade via the prod portal + automated FT of network gateway upgrade workflows",
+            "QA",
+            "DONE",
+            "",
+            "",
+            "NetworkGateway - NA"
+          ]
+        },
+        {
+          "row_index": 25,
+          "cells": [
+            "Release notes/Documentation",
+            "Documentation",
+            "DONE",
+            "",
+            "",
+            "USER:8a96c0d57114b5a701712fc061170010 USER:8a96dfdf7a10ae92017a56b085e80060"
+          ]
+        },
+        {
+          "row_index": 26,
+          "cells": [
+            "Review of Release Notes/Documentation",
+            "Dev/QA/PM/Support",
+            "DONE",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 27,
+          "cells": [
+            "Update End of Support dates for previous release in metadata/portal",
+            "PM",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 28,
+          "cells": [
+            "Document Performance numbers (perf.nutanix)- Release Level",
+            "ST",
+            "NA",
+            "",
+            "",
+            ""
+          ]
+        }
+      ],
+      "header_inferred": true,
+      "col_count": 6,
+      "raw_row_count": 30
+    },
+    {
+      "table_index": 2,
+      "headers": [
+        "Checkpoint",
+        "Owner",
+        "Status",
+        "ETA",
+        "Date Completed",
+        "Comments"
+      ],
+      "rows": [
+        {
+          "row_index": 0,
+          "cells": [
+            "Cross compatibility tests with different versions of PC/AOS/AHV/ANC",
+            "QA",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 1,
+          "cells": [
+            "Backward Compatibility",
+            "QA",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 2,
+          "cells": [
+            "Blackduck Scanning Complete",
+            "Dev",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 3,
+          "cells": [
+            "OSS Disclosures",
+            "Dev",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 4,
+          "cells": [
+            "Legal Approvals",
+            "Dev",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 5,
+          "cells": [
+            "Security Scan - Overall",
+            "Dev",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 6,
+          "cells": [
+            "Support Portal - Downloads page (Dark Site Bundle) (Needs to be done in sync with PC availability)",
+            "Dev",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 7,
+          "cells": [
+            "Support Portal - Upgrade Paths page(Meta file updates)",
+            "Dev",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 8,
+          "cells": [
+            "RC Build Available",
+            "Dev",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 9,
+          "cells": [
+            "FT Regression Complete on the RC build",
+            "QA",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 10,
+          "cells": [
+            "ST upgrade and longevity tests completion on RC build",
+            "ST",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 11,
+          "cells": [
+            "Final QA Sign-off with all required bug fixes and new changes validated",
+            "QA",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 12,
+          "cells": [
+            "Final ST Sign-off with all required bug fixes and new changes validated",
+            "ST",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 13,
+          "cells": [
+            "Staging release (final bits)",
+            "Dev",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 14,
+          "cells": [
+            "Basic sanity on Staging release",
+            "QA",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 15,
+          "cells": [
+            "Darksite Posting - Pre release Validation",
+            "QA",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 16,
+          "cells": [
+            "Darksite Posting - Post release ValidationManual testing of network gateway upgrade via the prod portal + automated FT of network gateway upgrade workflows",
+            "QA",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 17,
+          "cells": [
+            "Release notes/Documentation",
+            "Documentation",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 18,
+          "cells": [
+            "Review of Release Notes/Documentation",
+            "Dev/QA/PM/Support",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 19,
+          "cells": [
+            "Update End of Support dates for previous release in metadata/portal",
+            "Dev",
+            "",
+            "",
+            "",
+            ""
+          ]
+        }
+      ],
+      "header_inferred": true,
+      "col_count": 6,
+      "raw_row_count": 21
+    },
+    {
+      "table_index": "list-0",
+      "headers": [
+        "items"
+      ],
+      "rows": [
+        {
+          "row_index": 0,
+          "cells": [
+            "RELEASE STATUS RELEASED"
+          ]
+        }
+      ],
+      "header_inferred": false,
+      "is_list": true
+    }
+  ],
+  "parser": "cheerio xmlMode v1.1",
+  "total_cells": 547,
+  "unreadable_cells": 0,
+  "unreadable_pct": "0.0"
+}

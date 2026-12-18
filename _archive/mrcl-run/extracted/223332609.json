@@ -1,0 +1,349 @@
+{
+  "page_id": "223332609",
+  "version": 99,
+  "tables": [
+    {
+      "table_index": 0,
+      "headers": [
+        "Release",
+        "AOS aligned release",
+        "Release Type",
+        "Release Driver",
+        "EC/Scope freeze",
+        "Code Complete(",
+        "CG",
+        "PG",
+        "QA Complete/Regression sign off",
+        "GA/Portal Posting",
+        "Current Status/Remarks"
+      ],
+      "rows": [
+        {
+          "row_index": 0,
+          "cells": [
+            "Upcoming",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 1,
+          "cells": [
+            "LCM-3.4.1",
+            "Iris.2/7.5.2",
+            "MR",
+            "Top CFD /P0/P1 + Upgrade Impacting",
+            "",
+            "",
+            "NA",
+            "NA",
+            "",
+            "",
+            "QA testing in progress.Sign off to complete b 17th September"
+          ]
+        },
+        {
+          "row_index": 2,
+          "cells": [
+            "LCM-3.4.2",
+            "Janus.1",
+            "MR",
+            "Janus.1 aligned payload and any pending P0/P1/ critical P2 CFD",
+            "NA",
+            "",
+            "NA",
+            "NA",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 3,
+          "cells": [
+            "LCM-3.5",
+            "Janus.1 MR7.6.2",
+            "MR",
+            "Top CFD +P0/P1 + Upgrade Impacting",
+            "Done",
+            "",
+            "",
+            "",
+            "RC cut",
+            "",
+            ""
+          ]
+        }
+      ],
+      "header_inferred": false,
+      "col_count": 11,
+      "raw_row_count": 5
+    },
+    {
+      "table_index": 1,
+      "headers": [
+        "Release",
+        "AOS aligned release",
+        "Release Type",
+        "Potential Payload",
+        "EC/Scope freeze",
+        "Code Complete(",
+        "CG",
+        "PG",
+        "QA Complete/Regression sign off",
+        "GA/Portal Posting",
+        "Remarks"
+      ],
+      "rows": [
+        {
+          "row_index": 0,
+          "cells": [
+            "RELEASED",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 1,
+          "cells": [
+            "LCM-3.4.0.1",
+            "Janus Patch release7.6.0.6",
+            "FEAT/Major",
+            "Janus Deferred+ critical customer impacting",
+            "Done",
+            "",
+            "NA",
+            "NA",
+            "",
+            "",
+            "Posted to GA"
+          ]
+        }
+      ],
+      "header_inferred": false,
+      "col_count": 11,
+      "raw_row_count": 3
+    },
+    {
+      "table_index": 2,
+      "headers": [
+        "Release",
+        "Release Type",
+        "Target Timeline",
+        "Payload",
+        "Dev Complete",
+        "QA Complete",
+        "GA/Portal Posting",
+        "Aligned AOS Release/",
+        "Remarks"
+      ],
+      "rows": [
+        {
+          "row_index": 0,
+          "cells": [
+            "LCM-3.1",
+            "FEAT/Major",
+            "Aligned with AOS-7.0/Pegasus",
+            "PAGE:LCM-3.1 Payload Tracker (Aligned with AOS-6.9/PC.2024.x)",
+            "31-July-2024",
+            "",
+            "Planned for",
+            "AOS-6.9/PC.2024.x",
+            "Planned FEAT/Code Changes to come into LCM-3.1 Branch by: 07/31 (Pegasus CG Timeline)Planned Bug-Fixes & CFDs Fixes by Aug-End (Lock the branch for regular check-ins by Aug-End)Regression/System Test & Partners Team QA Sign-Off: Sept-EndFinal Qual/Soak/System/Scale & Integration Qual: October-EndDoc Readiness/Release Readiness/TOI: Nov-1st WeekGA/Portal Posting by: Nov-1st week to Mid-Nov (along with 6.9)"
+          ]
+        },
+        {
+          "row_index": 1,
+          "cells": [
+            "LCM-3.0.1",
+            "MR",
+            "Aligned with AOS-6.8.1",
+            "",
+            "",
+            "",
+            "",
+            "AOS-6.8.1/PC.2024.x",
+            "Release announcement (https://docs.google.com/document/d/1tWuzIEd4nLLL-Ie2bglywlfQVv10UUgpUVS9BP-463U/edit)"
+          ]
+        },
+        {
+          "row_index": 2,
+          "cells": [
+            "LCM-3.0.0.1",
+            "Patch",
+            "Planned Patch Post LCM-3.0",
+            "ENG-667452 (https://jira.nutanix.com/browse/ENG-667452) - NCC 5.0.0-384e1f8d failed to upgrade via LCM 3.0 on AOS 6.8.0.1ENG-665412 (https://jira.nutanix.com/browse/ENG-665412) - LCM 3.0 cannot upgrade el6 AHV with python2.6ENG-663955 (https://jira.nutanix.com/browse/ENG-663955) [LCM] 3.0 - Inventory intent appears to have been set during AOS upgradeENG-663093 (https://jira.nutanix.com/browse/ENG-663093) For 2 node cluster add a check in LCM PreActions to verify the node has shutdown tokenENG-661225 (https://jira.nutanix.com/browse/ENG-661225) No available upgrades on LCM post upgrade to LCM-3.0",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 3,
+          "cells": [
+            "LCM-3.0",
+            "FEAT/Major",
+            "Aligned with AOS-6.8",
+            "PAGE:LCM 3.0 (Aligned with AOS-6.8/PC-2024.1)",
+            "",
+            "",
+            "",
+            "AOS-6.8/PC.2024.1",
+            ""
+          ]
+        },
+        {
+          "row_index": 4,
+          "cells": [
+            "LCM-2.7.1",
+            "MR (with Canary Support)",
+            "",
+            "Canary Upgrade SupportCISCO M-7 Inventory support",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 5,
+          "cells": [
+            "LCM-2.7",
+            "Major",
+            "Oct-2023",
+            "PAGE:LCM-2.7 Payload & Tracking",
+            "",
+            "",
+            "",
+            "Aligned with PC.2023.4/AOS-6.7.1",
+            ""
+          ]
+        },
+        {
+          "row_index": 6,
+          "cells": [
+            "LCM-2.6.2",
+            "MR",
+            "Aug - 3rd Week - 2023",
+            "LCM-2.6.2 (MR Plan) (https://confluence.eng.nutanix.com:8443/pages/viewpage.action?pageId=257506675&src=contextnavpagetreemode)",
+            "LCM-2.6.2 Release – will be mainly to deliver the AOS-6.7/PC-2023.3 dependencies, Bug-Fixes.2.6.2 will be baselined/branch out from 2.6.1Teams will be requested to cherry-pick AOS related changes/bug-fixes to 2.6.2 from Master - by 06/15 (Branch availability on 06/05).Release Timeline:Cherry-pick Milestone-1: 06/15",
+            "",
+            "",
+            "Yes - AOS-6.7/PC-2023.3",
+            ""
+          ]
+        },
+        {
+          "row_index": 7,
+          "cells": [
+            "LCM-2.6.1",
+            "MR",
+            "mid-June - 2023",
+            "PAGE:LCM-2.6.1 (MR Plan)",
+            "",
+            "",
+            "",
+            "No",
+            ""
+          ]
+        },
+        {
+          "row_index": 8,
+          "cells": [
+            "LCM-2.6.0.2",
+            "Planned-Patch",
+            "",
+            "PAGE:LCM-2.6.0.2 (Patch Plan)",
+            "",
+            "",
+            "Released",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 9,
+          "cells": [
+            "LCM-2.6.0.1",
+            "Emergency Patch",
+            "",
+            "LCM Inventory failing on ESXi Cluster - https://jira.nutanix.com/browse/ENG-552210PC inventory failing because of multiple \"Manifest Files\" - https://jira.nutanix.com/browse/ENG-549385 (Manifest clean-up script available as a workaround).",
+            "",
+            "",
+            "Released",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 10,
+          "cells": [
+            "LCM-2.6",
+            "Major",
+            "March End - 2023",
+            "PAGE:FEAT/EPIC Tracking - LCM-2.6",
+            "Jan 20thBranch Cut: Jan 23rd",
+            "16-Feb-2023",
+            "Released -",
+            "AOS-6.7/PC-2023-3(Note: Review at the time of 2.6 GA readiness)",
+            ""
+          ]
+        },
+        {
+          "row_index": 11,
+          "cells": [
+            "LCM-2.5.0.4",
+            "Patch",
+            "Jan End - 2023",
+            "PAGE:LCM-2.5.0.4 (Patch Plan)",
+            "",
+            "Done",
+            "Released on",
+            "",
+            "On Planned Date"
+          ]
+        },
+        {
+          "row_index": 12,
+          "cells": [
+            "LCM-2.5.0.3",
+            "Patch",
+            "1st-Week of Dec",
+            "LCM-2.5.0.3 (Patch Plan) (https://confluence.eng.nutanix.com:8443/pages/viewpage.action?pageId=223315904)",
+            "",
+            "",
+            "Released",
+            "",
+            ""
+          ]
+        }
+      ],
+      "header_inferred": false,
+      "col_count": 9,
+      "raw_row_count": 14
+    }
+  ],
+  "parser": "cheerio xmlMode v1.1",
+  "total_cells": 183,
+  "unreadable_cells": 0,
+  "unreadable_pct": "0.0"
+}

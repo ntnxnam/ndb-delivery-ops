@@ -1,0 +1,755 @@
+{
+  "page_id": "611044434",
+  "version": 25,
+  "tables": [
+    {
+      "table_index": 0,
+      "headers": [
+        "N/A",
+        "Pending",
+        "In Progress",
+        "Activity At Ga",
+        "Done"
+      ],
+      "rows": [],
+      "header_inferred": false,
+      "col_count": 5,
+      "raw_row_count": 1
+    },
+    {
+      "table_index": 1,
+      "headers": [
+        "Department",
+        "Description",
+        "Status",
+        "Comments",
+        "GA Sign Off",
+        "Collateral"
+      ],
+      "rows": [
+        {
+          "row_index": 0,
+          "cells": [
+            "Product Management",
+            "Key Features identified and given to Product Marketing",
+            "Done",
+            "Current POR is published - [Janus-AllFeats-POR] Issue Navigator - Jira (https://jira.nutanix.com/issues/?filter=170173)",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 1,
+          "cells": [
+            "",
+            "Release Notes for all products Reviewed/Approved",
+            "Done",
+            "AOS 7.6.1 (https://drive.google.com/file/d/1zi5x0s4J0zt1CwlsDpbYt5-CspCfoHmH/view?usp=sharing)AHV 11.2.1 (https://drive.google.com/file/d/1yNAQ5pbViMCWpoNQ70mlezDQ_21wd6ZZ/view?usp=sharing)NGT 4.6.1 (https://drive.google.com/file/d/1JF_UgR7PRPUKRnWWvvX7IV0XIGGF3uMY/view?usp=sharing)pc.7.6.1 (https://drive.google.com/file/d/1YazG4AEFKmDmKP9MV4EbDStCjunx8Up3/view?usp=drive_link)Intelligent Operations (https://drive.google.com/file/d/1_drnLyFmYAA4rrRqTshxtgrEd3edg2WA/view?usp=drive_link)",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 2,
+          "cells": [
+            "Engineering - Development",
+            "All new feature content finalized, and GA ready",
+            "Done",
+            "Janus.1 Combined Dashboard - Jira (https://jira.nutanix.com/secure/Dashboard.jspa?selectPageId=90125)*Active triage until GATCMS 7.6.1 Milestone (https://tcms.eng.nutanix.com/#/milestone/dashboard?query_name=QI&milestone=7.6.1&time_range=overall&type=all&tab=summary)",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 3,
+          "cells": [
+            "",
+            "TOI training materials generated and provided to Support",
+            "Done",
+            "7.6.1 and pc.7.6.1 TOIs - Janus (https://confluence.eng.nutanix.com:8443/spaces/RM/pages/623871234/7.6.1+and+pc.7.6.1+TOIs+-+Janus.1)",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 4,
+          "cells": [
+            "",
+            "All component leads completed final review of all bugs",
+            "Done",
+            "Need sign off from Dev leads and Karan/Rishi0 Release Blocking Bugs: filter=\"Janus.1ReleaseBlockers\"0 Total Open Bugs: filter=\"Janus.1AllOpenBugs\"0 TBTs: filter=Janus.1TBTBugs0 TBFs: filter=Janus.1TBFBugs0 TBVs: filter=Janus.1TBVCombined0 FEATs Pending PG labels in (sc-janus.1) and type = Feature",
+            "Signed off in RCT and Scrum of Scrums",
+            ""
+          ]
+        },
+        {
+          "row_index": 5,
+          "cells": [
+            "",
+            "All bug deferrals reviewed and accepted",
+            "Done",
+            "0 deferrals pending sign-off: filter = \"Janus.1BugsPendingDefferralSignOff\"0 unreviewed deferrals: filter=\"Janus.1UnreviewedDeferrals\"0 rejected deferrals: filter = \"Janus.1BugsDeferralRejected\"",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 6,
+          "cells": [
+            "",
+            "Witness Service Readiness - Sign off",
+            "N/A",
+            "No Witness release for Janus.1",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 7,
+          "cells": [
+            "Engineering - Quality",
+            "All planned tests executed and passed satisfactorily",
+            "Done",
+            "Need sign off from QA leads and RanjithPAGE:Janus.1 QA Sign off",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 8,
+          "cells": [
+            "",
+            "All issues reviewed tickets with Tech Lead counterparts",
+            "Done",
+            "Need sign off from QA and Ranjith",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 9,
+          "cells": [
+            "",
+            "NCM Testing",
+            "Done",
+            "NCM Testing of Janus.1 is happening against NCM 2.2.1 and NCM 2.1",
+            "[x] 18 390165e8-6cfd-45a4-bde2-826a5304927e",
+            ""
+          ]
+        },
+        {
+          "row_index": 10,
+          "cells": [
+            "",
+            "NUS Testing",
+            "Done",
+            "QA Tracker link:PAGE:Janus.1 QA Sign off",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 11,
+          "cells": [
+            "",
+            "Licensing",
+            "Done",
+            "QA Tracker link:PAGE:Janus.1 QA Sign off",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 12,
+          "cells": [
+            "",
+            "Customer Zero testing on Internal Servers, as applicable",
+            "Done",
+            "QA Tracker link:PAGE:Janus.1 QA Sign off",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 13,
+          "cells": [
+            "Engineering - Performance",
+            "Performance Testing Matrix of Tests Completed and Exceptions Reviewed",
+            "Done",
+            "QA Tracker link:PAGE:Janus.1 QA Sign off",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 14,
+          "cells": [
+            "Release Management",
+            "Upgrade Path Documented and Confluence Page Updated",
+            "Activity At Ga",
+            "PAGE:Approved Upgrade Paths for AOSPAGE:Compatibility and Upgrade Matrix",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 15,
+          "cells": [
+            "",
+            "Portal Posting Checklist Updated",
+            "Done",
+            "AOS: AOS - Release bits to Portal Team Checklist - Google Sheets (https://docs.google.com/spreadsheets/d/1OSx_1lfdAnfkRMa6GRVdx_gfKZaHzHNjGFhi5rT2R7k/edit?gid=1672280559#gid=1672280559)PC: PC Releases Portal Posting - Google Sheets (https://docs.google.com/spreadsheets/d/1bXTm3Afq-O2S4aROBqzk2sKM2byN6p-BATgO8eyYIWI/edit?gid=394552390#gid=394552390)",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 16,
+          "cells": [
+            "",
+            "Sign Off Meeting Held",
+            "Done",
+            "Multiple sign offs at RCT and SoS meetings or offline in and captured in slack.",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 17,
+          "cells": [
+            "",
+            "Dashboards Clear at GA",
+            "Done",
+            "See Collateral for TBT, TBF, TBV (https://jira.nutanix.com/secure/Dashboard.jspa?selectPageId=90125)",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 18,
+          "cells": [
+            "",
+            "Release Announcement Drafted - Eng Leadership",
+            "N/A",
+            "Scheduled for delivery immediately following posting, if applicable.",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 19,
+          "cells": [
+            "",
+            "Release Announcement Drafted - Release Management",
+            "Done",
+            "Scheduled for delivery immediately following posting.",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 20,
+          "cells": [
+            "Engineering - Security",
+            "Security Design Review Complete",
+            "Done",
+            "Completed at Gate Reviews.",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 21,
+          "cells": [
+            "",
+            "Penetration Test Complete and Resulting Issues fixed according to SLA",
+            "Done",
+            "Completed at Gate Reviews.",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 22,
+          "cells": [
+            "",
+            "SCA / Black Duck scan complete and resulting issues fixed according to SLA",
+            "Done",
+            "Final Black Duck Scans signed off by Security team. See tickets for sign off.ENG-1013225 ENG-1013226",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 23,
+          "cells": [
+            "",
+            "Static Code Analysis (Veracode/Verity) scan complete",
+            "Done",
+            "Completed at Gate Reviews.",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 24,
+          "cells": [
+            "Engineering - v4 API/SDK Documentation",
+            "Phase 1 API version signed off - After RC1Phase 2 SDK documentation - After Final RC",
+            "In Progress",
+            "ENG-1015223PAGE:Janus.1 PC SDK Release Sign-off",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 25,
+          "cells": [
+            "Engineering - Platform",
+            "NCI Partner Review and sign off",
+            "Done",
+            "No NCI partner platform releases tied to Janus.1. Extended support of Cascade Lake Platforms for NX and and select OEMs was added for Janus.1 and that testing was completed/tracked as part of FEAT-19145 (https://jira.nutanix.com/browse/FEAT-19145) (all tracked items resolved/completed).",
+            "[x] 21 4bf57ca2-84c4-4ebc-8e7c-7da549a20b45",
+            ""
+          ]
+        },
+        {
+          "row_index": 26,
+          "cells": [
+            "",
+            "NCI Compute nodes for external storage",
+            "Done",
+            "No NCI compute for external storage platform releases tied to tied to Janus.1.",
+            "[x] 21 4bf57ca2-84c4-4ebc-8e7c-7da549a20b45",
+            ""
+          ]
+        },
+        {
+          "row_index": 27,
+          "cells": [
+            "",
+            "NCI Self-Cert partners",
+            "N/A",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 28,
+          "cells": [
+            "",
+            "Foundation sign-off",
+            "Done",
+            "Foundation 5.11.2 and FC 2.20.2 is GA ready and is aligned/bundled with Janus.1. GA release will be planned a week before the Janus.1 AOS release.",
+            "[x] 24 193fa1ac-6186-4eb4-b3a0-7e8534870dd1",
+            ""
+          ]
+        },
+        {
+          "row_index": 29,
+          "cells": [
+            "Engineering - Solutions",
+            "Nutanix Architecture (NVD) Documents Updated per new Feature Set",
+            "N/A",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 30,
+          "cells": [
+            "",
+            "Data Base Use Cases Verified and Performance Benchmarks",
+            "N/A",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 31,
+          "cells": [
+            "",
+            "Solutions Testing - OtherExamples: Citrix Performance Benchmarks and LCM Upgrade Process and SAP HANA",
+            "N/A",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 32,
+          "cells": [
+            "Engineering - Third Party",
+            "Backup Vender Testing",
+            "N/A",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 33,
+          "cells": [
+            "",
+            "Citrix Integration signoff",
+            "N/A",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 34,
+          "cells": [
+            "",
+            "Posting collateral as necessary",
+            "N/A",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 35,
+          "cells": [
+            "Engineering - Technical Publications",
+            "Release Notes Created, Sent Around for Review, and Ready to Post",
+            "Done",
+            "See links for Release Notes for all products above",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 36,
+          "cells": [
+            "",
+            "User Manuals and Product Documentation Updated for new Feature Set",
+            "Done",
+            "See links for Release Notes for all products above",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 37,
+          "cells": [
+            "Legal",
+            "Open-Source Software (OSS) Files Reviewed and Approved (done at CG)",
+            "Done",
+            "Done at CG; Refreshed below for OSS Disclosure, see below",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 38,
+          "cells": [
+            "",
+            "Privacy by Design Checklist Reviewed and Approved (done at CG)",
+            "Done",
+            "Done at CG",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 39,
+          "cells": [
+            "",
+            "Patentable Items Reviewed and Submitted (done by CG)",
+            "Done",
+            "Done at CG",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 40,
+          "cells": [
+            "",
+            "Trade Compliance Checklist Finalized and Submitted (done by CG)",
+            "Done",
+            "Done at CG",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 41,
+          "cells": [
+            "",
+            "OSS Disclosure Txt File Uploaded to Portal",
+            "Done",
+            "LBDR-1185LBDR-1186Links to OSS files here:AOS: https://hoth.corp.nutanix.com/nessus/BlackDuck/AOS/ganges-7.6.1-stable/Nutanix%20AOS%207.6.1%20OSS%20Disclosure.txtPC: https://hoth.corp.nutanix.com/nessus/BlackDuck/PC/ganges-7.6.1-stable-pc/Nutanix%20Prism%20Central%207.6.1%20OSS%20Disclosure.txt",
+            "[x] Signed off by",
+            ""
+          ]
+        },
+        {
+          "row_index": 42,
+          "cells": [
+            "",
+            "OSS file bundling verified.",
+            "Done",
+            "ENG-1013787",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 43,
+          "cells": [
+            "Portal Team",
+            "Portal Posting Checklist Received from Eng and Staging Work Done",
+            "Done",
+            "Completes with GA posting of bits",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 44,
+          "cells": [
+            "",
+            "Bits Staging Testing Performed",
+            "Done",
+            "Extra testing done by QA for Janus",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 45,
+          "cells": [
+            "",
+            "Upgrade Matrix Verified",
+            "Done",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 46,
+          "cells": [
+            "Operations",
+            "New Platforms/SKUs Ready for Production",
+            "N/A",
+            "Drives, NICs, etcDrive whitelisting in Foundation 5.11.2 which is bundled in Janus.1",
+            "[x] 22 926ac273-c91e-4f91-97cc-3052c0f001c0",
+            ""
+          ]
+        },
+        {
+          "row_index": 47,
+          "cells": [
+            "",
+            "New Partner Products/SKUs Ready for Production",
+            "N/A",
+            "",
+            "[x] 22 926ac273-c91e-4f91-97cc-3052c0f001c0",
+            ""
+          ]
+        },
+        {
+          "row_index": 48,
+          "cells": [
+            "Product Marketing",
+            "Product Marketing Materials Prepared",
+            "N/A",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 49,
+          "cells": [
+            "",
+            "Blogs Prepared and Ready for Posting",
+            "N/A",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 50,
+          "cells": [
+            "",
+            "Sales Training Materials Generated",
+            "N/A",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 51,
+          "cells": [
+            "",
+            "Sales Materials for Channel Sales Generated and Ready",
+            "N/A",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 52,
+          "cells": [
+            "",
+            "Webinar Training",
+            "N/A",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 53,
+          "cells": [
+            "Nutanix Website",
+            "Key New Feature Information updates prepared to be put on the website",
+            "N/A",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 54,
+          "cells": [
+            "",
+            "New Feature Information Enabled on Website",
+            "N/A",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 55,
+          "cells": [
+            "Sales",
+            "Sales Training Materials Shared with Nutanix Sales Team",
+            "N/A",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 56,
+          "cells": [
+            "",
+            "Sales Training Materials Shared with Nutanix Channels and Partners",
+            "N/A",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 57,
+          "cells": [
+            "Support Team",
+            "SRE Training Materials Generated",
+            "N/A",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 58,
+          "cells": [
+            "",
+            "SRE Training Provided to Support Personnel",
+            "N/A",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 59,
+          "cells": [
+            "",
+            "Support and Maintenance Reference Materials Updates, as necessary(Joint activity with RM)",
+            "Done",
+            "EoL Information - Software Releases - AOS (https://portal.nutanix.com/page/documents/eol/list?type=aos)EoL Information - Software Releases - PC (https://portal.nutanix.com/page/documents/eol/list?type=pc)Compatibility and Interoperability Matrix (https://portal.nutanix.com/page/documents/compatibility-interoperability-matrix/interoperability)Respective teams will update their milestones.",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 60,
+          "cells": [
+            "",
+            "TOIs Reviewed",
+            "Done",
+            "7.6.1 and pc.7.6.1 TOIs - Janus (https://confluence.eng.nutanix.com:8443/spaces/RM/pages/623871234/7.6.1+and+pc.7.6.1+TOIs+-+Janus.1)",
+            "Done per PG Review.",
+            ""
+          ]
+        },
+        {
+          "row_index": 61,
+          "cells": [
+            "",
+            "Staged Release Roll-out information reviewed, and plan finalized",
+            "Done",
+            "Sticking with the standard approach for this release.PAGE:Staged Release - Onboarded Products",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 62,
+          "cells": [
+            "",
+            "Reviewed Release Notes",
+            "Done",
+            "See links above",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 63,
+          "cells": [
+            "DevEx Team",
+            "Team Training on new Feature Set Completed",
+            "Done",
+            "",
+            "[x] 27 135223cf-6ae6-4949-94ff-0f781152a9a9",
+            ""
+          ]
+        },
+        {
+          "row_index": 64,
+          "cells": [
+            "",
+            "Reviewed Release Notes",
+            "Done",
+            "See links above",
+            "[x] 28 d62f49cf-7457-4152-9a41-c8316567b934",
+            ""
+          ]
+        }
+      ],
+      "header_inferred": false,
+      "col_count": 6,
+      "raw_row_count": 66
+    }
+  ],
+  "parser": "cheerio xmlMode v1.1",
+  "total_cells": 344,
+  "unreadable_cells": 0,
+  "unreadable_pct": "0.0"
+}

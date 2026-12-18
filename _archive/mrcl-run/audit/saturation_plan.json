@@ -1,0 +1,307 @@
+[
+  {
+    "product_team": "AHV",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "AHVM",
+    "batches": 3,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "AI Platform",
+    "batches": 3,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "AOS / Nutanix (AE)",
+    "batches": 3,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "BEAMSC",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "CDPE",
+    "batches": 4,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "CHP",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "CLP",
+    "batches": 3,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "CPQ",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "Calm",
+    "batches": 2,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "Core / CER",
+    "batches": 6,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "DM",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "DRPM",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "EN",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "ES",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "FFA",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "FLOW",
+    "batches": 4,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "IAM20",
+    "batches": 2,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "IT",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "Infra / Storage",
+    "batches": 7,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "Infra / Storage (Iris)",
+    "batches": 4,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "KAL",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "KAR",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "LCM Framework",
+    "batches": 4,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "MOVE",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "NC",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "NDB",
+    "batches": 4,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "NP",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "NTC / Cluster",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "Networking / Janus",
+    "batches": 9,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "Nutanix Enterprise (NE)",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "OD",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "PC",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "PM",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "PPRO",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "Performance / PERO",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "Prism",
+    "batches": 7,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "Prism UI",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "RA",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "Release Management",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "SBA",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "SE",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "SIZER",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "STAR",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "SW",
+    "batches": 5,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "TP",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "WSA",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "XRE",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "Xi",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "prodsec",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "~abhijit.sudhindra",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "~aman.kumar",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "~anthony.strickland",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "~anushka.agarwal",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "~avinash.mr",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "~freddy.james",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "~gurwinder.singh",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "~harish.ramanujam",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "~sharad.singla",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "~shekar.nagesh",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  },
+  {
+    "product_team": "~snehal.kamble",
+    "batches": 1,
+    "rule": "When batch of 10 adds 0 new controls, stop that team and log it"
+  }
+]

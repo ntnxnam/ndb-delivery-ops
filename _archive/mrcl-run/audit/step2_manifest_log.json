@@ -1,0 +1,18 @@
+{
+  "timestamp": "2026-12-17T10:32:23.205Z",
+  "agent": "Agent A FETCHER",
+  "step": "2 FETCH (lossless) — K1-K6 only per user order",
+  "operations": [
+    "GET /rest/api/content/{id}?expand=body.storage,version,space",
+    "GET /rest/api/content/{id}?expand=body.view,version"
+  ],
+  "pages_fetched": 6,
+  "files_saved": 12,
+  "methods": [
+    "body.storage",
+    "body.view"
+  ],
+  "manifest": "mrcl-run/raw/manifest.json",
+  "budgets": "Max 3 fetch attempts per page per method — all succeeded within 1 attempt; rate limit 30/min enforced (2s sleep)",
+  "note": "Raw files are read-only evidence per 2.5 — never edited, reformatted, or summarised"
+}

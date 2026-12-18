@@ -1,0 +1,52 @@
+{
+  "223332609": {
+    "total": 19,
+    "control": 0,
+    "not": 19,
+    "byReason": {
+      "DATE/CALENDAR ONLY": 19
+    }
+  },
+  "554369071": {
+    "total": 61,
+    "control": 36,
+    "not": 25,
+    "byReason": {
+      "PERSON/OWNER LIST ONLY": 13,
+      "EMPTY": 1,
+      "LINK ONLY": 11
+    }
+  },
+  "554391196": {
+    "total": 92,
+    "control": 92,
+    "not": 0,
+    "byReason": {}
+  },
+  "560088757": {
+    "total": 84,
+    "control": 61,
+    "not": 23,
+    "byReason": {
+      "PERSON/OWNER LIST ONLY": 13,
+      "EMPTY": 10
+    }
+  },
+  "560101517": {
+    "total": 64,
+    "control": 53,
+    "not": 11,
+    "byReason": {
+      "DATE/CALENDAR ONLY": 1,
+      "HEADER": 3,
+      "ISSUE LIST ROW": 1,
+      "PERSON/OWNER LIST ONLY": 6
+    }
+  },
+  "611044434": {
+    "total": 65,
+    "control": 65,
+    "not": 0,
+    "byReason": {}
+  }
+}

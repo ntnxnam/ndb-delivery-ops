@@ -1,0 +1,2066 @@
+[
+  {
+    "control_id": "CG-01",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 1 row 0"
+  },
+  {
+    "control_id": "CG-02",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T2, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 1 row 1"
+  },
+  {
+    "control_id": "CG-03",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T2, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 1 row 2"
+  },
+  {
+    "control_id": "CG-04",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 1 row 3"
+  },
+  {
+    "control_id": "CG-05",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 1 row 9"
+  },
+  {
+    "control_id": "CG-06",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 1 row 10"
+  },
+  {
+    "control_id": "CG-07",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 1 row 11"
+  },
+  {
+    "control_id": "CG-08",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=UX single, scope Cross-team",
+    "evidence": "source 560088757 v43 table 1 row 12"
+  },
+  {
+    "control_id": "CG-09",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=TPM single, scope In-team",
+    "evidence": "source 560088757 v43 table 4 row 0"
+  },
+  {
+    "control_id": "CG-10",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 4 row 1"
+  },
+  {
+    "control_id": "CG-11",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 4 row 2"
+  },
+  {
+    "control_id": "CG-12",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 4 row 3"
+  },
+  {
+    "control_id": "CG-13",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 4 row 4"
+  },
+  {
+    "control_id": "CG-14",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 4 row 5"
+  },
+  {
+    "control_id": "CG-15",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 4 row 8"
+  },
+  {
+    "control_id": "CG-16",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 4 row 9"
+  },
+  {
+    "control_id": "CG-17",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 4 row 10"
+  },
+  {
+    "control_id": "CG-18",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 4 row 11"
+  },
+  {
+    "control_id": "CG-19",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 4 row 12"
+  },
+  {
+    "control_id": "CG-20",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 4 row 13"
+  },
+  {
+    "control_id": "CG-21",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T2, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 4 row 14"
+  },
+  {
+    "control_id": "CG-22",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 4 row 15"
+  },
+  {
+    "control_id": "CG-23",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 4 row 16"
+  },
+  {
+    "control_id": "CG-24",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T2, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 4 row 17"
+  },
+  {
+    "control_id": "CG-25",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T2, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 4 row 18"
+  },
+  {
+    "control_id": "CG-26",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 4 row 19"
+  },
+  {
+    "control_id": "CG-27",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Security single, scope Cross-team",
+    "evidence": "source 560088757 v43 table 4 row 20"
+  },
+  {
+    "control_id": "CG-28",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 4 row 21"
+  },
+  {
+    "control_id": "CG-29",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T3, 2.10 R=Security single, scope Cross-team",
+    "evidence": "source 560088757 v43 table 4 row 22"
+  },
+  {
+    "control_id": "CG-30",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Security single, scope Cross-team",
+    "evidence": "source 560088757 v43 table 4 row 23"
+  },
+  {
+    "control_id": "CG-31",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T3, 2.10 R=Security single, scope Cross-team",
+    "evidence": "source 560088757 v43 table 4 row 24"
+  },
+  {
+    "control_id": "CG-32",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 4 row 25"
+  },
+  {
+    "control_id": "CG-33",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 4 row 26"
+  },
+  {
+    "control_id": "CG-34",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 4 row 27"
+  },
+  {
+    "control_id": "CG-35",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Doc single, scope Cross-team",
+    "evidence": "source 560088757 v43 table 4 row 28"
+  },
+  {
+    "control_id": "CG-36",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 4 row 29"
+  },
+  {
+    "control_id": "CG-37",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 4 row 30"
+  },
+  {
+    "control_id": "CG-38",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T3, 2.10 R=Doc single, scope Cross-team",
+    "evidence": "source 560088757 v43 table 4 row 31"
+  },
+  {
+    "control_id": "CG-39",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Svc single, scope Cross-team",
+    "evidence": "source 560088757 v43 table 4 row 32"
+  },
+  {
+    "control_id": "CG-40",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 4 row 33"
+  },
+  {
+    "control_id": "CG-41",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 4 row 34"
+  },
+  {
+    "control_id": "CG-42",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 4 row 35"
+  },
+  {
+    "control_id": "CG-43",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 4 row 36"
+  },
+  {
+    "control_id": "CG-44",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T2, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 4 row 37"
+  },
+  {
+    "control_id": "CG-45",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R2, T2, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 4 row 38"
+  },
+  {
+    "control_id": "CG-46",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 4 row 39"
+  },
+  {
+    "control_id": "CG-47",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 4 row 40"
+  },
+  {
+    "control_id": "CG-48",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 4 row 41"
+  },
+  {
+    "control_id": "CG-49",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R2, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 4 row 42"
+  },
+  {
+    "control_id": "CG-50",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 4 row 43"
+  },
+  {
+    "control_id": "CG-51",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 4 row 44"
+  },
+  {
+    "control_id": "CG-52",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 4 row 45"
+  },
+  {
+    "control_id": "CG-53",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 4 row 46"
+  },
+  {
+    "control_id": "CG-54",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R2, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560088757 v43 table 4 row 47"
+  },
+  {
+    "control_id": "REL-01",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T2, 2.10 R=RM single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 0"
+  },
+  {
+    "control_id": "REL-02",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 1"
+  },
+  {
+    "control_id": "REL-03",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T2, 2.10 R=RM single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 2"
+  },
+  {
+    "control_id": "REL-04",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T2, 2.10 R=RM single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 3"
+  },
+  {
+    "control_id": "REL-05",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T2, 2.10 R=RM single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 4"
+  },
+  {
+    "control_id": "REL-06",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=RM single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 5"
+  },
+  {
+    "control_id": "REL-07",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=RM single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 6"
+  },
+  {
+    "control_id": "REL-08",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=RM single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 7"
+  },
+  {
+    "control_id": "REL-09",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=RM single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 8"
+  },
+  {
+    "control_id": "REL-10",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 9"
+  },
+  {
+    "control_id": "REL-11",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R3, T1, 2.10 R=RM single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 10"
+  },
+  {
+    "control_id": "REL-12",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T2, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 11"
+  },
+  {
+    "control_id": "REL-13",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=RM single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 12"
+  },
+  {
+    "control_id": "REL-14",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=RM single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 13"
+  },
+  {
+    "control_id": "REL-15",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 14"
+  },
+  {
+    "control_id": "REL-16",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 15"
+  },
+  {
+    "control_id": "REL-17",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 16"
+  },
+  {
+    "control_id": "REL-18",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 17"
+  },
+  {
+    "control_id": "REL-19",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 18"
+  },
+  {
+    "control_id": "REL-20",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 19"
+  },
+  {
+    "control_id": "REL-21",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 20"
+  },
+  {
+    "control_id": "REL-22",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 21"
+  },
+  {
+    "control_id": "REL-23",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T2, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 22"
+  },
+  {
+    "control_id": "REL-24",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 23"
+  },
+  {
+    "control_id": "REL-25",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 24"
+  },
+  {
+    "control_id": "REL-26",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=RM single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 25"
+  },
+  {
+    "control_id": "REL-27",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 26"
+  },
+  {
+    "control_id": "REL-28",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T2, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 27"
+  },
+  {
+    "control_id": "REL-29",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T1, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 28"
+  },
+  {
+    "control_id": "REL-30",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T1, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 29"
+  },
+  {
+    "control_id": "REL-31",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 30"
+  },
+  {
+    "control_id": "REL-32",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 31"
+  },
+  {
+    "control_id": "REL-33",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=RM single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 32"
+  },
+  {
+    "control_id": "REL-34",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=RM single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 33"
+  },
+  {
+    "control_id": "REL-35",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 34"
+  },
+  {
+    "control_id": "REL-36",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 35"
+  },
+  {
+    "control_id": "REL-37",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=RM single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 36"
+  },
+  {
+    "control_id": "REL-38",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=RM single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 37"
+  },
+  {
+    "control_id": "REL-39",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R5, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 38"
+  },
+  {
+    "control_id": "REL-40",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R5, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 39"
+  },
+  {
+    "control_id": "REL-41",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 40"
+  },
+  {
+    "control_id": "REL-42",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554391196 v24 table 0 row 41"
+  },
+  {
+    "control_id": "REL-43",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554391196 v24 table 1 row 2"
+  },
+  {
+    "control_id": "REL-44",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R3, T1, 2.10 R=RM single, scope In-team",
+    "evidence": "source 554391196 v24 table 1 row 3"
+  },
+  {
+    "control_id": "REL-45",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T2, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554391196 v24 table 1 row 4"
+  },
+  {
+    "control_id": "REL-46",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=RM single, scope In-team",
+    "evidence": "source 554391196 v24 table 1 row 6"
+  },
+  {
+    "control_id": "REL-47",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554391196 v24 table 1 row 7"
+  },
+  {
+    "control_id": "REL-48",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554391196 v24 table 1 row 8"
+  },
+  {
+    "control_id": "REL-49",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554391196 v24 table 1 row 10"
+  },
+  {
+    "control_id": "REL-50",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554391196 v24 table 1 row 13"
+  },
+  {
+    "control_id": "REL-51",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=RM single, scope In-team",
+    "evidence": "source 554391196 v24 table 1 row 14"
+  },
+  {
+    "control_id": "REL-52",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554391196 v24 table 1 row 15"
+  },
+  {
+    "control_id": "REL-53",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T2, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554391196 v24 table 1 row 18"
+  },
+  {
+    "control_id": "REL-54",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T2, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554391196 v24 table 1 row 24"
+  },
+  {
+    "control_id": "REL-55",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554391196 v24 table 2 row 6"
+  },
+  {
+    "control_id": "REL-56",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=RM single, scope In-team",
+    "evidence": "source 554391196 v24 table list-0 row 0"
+  },
+  {
+    "control_id": "CG-55",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554369071 v38 table 2 row 0"
+  },
+  {
+    "control_id": "CG-56",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T3, 2.10 R=Security single, scope Cross-team",
+    "evidence": "source 554369071 v38 table 2 row 1"
+  },
+  {
+    "control_id": "CG-57",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T3, 2.10 R=Security single, scope Cross-team",
+    "evidence": "source 554369071 v38 table 2 row 2"
+  },
+  {
+    "control_id": "CG-58",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554369071 v38 table 3 row 0"
+  },
+  {
+    "control_id": "CG-59",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554369071 v38 table 3 row 1"
+  },
+  {
+    "control_id": "CG-60",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R2, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554369071 v38 table 3 row 2"
+  },
+  {
+    "control_id": "CG-61",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R2, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554369071 v38 table 3 row 3"
+  },
+  {
+    "control_id": "CG-62",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554369071 v38 table 3 row 4"
+  },
+  {
+    "control_id": "CG-63",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R2, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554369071 v38 table 3 row 5"
+  },
+  {
+    "control_id": "CG-64",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554369071 v38 table 3 row 6"
+  },
+  {
+    "control_id": "CG-65",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554369071 v38 table 3 row 7"
+  },
+  {
+    "control_id": "CG-66",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554369071 v38 table 3 row 8"
+  },
+  {
+    "control_id": "CG-67",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554369071 v38 table 3 row 9"
+  },
+  {
+    "control_id": "CG-68",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554369071 v38 table 3 row 10"
+  },
+  {
+    "control_id": "CG-69",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554369071 v38 table 3 row 11"
+  },
+  {
+    "control_id": "CG-70",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R2, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554369071 v38 table 3 row 12"
+  },
+  {
+    "control_id": "PG-01",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T2, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554369071 v38 table 4 row 0"
+  },
+  {
+    "control_id": "PG-02",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554369071 v38 table 5 row 0"
+  },
+  {
+    "control_id": "PG-03",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T2, 2.10 R=ST single, scope In-team",
+    "evidence": "source 554369071 v38 table 5 row 1"
+  },
+  {
+    "control_id": "PG-04",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T2, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554369071 v38 table 5 row 2"
+  },
+  {
+    "control_id": "PG-05",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T3, 2.10 R=ST single, scope In-team",
+    "evidence": "source 554369071 v38 table 5 row 3"
+  },
+  {
+    "control_id": "PG-06",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=ST single, scope In-team",
+    "evidence": "source 554369071 v38 table 5 row 4"
+  },
+  {
+    "control_id": "PG-07",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T2, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554369071 v38 table 5 row 5"
+  },
+  {
+    "control_id": "PG-08",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T2, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554369071 v38 table 5 row 6"
+  },
+  {
+    "control_id": "PG-09",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Doc single, scope Cross-team",
+    "evidence": "source 554369071 v38 table 5 row 7"
+  },
+  {
+    "control_id": "PG-10",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554369071 v38 table 5 row 8"
+  },
+  {
+    "control_id": "PG-11",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554369071 v38 table 5 row 9"
+  },
+  {
+    "control_id": "PG-12",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T2, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554369071 v38 table 5 row 10"
+  },
+  {
+    "control_id": "PG-13",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554369071 v38 table 5 row 11"
+  },
+  {
+    "control_id": "PG-14",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Svc single, scope Cross-team",
+    "evidence": "source 554369071 v38 table 5 row 12"
+  },
+  {
+    "control_id": "PG-15",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Svc single, scope Cross-team",
+    "evidence": "source 554369071 v38 table 5 row 13"
+  },
+  {
+    "control_id": "PG-16",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554369071 v38 table 5 row 14"
+  },
+  {
+    "control_id": "PG-17",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554369071 v38 table 5 row 15"
+  },
+  {
+    "control_id": "PG-18",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554369071 v38 table 5 row 16"
+  },
+  {
+    "control_id": "PG-19",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554369071 v38 table 5 row 17"
+  },
+  {
+    "control_id": "PG-20",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 554369071 v38 table 5 row 18"
+  },
+  {
+    "control_id": "REL-57",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R5, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 0"
+  },
+  {
+    "control_id": "REL-58",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T3, 2.10 R=FM single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 1"
+  },
+  {
+    "control_id": "REL-59",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=ST single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 2"
+  },
+  {
+    "control_id": "REL-60",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=RM single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 3"
+  },
+  {
+    "control_id": "REL-61",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 4"
+  },
+  {
+    "control_id": "REL-62",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=RM single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 5"
+  },
+  {
+    "control_id": "REL-63",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=RM single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 6"
+  },
+  {
+    "control_id": "REL-64",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=QA single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 7"
+  },
+  {
+    "control_id": "REL-65",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=QA single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 8"
+  },
+  {
+    "control_id": "REL-66",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=ST single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 9"
+  },
+  {
+    "control_id": "REL-67",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=QA single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 10"
+  },
+  {
+    "control_id": "REL-68",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T1, 2.10 R=QA single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 11"
+  },
+  {
+    "control_id": "REL-69",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=QA single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 12"
+  },
+  {
+    "control_id": "REL-70",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=QA single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 13"
+  },
+  {
+    "control_id": "REL-71",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T2, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 14"
+  },
+  {
+    "control_id": "REL-72",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T3, 2.10 R=RM single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 15"
+  },
+  {
+    "control_id": "REL-73",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=RM single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 16"
+  },
+  {
+    "control_id": "REL-74",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 17"
+  },
+  {
+    "control_id": "REL-75",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=ST single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 18"
+  },
+  {
+    "control_id": "REL-76",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=ST single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 19"
+  },
+  {
+    "control_id": "REL-77",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 20"
+  },
+  {
+    "control_id": "REL-78",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 21"
+  },
+  {
+    "control_id": "REL-79",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T3, 2.10 R=Security single, scope Cross-team",
+    "evidence": "source 611044434 v25 table 1 row 22"
+  },
+  {
+    "control_id": "REL-80",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 23"
+  },
+  {
+    "control_id": "REL-81",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 24"
+  },
+  {
+    "control_id": "REL-82",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=RM single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 25"
+  },
+  {
+    "control_id": "REL-83",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=RM single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 26"
+  },
+  {
+    "control_id": "REL-84",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=RM single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 27"
+  },
+  {
+    "control_id": "REL-85",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=RM single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 28"
+  },
+  {
+    "control_id": "REL-86",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 29"
+  },
+  {
+    "control_id": "REL-87",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 30"
+  },
+  {
+    "control_id": "REL-88",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T2, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 31"
+  },
+  {
+    "control_id": "REL-89",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=RM single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 32"
+  },
+  {
+    "control_id": "REL-90",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=RM single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 33"
+  },
+  {
+    "control_id": "REL-91",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R5, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 34"
+  },
+  {
+    "control_id": "REL-92",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 35"
+  },
+  {
+    "control_id": "REL-93",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 36"
+  },
+  {
+    "control_id": "REL-94",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 37"
+  },
+  {
+    "control_id": "REL-95",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=RM single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 38"
+  },
+  {
+    "control_id": "REL-96",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=RM single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 39"
+  },
+  {
+    "control_id": "REL-97",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 40"
+  },
+  {
+    "control_id": "REL-98",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=ST single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 41"
+  },
+  {
+    "control_id": "REL-99",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=RM single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 42"
+  },
+  {
+    "control_id": "REL-100",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T3, 2.10 R=ST single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 43"
+  },
+  {
+    "control_id": "REL-101",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=QA single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 44"
+  },
+  {
+    "control_id": "REL-102",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T2, 2.10 R=RM single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 45"
+  },
+  {
+    "control_id": "REL-103",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=ST single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 46"
+  },
+  {
+    "control_id": "REL-104",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=RM single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 47"
+  },
+  {
+    "control_id": "REL-105",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R5, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 48"
+  },
+  {
+    "control_id": "REL-106",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 49"
+  },
+  {
+    "control_id": "REL-107",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R5, T3, 2.10 R=RM single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 50"
+  },
+  {
+    "control_id": "REL-108",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R5, T3, 2.10 R=RM single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 51"
+  },
+  {
+    "control_id": "REL-109",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=RM single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 52"
+  },
+  {
+    "control_id": "REL-110",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R5, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 53"
+  },
+  {
+    "control_id": "REL-111",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R5, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 54"
+  },
+  {
+    "control_id": "REL-112",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R5, T3, 2.10 R=RM single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 55"
+  },
+  {
+    "control_id": "REL-113",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R5, T3, 2.10 R=RM single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 56"
+  },
+  {
+    "control_id": "REL-114",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 57"
+  },
+  {
+    "control_id": "REL-115",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 58"
+  },
+  {
+    "control_id": "REL-116",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=RM single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 59"
+  },
+  {
+    "control_id": "REL-117",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=RM single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 60"
+  },
+  {
+    "control_id": "REL-118",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=ST single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 61"
+  },
+  {
+    "control_id": "REL-119",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 62"
+  },
+  {
+    "control_id": "REL-120",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=RM single, scope In-team",
+    "evidence": "source 611044434 v25 table 1 row 63"
+  },
+  {
+    "control_id": "CG-71",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560101517 v30 table 1 row 0"
+  },
+  {
+    "control_id": "CG-72",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560101517 v30 table 1 row 2"
+  },
+  {
+    "control_id": "CG-73",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560101517 v30 table 1 row 3"
+  },
+  {
+    "control_id": "CG-74",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560101517 v30 table 1 row 4"
+  },
+  {
+    "control_id": "CG-75",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R1, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560101517 v30 table 1 row 5"
+  },
+  {
+    "control_id": "CG-76",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560101517 v30 table 1 row 6"
+  },
+  {
+    "control_id": "CG-77",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R3, T1, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560101517 v30 table 1 row 7"
+  },
+  {
+    "control_id": "CG-78",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=QA single, scope In-team",
+    "evidence": "source 560101517 v30 table 1 row 9"
+  },
+  {
+    "control_id": "CG-79",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R1, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560101517 v30 table 1 row 10"
+  },
+  {
+    "control_id": "CG-80",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560101517 v30 table 1 row 11"
+  },
+  {
+    "control_id": "CG-81",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R1, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560101517 v30 table 1 row 12"
+  },
+  {
+    "control_id": "CG-82",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560101517 v30 table 1 row 13"
+  },
+  {
+    "control_id": "CG-83",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R2, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560101517 v30 table 1 row 15"
+  },
+  {
+    "control_id": "CG-84",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560101517 v30 table 1 row 16"
+  },
+  {
+    "control_id": "CG-85",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R2, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560101517 v30 table 1 row 17"
+  },
+  {
+    "control_id": "CG-86",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=ST single, scope In-team",
+    "evidence": "source 560101517 v30 table 1 row 18"
+  },
+  {
+    "control_id": "CG-87",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T3, 2.10 R=ST single, scope In-team",
+    "evidence": "source 560101517 v30 table 1 row 20"
+  },
+  {
+    "control_id": "CG-88",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=FM single, scope In-team",
+    "evidence": "source 560101517 v30 table 1 row 21"
+  },
+  {
+    "control_id": "CG-89",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560101517 v30 table 1 row 22"
+  },
+  {
+    "control_id": "CG-90",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560101517 v30 table 1 row 23"
+  },
+  {
+    "control_id": "CG-91",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560101517 v30 table 1 row 24"
+  },
+  {
+    "control_id": "CG-92",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560101517 v30 table 1 row 25"
+  },
+  {
+    "control_id": "CG-93",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R3, T1, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560101517 v30 table 2 row 0"
+  },
+  {
+    "control_id": "CG-94",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=ST single, scope In-team",
+    "evidence": "source 560101517 v30 table 2 row 1"
+  },
+  {
+    "control_id": "CG-95",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Svc single, scope Cross-team",
+    "evidence": "source 560101517 v30 table 2 row 2"
+  },
+  {
+    "control_id": "CG-96",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Architect single, scope Cross-team",
+    "evidence": "source 560101517 v30 table 2 row 7"
+  },
+  {
+    "control_id": "CG-97",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560101517 v30 table 2 row 8"
+  },
+  {
+    "control_id": "CG-98",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=RM single, scope In-team",
+    "evidence": "source 560101517 v30 table 2 row 9"
+  },
+  {
+    "control_id": "CG-99",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560101517 v30 table 2 row 10"
+  },
+  {
+    "control_id": "CG-100",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T1, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560101517 v30 table 2 row 11"
+  },
+  {
+    "control_id": "CG-101",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Support single, scope Cross-team",
+    "evidence": "source 560101517 v30 table 2 row 12"
+  },
+  {
+    "control_id": "CG-102",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=RM single, scope In-team",
+    "evidence": "source 560101517 v30 table 2 row 13"
+  },
+  {
+    "control_id": "CG-103",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Svc single, scope Cross-team",
+    "evidence": "source 560101517 v30 table 2 row 14"
+  },
+  {
+    "control_id": "CG-104",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=ST single, scope In-team",
+    "evidence": "source 560101517 v30 table 2 row 15"
+  },
+  {
+    "control_id": "CG-105",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T2, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560101517 v30 table 2 row 17"
+  },
+  {
+    "control_id": "CG-106",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T1, 2.10 R=UX single, scope Cross-team",
+    "evidence": "source 560101517 v30 table 2 row 18"
+  },
+  {
+    "control_id": "CG-107",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=UX single, scope Cross-team",
+    "evidence": "source 560101517 v30 table 2 row 19"
+  },
+  {
+    "control_id": "CG-108",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=UX single, scope Cross-team",
+    "evidence": "source 560101517 v30 table 2 row 20"
+  },
+  {
+    "control_id": "CG-109",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=UX single, scope Cross-team",
+    "evidence": "source 560101517 v30 table 2 row 21"
+  },
+  {
+    "control_id": "CG-110",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Support single, scope Cross-team",
+    "evidence": "source 560101517 v30 table 2 row 22"
+  },
+  {
+    "control_id": "CG-111",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560101517 v30 table 2 row 23"
+  },
+  {
+    "control_id": "CG-112",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560101517 v30 table 2 row 24"
+  },
+  {
+    "control_id": "CG-113",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Doc single, scope Cross-team",
+    "evidence": "source 560101517 v30 table 2 row 25"
+  },
+  {
+    "control_id": "CG-114",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=ST single, scope In-team",
+    "evidence": "source 560101517 v30 table 2 row 26"
+  },
+  {
+    "control_id": "CG-115",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560101517 v30 table 2 row 27"
+  },
+  {
+    "control_id": "CG-116",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Support single, scope Cross-team",
+    "evidence": "source 560101517 v30 table 2 row 28"
+  },
+  {
+    "control_id": "CG-117",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560101517 v30 table 2 row 29"
+  },
+  {
+    "control_id": "CG-118",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Dev single, scope In-team",
+    "evidence": "source 560101517 v30 table 2 row 30"
+  }
+]
