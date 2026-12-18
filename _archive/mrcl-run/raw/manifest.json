@@ -1,0 +1,140 @@
+[
+  {
+    "page_id": "560088757",
+    "title": "NDB-2.12-Release-Readiness",
+    "version": 43,
+    "file": "mrcl-run/raw/560088757_v43_storage.xml",
+    "method": "body.storage",
+    "sha256": "a50bb4c71997344df583d286068be275ad8d36ee76d5584562e7f249630fde9d",
+    "fetched_at": "2026-12-17T10:32:02.994Z",
+    "status": "FETCHED",
+    "url": "https://confluence.eng.nutanix.com:8443/pages/viewpage.action?pageId=560088757",
+    "space": "ED"
+  },
+  {
+    "page_id": "560088757",
+    "title": "NDB-2.12-Release-Readiness",
+    "version": 43,
+    "file": "mrcl-run/raw/560088757_v43_view.html",
+    "method": "body.view",
+    "sha256": "3d4a098dcb66010788fcc2eb5b8f6060673b56ffd63acc23391dfbc2164c0df1",
+    "fetched_at": "2026-12-17T10:32:03.606Z",
+    "status": "FETCHED",
+    "space": "ED"
+  },
+  {
+    "page_id": "554391196",
+    "title": "Janus.1 Release checklist",
+    "version": 24,
+    "file": "mrcl-run/raw/554391196_v24_storage.xml",
+    "method": "body.storage",
+    "sha256": "0e8f70836632fd99fe0a9103e7299ae0968e5e392c7e941fbd87d6d6c50fc545",
+    "fetched_at": "2026-12-17T10:32:06.000Z",
+    "status": "FETCHED",
+    "url": "https://confluence.eng.nutanix.com:8443/pages/viewpage.action?pageId=554391196",
+    "space": "NET"
+  },
+  {
+    "page_id": "554391196",
+    "title": "Janus.1 Release checklist",
+    "version": 24,
+    "file": "mrcl-run/raw/554391196_v24_view.html",
+    "method": "body.view",
+    "sha256": "9736774bb7872cfedbec3da9aa67b66c3fcac79130417b3ece56dc3cead93b8d",
+    "fetched_at": "2026-12-17T10:32:06.421Z",
+    "status": "FETCHED",
+    "space": "NET"
+  },
+  {
+    "page_id": "223332609",
+    "title": "LCM Fwk Release Calendar",
+    "version": 99,
+    "file": "mrcl-run/raw/223332609_v99_storage.xml",
+    "method": "body.storage",
+    "sha256": "977c3ebc4a10a21fc3397430c98e1538e9fa2d259ded1cdfec160c77f25b8a10",
+    "fetched_at": "2026-12-17T10:32:08.808Z",
+    "status": "FETCHED",
+    "url": "https://confluence.eng.nutanix.com:8443/pages/viewpage.action?pageId=223332609",
+    "space": "LE"
+  },
+  {
+    "page_id": "223332609",
+    "title": "LCM Fwk Release Calendar",
+    "version": 99,
+    "file": "mrcl-run/raw/223332609_v99_view.html",
+    "method": "body.view",
+    "sha256": "a9565f218303cfab314f402ded2bb6f2baf5ac653638869454b1f176d234a8b9",
+    "fetched_at": "2026-12-17T10:32:09.249Z",
+    "status": "FETCHED",
+    "space": "LE"
+  },
+  {
+    "page_id": "554369071",
+    "title": "Nutanix Enterprise AI: 2.9.0",
+    "version": 38,
+    "file": "mrcl-run/raw/554369071_v38_storage.xml",
+    "method": "body.storage",
+    "sha256": "2f2684b995989169592ffc176d3dbbc5e81d35d1dc7b100b854ccbd98a6e9f1b",
+    "fetched_at": "2026-12-17T10:32:11.651Z",
+    "status": "FETCHED",
+    "url": "https://confluence.eng.nutanix.com:8443/pages/viewpage.action?pageId=554369071",
+    "space": "NA"
+  },
+  {
+    "page_id": "554369071",
+    "title": "Nutanix Enterprise AI: 2.9.0",
+    "version": 38,
+    "file": "mrcl-run/raw/554369071_v38_view.html",
+    "method": "body.view",
+    "sha256": "7cd7c3979def0fc03a32d4557041badc0acc1fd298f604de00d1e3a78a923d49",
+    "fetched_at": "2026-12-17T10:32:13.973Z",
+    "status": "FETCHED",
+    "space": "NA"
+  },
+  {
+    "page_id": "611044434",
+    "title": "Janus.1 MR - Release Readiness Checklist - December 2026",
+    "version": 25,
+    "file": "mrcl-run/raw/611044434_v25_storage.xml",
+    "method": "body.storage",
+    "sha256": "fbcd25cbd8dd473deb66bedf5d202c1e74932c8d98f977d999f7d9b8f84af7ce",
+    "fetched_at": "2026-12-17T10:32:16.367Z",
+    "status": "FETCHED",
+    "url": "https://confluence.eng.nutanix.com:8443/pages/viewpage.action?pageId=611044434",
+    "space": "RM"
+  },
+  {
+    "page_id": "611044434",
+    "title": "Janus.1 MR - Release Readiness Checklist - December 2026",
+    "version": 25,
+    "file": "mrcl-run/raw/611044434_v25_view.html",
+    "method": "body.view",
+    "sha256": "a3f4dd15dd31da26fc05b1d2901d6b86b44a49acc47b59c3ccd18cc189d596c2",
+    "fetched_at": "2026-12-17T10:32:16.877Z",
+    "status": "FETCHED",
+    "space": "RM"
+  },
+  {
+    "page_id": "560101517",
+    "title": "NDB Project and Release Update - 2.12 - FEAT-19669 - PostgreSQL DR Reinit - CG Checklist",
+    "version": 30,
+    "file": "mrcl-run/raw/560101517_v30_storage.xml",
+    "method": "body.storage",
+    "sha256": "71b175ea208573f79d56c756a7431154a01f6efaa1f4227abb4e9d183f3edf7b",
+    "fetched_at": "2026-12-17T10:32:19.278Z",
+    "status": "FETCHED",
+    "url": "https://confluence.eng.nutanix.com:8443/pages/viewpage.action?pageId=560101517",
+    "space": "ED"
+  },
+  {
+    "page_id": "560101517",
+    "title": "NDB Project and Release Update - 2.12 - FEAT-19669 - PostgreSQL DR Reinit - CG Checklist",
+    "version": 30,
+    "file": "mrcl-run/raw/560101517_v30_view.html",
+    "method": "body.view",
+    "sha256": "4db632fbc47754e4337482b73df27dc3fe4d0dbceb86bd8381c88022e75985ed",
+    "fetched_at": "2026-12-17T10:32:21.203Z",
+    "status": "FETCHED",
+    "space": "ED"
+  }
+]

@@ -153,7 +153,7 @@ $DRY_RUN || confirm "Deploy $APP_NAME to $DEPLOY_SERVER?"
 # ── step 1: create archive ────────────────────────────────────────────────────
 step "Creating archive"
 
-# Build exclusion list
+# Build exclusion list — exclude 3 config files (preserved on server per deploy-to-production.sh pattern)
 EXCLUDES=(
   "*/node_modules/*"
   "*/.git/*"
@@ -163,6 +163,10 @@ EXCLUDES=(
   "*/*.log"
   "*/coverage/*"
   "*/.pid-*"
+  "*/server/.env"
+  "*/server/config/teamBoardConfig.json"
+  "*/server/config/kpiConfig.json"
+  "*/server/config/allowedUsers.json"
   "$ARCHIVE"
 )
 for pat in $DEPLOY_EXCLUDE; do EXCLUDES+=("$pat"); done
@@ -254,6 +258,10 @@ for item in "\$BACKEND_REL" "\$FRONTEND_REL" package.json nginx*.conf *.sh resta
   [[ -z "\$item" ]] && continue
   [[ -e "\$DEPLOY_PATH/\$item" ]] && cp -a "\$DEPLOY_PATH/\$item" "\$BACKUP_DIR/" 2>/dev/null || true
 done
+# Backup server/.env + 3 config files (timestamped, same as deploy-to-production.sh)
+for cfg in "apps/delivery-ops/server/.env" "apps/delivery-ops/server/config/teamBoardConfig.json" "apps/delivery-ops/server/config/kpiConfig.json" "apps/delivery-ops/server/config/allowedUsers.json" "server/.env" "server/config/teamBoardConfig.json" "server/config/kpiConfig.json" "server/config/allowedUsers.json"; do
+  [[ -e "\$DEPLOY_PATH/\$cfg" ]] && cp -a "\$DEPLOY_PATH/\$cfg" "\$BACKUP_DIR/" 2>/dev/null || true
+done
 # Backup nginx config if present
 [[ -f "/etc/nginx/conf.d/\${APP_NAME}.conf" ]] && \
   sudo cp "/etc/nginx/conf.d/\${APP_NAME}.conf" "\$BACKUP_DIR/\${APP_NAME}.nginx.conf" 2>/dev/null || true
@@ -280,6 +288,14 @@ SRC="\$EXTRACT_DIR"
 
 rsync -rl --no-perms --no-owner --no-group --omit-dir-times \
   --exclude='.git' --exclude='node_modules' \
+  --exclude='apps/delivery-ops/server/.env' \
+  --exclude='apps/delivery-ops/server/config/teamBoardConfig.json' \
+  --exclude='apps/delivery-ops/server/config/kpiConfig.json' \
+  --exclude='apps/delivery-ops/server/config/allowedUsers.json' \
+  --exclude='server/.env' \
+  --exclude='server/config/teamBoardConfig.json' \
+  --exclude='server/config/kpiConfig.json' \
+  --exclude='server/config/allowedUsers.json' \
   "\$SRC/" "\$DEPLOY_PATH/"
 
 rm -rf "\$EXTRACT_DIR"

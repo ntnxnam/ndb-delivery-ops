@@ -11,7 +11,10 @@
  * Supports legacy allowlists when new role keys are not present.
  */
 
+const fs = require('fs');
 const path = require('path');
+const { getEmailSuffix } = require('../utils/organizationConfig');
+const { ALLOWED_USERS_PATH } = require('../utils/teamConfig');
 
 /** Normalize username/email to username format (avoids circular dependency on userService) */
 function normalizeToUsername(input) {
@@ -21,12 +24,17 @@ function normalizeToUsername(input) {
   return trimmed;
 }
 
-/** Load config with optional cache bust for dev */
+/** Load config with optional cache bust for dev — honours ALLOWED_USERS_PATH */
 function getConfig() {
-  const configPath = path.join(__dirname, '../config/allowedUsers.json');
+  const configPath = ALLOWED_USERS_PATH;
+  const defaultPath = path.join(__dirname, '../config/allowedUsers.json');
   try {
-    delete require.cache[require.resolve(configPath)];
-    return require(configPath);
+    if (configPath === defaultPath) {
+      delete require.cache[require.resolve(configPath)];
+      return require(configPath);
+    }
+    const raw = fs.readFileSync(configPath, 'utf8');
+    return raw && raw.trim() ? JSON.parse(raw) : {};
   } catch (e) {
     return {};
   }
@@ -182,7 +190,7 @@ function checkFeatureAccess(username, feature, options = {}) {
     return { authorized: false, normalizedUsername: null, error };
   }
 
-  const userEmail = `${normalizedUsername}@nutanix.com`;
+  const userEmail = `${normalizedUsername}${getEmailSuffix()}`;
 
   switch (feature) {
     case 'releaseVersions': {

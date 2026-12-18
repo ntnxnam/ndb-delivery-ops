@@ -163,6 +163,30 @@ export interface ProductConfig {
    * @example {"NDB":{"owner":"akshay","ownerDisplayName":"Akshay"}}
    */
   componentOwnership?: Record<string, { owner: string; ownerDisplayName: string }>;
+  /**
+   * Release project registry — primary + companion JIRA projects for
+   * fixVersion/filter chains. Per-product; no NDB fallback.
+   * NDB: primary ERA + 6 companions (FEAT,SDL,LBDR,TECHPUBS,LEG,SR).
+   */
+  releaseProjects?: {
+    primary: string;
+    companions: string[];
+  };
+  /** JIRA project-key prefixes that indicate an NDB-family linked fix (e.g. NDB, NDB-, ERA). Per-product. */
+  gapProjectPrefixes?: string[];
+  /**
+   * Suggested component values for TeamForm autocomplete (replaces
+   * client/src/config/teamComponentsConfig DEFAULT_KNOWN_COMPONENTS).
+   * Per-product; no NDB fallback. NDB has 23, others may be [] (new product onboarded via config page has none yet).
+   * Returns [] when absent/empty — never throws.
+   */
+  suggestedComponents?: string[];
+  /**
+   * Dedicated-project component inventory for private-project teams
+   * (replaces DEFAULT_ERA_DEDICATED_COMPONENTS, 39 entries for NDB's ERA).
+   * Per-product; only NDB has this (empty list = no dedicated inventory).
+   */
+  dedicatedComponents?: string[];
 }
 
 export interface LeadershipNode {

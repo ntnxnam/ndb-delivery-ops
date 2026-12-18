@@ -1,0 +1,784 @@
+{
+  "page_id": "554369071",
+  "version": 38,
+  "tables": [
+    {
+      "table_index": 0,
+      "headers": [
+        "Field",
+        "Value"
+      ],
+      "rows": [
+        {
+          "row_index": 0,
+          "cells": [
+            "Release / feature",
+            "2.9.0"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 1,
+          "cells": [
+            "Release Jira / parent",
+            "NAI-4466"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 2,
+          "cells": [
+            "Release type",
+            "Major"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 3,
+          "cells": [
+            "Code complete target",
+            "Nov 16 th DSO exception &#xa0;"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 4,
+          "cells": [
+            "CG target",
+            "&#xa0;"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 5,
+          "cells": [
+            "PG target",
+            "&#xa0;"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 6,
+          "cells": [
+            "GA target",
+            "&#xa0;"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 7,
+          "cells": [
+            "Feature Product Manager",
+            "USER:8a847a99541128f60155ed4eed740182 USER:ff808081988efcb201992d80489500a5 USER:ff8080819ee42cb2019f3b7558b600a6&#xa0;"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 8,
+          "cells": [
+            "TPM",
+            "USER:8a97c36795529613019638499fcc019e&#xa0;"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 9,
+          "cells": [
+            "Engineering owner",
+            "USER:8a96dfdf8cfc0eb0019096a117380511 USER:ff8080819e08c1a4019ecf6ad4280164 USER:ff80808196d2885a01977ec327d8013c"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 10,
+          "cells": [
+            "QA owner",
+            "USER:8a847a994d20bf1a014d2ee961610006 USER:8a847a9962b960f60162f6c0327b0059&#xa0;"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 11,
+          "cells": [
+            "System test owner",
+            "USER:8a847a994d20bf1a014d2ee961610006 USER:8a847a9962b960f60162f6c0327b0059&#xa0;"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 12,
+          "cells": [
+            "Supportability owner",
+            "USER:8a847a994ed3f4f2014ed42cb436001e&#xa0;"
+          ],
+          "headerInferred": false
+        }
+      ],
+      "header_inferred": false,
+      "col_count": 2,
+      "raw_row_count": 14
+    },
+    {
+      "table_index": 1,
+      "headers": [
+        "ID",
+        "Risk / exception",
+        "Impact",
+        "Mitigation / exit criteria",
+        "Owner",
+        "Due date",
+        "Approval"
+      ],
+      "rows": [
+        {
+          "row_index": 0,
+          "cells": [
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        }
+      ],
+      "header_inferred": false,
+      "col_count": 7,
+      "raw_row_count": 2
+    },
+    {
+      "table_index": 2,
+      "headers": [
+        "ID",
+        "Criterion",
+        "Status",
+        "Completion date",
+        "Comments, evidence, and Jira links",
+        "Owner"
+      ],
+      "rows": [
+        {
+          "row_index": 0,
+          "cells": [
+            "CR-01",
+            "Security Development Lifecycle review completed, including security design review, tool scanning, and required security testing",
+            "Jira%22Epic%20Link%22%20%3D%20NAI-4733%20%20%20issuetypetwodimensionaltrue5resolution7a063259-3954-3005-9df8-21c0f279a704",
+            "&#xa0;",
+            "No Blockers",
+            "USER:8a96dfdf8cfc0eb0019096a117380511 USER:ff8080819e08c1a4019ecf6ad4280164 USER:ff80808196d2885a01977ec327d8013c USER:8a97c36795529613019638499fcc019e&#xa0;"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 1,
+          "cells": [
+            "CR-02",
+            "Legal review completed",
+            "Jiraissue%20in%20linkedIssues(%22NAI-4734%22)%20issuetypetwodimensionaltrue5resolution7a063259-3954-3005-9df8-21c0f279a704",
+            "&#xa0;",
+            "No Blockers",
+            "USER:8a97c36795529613019638499fcc019e USER:8a96dfdf8cfc0eb0019096a117380511 USER:ff8080819e08c1a4019ecf6ad4280164 USER:ff80808196d2885a01977ec327d8013c&#xa0;"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 2,
+          "cells": [
+            "CR-02",
+            "Trade Compliance Approval",
+            "DONE",
+            "&#xa0;",
+            "No Blockers",
+            "USER:8a97c36795529613019638499fcc019e USER:8a96dfdf8cfc0eb0019096a117380511&#xa0;"
+          ],
+          "headerInferred": false
+        }
+      ],
+      "header_inferred": false,
+      "col_count": 6,
+      "raw_row_count": 4
+    },
+    {
+      "table_index": 3,
+      "headers": [
+        "ID",
+        "Criterion",
+        "Status",
+        "If not met, estimated completion date",
+        "Comments, evidence, and Jira links",
+        "Owner"
+      ],
+      "rows": [
+        {
+          "row_index": 0,
+          "cells": [
+            "CG-01",
+            "Commit criteria are complete; PRD, design document, and test plan are linked in Jira",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "USER:ff808081988efcb201992d80489500a5 USER:ff8080819ee42cb2019f3b7558b600a6&#xa0;"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 1,
+          "cells": [
+            "CG-02",
+            "Code and unit tests are complete",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "USER:8a96dfdf8cfc0eb0019096a117380511 USER:ff8080819e08c1a4019ecf6ad4280164 USER:ff80808196d2885a01977ec327d8013c&#xa0;"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 2,
+          "cells": [
+            "CG-03",
+            "UX FnF review is complete with UX/PM sign-off before CG, where applicable",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "USER:ff808081988efcb201992d80489500a5 USER:ff8080819ee42cb2019f3b7558b600a6 USER:8a847a994c5dbea5014c953d8e6500a5&#xa0;"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 3,
+          "cells": [
+            "CG-04",
+            "Test plan is written and reviewed",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "USER:8a847a994d20bf1a014d2ee961610006&#xa0;"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 4,
+          "cells": [
+            "CG-05",
+            "Functional testing is complete",
+            "Done",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "USER:8a847a994d20bf1a014d2ee961610006&#xa0;"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 5,
+          "cells": [
+            "CG-06",
+            "System testing is complete",
+            "N/A",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "N/A"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 6,
+          "cells": [
+            "CG-07",
+            "Integration testing is complete",
+            "N/A",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "N/A"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 7,
+          "cells": [
+            "CG-08",
+            "Performance and scale testing is complete, where applicable",
+            "N/A",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "N/A"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 8,
+          "cells": [
+            "CG-09",
+            "V4 EA/Beta/GA checklist is Dev complete, where applicable",
+            "N/A",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "N/A"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 9,
+          "cells": [
+            "CG-10",
+            "RBAC functionality is confirmed and enabled, where applicable",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "USER:8a96dfdf8cfc0eb0019096a117380511&#xa0;"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 10,
+          "cells": [
+            "CG-11",
+            "Accessibility validation is complete, where applicable",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "USER:8a847a994c5dbea5014c953d8e6500a5&#xa0;"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 11,
+          "cells": [
+            "CG-12",
+            "Supportability/serviceability CG review is complete, where applicable",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "USER:8a847a994ed3f4f2014ed42cb436001e&#xa0;"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 12,
+          "cells": [
+            "CG-13",
+            "Feature demo is prepared and is less than five minutes",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "USER:8a96dfdf8cfc0eb0019096a117380511 USER:ff8080819e08c1a4019ecf6ad4280164 USER:ff80808196d2885a01977ec327d8013c&#xa0;"
+          ],
+          "headerInferred": false
+        }
+      ],
+      "header_inferred": false,
+      "col_count": 6,
+      "raw_row_count": 14
+    },
+    {
+      "table_index": 4,
+      "headers": [
+        "ID",
+        "Criterion",
+        "Status",
+        "If not met, estimated completion date",
+        "Comments, evidence, and Jira links",
+        "Owner"
+      ],
+      "rows": [
+        {
+          "row_index": 0,
+          "cells": [
+            "PG-C01",
+            "Code coverage is at least 85% for the applicable new code and test code",
+            "DONE",
+            "[UNREADABLE]",
+            "Not owned by QA for 2.9 release&#xa0;",
+            "USER:8a847a994d20bf1a014d2ee961610006 USER:8a96dfdf8cfc0eb0019096a117380511 USER:ff8080819e08c1a4019ecf6ad4280164 USER:ff80808196d2885a01977ec327d8013c&#xa0;"
+          ],
+          "headerInferred": false
+        }
+      ],
+      "header_inferred": false,
+      "col_count": 6,
+      "raw_row_count": 2
+    },
+    {
+      "table_index": 5,
+      "headers": [
+        "ID",
+        "Criterion",
+        "Status",
+        "If not met, estimated completion date",
+        "Comments, evidence, and Jira links",
+        "Owner"
+      ],
+      "rows": [
+        {
+          "row_index": 0,
+          "cells": [
+            "PG-01",
+            "All Commit Gate criteria are met and re-reviewed if previously incomplete",
+            "Done",
+            "&#xa0;",
+            "[UNREADABLE]",
+            "USER:8a97c36795529613019638499fcc019e&#xa0;"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 1,
+          "cells": [
+            "PG-02",
+            "All P0/P1 bugs are fixed",
+            "Jira(project%20in%20(Feature%2C%20%22Nutanix%20AI%22)%20or%20project%20%3D%20Engineering%20and%20component%20in%20(NAI%2C%20%22NAI%20FDE%22%2C%20%22NAI%20GW%22%2C%20%22NAI%20GW%20Envoy%20Core%22%2C%20%22NAI%20GW%20Governance%20%26%20Scale%22%2C%20%22NAI%20GW%20Intelligent%20Routing%22%2C%20%22NAI%20Inference%22%2C%20%22NAI%20Labs%22))%20and%20priority%20in%20(%22Blocker%20-%20P0%22%2C%20%22Critical%20-%20P1%22)%20and%20status%20not%20in%20(Closed%2C%20Resolved%2C%20Verified%2C%20Cancelled)%20and%20(project%20%3D%20%22Nutanix%20AI%22%20and%20issuetype%20%3D%20Bug%20or%20project%20%3D%20ENG%20and%20issuetype%20%3D%20Bug%20and%20component%20in%20(NAI%2C%20%22NAI%20FDE%22%2C%20%22NAI%20GW%22%2C%20%22NAI%20GW%20Envoy%20Core%22%2C%20%22NAI%20GW%20Governance%20%26%20Scale%22%2C%20%22NAI%20GW%20Intelligent%20Routing%22%2C%20%22NAI%20Inference%22%2C%20%22NAI%20Labs%22))%20and%20(fixVersion%20in%20(Triage%2C%20triage)%20or%20project%20%3D%20FEAT%20and%20labels%20%3D%20NAI-2.9%20or%20project%20%3D%20%22Nutanix%20AI%22%20and%20fixVersion%20%3D%20NAI-IEP-27Q1%20or%20project%20%3D%20Engineering%20and%20fixVersion%20%3D%20%22NAI%202.9%22)%20order%20by%20priority%20desc%2C%20key%20descprioritiestwodimensionaltrue5resolution7a063259-3954-3005-9df8-21c0f279a704",
+            "&#xa0;",
+            "QA Dashboard (https://jira.nutanix.com/secure/Dashboard.jspa?selectPageId=94670)",
+            "USER:8a96dfdf8cfc0eb0019096a117380511 USER:ff8080819e08c1a4019ecf6ad4280164 USER:ff80808196d2885a01977ec327d8013c&#xa0;"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 2,
+          "cells": [
+            "PG-03",
+            "All P0/P1 bug fixes are verified and signed off by QA",
+            "Done",
+            "10/12/2026",
+            "[UNREADABLE]",
+            "USER:8a847a994d20bf1a014d2ee961610006&#xa0;"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 3,
+          "cells": [
+            "PG-04",
+            "Functional, system, pTest, performance, integration, supportability, use-case, and API tests are rerun after CG and pass, where applicable",
+            "Done",
+            "Functional and API tests will be be rerun as part of regression in RC tagRC0 regression run is in progress. ETA 11 Dec&#xa0;",
+            "[UNREADABLE]",
+            "USER:8a847a994d20bf1a014d2ee961610006&#xa0;"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 4,
+          "cells": [
+            "PG-05",
+            "Test automation is complete and integrated into the regression suite",
+            "Done",
+            "Few features like model tags etc, have achieved 100 % automation&#xa0;DS0, Semantic Routing, KV Aware, Bulk Provisioning API,HA, KAI, Rate limit features are pending automation. This activity will be taken up post 2.9.0 GA",
+            "[UNREADABLE]",
+            "USER:8a847a994d20bf1a014d2ee961610006&#xa0;"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 5,
+          "cells": [
+            "PG-06",
+            "Upgrade and compatibility testing is complete",
+            "Done",
+            "Pending for RC0 and RC1",
+            "[UNREADABLE]",
+            "USER:8a847a994d20bf1a014d2ee961610006&#xa0;"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 6,
+          "cells": [
+            "PG-07",
+            "Feature QI includes three passes with a trend greater than 90%, or an approved product-specific threshold",
+            "Done",
+            "We are running RC0 regression",
+            "[UNREADABLE]",
+            "USER:8a847a994d20bf1a014d2ee961610006&#xa0;"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 7,
+          "cells": [
+            "PG-08",
+            "Documentation inputs are delivered to Technical Publications",
+            "Done",
+            "&#xa0;",
+            "[UNREADABLE]",
+            "USER:8a96dfdf8cfc0eb0018fc01edbba03ec&#xa0;"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 8,
+          "cells": [
+            "PG-09",
+            "Platform feature-specific test check-in for Flex tools externalization is complete, where applicable",
+            "N/A",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "N/A"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 9,
+          "cells": [
+            "PG-10",
+            "Platform sizer output is verified, where applicable",
+            "N/A",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "N/A"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 10,
+          "cells": [
+            "PG-11",
+            "UX FnF P0/P1 bugs are fixed and P2/P3 bugs are triaged, where applicable",
+            "Done",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "USER:8a847a994d20bf1a014d2ee961610006&#xa0;"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 11,
+          "cells": [
+            "PG-12",
+            "On/off switch is verified and left Off in the release branch until the feature is fully validated, where applicable",
+            "N/A",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "N/A"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 12,
+          "cells": [
+            "PG-13",
+            "Pulse output is verified, where applicable",
+            "ENG-1021995",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "USER:8a96dfdf8cfc0eb0019096a117380511&#xa0;"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 13,
+          "cells": [
+            "PG-14",
+            "Pulse adoption logic is provided, where applicable",
+            "Done",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "USER:8a96dfdf8cfc0eb0019096a117380511&#xa0;"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 14,
+          "cells": [
+            "PG-15",
+            "NCC output is verified, where applicable",
+            "N/A",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "N/A"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 15,
+          "cells": [
+            "PG-16",
+            "Product-specific qualification and asset publication are complete, where applicable",
+            "N/A",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "N/A"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 16,
+          "cells": [
+            "PG-17",
+            "V4 EA/Beta/GA checklist is QA complete, where applicable",
+            "N/A",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "N/A"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 17,
+          "cells": [
+            "PG-18",
+            "TOI Assets",
+            "Done",
+            "[UNREADABLE]",
+            "TOI Links (https://confluence.eng.nutanix.com:8443/spaces/NA/pages/554369071/Nutanix+Enterprise+AI+2.9.0#NutanixEnterpriseAI%3A2.9.0-TOI-LinksTOILinks)",
+            "USER:8a96dfdf8cfc0eb0019096a117380511 USER:ff8080819e08c1a4019ecf6ad4280164&#xa0;"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 18,
+          "cells": [
+            "PG-19",
+            "Supportability/serviceability PG review is complete, where applicable",
+            "Done",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "USER:8a847a994ed3f4f2014ed42cb436001e&#xa0;"
+          ],
+          "headerInferred": false
+        }
+      ],
+      "header_inferred": false,
+      "col_count": 6,
+      "raw_row_count": 20
+    },
+    {
+      "table_index": 6,
+      "headers": [
+        "S. No.",
+        "Feature",
+        "Presenter",
+        "Zoom Recording Links"
+      ],
+      "rows": [
+        {
+          "row_index": 0,
+          "cells": [
+            "S. No.",
+            "Feature",
+            "Presenter",
+            "Zoom Recording Links"
+          ],
+          "headerInferred": true
+        },
+        {
+          "row_index": 1,
+          "cells": [
+            "1.",
+            "KVCache Offloading &amp; KVCache-Aware Routing (GA)",
+            "Jay Prasad",
+            "Shareable link: https://nutanix.zoom.us/rec/share/1CB50PLJbJrO3yEiSCyck_Z4dfJPcXnUQdfvtW35PTQOusKW8fDhqYPVi_JmtGZY.kDpD26T1RrShlvxb [nutanix.zoom.us] (https://urldefense.proofpoint.com/v2/url?u=https-3A__nutanix.zoom.us_rec_share_1CB50PLJbJrO3yEiSCyck-5FZ4dfJPcXnUQdfvtW35PTQOusKW8fDhqYPVi-5FJmtGZY.kDpD26T1RrShlvxb&d=DwMFAw&c=s883GpUCOChKOHiocYtGcg&r=QoIBC0mCDSoqSHIQMhuFWaJVIUsx8eNCYGjMbhLhwnY&m=u9sYUaqlBMHm08_uL4WE385BKIIXBYCanshkxOMs0aDceyj_AOaAIFkstvx-lFKi&s=_fSrdYY4IikhpwpWNVpRPPHrf7hUXrJ8TJ_RroGexGg&e=)Passcode: 5cC!G&#x24;&amp;#"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 2,
+          "cells": [
+            "2.",
+            "KAI Scheduler Integration for Multi-Node Inferencing",
+            "Sailesh Duddupudi",
+            "2-9-kai.mov (https://drive.google.com/file/d/1KUe9yXBZ79c2MRxKuyhTD4UYgU9CsmCp/view?usp=drive_link)"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 3,
+          "cells": [
+            "3.",
+            "Endpoint sharing via authorization",
+            "Keshav Banka",
+            "Shareable link: https://nutanix.zoom.us/rec/share/iEDTB-8Qle0orooWX0z7xfYm638Hf29YDMInn1md6iR_zf5bjKJwsSGBGLyD_hg7.ErodfFwdFZNoYQ6Q [nutanix.zoom.us] (https://urldefense.proofpoint.com/v2/url?u=https-3A__nutanix.zoom.us_rec_share_iEDTB-2D8Qle0orooWX0z7xfYm638Hf29YDMInn1md6iR-5Fzf5bjKJwsSGBGLyD-5Fhg7.ErodfFwdFZNoYQ6Q&d=DwMFAw&c=s883GpUCOChKOHiocYtGcg&r=QoIBC0mCDSoqSHIQMhuFWaJVIUsx8eNCYGjMbhLhwnY&m=zTdIBQ2pXVv6bmH05FBUb8iVtK0h-seNE-A2psCI9m5i5lpG9okBjaHOK0YnOP3b&s=jHZTGoAuS_7sSPOH0Upk4kT7pD6zh8wubaB9CJtJdAE&e=)Passcode: gY8&amp;N2Tn"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 4,
+          "cells": [
+            "4.",
+            "Model Catalog Updates",
+            "Vivek Balasubramanian (mailto:vivek.b@nutanix.com)",
+            "https://nutanix.zoom.us/rec/share/jkFhobiLMielnAdP4VFPzNKItNW-cRLAYNZ3JtaB-00R0byoEakTA6b64KT3sUBu.3pOexS3BkRCGwETR?startTime=1797233363000 (https://nutanix.zoom.us/rec/share/jkFhobiLMielnAdP4VFPzNKItNW-cRLAYNZ3JtaB-00R0byoEakTA6b64KT3sUBu.3pOexS3BkRCGwETR?startTime=1797233363000)&#xa0;Passcode: 4J&amp;EQU%P&#xa0;"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 5,
+          "cells": [
+            "5.",
+            "Rate Limiting (GA)",
+            "Hrushikesh Patil",
+            "Shareable link: https://nutanix.zoom.us/rec/share/Kprl3XhvdEdUxZxlkwPL73d9Ti6z-UuzYVWc3CFlXMsE7chBxLDbopaG4cHfctQd.24ufn_6DCDoB_RrJ [nutanix.zoom.us] (https://urldefense.proofpoint.com/v2/url?u=https-3A__nutanix.zoom.us_rec_share_Kprl3XhvdEdUxZxlkwPL73d9Ti6z-2DUuzYVWc3CFlXMsE7chBxLDbopaG4cHfctQd.24ufn-5F6DCDoB-5FRrJ&d=DwMFAw&c=s883GpUCOChKOHiocYtGcg&r=QoIBC0mCDSoqSHIQMhuFWaJVIUsx8eNCYGjMbhLhwnY&m=0mTQcEGAC7pQu1eVw9dirwItJ8D_IWa9W1YdZJiXvk8_L3P3emkeGsUO2qDVKUpS&s=f3Xq4cxL1C70qwD5K6PeOpHW40ad3QqHDEi4hXTdhxw&e=)Passcode: d7Xt=9tD"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 6,
+          "cells": [
+            "6.",
+            "Model Tag-Based Routing",
+            "Siddharth Shah",
+            "Model-tag-based-demo.mp4 (https://drive.google.com/file/d/1fGQ0wzZDIi7pX5EJcjUEi6TcDtI0U9gz/view?usp=drivesdk)"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 7,
+          "cells": [
+            "7.",
+            "Cost Centers &amp; AD User Mapping",
+            "Yashaswi Piplani",
+            "Shareable link: https://nutanix.zoom.us/rec/share/XSJB5pcKe6VlcaESjB8wMf-aEganqTPAESbE9Q90GB_8db2zdrgQNm3WWSI3jq-y.4-6_cfSJ5i3ivCh9 [nutanix.zoom.us] (https://urldefense.proofpoint.com/v2/url?u=https-3A__nutanix.zoom.us_rec_share_XSJB5pcKe6VlcaESjB8wMf-2DaEganqTPAESbE9Q90GB-5F8db2zdrgQNm3WWSI3jq-2Dy.4-2D6-5FcfSJ5i3ivCh9&d=DwMFAw&c=s883GpUCOChKOHiocYtGcg&r=QoIBC0mCDSoqSHIQMhuFWaJVIUsx8eNCYGjMbhLhwnY&m=NZ6BfmHLnB9CIFA_vUBqMprkNkHsY0x1etZ2J2YeyF3Xd5KDS_cj3j-6nwMfnWQn&s=Z30JjyVGIjPyQPFcKwesFy4GnNs_2v7ztgeu2YPpiHk&e=)Passcode: 8C3FR+46"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 8,
+          "cells": [
+            "8.",
+            "Model Token Budgets &amp; Enforcement",
+            "Ayush Sawant",
+            "Shareable link: https://nutanix.zoom.us/rec/share/4ny0o6MZWUVFhC9NKgVSOdhu6JjrOYnO0o6O6dL6OwhJRPY70T9aOpZkEoqkCCZl.627ACnmOCXWprIUu [nutanix.zoom.us] (https://urldefense.proofpoint.com/v2/url?u=https-3A__nutanix.zoom.us_rec_share_4ny0o6MZWUVFhC9NKgVSOdhu6JjrOYnO0o6O6dL6OwhJRPY70T9aOpZkEoqkCCZl.627ACnmOCXWprIUu&d=DwMFAw&c=s883GpUCOChKOHiocYtGcg&r=QoIBC0mCDSoqSHIQMhuFWaJVIUsx8eNCYGjMbhLhwnY&m=nAsOW09ODRKPQI9gdG5iR7rpFIeHTDHN9Ea-fOhQfFyDoY-Q97ud8gp6O8PKFkFY&s=sMskpJH8IFokBcPXPi2hfu8r3Brtf28MQbZewBEOkB8&e=)Passcode: wV#.1x=p"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 9,
+          "cells": [
+            "9.",
+            "Spend Tracking (Tech Preview) &amp; Model Token Pricing",
+            "Aditya Kolsur",
+            "Shareable link: https://nutanix.zoom.us/rec/share/YdU9Cg098tYmQzPGYUKGjoKUqqyCI66H7OVbSunRW6A3qwwecRiedbl8JRyf5i7i.lS_Nb12BiorLeN7O [nutanix.zoom.us] (https://urldefense.proofpoint.com/v2/url?u=https-3A__nutanix.zoom.us_rec_share_YdU9Cg098tYmQzPGYUKGjoKUqqyCI66H7OVbSunRW6A3qwwecRiedbl8JRyf5i7i.lS-5FNb12BiorLeN7O&d=DwMFAw&c=s883GpUCOChKOHiocYtGcg&r=QoIBC0mCDSoqSHIQMhuFWaJVIUsx8eNCYGjMbhLhwnY&m=a8iuM39qiOGLUGvtzhkuGDxNDjiQ6qgEH56zzpQb4WjVGRB35AZ2s3cDyBoXjl39&s=tKnBfzhq5JHdG3EZooL70cOEt2bLv3thuuw6Q7fPIGo&e=)Passcode: 8#!d&amp;F8f"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 10,
+          "cells": [
+            "10.",
+            "Semantic Routing (Preview)",
+            "Alinstein Jose",
+            "Semantic Router Demo (https://drive.google.com/file/d/1MrgNtr1HNfT3XUW8LepS9Sc_A8TAeYLb/view?usp=sharing)"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 11,
+          "cells": [
+            "11.",
+            "Agent-to-Agent (A2A) Discovery &amp; Interaction",
+            "Arun Olappamanna Vasudevan (mailto:arun.vasudev@nutanix.com)",
+            "A2A 2.9 Demo.mp4 (https://drive.google.com/file/d/1dggocgdavlFonZ3lW4BXZB9kJvdm5o1T/view?usp=drive_link)"
+          ],
+          "headerInferred": false
+        }
+      ],
+      "header_inferred": true,
+      "col_count": 4,
+      "raw_row_count": 12
+    }
+  ],
+  "parser": "cheerio xmlMode",
+  "storage_sha256": "2f2684b995989169592ffc176d3dbbc5e81d35d1dc7b100b854ccbd98a6e9f1b"
+}

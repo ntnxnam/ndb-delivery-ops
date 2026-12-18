@@ -1,3 +1,5 @@
+const fs = require('fs');
+const path = require('path');
 const express = require('express');
 const router = express.Router();
 const { JIRA_API_V2 } = require('../../config/api');
@@ -7,7 +9,9 @@ const { requireAuth } = require('../../middleware/authMiddleware');
 const { jiraTimeout } = require('../../middleware/timeout');
 const { getCached, setCached } = require('../../utils/simpleCache');
 const { apiLimiter, releaseVersionsLimiter, checkpointHistoryLimiter } = require('../../middleware/security');
-const allowedUsersConfig = require('../../config/allowedUsers.json');
+const { ALLOWED_USERS_PATH } = require('../../utils/teamConfig');
+function loadAllowedUsersConfig() { const defaultPath = path.join(__dirname, '../../config/allowedUsers.json'); try { if (ALLOWED_USERS_PATH === defaultPath) { delete require.cache[require.resolve(defaultPath)]; return require(defaultPath); } const raw = fs.readFileSync(ALLOWED_USERS_PATH, 'utf8'); return raw && raw.trim() ? JSON.parse(raw) : {}; } catch (_) { return {}; } }
+const allowedUsersConfig = loadAllowedUsersConfig();
 const releaseVersionsEmailConfig = require('../../config/releaseVersionsEmailConfig.json');
 const { extractUserName, extractAssigneeName, normalizeToUsername, usernameToEmail, checkKpiViewAuthorization, checkKpiTabAuthorization } = require('../../services/userService');
 const { formatRiskIndicator, sortByRiskIndicator, getRiskIndicatorPriority } = require('../../services/jiraService');
@@ -28,7 +32,6 @@ const { getAllFields, getFieldId, getFieldValue, buildFieldIdsString } = require
 const { processAllMilestones } = require('../../utils/milestoneProcessor');
 const jiraFieldsConfig = require('../../config/jiraFieldsConfig.json');
 const { runSearchByJql } = require('../../utils/jiraSearchByJql');
-const teamBoardConfig = require('../../config/teamBoardConfig.json');
 const { getSprintsForBoard, resolveSprintState, classifySprintIssue, getAddedToSprintAt } = require('../../utils/sprintCache');
 const { runWithConcurrency } = require('../../utils/concurrency');
 const releaseSetupService = require('../../services/releaseSetupService');

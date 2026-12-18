@@ -1,6 +1,30 @@
 const { normalizeToUsername } = require('../utils/leadershipTree');
+const { getFieldId } = require('../utils/jiraFieldsConfig');
 
 const ND = 'statusCategory != Done';
+
+// Resolve config-driven field IDs with literal fallback (same values, behaviour unchanged)
+let QA_CONTACT_FIELD;
+let TEST_LEAD_FIELD;
+let ASSIGNEE_MANAGER_FIELD;
+let CODE_COMPLETE_FIELD;
+let COMMIT_GATE_FIELD;
+let PROMOTION_GATE_FIELD;
+try {
+  QA_CONTACT_FIELD = getFieldId('qaContact') || 'customfield_10860';
+  TEST_LEAD_FIELD = getFieldId('testLead') || 'customfield_11065';
+  ASSIGNEE_MANAGER_FIELD = getFieldId('assigneeManager') || 'customfield_19262';
+  CODE_COMPLETE_FIELD = getFieldId('codeComplete') || 'customfield_11067';
+  COMMIT_GATE_FIELD = getFieldId('commitGate') || 'customfield_35863';
+  PROMOTION_GATE_FIELD = getFieldId('promotionGate') || 'customfield_35864';
+} catch {
+  QA_CONTACT_FIELD = 'customfield_10860';
+  TEST_LEAD_FIELD = 'customfield_11065';
+  ASSIGNEE_MANAGER_FIELD = 'customfield_19262';
+  CODE_COMPLETE_FIELD = 'customfield_11067';
+  COMMIT_GATE_FIELD = 'customfield_35863';
+  PROMOTION_GATE_FIELD = 'customfield_35864';
+}
 
 function esc(v) { return String(v).replace(/\\/g, '\\\\').replace(/"/g, '\\"'); }
 
@@ -32,10 +56,10 @@ function identityClause(tab, handle, orgGroups, deptGroupsOrCtx, ctx = {}) {
   switch (tab) {
     case 'assignee': return `assignee = "${h}"`;
     case 'reporter': return `reporter = "${h}"`;
-    case 'qa': return `(customfield_10860 = "${h}" OR customfield_11065 = "${h}")`;
+    case 'qa': return `(${QA_CONTACT_FIELD} = "${h}" OR ${TEST_LEAD_FIELD} = "${h}")`;
     case 'all-roles':
     case 'all_my_roles':
-    case 'allmyroles': return `(assignee = "${h}" OR reporter = "${h}" OR customfield_10860 = "${h}" OR customfield_11065 = "${h}" OR customfield_19262 = "${h}")`;
+    case 'allmyroles': return `(assignee = "${h}" OR reporter = "${h}" OR ${QA_CONTACT_FIELD} = "${h}" OR ${TEST_LEAD_FIELD} = "${h}" OR ${ASSIGNEE_MANAGER_FIELD} = "${h}")`;
     case 'org':
     case 'leader':
     case 'my_org': {
@@ -69,7 +93,7 @@ function statusClause(card) {
 function gateMissedJql() {
   // Feature tier types from config — hardcode known NDB types for now (config-driven later)
   const types = `"Feature","Initiative","X-FEAT","Capability"`;
-  return `issuetype in (${types}) AND (customfield_11067 < startOfDay() OR customfield_35863 < startOfDay() OR customfield_35864 < startOfDay())`;
+  return `issuetype in (${types}) AND (${CODE_COMPLETE_FIELD} < startOfDay() OR ${COMMIT_GATE_FIELD} < startOfDay() OR ${PROMOTION_GATE_FIELD} < startOfDay())`;
 }
 
 function buildMyWorkJql({ team, tab, card, handle, orgGroups, deptGroups, ctx }) {

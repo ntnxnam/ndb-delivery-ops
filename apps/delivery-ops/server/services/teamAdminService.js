@@ -29,7 +29,7 @@ const {
 } = require('../utils/jqlFieldValidator');
 
 function getKpiConfigPath() { return process.env.KPI_CONFIG_PATH || path.join(__dirname, '../config/kpiConfig.json'); }
-function getAllowedUsersPath() { return process.env.ALLOWED_USERS_CONFIG_PATH || path.join(__dirname, '../config/allowedUsers.json'); }
+function getAllowedUsersPath() { return process.env.ALLOWED_USERS_PATH || process.env.ALLOWED_USERS_CONFIG_PATH || path.join(__dirname, '../config/allowedUsers.json'); }
 const TEAM_ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,39}$/;
 const PROJECT_KEY_PATTERN = /^[A-Z][A-Z0-9_]+$/;
 const LEGACY_FIELDS = ['projectType', 'versionPatterns', 'sprintBaseFilter'];
@@ -448,10 +448,11 @@ async function createTeamValidated(body = {}, jira) {
     throw httpError(409, 'Team already exists', `Team with id "${id}" already exists`);
   }
   saveTeamBoardConfig({ ...config, teams: [...(config.teams || []), team] });
-  const kpiConfig = readJson(KPI_CONFIG_PATH);
+  const kpiConfigPath = getKpiConfigPath();
+  const kpiConfig = readJson(kpiConfigPath);
   if (!kpiConfig.teams?.[id]) {
     kpiConfig.teams = { ...(kpiConfig.teams || {}), [id]: [] };
-    fs.writeFileSync(KPI_CONFIG_PATH, JSON.stringify(kpiConfig, null, 2), 'utf8');
+    fs.writeFileSync(kpiConfigPath, JSON.stringify(kpiConfig, null, 2), 'utf8');
   }
   return team;
 }

@@ -155,9 +155,17 @@ describe('jql-blacklist gate', () => {
     }
 
     // Also ensure KNOWN_COMPONENTS array literal does not contain blacklisted entries
-    const knownMatch = stripped.match(/KNOWN_COMPONENTS\s*=\s*\[([\s\S]*?)\]/);
-    expect(knownMatch).not.toBeNull();
-    const knownBlock = knownMatch[1].toLowerCase();
+    // After A8, literal lives in client/src/config/teamComponentsConfig.js (imported by TeamForm)
+    let knownMatch = stripped.match(/KNOWN_COMPONENTS\s*=\s*\[([\s\S]*?)\]/);
+    let knownBlock = null;
+    if (knownMatch) {
+      knownBlock = knownMatch[1].toLowerCase();
+    } else {
+      const cfgSrc = stripComments(read('apps/delivery-ops/client/src/config/teamComponentsConfig.js'));
+      const cfgMatch = cfgSrc.match(/DEFAULT_KNOWN_COMPONENTS\s*=\s*\[([\s\S]*?)\]/);
+      expect(cfgMatch).not.toBeNull();
+      knownBlock = cfgMatch[1].toLowerCase();
+    }
     for (const b of BLACKLIST) {
       expect(knownBlock.includes(b.toLowerCase())).toBe(false);
     }

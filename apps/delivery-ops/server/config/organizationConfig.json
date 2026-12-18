@@ -1,0 +1,5 @@
+{
+  "emailDomain": "nutanix.com",
+  "emailSuffix": "@nutanix.com",
+  "description": "Corporate email domain — single source of truth for email address construction; override via ORG_EMAIL_DOMAIN / ORG_EMAIL_SUFFIX env if needed"
+}

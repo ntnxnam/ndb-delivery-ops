@@ -1,0 +1,861 @@
+{
+  "page_id": "560101517",
+  "version": 30,
+  "tables": [
+    {
+      "table_index": 0,
+      "headers": [
+        "FEAT Number",
+        "Planned Code Complete Met Date",
+        "Actual Code Complete Met Date",
+        "Planned CG Date",
+        "Confidence of Meeting Said Date (Low/Medium/High)",
+        "Actual CG Met Date",
+        "Mitigation Plan / Path to Green",
+        "&#xa0;Compliance Checklist",
+        "Planned PG Date",
+        "Risk to PG"
+      ],
+      "rows": [
+        {
+          "row_index": 0,
+          "cells": [
+            "FEAT-19669",
+            "&#xa0;",
+            "&#xa0;",
+            "04/Sep",
+            "[UNREADABLE]",
+            "YES&#xa0;",
+            "[UNREADABLE]",
+            "[x] Legal review [x] SDL Design Review [x] SDL | Pentest [x] SDL | Tools (Ticket created) [x] Serviceability",
+            "09/Oct",
+            "No"
+          ],
+          "headerInferred": false
+        }
+      ],
+      "header_inferred": false,
+      "col_count": 10,
+      "raw_row_count": 2
+    },
+    {
+      "table_index": 1,
+      "headers": [
+        "&#xa0;",
+        "CG Criteria",
+        "CG Met Y/N",
+        "Owner/ Approver",
+        "If CG Not Met, will complete by (est. date)",
+        "Evidence",
+        "Comments/Explanations"
+      ],
+      "rows": [
+        {
+          "row_index": 0,
+          "cells": [
+            "1.",
+            "[BLOCKER]PRD, Design Doc, Test Plan links in Jira - EC Met Criteria",
+            "YES",
+            "Dev",
+            "[UNREADABLE]",
+            "FEAT-19669",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 1,
+          "cells": [
+            "Code and Unit Test Complete",
+            "Code and Unit Test Complete",
+            "Code and Unit Test Complete",
+            "Code and Unit Test Complete",
+            "Code and Unit Test Complete",
+            "Code and Unit Test Complete",
+            "Code and Unit Test Complete"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 2,
+          "cells": [
+            "2.",
+            "[BLOCKER]Any impact on the Backup and Recovery of NDB CP - new addition starting with 2.11(CPBR)",
+            "NA",
+            "@nishanth.janugani (https://nutanix.slack.com/team/U8JS8DA6L) / @harjot.kaur (https://nutanix.slack.com/team/U07K423RZ8U)",
+            "[UNREADABLE]",
+            "NA",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 3,
+          "cells": [
+            "3.",
+            "[BLOCKER]Code complete: UTs pass, No open dev tasks",
+            "YES",
+            "Dev",
+            "[UNREADABLE]",
+            "project in (ERA, ENG) and ( key = FEAT-19669 OR (\"Parent Link\" = FEAT-19669) OR (\"FEAT Number\" = FEAT-19669) OR (issueFunction in portfolioChildrenOf(\"key=FEAT-19669\")) OR (issueFunction in issuesInEpics(\"issueFunction in portfolioChildrenOf('key=FEAT-19669')\")) OR (issueFunction in subtasksOf(\"key=FEAT-19669\")) OR issueFunction in subtasksOf(\"issueFunction in issuesInEpics(\\\"issueFunction in portfolioChildrenOf('key=FEAT-19669')\\\")\") ) and statusCategory != Done and type = Task and component != documentation",
+            "All code completion&#x2013;related tasks must be completed."
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 4,
+          "cells": [
+            "4.",
+            "[BLOCKER] All other Dev open non-coding work associated with the FEAT Closed",
+            "YES",
+            "Dev",
+            "[UNREADABLE]",
+            "( key = FEAT-19669 OR (\"Parent Link\" = FEAT-19669) OR (\"FEAT Number\" = FEAT-19669) OR (issueFunction in portfolioChildrenOf(\"key=FEAT-19669\")) OR (issueFunction in issuesInEpics(\"issueFunction in portfolioChildrenOf('key=FEAT-19669')\")) OR (issueFunction in subtasksOf(\"key=FEAT-19669\")) OR issueFunction in subtasksOf(\"issueFunction in issuesInEpics(\\\"issueFunction in portfolioChildrenOf('key=FEAT-19669')\\\")\") ) and statusCategory != Done and type not in (Task, Bug, Improvement, Test, Epic, Initiative, Feature) and statusCategory != Done",
+            "All tasks filed under the development epic must be completed and closed."
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 5,
+          "cells": [
+            "5.",
+            "[BLOCKER]Failure Mode &amp; Effect Analysis (FMEA)",
+            "YES",
+            "Dev",
+            "[UNREADABLE]",
+            "Link: https://docs.google.com/spreadsheets/d/1pCtZfT2KAtN7v1CyLtElnhn0yfV8AI0P/edit?usp=drive_link&ouid=103122530779697617929&rtpof=true&sd=true (https://docs.google.com/spreadsheets/d/1pCtZfT2KAtN7v1CyLtElnhn0yfV8AI0P/edit?usp=drive_link&ouid=103122530779697617929&rtpof=true&sd=true)(Example)",
+            "A consolidated spreadsheet of errors, alerts, and warnings has been prepared, and the link will be attached."
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 6,
+          "cells": [
+            "6.",
+            "[BLOCKER]RBAC Functionality Confirmed and Enabled",
+            "YES",
+            "Dev",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "Feature Managers must confirm that any new API endpoints or workflows introduced by a feat are properly protected by RBAC."
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 7,
+          "cells": [
+            "7.",
+            "[BLOCKER] &#xa0;Backward Compatibility",
+            "NA",
+            "@Aparajita (https://nutanix.slack.com/team/U048B5F55A7)",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "To ensures that RPO-critical backup operations (such as log catchups and snapshots) can continue to run even when there is a version mismatch between the NDB control plane and the DBServers or Agents, which typically occurs during NDB upgrades.Feat has to be Reviewed/Approved by - @Aparajita (https://nutanix.slack.com/team/U048B5F55A7)"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 8,
+          "cells": [
+            "Performance and Reliability Checks",
+            "Performance and Reliability Checks",
+            "Performance and Reliability Checks",
+            "Performance and Reliability Checks",
+            "Performance and Reliability Checks",
+            "Performance and Reliability Checks",
+            "Performance and Reliability Checks"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 9,
+          "cells": [
+            "8.",
+            "[BLOCKER] Performance regression check",
+            "NA",
+            "QA",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "Performance benchmarks run and baseline not regressed (latency, throughput, memory)"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 10,
+          "cells": [
+            "9.",
+            "[BLOCKER] API contract validation",
+            "YES",
+            "Dev",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "No breaking changes or version bump documented"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 11,
+          "cells": [
+            "10.",
+            "[BLOCKER] Feat Rollback plan",
+            "YES",
+            "Dev",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "Rollback / revert plan documented and validated"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 12,
+          "cells": [
+            "11.",
+            "[BLOCKER] Data migration impact",
+            "NA",
+            "Dev",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "Schema migration or data migration impact assessed and tested"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 13,
+          "cells": [
+            "12.",
+            "[BLOCKER] SLA Impact",
+            "NA",
+            "Dev",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "No regressions to existing RPO/RTO guarantees"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 14,
+          "cells": [
+            "DBE, PM and UX Acceptance",
+            "DBE, PM and UX Acceptance",
+            "DBE, PM and UX Acceptance",
+            "DBE, PM and UX Acceptance",
+            "DBE, PM and UX Acceptance",
+            "DBE, PM and UX Acceptance",
+            "DBE, PM and UX Acceptance"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 15,
+          "cells": [
+            "13.",
+            "[BLOCKER]Demo(&lt; 5 mins)",
+            "YESNoNA",
+            "Feat Lead",
+            "[UNREADABLE]",
+            "Demo Link: https://drive.google.com/file/d/[REDACTED-SECRET]/view?usp=sharing (https://drive.google.com/file/d/[REDACTED-SECRET]/view?usp=sharing)Password:&#xa0;",
+            "A demo needs to be recorded, and the link along with the password must be shared."
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 16,
+          "cells": [
+            "14.",
+            "[BLOCKER] DBE Review",
+            "YES",
+            "USER:8a96dfdf8142941701818afefc140066&#xa0;",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "The feat must be reviewed by the DBE."
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 17,
+          "cells": [
+            "15.",
+            "[ADVISORY]UX FnF review completed",
+            "YES",
+            "UI Lead",
+            "[UNREADABLE]",
+            "FnF report doc ( Example) https://www.figma.com/design/b0Vp8FrEIcDIDZS0diMT2p/NDB-DR?node-id=10185-170846&m=dev (https://www.figma.com/design/b0Vp8FrEIcDIDZS0diMT2p/NDB-DR?node-id=10185-170846&m=dev)&#xa0;Epic with filed JIRAs:&#xa0;",
+            "The UX team, in collaboration with the UI team, completes the Fit and Finish review."
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 18,
+          "cells": [
+            "Manual Testing",
+            "Manual Testing",
+            "Manual Testing",
+            "Manual Testing",
+            "Manual Testing",
+            "Manual Testing",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 19,
+          "cells": [
+            "16.",
+            "&#xa0;[BLOCKER]&#xa0;Functional Testing: 3 runs, QI &gt;90% - Includes Use case testing and API testing",
+            "YES",
+            "QA for runsDev for Fixes",
+            "[UNREADABLE]",
+            "Manual Testing TCMS Link: TCMS (https://tcms.eng.nutanix.com/#/testcases/NDB/2.12/qcow2?search=%5B%7B%22field%22%3A%22Any%20Field%22%2C%22op%22%3A%22%24contains%22%2C%22value%22%3A%5B%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fpostgres%2Fpg_dr_reinit%2Fmanual_tests%2Fpg_dr_reinit_manual.lst%22%5D%7D%5D&tab=package_type&type=All) QI: 98 % RR: 100%#Iteration: 3Reported bugs: ( key = FEAT-19669 OR (\"Parent Link\" = FEAT-19669) OR (\"FEAT Number\" = FEAT-19669) OR (issueFunction in portfolioChildrenOf(\"key=FEAT-19669\")) OR (issueFunction in issuesInEpics(\"issueFunction in portfolioChildrenOf('key=FEAT-19669')\")) OR (issueFunction in subtasksOf(\"key=FEAT-19669\")) OR issueFunction in subtasksOf(\"issueFunction in issuesInEpics(\\\"issueFunction in portfolioChildrenOf('key=FEAT-19669')\\\")\") ) and type = BugJira(key%20%3D%20FEAT-19669%20OR%20(%22Parent%20Link%22%20%3D%20FEAT-19669)%20OR%20(%22FEAT%20Number%22%20%3D%20FEAT-19669)%20OR%20(issueFunction%20in%20portfolioChildrenOf(%22key%3DFEAT-19669%22))%20OR%20(issueFunction%20in%20issuesInEpics(%22issueFunction%20in%20portfolioChildrenOf(&apos;key%3DFEAT-19669&apos;)%22))%20OR%20(issueFunction%20in%20subtasksOf(%22key%3DFEAT-19669%22))%20OR%20issueFunction%20in%20subtasksOf(%22issueFunction%20in%20issuesInEpics(%5C%22issueFunction%20in%20portfolioChildrenOf(&apos;key%3DFEAT-19669&apos;)%5C%22)%22))%20and%20type%20%3D%20Bug%20and%20statusCategory!%3DDoneprioritiestwodimensionaltrue5statuses7a063259-3954-3005-9df8-21c0f279a704Reported improvements: ( key = FEAT-19669 OR (\"Parent Link\" = FEAT-19669) OR (\"FEAT Number\" = FEAT-19669) OR (issueFunction in portfolioChildrenOf(\"key=FEAT-19669\")) OR (issueFunction in issuesInEpics(\"issueFunction in portfolioChildrenOf('key=FEAT-19669')\")) OR (issueFunction in subtasksOf(\"key=FEAT-19669\")) OR issueFunction in subtasksOf(\"issueFunction in issuesInEpics(\\\"issueFunction in portfolioChildrenOf('key=FEAT-19669')\\\")\") ) and type = ImprovementJira(key%20%3D%20FEAT-16809%20OR%20(%22Parent%20Link%22%20%3D%20FEAT-16809)%20OR%20(%22FEAT%20Number%22%20%3D%20FEAT-16809)%20OR%20(issueFunction%20in%20portfolioChildrenOf(%22key%3DFEAT-16809%22))%20OR%20(issueFunction%20in%20issuesInEpics(%22issueFunction%20in%20portfolioChildrenOf(&apos;key%3DFEAT-16809&apos;)%22))%20OR%20(issueFunction%20in%20subtasksOf(%22key%3DFEAT-16809%22))%20OR%20issueFunction%20in%20subtasksOf(%22issueFunction%20in%20issuesInEpics(%5C%22issueFunction%20in%20portfolioChildrenOf(&apos;key%3DFEAT-16809&apos;)%5C%22)%22))%20and%20type%20%3D%20Improvement%20and%20statusCategory!%3DDoneprioritiestwodimensionaltrue5statuses7a063259-3954-3005-9df8-21c0f279a704",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 20,
+          "cells": [
+            "Security, Legal and Serviceability[Security|Review, Security|Pentest, Security|Tools and Legal]",
+            "Security, Legal and Serviceability[Security|Review, Security|Pentest, Security|Tools and Legal]",
+            "Security, Legal and Serviceability[Security|Review, Security|Pentest, Security|Tools and Legal]",
+            "Security, Legal and Serviceability[Security|Review, Security|Pentest, Security|Tools and Legal]",
+            "Security, Legal and Serviceability[Security|Review, Security|Pentest, Security|Tools and Legal]",
+            "Security, Legal and Serviceability[Security|Review, Security|Pentest, Security|Tools and Legal]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 21,
+          "cells": [
+            "17.",
+            "[BLOCKER] SDL (Security Development Lifecycle) - Feat level impact",
+            "No",
+            "Feat Manager (All compliance related tickets has to be filed by FM)SDL| Review(Security Design Review) Reviewer/Approver - USER:8a847a9962b960f601633ed93b4d00e4&#xa0;SDL|Pentest (Security Pentest) Reviewer/Approver - USER:8a96dfdf898e381c018b3c7c0dd501d0&#xa0;SDL|Tools(Security Tools) - FM should create a feat-level SDL | Tools ticket (example) - SDL-14025 link it to the release-level SDL | Tools ticket (example) - SDL-13231with a&#xa0;&quot;Duplicated By&quot; relationship, and then close the feat-level ticket. No additional FM actions are required for SDL | Tools tickets.&quot;In NDB, this is managed at the release level. However, a feat-level SDL|Tools ticket is still required to meet the security team&apos;s compliance requirements&quot;.Legal Ticket , Reviewer/Approver - USER:ff808081979a77130198311e7c2b0146&#xa0;",
+            "[UNREADABLE]",
+            "( key = FEAT-19669 OR (\"Parent Link\" = FEAT-19669) OR (\"FEAT Number\" = FEAT-19669) OR (issueFunction in portfolioChildrenOf(\"key=FEAT-19669\")) OR (issueFunction in issuesInEpics(\"issueFunction in portfolioChildrenOf('key=FEAT-19669')\")) OR (issueFunction in subtasksOf(\"key=FEAT-19669\")) OR issueFunction in subtasksOf(\"issueFunction in issuesInEpics(\\\"issueFunction in portfolioChildrenOf('key=FEAT-19669')\\\")\") ) and project in (LEG, SDL)Is the security design review done with security team?Tools scanning (Blackduck and Static code analysis)Security Testing (Pen test, DAST)",
+            "Jira Utility Tool - http://shuryakumar-ns.r8.ubvm.nutanix.com:8080/landing (http://shuryakumar-ns.r8.ubvm.nutanix.com:8080/landing) (This tool will create all the required epics and all 3 security tickets)Security Process at Feat/Initiative &amp; Release level Doc - PAGE:Security Process at Feat/Initiative & Release LevelTo create legal ticket -&#xa0; https://app.smartsheet.com/b/form/7571ce38dd65429580cff7f3780c6f30 (https://app.smartsheet.com/b/form/7571ce38dd65429580cff7f3780c6f30)The Feature Manager must update the Compliance Checklist.The Feature Manager must update the Serviceability Checklist."
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 22,
+          "cells": [
+            "18.",
+            "[BLOCKER]NDB: Serviceability CG Checklist",
+            "YES",
+            "Reviewer/Approver - USER:8a847a9969204ab4016932bfb268002c&#xa0;",
+            "Approved&#xa0;",
+            "( key = FEAT-19669 OR (\"Parent Link\" = FEAT-19669) OR (\"FEAT Number\" = FEAT-19669) OR (issueFunction in portfolioChildrenOf(\"key=FEAT-19669\")) OR (issueFunction in issuesInEpics(\"issueFunction in portfolioChildrenOf('key=FEAT-19669')\")) OR (issueFunction in subtasksOf(\"key=FEAT-19669\")) OR issueFunction in subtasksOf(\"issueFunction in issuesInEpics(\\\"issueFunction in portfolioChildrenOf('key=FEAT-19669')\\\")\") ) and project in (LEG, SDL)Is the security design review done with security team?Tools scanning (Blackduck and Static code analysis)Security Testing (Pen test, DAST)",
+            "Jira Utility Tool - http://shuryakumar-ns.r8.ubvm.nutanix.com:8080/landing (http://shuryakumar-ns.r8.ubvm.nutanix.com:8080/landing) (This tool will create all the required epics and all 3 security tickets)Security Process at Feat/Initiative &amp; Release level Doc - PAGE:Security Process at Feat/Initiative & Release LevelTo create legal ticket -&#xa0; https://app.smartsheet.com/b/form/7571ce38dd65429580cff7f3780c6f30 (https://app.smartsheet.com/b/form/7571ce38dd65429580cff7f3780c6f30)The Feature Manager must update the Compliance Checklist.The Feature Manager must update the Serviceability Checklist."
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 23,
+          "cells": [
+            "19.",
+            "[ADVISORY]AI-Assisted Development Disclosure",
+            "YES",
+            "Feat Manager",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "Was AI used in Development?&#xa0;&#xa0;What help was taken? (POCs, Tech Design, Coding, Unit tests, Dev Testing etc.)&#xa0;&#xa0;How much % gains did it benefit in POC, Design, Bug fixes, Code Review, Unit tests etc.?"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 24,
+          "cells": [
+            "Conditional Appendix[Fill only if FEAT touches the K8s operator]",
+            "Conditional Appendix[Fill only if FEAT touches the K8s operator]",
+            "Conditional Appendix[Fill only if FEAT touches the K8s operator]",
+            "Conditional Appendix[Fill only if FEAT touches the K8s operator]",
+            "Conditional Appendix[Fill only if FEAT touches the K8s operator]",
+            "Conditional Appendix[Fill only if FEAT touches the K8s operator]",
+            "Conditional Appendix[Fill only if FEAT touches the K8s operator]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 25,
+          "cells": [
+            "20.",
+            "[ADVISORY]NDB-K8s-Operator Support Confirmed and Enabled",
+            "NA",
+            "Dev",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "It serves to ensure that any new database functionality or feature is verified for compatibility with the NDB K8s Operator."
+          ],
+          "headerInferred": false
+        }
+      ],
+      "header_inferred": false,
+      "col_count": 7,
+      "raw_row_count": 27
+    },
+    {
+      "table_index": 2,
+      "headers": [
+        "[UNREADABLE]",
+        "Supportability Coverage",
+        "Status",
+        "Details",
+        "Dev/QA Lead Comments",
+        "Serviceability Comments"
+      ],
+      "rows": [
+        {
+          "row_index": 0,
+          "cells": [
+            "1",
+            "Feature On/Off Switch",
+            "YES",
+            "Can the feature be turned on/off using a NDB Config flag",
+            "DISABLE_PG_DR_REINIT(&quot;disable_pg_dr_reinit&quot;, &quot;true&quot;, EraConfigDatatype.BOOLEAN, true)",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 1,
+          "cells": [
+            "2",
+            "Telemetry/Pulse - Has the Minimum set of metrics to determine usage/adoption been added?",
+            "NA",
+            "Feature version, Config settings, Cluster UUID identification",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 2,
+          "cells": [
+            "2",
+            "Telemetry/Pulse - Has the Minimum set of metrics to determine usage/adoption been added?",
+            "NA",
+            "Usage / adoption / effectiveness / Failures metrics",
+            "[UNREADABLE]",
+            "Success/failure rates of the new Reinit workflow should be tracked via Pulse.DEV : Yes, this metric will be tracked by Pulse."
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 3,
+          "cells": [
+            "2",
+            "Telemetry/Pulse - Has the Minimum set of metrics to determine usage/adoption been added?",
+            "NA",
+            "Data catalog, tables and attributes in pulse",
+            "Table:&#xa0;Columns:",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 4,
+          "cells": [
+            "2",
+            "Telemetry/Pulse - Has the Minimum set of metrics to determine usage/adoption been added?",
+            "NA",
+            "External cluster communication pulse data",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 5,
+          "cells": [
+            "2",
+            "Telemetry/Pulse - Has the Minimum set of metrics to determine usage/adoption been added?",
+            "NA",
+            "Pending telemetry tasks",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 6,
+          "cells": [
+            "2",
+            "Telemetry/Pulse - Has the Minimum set of metrics to determine usage/adoption been added?",
+            "NA",
+            "Serviceability review of data collection",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 7,
+          "cells": [
+            "3",
+            "Holistic Review of Design integration and dependency with other components",
+            "YES",
+            "Has the Technical Architect team/Tech Leads reviewed the integration testing for this FEAT? what was the feedback?",
+            "This feature was signed off by USER:8a96dfdf7a10ae92017bbf2002e80289&#xa0;",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 8,
+          "cells": [
+            "4",
+            "Holistic Review of Design integration and dependency with other components",
+            "YES",
+            "Which are the other Teams this FEAT was reviewed with?",
+            "This feature was signed off by sasa.velickovic by Serbia team",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 9,
+          "cells": [
+            "5",
+            "Holistic Review of Design integration and dependency with other components",
+            "NA",
+            "If this FEAT interacts or has dependencies on other componentsWhat are the components that are affected by this FEAT?what testing has been done to confirm its working fine and there are no regressionsList the components and the workflows that have been tested by the component teams for this FEATPlease share the corresponding TCMS link to the testing done.",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 10,
+          "cells": [
+            "6",
+            "NDB Specific - Scenario dependency",
+            "NA",
+            "Dependency with various scenarios, other scenario teams involved",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 11,
+          "cells": [
+            "7",
+            "AOS Dependency and Version Compatibility",
+            "NA",
+            "AOS/PC Version dependency, code changes in AOS/PE, qualified versions",
+            "[UNREADABLE]",
+            "Please confirm if there are strictly no AOS dependencies for the storage-level snapshot cloning used during Reinit.DEV : No AOS dependencies."
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 12,
+          "cells": [
+            "8",
+            "NDB specific - DB Compatibility",
+            "NA",
+            "DB type/version dependency, supported DB types/versions, unsupported workflows",
+            "[UNREADABLE]",
+            "Do we have any dependencies with the NDB version or any other DB types with this workflow? I assume there is nothing, but would like to clarify,&#xa0;DEV : No NDB dependencies.&#xa0;"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 13,
+          "cells": [
+            "9",
+            "Log and Audit Information",
+            "YES",
+            "New logs/services, log paths, log bundle capture, log rollover, audit information",
+            "Will be creating a sub-directory inside existing logs directory for postgres.&#xa0;",
+            "Please provide the exact sub-directory path and confirm it is automatically collected in the NDB diagnostic bundle.DEV : logs will be on the agent VM running the operations under the directory -&#xa0;/home/era/era_base/logs/drivers/postgres_database/reinitialize_disaster_recovery_configuration"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 14,
+          "cells": [
+            "10",
+            "Guardrails, prechecks, health checks, alerts, Discoveries/pulse data",
+            "NA",
+            "New alerts/guardrails",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 15,
+          "cells": [
+            "10",
+            "Guardrails, prechecks, health checks, alerts, Discoveries/pulse data",
+            "NA",
+            "Consolidated list with doc",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 16,
+          "cells": [
+            "10",
+            "Guardrails, prechecks, health checks, alerts, Discoveries/pulse data",
+            "NA",
+            "KBs for critical alerts, serviceability review",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 17,
+          "cells": [
+            "11",
+            "Upgrades Impact",
+            "NA",
+            "Impact on upgrade workflow",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 18,
+          "cells": [
+            "12",
+            "UI/UX",
+            "YES",
+            "UI/UX changes",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 19,
+          "cells": [
+            "12",
+            "UI/UX",
+            "YES",
+            "UI/UX Lead",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 20,
+          "cells": [
+            "12",
+            "UI/UX",
+            "YES",
+            "Serviceability review of UI/UX",
+            "[UNREADABLE]",
+            "Serviceability needs to review the UI workflows. Status must be updated.DEV : Would you need a cluster to review UI/UX?&#xa0;"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 21,
+          "cells": [
+            "12",
+            "UI/UX",
+            "No",
+            "Pending AIs on UI/UX",
+            "None. All AIs from UI/UX complete.&#xa0;",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 22,
+          "cells": [
+            "13",
+            "Supported and Unsupported Configurations and workflows",
+            "NA",
+            "Complete FEAT delivery, hypervisor support, unsupported workflows",
+            "[UNREADABLE]",
+            "The test spec explicitly lists unsupported configs: Cross-hypervisor replication and Single Instance to HA (SI-to-HA). This MUST be documented here.DEV : NDB 2.12 will only support Reinitialization PG DR HA&#x2194;HA. Reinit for PG DR HA&#x2194;SI and PG DR SI&#x2194;SI are out of scope. Cross-hypervisor replication is not supported either."
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 23,
+          "cells": [
+            "14",
+            "Impacting on Existing Tools",
+            "NA",
+            "Impact on X-Ray, Foundation, Sizer, Panacea etc.",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 24,
+          "cells": [
+            "15",
+            "Tech Preview/Early Access",
+            "NA",
+            "TP/EA guidelines met, banner in UI, Internal Discovery",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 25,
+          "cells": [
+            "16",
+            "Limited Feature Availability",
+            "NA",
+            "Limited availability criteria, KB article, internal documentation, engineering support",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 26,
+          "cells": [
+            "17",
+            "TOI Readiness - ToI started",
+            "YES",
+            "TOI must be ready before PG Gate. Template and recording links required.",
+            "[UNREADABLE]",
+            "There needs to be a TOI in place with the changes in the workflow, demo,&#xa0; points covering the changes to the architecture, supported/unsupported workflows and the changes during upgrade and the troubleshooting steps involved here. The Template for the TOI can be found here&#xa0;&#xa0;https://confluence.eng.nutanix.com:8443/pages/viewpage.action?spaceKey=SW&title=TOI (https://confluence.eng.nutanix.com:8443/pages/viewpage.action?spaceKey=SW&title=TOIs) The links to the TOI slides and the recording must be made available at the time of the Servicebaility PG reviewPlease go through the provided template and let me know in case of any concerns/queries in getting the TOI drafted during the PG phase. &#xa0; Add your completed TOI materials and details here -&#xa0; NDB-2.12 TOIs (https://confluence.eng.nutanix.com:8443/spaces/ED/pages/577848602/NDB-2.12+TOIs)"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 27,
+          "cells": [
+            "18",
+            "Knowledge Base updates (Serviceability)",
+            "NA",
+            "KBs to be updated/archived/created in relation to this FEAT",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 28,
+          "cells": [
+            "19",
+            "NDB Specific - Supportability Review",
+            "No",
+            "Open concerns and feedback from supportability team",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 29,
+          "cells": [
+            "20",
+            "Serviceability Review",
+            "YES",
+            "Serviceability Engineer review name and link",
+            "USER:8a847a9969204ab4016932bfb268002c&#xa0;",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 30,
+          "cells": [
+            "21",
+            "Serviceability Approval",
+            "YES",
+            "Serviceability Engineer approval (YES/NO)",
+            "Approved",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        }
+      ],
+      "header_inferred": false,
+      "col_count": 6,
+      "raw_row_count": 32
+    },
+    {
+      "table_index": "list-1",
+      "headers": [
+        "items"
+      ],
+      "rows": [
+        {
+          "row_index": 0,
+          "cells": [
+            "The Ownership of meeting these requirements is with the FEAT Manager for the respective FEAT."
+          ]
+        },
+        {
+          "row_index": 1,
+          "cells": [
+            "The FEAT Manager will need to review these requirements with the respective Serviceability Engineer for the component and get their approval for &quot;CG supportability Criteria being met&quot;.This review with the serviceability engineer should be completed before the &quot;CG Release Management Meeting&quot;.If a feature overlaps across multiple components each serviceability engineer for that component will need to sign off as part of the CG review.If the approval from Serviceability is not met, please provide details on the why, with timelines where applicable."
+          ]
+        },
+        {
+          "row_index": 2,
+          "cells": [
+            "This review with the serviceability engineer should be completed before the &quot;CG Release Management Meeting&quot;."
+          ]
+        },
+        {
+          "row_index": 3,
+          "cells": [
+            "If a feature overlaps across multiple components each serviceability engineer for that component will need to sign off as part of the CG review."
+          ]
+        },
+        {
+          "row_index": 4,
+          "cells": [
+            "If the approval from Serviceability is not met, please provide details on the why, with timelines where applicable."
+          ]
+        },
+        {
+          "row_index": 5,
+          "cells": [
+            "Please make a copy of this page to track the CG supportability Requirement for each FEAT."
+          ]
+        }
+      ],
+      "header_inferred": false,
+      "is_list": true
+    },
+    {
+      "table_index": "list-2",
+      "headers": [
+        "items"
+      ],
+      "rows": [
+        {
+          "row_index": 0,
+          "cells": [
+            "This review with the serviceability engineer should be completed before the &quot;CG Release Management Meeting&quot;."
+          ]
+        },
+        {
+          "row_index": 1,
+          "cells": [
+            "If a feature overlaps across multiple components each serviceability engineer for that component will need to sign off as part of the CG review."
+          ]
+        },
+        {
+          "row_index": 2,
+          "cells": [
+            "If the approval from Serviceability is not met, please provide details on the why, with timelines where applicable."
+          ]
+        }
+      ],
+      "header_inferred": false,
+      "is_list": true
+    }
+  ],
+  "parser": "cheerio xmlMode",
+  "storage_sha256": "71b175ea208573f79d56c756a7431154a01f6efaa1f4227abb4e9d183f3edf7b"
+}

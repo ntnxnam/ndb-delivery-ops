@@ -17,9 +17,9 @@ const {
   loadTeamBoardConfig,
   saveTeamBoardConfig,
   getTeamById,
+  KPI_CONFIG_PATH,
+  ALLOWED_USERS_PATH,
 } = require('../utils/teamConfig');
-
-const KPI_CONFIG_PATH = path.join(__dirname, '../config/kpiConfig.json');
 const RELEASE_VERSIONS_COLUMNS_CONFIG_PATH = path.join(__dirname, '../config/releaseVersionsColumnsConfig.json');
 const RELEASE_VERSIONS_EMAIL_CONFIG_PATH = path.join(__dirname, '../config/releaseVersionsEmailConfig.json');
 const releaseVersionsEmailConfig = require('../config/releaseVersionsEmailConfig.json');
@@ -42,7 +42,8 @@ function resolveActorRole(username) {
   if (!username) return 'ic';
   const raw = String(username).trim().toLowerCase().replace(/@.*$/, '');
   try {
-    const allowedUsers = require('../config/allowedUsers.json');
+    delete require.cache[require.resolve(ALLOWED_USERS_PATH)];
+    const allowedUsers = require(ALLOWED_USERS_PATH);
     const norm = (arr) => Array.isArray(arr) ? arr.map((u) => String(u).toLowerCase().replace(/@.*$/, '')) : [];
     if (norm(allowedUsers.superAdminUsers).includes(raw)) return 'portfolio_manager';
     if (norm(allowedUsers.releaseConfigAllowedUsers).includes(raw) || norm(allowedUsers.releaseSetupAllowedUsers).includes(raw)) return 'rm';

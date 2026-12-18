@@ -60,7 +60,7 @@ function generateFilterChain(version, excludeVersion) {
   ];
 }
 
-const RELEASE_PROJECTS = ['ERA', 'FEAT', 'SDL', 'LBDR', 'TECHPUBS', 'LEG', 'SR'];
+const { getReleaseProjects, releaseProjectsForTeam } = require('./releaseProjectsConfig');
 
 function isValidVersionName(version) {
   return (version || '').trim().length > 0;
@@ -68,6 +68,9 @@ function isValidVersionName(version) {
 
 module.exports = {
   generateFilterChain,
-  RELEASE_PROJECTS,
+  // RELEASE_PROJECTS removed — per-product via getReleaseProjects(productId); kept as undefined for callers that still import it
+  RELEASE_PROJECTS: undefined,
+  getReleaseProjects,
+  releaseProjectsForTeam,
   isValidVersionName,
 };

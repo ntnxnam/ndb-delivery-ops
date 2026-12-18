@@ -1,0 +1,953 @@
+{
+  "page_id": "560088757",
+  "version": 43,
+  "tables": [
+    {
+      "table_index": 0,
+      "headers": [
+        "Release Status",
+        "In Progress"
+      ],
+      "rows": [
+        {
+          "row_index": 0,
+          "cells": [
+            "Leads",
+            "Names"
+          ]
+        },
+        {
+          "row_index": 1,
+          "cells": [
+            "Executive Sponsor / Final Approver - Eng",
+            "USER:8a847a994c5dbea5014c953d8e62009a"
+          ]
+        },
+        {
+          "row_index": 2,
+          "cells": [
+            "PM",
+            "@anand.chandak"
+          ]
+        },
+        {
+          "row_index": 3,
+          "cells": [
+            "Dev",
+            "USER:8a96c0d56af05d57016b458b8380009f"
+          ]
+        },
+        {
+          "row_index": 4,
+          "cells": [
+            "QA",
+            "USER:8a97c36794f8c2ba019518403d950022"
+          ]
+        },
+        {
+          "row_index": 5,
+          "cells": [
+            "Delivery",
+            "USER:8a847a995ecb98d30162ae6071ab0540 / USER:ff80808196cb38ae0196cde255080021"
+          ]
+        },
+        {
+          "row_index": 6,
+          "cells": [
+            "Doc",
+            "USER:8a97c367946fa2820194eeaaa073037c"
+          ]
+        },
+        {
+          "row_index": 7,
+          "cells": [
+            "DevOps",
+            "USER:8a97c36794f8c2ba0195030f09b80011"
+          ]
+        },
+        {
+          "row_index": 8,
+          "cells": [
+            "DBE",
+            "USER:8a96c0d56e846de3016f372d97a50110"
+          ]
+        },
+        {
+          "row_index": 9,
+          "cells": [
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 10,
+          "cells": [
+            "Payload",
+            "NDB-2.12 Payload (https://jira.nutanix.com/secure/Dashboard.jspa?selectPageId=88684)"
+          ]
+        },
+        {
+          "row_index": 11,
+          "cells": [
+            "Tracking dashboard",
+            "NDB-2.12 Dashboard (https://jira.nutanix.com/secure/Dashboard.jspa?selectPageId=88684)"
+          ]
+        },
+        {
+          "row_index": 12,
+          "cells": [
+            "Branch",
+            "TBD"
+          ]
+        },
+        {
+          "row_index": 13,
+          "cells": [
+            "CG/PG Status page",
+            ""
+          ]
+        }
+      ],
+      "header_inferred": true,
+      "col_count": 2,
+      "raw_row_count": 15
+    },
+    {
+      "table_index": 1,
+      "headers": [
+        "Criteria",
+        "Target",
+        "Owner",
+        "Status",
+        "Comment"
+      ],
+      "rows": [
+        {
+          "row_index": 0,
+          "cells": [
+            "No : of Release Blockers",
+            "0",
+            "USER:8a847a994c5dbea5014c953d8fa601d7USER:8a847a9966a44c180166c7b4bd4c003cUSER:8a96dfdf7f348ddc017fa1505741009a",
+            "TO DO",
+            "No release blockers"
+          ]
+        },
+        {
+          "row_index": 1,
+          "cells": [
+            "Release QI",
+            "P0: 91% (https://tcms.eng.nutanix.com/#/testcases/NDB/2.12/qcow2?search=%5B%7B%22field%22%3A%22Raw%20Query%22%2C%22op%22%3A%22%24contains%22%2C%22value%22%3A%5B%22%5B%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22last_result.run.status%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24in%5C%22%3A%20%5B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22succeeded%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22failed%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22warning%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22infraerror%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22timeout%5C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22last_result.run.is_triaged%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24ne%5C%22%3A%20true%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.name%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24nin%5C%22%3A%20%5B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.ndb_object.test_ndb_objects_provision_removal.NDBObjectStoreTests.test_ndb_object_store_provision_domain_not_onboarded%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.ndb_object.test_ndb_objects_provision_removal.NDBObjectStoreTests.test_ndb_object_store_provision_flag_not_enabled%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.ndb_object.test_ndb_objects_provision_removal.NDBObjectStoreTests.test_ndb_object_store_provision_removal%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.ndb_object.test_ndb_objects_provision_removal.NDBObjectStoreTests.test_ndb_object_store_provision_removal_rbac%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.database.mssql.multi_db_group.brownfield.test_multi_db_group_brownfield.MSSQLMultiDbGroupBrownfield.test_register_multi_db_group_aag%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22ndb.functional.security.prism_proxy_service.test_prism_proxy_service.TestNdbHaSwitchFailure.test_ndb_ha_switch_failure%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.platform.ndb_ha.test_ndb_ha.TestNdbHa.test_ndb_ha_stretched_vlan%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.platform.dbserver_ip_change.test_dbserver_ip_change.TestDBServerIPChange.test_dbserver_ip_change_on_linux_multinic%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22ndb.functional.entity_sharing.postgres.si.test_entity_sharing.TestEntitySharing.test_post_ndb_upgrade_db_esp%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22ndb.functional.entity_sharing.postgres.si.test_entity_sharing.TestEntitySharing.test_pre_ndb_upgrade_db_esp%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.database.postgres.create_dr_standby.test_postgres_create_dr_standby.PostgresCreateDRStandby.test_create_dr_standby___rhel8_10_pg180_ce_cte%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.single_pd.test_single_pd.SinglePD.test_single_pd_si_multi_cluster___postgres_boks_x509_CTE%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.ndb_object.test_ndb_objects_provision_removal.NDBObjectStoreTests.test_ndb_object_store_create_delete_verify_bucket_license_tags%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.encryption.tde.edb.test_edb_tde.EDBTDE.test_pg_ha_edb_tde___boks_pg_ha_ubuntu20_pg15%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.encryption.tde.edb.test_edb_tde.EDBTDE.test_si_edb_tde___boks_si_ubuntu20_pg15%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.ops_manager.test_ops_manager_negative.OpsManagerNegative.test_ops_manager_register_with_non_whitelisted_ndb_ip%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.common_layer.dbserver_cache.test_dbserver_negative.DBServerCacheNegativeCases.test_dbserver_cache_port_retry_case%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.encryption.tde.edb.test_edb_tde.EDBTDE.test_pg_ha_edb_tde___boks_pg_ha_ubuntu20_pg15%20%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.encryption.tde.edb.test_edb_tde.EDBTDE.test_si_edb_tde___boks_si_ubuntu20_pg15%5C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.test_sets%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24exists%5C%22%3A%20true%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24not%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24size%5C%22%3A%200%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.test_sets%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24not%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24regex%5C%22%3A%20%5C%22systest%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24options%5C%22%3A%20%5C%22i%5C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.test_sets%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24not%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24regex%5C%22%3A%20%5C%22manual%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24options%5C%22%3A%20%5C%22i%5C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.test_sets%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24not%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24regex%5C%22%3A%20%5C%22NDB-3.0-EA%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24options%5C%22%3A%20%5C%22i%5C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.test_sets%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24nin%5C%22%3A%20%5B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fsqlserver%2Fdb_migration%2Fautomated_tests%2Fdb_migration.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fopensource%2Fndb_mongodb_opsmanager_ui.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fopensource%2Fndb_wells_integration_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fopensource%2Fndb_mysql_ha_ui_provisioning.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fopensource%2Fndb_mongodb_opsmanager_ui.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fndb_advanced_ovn_vlan_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2FUI%2Fndb_a11y_darkmode_ui.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fother%2Fndb_vpc_multicluster.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fnc2%2Fautomated_tests%2Fndb_on_nc2_smoke.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.11%2Ffunctional%2Fndb_dynamic_support%2Fautomated_tests%2Fndb_dynamic_support.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.12_FEATs_Automation_tests%2Fndb_oracle_26ai_automation.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fa11y%2Fautomated_tests%2Fa11y_timemachine_listview.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fopensource%2Fndb_mongodb_tde_key_rotation.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fopensource%2Fndb_mongodb_opsmanager.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.9_FEATs_Automation%2Fplatform%2Fndb_storage_consumption.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.11%2Ffunctional%2Falerts%2Fautomated_tests%2Fpc_playbook_webhook.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fopensource%2Ftde_key_rotation%2Fautomated_tests%2Fndb_mongodb_tde_key_rotation.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.11%2Ffunctional%2Fpostgres%2Fautomated_tests%2Fdisaster_recovery.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.11%2Ffunctional%2Fndb_back_comp_backups%2Fautomated_tests%2Fndb_back_comp_backups.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fplatform%2Fpc_objects_onboarding.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fadd_and_remove_nodes%2Fsqlserver%2Fautomation_tests%2Fmssql_add_and_remove_nodes_vip_ip.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fmongo%2Fautomated_tests%2Fsharding.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fmysql%2Fha_clone_refresh%2Fmysql_ha_clone_refresh_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fmysql%2Fscale%2Fmysql_scale_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fmysql%2Ftde%2Fmysql_tde_cert_rotation_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Foracle%2Fmulti_standby_build_from_primary%2Fautomated_tests%2Foracle_multi_standby_source.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fpython_upgrade%2Fautomated_tests%2Fpython_upgrade_ft.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-master%2Ffunctional%2Fkms%2Fkms_crud.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-master%2Ffunctional%2Flogin%2Flogin_test.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-master%2Ffunctional%2Fpostgres%2Fcdm%2Fpostgres_cdm.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2Fndb-on-smsp%2Fndb_integration_with_marketplace_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fndb%2Ffunctional%2Fsmokes%2FNDB-2.11%2Fsmoke_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fndb%2Ffunctional%2Fsmokes%2Fmaster%2Fsmoke_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fndb%2Ffunctional%2Fsmokes%2Fpre_commit%2Fpre_commit_ui_tests.lst%5C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.deprecated%5C%22%3A%20false%5Cn%20%20%20%20%7D%5Cn%5D%22%5D%7D%5D&tab=test_case.metadata.priority&type=All)P1: 89% (https://tcms.eng.nutanix.com/#/testcases/NDB/2.12/qcow2?search=%5B%7B%22field%22%3A%22Raw%20Query%22%2C%22op%22%3A%22%24contains%22%2C%22value%22%3A%5B%22%5B%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22last_result.run.status%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24in%5C%22%3A%20%5B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22succeeded%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22failed%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22warning%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22infraerror%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22timeout%5C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22last_result.run.is_triaged%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24ne%5C%22%3A%20true%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.name%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24nin%5C%22%3A%20%5B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.ndb_object.test_ndb_objects_provision_removal.NDBObjectStoreTests.test_ndb_object_store_provision_domain_not_onboarded%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.ndb_object.test_ndb_objects_provision_removal.NDBObjectStoreTests.test_ndb_object_store_provision_flag_not_enabled%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.ndb_object.test_ndb_objects_provision_removal.NDBObjectStoreTests.test_ndb_object_store_provision_removal%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.ndb_object.test_ndb_objects_provision_removal.NDBObjectStoreTests.test_ndb_object_store_provision_removal_rbac%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.database.mssql.multi_db_group.brownfield.test_multi_db_group_brownfield.MSSQLMultiDbGroupBrownfield.test_register_multi_db_group_aag%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22ndb.functional.security.prism_proxy_service.test_prism_proxy_service.TestNdbHaSwitchFailure.test_ndb_ha_switch_failure%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.platform.ndb_ha.test_ndb_ha.TestNdbHa.test_ndb_ha_stretched_vlan%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.platform.dbserver_ip_change.test_dbserver_ip_change.TestDBServerIPChange.test_dbserver_ip_change_on_linux_multinic%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22ndb.functional.entity_sharing.postgres.si.test_entity_sharing.TestEntitySharing.test_post_ndb_upgrade_db_esp%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22ndb.functional.entity_sharing.postgres.si.test_entity_sharing.TestEntitySharing.test_pre_ndb_upgrade_db_esp%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.database.postgres.create_dr_standby.test_postgres_create_dr_standby.PostgresCreateDRStandby.test_create_dr_standby___rhel8_10_pg180_ce_cte%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.single_pd.test_single_pd.SinglePD.test_single_pd_si_multi_cluster___postgres_boks_x509_CTE%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.ndb_object.test_ndb_objects_provision_removal.NDBObjectStoreTests.test_ndb_object_store_create_delete_verify_bucket_license_tags%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.encryption.tde.edb.test_edb_tde.EDBTDE.test_pg_ha_edb_tde___boks_pg_ha_ubuntu20_pg15%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.encryption.tde.edb.test_edb_tde.EDBTDE.test_si_edb_tde___boks_si_ubuntu20_pg15%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.ops_manager.test_ops_manager_negative.OpsManagerNegative.test_ops_manager_register_with_non_whitelisted_ndb_ip%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.common_layer.dbserver_cache.test_dbserver_negative.DBServerCacheNegativeCases.test_dbserver_cache_port_retry_case%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.encryption.tde.edb.test_edb_tde.EDBTDE.test_pg_ha_edb_tde___boks_pg_ha_ubuntu20_pg15%20%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.encryption.tde.edb.test_edb_tde.EDBTDE.test_si_edb_tde___boks_si_ubuntu20_pg15%5C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.test_sets%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24exists%5C%22%3A%20true%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24not%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24size%5C%22%3A%200%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.test_sets%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24not%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24regex%5C%22%3A%20%5C%22systest%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24options%5C%22%3A%20%5C%22i%5C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.test_sets%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24not%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24regex%5C%22%3A%20%5C%22manual%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24options%5C%22%3A%20%5C%22i%5C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.test_sets%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24not%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24regex%5C%22%3A%20%5C%22NDB-3.0-EA%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24options%5C%22%3A%20%5C%22i%5C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.test_sets%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24nin%5C%22%3A%20%5B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fsqlserver%2Fdb_migration%2Fautomated_tests%2Fdb_migration.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fopensource%2Fndb_mongodb_opsmanager_ui.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fopensource%2Fndb_wells_integration_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fopensource%2Fndb_mysql_ha_ui_provisioning.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fopensource%2Fndb_mongodb_opsmanager_ui.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fndb_advanced_ovn_vlan_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2FUI%2Fndb_a11y_darkmode_ui.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fother%2Fndb_vpc_multicluster.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fnc2%2Fautomated_tests%2Fndb_on_nc2_smoke.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.11%2Ffunctional%2Fndb_dynamic_support%2Fautomated_tests%2Fndb_dynamic_support.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.12_FEATs_Automation_tests%2Fndb_oracle_26ai_automation.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fa11y%2Fautomated_tests%2Fa11y_timemachine_listview.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fopensource%2Fndb_mongodb_tde_key_rotation.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fopensource%2Fndb_mongodb_opsmanager.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.9_FEATs_Automation%2Fplatform%2Fndb_storage_consumption.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.11%2Ffunctional%2Falerts%2Fautomated_tests%2Fpc_playbook_webhook.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fopensource%2Ftde_key_rotation%2Fautomated_tests%2Fndb_mongodb_tde_key_rotation.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.11%2Ffunctional%2Fpostgres%2Fautomated_tests%2Fdisaster_recovery.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.11%2Ffunctional%2Fndb_back_comp_backups%2Fautomated_tests%2Fndb_back_comp_backups.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fplatform%2Fpc_objects_onboarding.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fadd_and_remove_nodes%2Fsqlserver%2Fautomation_tests%2Fmssql_add_and_remove_nodes_vip_ip.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fmongo%2Fautomated_tests%2Fsharding.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fmysql%2Fha_clone_refresh%2Fmysql_ha_clone_refresh_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fmysql%2Fscale%2Fmysql_scale_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fmysql%2Ftde%2Fmysql_tde_cert_rotation_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Foracle%2Fmulti_standby_build_from_primary%2Fautomated_tests%2Foracle_multi_standby_source.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fpython_upgrade%2Fautomated_tests%2Fpython_upgrade_ft.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-master%2Ffunctional%2Fkms%2Fkms_crud.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-master%2Ffunctional%2Flogin%2Flogin_test.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-master%2Ffunctional%2Fpostgres%2Fcdm%2Fpostgres_cdm.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2Fndb-on-smsp%2Fndb_integration_with_marketplace_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fndb%2Ffunctional%2Fsmokes%2FNDB-2.11%2Fsmoke_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fndb%2Ffunctional%2Fsmokes%2Fmaster%2Fsmoke_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fndb%2Ffunctional%2Fsmokes%2Fpre_commit%2Fpre_commit_ui_tests.lst%5C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.deprecated%5C%22%3A%20false%5Cn%20%20%20%20%7D%5Cn%5D%22%5D%7D%5D&tab=test_case.metadata.priority&type=All)P2+P3: 93% (https://tcms.eng.nutanix.com/#/testcases/NDB/2.12/qcow2?search=%5B%7B%22field%22%3A%22Raw%20Query%22%2C%22op%22%3A%22%24contains%22%2C%22value%22%3A%5B%22%5B%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22last_result.run.status%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24in%5C%22%3A%20%5B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22succeeded%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22failed%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22warning%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22infraerror%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22timeout%5C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22last_result.run.is_triaged%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24ne%5C%22%3A%20true%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.name%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24nin%5C%22%3A%20%5B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.ndb_object.test_ndb_objects_provision_removal.NDBObjectStoreTests.test_ndb_object_store_provision_domain_not_onboarded%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.ndb_object.test_ndb_objects_provision_removal.NDBObjectStoreTests.test_ndb_object_store_provision_flag_not_enabled%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.ndb_object.test_ndb_objects_provision_removal.NDBObjectStoreTests.test_ndb_object_store_provision_removal%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.ndb_object.test_ndb_objects_provision_removal.NDBObjectStoreTests.test_ndb_object_store_provision_removal_rbac%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.database.mssql.multi_db_group.brownfield.test_multi_db_group_brownfield.MSSQLMultiDbGroupBrownfield.test_register_multi_db_group_aag%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22ndb.functional.security.prism_proxy_service.test_prism_proxy_service.TestNdbHaSwitchFailure.test_ndb_ha_switch_failure%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.platform.ndb_ha.test_ndb_ha.TestNdbHa.test_ndb_ha_stretched_vlan%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.platform.dbserver_ip_change.test_dbserver_ip_change.TestDBServerIPChange.test_dbserver_ip_change_on_linux_multinic%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22ndb.functional.entity_sharing.postgres.si.test_entity_sharing.TestEntitySharing.test_post_ndb_upgrade_db_esp%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22ndb.functional.entity_sharing.postgres.si.test_entity_sharing.TestEntitySharing.test_pre_ndb_upgrade_db_esp%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.database.postgres.create_dr_standby.test_postgres_create_dr_standby.PostgresCreateDRStandby.test_create_dr_standby___rhel8_10_pg180_ce_cte%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.single_pd.test_single_pd.SinglePD.test_single_pd_si_multi_cluster___postgres_boks_x509_CTE%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.ndb_object.test_ndb_objects_provision_removal.NDBObjectStoreTests.test_ndb_object_store_create_delete_verify_bucket_license_tags%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.encryption.tde.edb.test_edb_tde.EDBTDE.test_pg_ha_edb_tde___boks_pg_ha_ubuntu20_pg15%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.encryption.tde.edb.test_edb_tde.EDBTDE.test_si_edb_tde___boks_si_ubuntu20_pg15%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.ops_manager.test_ops_manager_negative.OpsManagerNegative.test_ops_manager_register_with_non_whitelisted_ndb_ip%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.common_layer.dbserver_cache.test_dbserver_negative.DBServerCacheNegativeCases.test_dbserver_cache_port_retry_case%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.encryption.tde.edb.test_edb_tde.EDBTDE.test_pg_ha_edb_tde___boks_pg_ha_ubuntu20_pg15%20%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.encryption.tde.edb.test_edb_tde.EDBTDE.test_si_edb_tde___boks_si_ubuntu20_pg15%5C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.test_sets%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24exists%5C%22%3A%20true%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24not%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24size%5C%22%3A%200%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.test_sets%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24not%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24regex%5C%22%3A%20%5C%22systest%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24options%5C%22%3A%20%5C%22i%5C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.test_sets%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24not%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24regex%5C%22%3A%20%5C%22manual%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24options%5C%22%3A%20%5C%22i%5C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.test_sets%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24not%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24regex%5C%22%3A%20%5C%22NDB-3.0-EA%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24options%5C%22%3A%20%5C%22i%5C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.test_sets%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24nin%5C%22%3A%20%5B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fsqlserver%2Fdb_migration%2Fautomated_tests%2Fdb_migration.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fopensource%2Fndb_mongodb_opsmanager_ui.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fopensource%2Fndb_wells_integration_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fopensource%2Fndb_mysql_ha_ui_provisioning.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fopensource%2Fndb_mongodb_opsmanager_ui.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fndb_advanced_ovn_vlan_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2FUI%2Fndb_a11y_darkmode_ui.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fother%2Fndb_vpc_multicluster.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fnc2%2Fautomated_tests%2Fndb_on_nc2_smoke.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.11%2Ffunctional%2Fndb_dynamic_support%2Fautomated_tests%2Fndb_dynamic_support.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.12_FEATs_Automation_tests%2Fndb_oracle_26ai_automation.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fa11y%2Fautomated_tests%2Fa11y_timemachine_listview.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fopensource%2Fndb_mongodb_tde_key_rotation.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fopensource%2Fndb_mongodb_opsmanager.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.9_FEATs_Automation%2Fplatform%2Fndb_storage_consumption.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.11%2Ffunctional%2Falerts%2Fautomated_tests%2Fpc_playbook_webhook.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fopensource%2Ftde_key_rotation%2Fautomated_tests%2Fndb_mongodb_tde_key_rotation.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.11%2Ffunctional%2Fpostgres%2Fautomated_tests%2Fdisaster_recovery.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.11%2Ffunctional%2Fndb_back_comp_backups%2Fautomated_tests%2Fndb_back_comp_backups.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fplatform%2Fpc_objects_onboarding.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fadd_and_remove_nodes%2Fsqlserver%2Fautomation_tests%2Fmssql_add_and_remove_nodes_vip_ip.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fmongo%2Fautomated_tests%2Fsharding.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fmysql%2Fha_clone_refresh%2Fmysql_ha_clone_refresh_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fmysql%2Fscale%2Fmysql_scale_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fmysql%2Ftde%2Fmysql_tde_cert_rotation_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Foracle%2Fmulti_standby_build_from_primary%2Fautomated_tests%2Foracle_multi_standby_source.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fpython_upgrade%2Fautomated_tests%2Fpython_upgrade_ft.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-master%2Ffunctional%2Fkms%2Fkms_crud.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-master%2Ffunctional%2Flogin%2Flogin_test.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-master%2Ffunctional%2Fpostgres%2Fcdm%2Fpostgres_cdm.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2Fndb-on-smsp%2Fndb_integration_with_marketplace_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fndb%2Ffunctional%2Fsmokes%2FNDB-2.11%2Fsmoke_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fndb%2Ffunctional%2Fsmokes%2Fmaster%2Fsmoke_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fndb%2Ffunctional%2Fsmokes%2Fpre_commit%2Fpre_commit_ui_tests.lst%5C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.deprecated%5C%22%3A%20false%5Cn%20%20%20%20%7D%5Cn%5D%22%5D%7D%5D&tab=test_case.metadata.priority&type=All)",
+            "USER:8a847a9959f37793015aa824a70a0069USER:8a96dfaa6a188828016a2531fcc70019",
+            "TO DO",
+            ""
+          ]
+        },
+        {
+          "row_index": 2,
+          "cells": [
+            "Regression Runs",
+            "Run countP0 QI190 %2 & 390 %487 %591 %",
+            "USER:8a847a9959f37793015aa824a70a0069USER:8a96dfaa6a188828016a2531fcc70019",
+            "TO DO",
+            "Run countP0 QITCMS URL1 First Run35%2 Second Run57%3 Third Run81%4 Fourth Run95%Link (https://tcms.eng.nutanix.com/#/testcases/NDB/2.12/qcow2?search=%5B%7B%22field%22%3A%22Raw%20Query%22%2C%22op%22%3A%22%24contains%22%2C%22value%22%3A%5B%22%5B%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22last_result.run.status%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24in%5C%22%3A%20%5B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22succeeded%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22failed%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22warning%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22infraerror%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22timeout%5C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22last_result.run.is_triaged%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24ne%5C%22%3A%20true%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.name%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24nin%5C%22%3A%20%5B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.ndb_object.test_ndb_objects_provision_removal.NDBObjectStoreTests.test_ndb_object_store_provision_domain_not_onboarded%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.ndb_object.test_ndb_objects_provision_removal.NDBObjectStoreTests.test_ndb_object_store_provision_flag_not_enabled%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.ndb_object.test_ndb_objects_provision_removal.NDBObjectStoreTests.test_ndb_object_store_provision_removal%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.ndb_object.test_ndb_objects_provision_removal.NDBObjectStoreTests.test_ndb_object_store_provision_removal_rbac%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.database.mssql.multi_db_group.brownfield.test_multi_db_group_brownfield.MSSQLMultiDbGroupBrownfield.test_register_multi_db_group_aag%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22ndb.functional.security.prism_proxy_service.test_prism_proxy_service.TestNdbHaSwitchFailure.test_ndb_ha_switch_failure%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.platform.ndb_ha.test_ndb_ha.TestNdbHa.test_ndb_ha_stretched_vlan%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.platform.dbserver_ip_change.test_dbserver_ip_change.TestDBServerIPChange.test_dbserver_ip_change_on_linux_multinic%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22ndb.functional.entity_sharing.postgres.si.test_entity_sharing.TestEntitySharing.test_post_ndb_upgrade_db_esp%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22ndb.functional.entity_sharing.postgres.si.test_entity_sharing.TestEntitySharing.test_pre_ndb_upgrade_db_esp%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.database.postgres.create_dr_standby.test_postgres_create_dr_standby.PostgresCreateDRStandby.test_create_dr_standby___rhel8_10_pg180_ce_cte%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.single_pd.test_single_pd.SinglePD.test_single_pd_si_multi_cluster___postgres_boks_x509_CTE%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.ndb_object.test_ndb_objects_provision_removal.NDBObjectStoreTests.test_ndb_object_store_create_delete_verify_bucket_license_tags%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.encryption.tde.edb.test_edb_tde.EDBTDE.test_pg_ha_edb_tde___boks_pg_ha_ubuntu20_pg15%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.encryption.tde.edb.test_edb_tde.EDBTDE.test_si_edb_tde___boks_si_ubuntu20_pg15%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.ops_manager.test_ops_manager_negative.OpsManagerNegative.test_ops_manager_register_with_non_whitelisted_ndb_ip%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.common_layer.dbserver_cache.test_dbserver_negative.DBServerCacheNegativeCases.test_dbserver_cache_port_retry_case%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.encryption.tde.edb.test_edb_tde.EDBTDE.test_pg_ha_edb_tde___boks_pg_ha_ubuntu20_pg15%20%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.encryption.tde.edb.test_edb_tde.EDBTDE.test_si_edb_tde___boks_si_ubuntu20_pg15%5C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.test_sets%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24exists%5C%22%3A%20true%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24not%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24size%5C%22%3A%200%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.test_sets%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24not%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24regex%5C%22%3A%20%5C%22systest%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24options%5C%22%3A%20%5C%22i%5C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.test_sets%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24not%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24regex%5C%22%3A%20%5C%22manual%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24options%5C%22%3A%20%5C%22i%5C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.test_sets%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24not%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24regex%5C%22%3A%20%5C%22NDB-3.0-EA%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24options%5C%22%3A%20%5C%22i%5C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.test_sets%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24nin%5C%22%3A%20%5B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fsqlserver%2Fdb_migration%2Fautomated_tests%2Fdb_migration.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fopensource%2Fndb_mongodb_opsmanager_ui.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fopensource%2Fndb_wells_integration_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fopensource%2Fndb_mysql_ha_ui_provisioning.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fopensource%2Fndb_mongodb_opsmanager_ui.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fndb_advanced_ovn_vlan_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2FUI%2Fndb_a11y_darkmode_ui.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fother%2Fndb_vpc_multicluster.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fnc2%2Fautomated_tests%2Fndb_on_nc2_smoke.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.11%2Ffunctional%2Fndb_dynamic_support%2Fautomated_tests%2Fndb_dynamic_support.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.12_FEATs_Automation_tests%2Fndb_oracle_26ai_automation.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fa11y%2Fautomated_tests%2Fa11y_timemachine_listview.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fopensource%2Fndb_mongodb_tde_key_rotation.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fopensource%2Fndb_mongodb_opsmanager.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.9_FEATs_Automation%2Fplatform%2Fndb_storage_consumption.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.11%2Ffunctional%2Falerts%2Fautomated_tests%2Fpc_playbook_webhook.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fopensource%2Ftde_key_rotation%2Fautomated_tests%2Fndb_mongodb_tde_key_rotation.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.11%2Ffunctional%2Fpostgres%2Fautomated_tests%2Fdisaster_recovery.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.11%2Ffunctional%2Fndb_back_comp_backups%2Fautomated_tests%2Fndb_back_comp_backups.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fplatform%2Fpc_objects_onboarding.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fadd_and_remove_nodes%2Fsqlserver%2Fautomation_tests%2Fmssql_add_and_remove_nodes_vip_ip.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fmongo%2Fautomated_tests%2Fsharding.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fmysql%2Fha_clone_refresh%2Fmysql_ha_clone_refresh_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fmysql%2Fscale%2Fmysql_scale_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fmysql%2Ftde%2Fmysql_tde_cert_rotation_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Foracle%2Fmulti_standby_build_from_primary%2Fautomated_tests%2Foracle_multi_standby_source.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fpython_upgrade%2Fautomated_tests%2Fpython_upgrade_ft.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-master%2Ffunctional%2Fkms%2Fkms_crud.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-master%2Ffunctional%2Flogin%2Flogin_test.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-master%2Ffunctional%2Fpostgres%2Fcdm%2Fpostgres_cdm.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2Fndb-on-smsp%2Fndb_integration_with_marketplace_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fndb%2Ffunctional%2Fsmokes%2FNDB-2.11%2Fsmoke_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fndb%2Ffunctional%2Fsmokes%2Fmaster%2Fsmoke_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fndb%2Ffunctional%2Fsmokes%2Fpre_commit%2Fpre_commit_ui_tests.lst%5C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.deprecated%5C%22%3A%20false%5Cn%20%20%20%20%7D%5Cn%5D%22%5D%7D%5D&tab=package_type&type=All)"
+          ]
+        },
+        {
+          "row_index": 3,
+          "cells": [
+            "Run count",
+            "P0 QI",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 4,
+          "cells": [
+            "1",
+            "90 %",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 5,
+          "cells": [
+            "2 & 3",
+            "90 %",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 6,
+          "cells": [
+            "4",
+            "87 %",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 7,
+          "cells": [
+            "5",
+            "91 %",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 8,
+          "cells": [
+            "Run count",
+            "P0 QI",
+            "TCMS URL",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 9,
+          "cells": [
+            "1 First Run",
+            "35%",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 10,
+          "cells": [
+            "2 Second Run",
+            "57%",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 11,
+          "cells": [
+            "3 Third Run",
+            "81%",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 12,
+          "cells": [
+            "4 Fourth Run",
+            "95%",
+            "Link (https://tcms.eng.nutanix.com/#/testcases/NDB/2.12/qcow2?search=%5B%7B%22field%22%3A%22Raw%20Query%22%2C%22op%22%3A%22%24contains%22%2C%22value%22%3A%5B%22%5B%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22last_result.run.status%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24in%5C%22%3A%20%5B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22succeeded%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22failed%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22warning%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22infraerror%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22timeout%5C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22last_result.run.is_triaged%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24ne%5C%22%3A%20true%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.name%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24nin%5C%22%3A%20%5B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.ndb_object.test_ndb_objects_provision_removal.NDBObjectStoreTests.test_ndb_object_store_provision_domain_not_onboarded%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.ndb_object.test_ndb_objects_provision_removal.NDBObjectStoreTests.test_ndb_object_store_provision_flag_not_enabled%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.ndb_object.test_ndb_objects_provision_removal.NDBObjectStoreTests.test_ndb_object_store_provision_removal%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.ndb_object.test_ndb_objects_provision_removal.NDBObjectStoreTests.test_ndb_object_store_provision_removal_rbac%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.database.mssql.multi_db_group.brownfield.test_multi_db_group_brownfield.MSSQLMultiDbGroupBrownfield.test_register_multi_db_group_aag%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22ndb.functional.security.prism_proxy_service.test_prism_proxy_service.TestNdbHaSwitchFailure.test_ndb_ha_switch_failure%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.platform.ndb_ha.test_ndb_ha.TestNdbHa.test_ndb_ha_stretched_vlan%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.platform.dbserver_ip_change.test_dbserver_ip_change.TestDBServerIPChange.test_dbserver_ip_change_on_linux_multinic%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22ndb.functional.entity_sharing.postgres.si.test_entity_sharing.TestEntitySharing.test_post_ndb_upgrade_db_esp%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22ndb.functional.entity_sharing.postgres.si.test_entity_sharing.TestEntitySharing.test_pre_ndb_upgrade_db_esp%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.database.postgres.create_dr_standby.test_postgres_create_dr_standby.PostgresCreateDRStandby.test_create_dr_standby___rhel8_10_pg180_ce_cte%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.single_pd.test_single_pd.SinglePD.test_single_pd_si_multi_cluster___postgres_boks_x509_CTE%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.ndb_object.test_ndb_objects_provision_removal.NDBObjectStoreTests.test_ndb_object_store_create_delete_verify_bucket_license_tags%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.encryption.tde.edb.test_edb_tde.EDBTDE.test_pg_ha_edb_tde___boks_pg_ha_ubuntu20_pg15%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.encryption.tde.edb.test_edb_tde.EDBTDE.test_si_edb_tde___boks_si_ubuntu20_pg15%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.ops_manager.test_ops_manager_negative.OpsManagerNegative.test_ops_manager_register_with_non_whitelisted_ndb_ip%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.common_layer.dbserver_cache.test_dbserver_negative.DBServerCacheNegativeCases.test_dbserver_cache_port_retry_case%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.encryption.tde.edb.test_edb_tde.EDBTDE.test_pg_ha_edb_tde___boks_pg_ha_ubuntu20_pg15%20%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.encryption.tde.edb.test_edb_tde.EDBTDE.test_si_edb_tde___boks_si_ubuntu20_pg15%5C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.test_sets%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24exists%5C%22%3A%20true%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24not%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24size%5C%22%3A%200%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.test_sets%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24not%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24regex%5C%22%3A%20%5C%22systest%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24options%5C%22%3A%20%5C%22i%5C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.test_sets%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24not%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24regex%5C%22%3A%20%5C%22manual%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24options%5C%22%3A%20%5C%22i%5C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.test_sets%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24not%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24regex%5C%22%3A%20%5C%22NDB-3.0-EA%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24options%5C%22%3A%20%5C%22i%5C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.test_sets%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24nin%5C%22%3A%20%5B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fsqlserver%2Fdb_migration%2Fautomated_tests%2Fdb_migration.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fopensource%2Fndb_mongodb_opsmanager_ui.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fopensource%2Fndb_wells_integration_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fopensource%2Fndb_mysql_ha_ui_provisioning.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fopensource%2Fndb_mongodb_opsmanager_ui.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fndb_advanced_ovn_vlan_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2FUI%2Fndb_a11y_darkmode_ui.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fother%2Fndb_vpc_multicluster.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fnc2%2Fautomated_tests%2Fndb_on_nc2_smoke.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.11%2Ffunctional%2Fndb_dynamic_support%2Fautomated_tests%2Fndb_dynamic_support.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.12_FEATs_Automation_tests%2Fndb_oracle_26ai_automation.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fa11y%2Fautomated_tests%2Fa11y_timemachine_listview.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fopensource%2Fndb_mongodb_tde_key_rotation.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fopensource%2Fndb_mongodb_opsmanager.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.9_FEATs_Automation%2Fplatform%2Fndb_storage_consumption.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.11%2Ffunctional%2Falerts%2Fautomated_tests%2Fpc_playbook_webhook.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fopensource%2Ftde_key_rotation%2Fautomated_tests%2Fndb_mongodb_tde_key_rotation.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.11%2Ffunctional%2Fpostgres%2Fautomated_tests%2Fdisaster_recovery.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.11%2Ffunctional%2Fndb_back_comp_backups%2Fautomated_tests%2Fndb_back_comp_backups.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fplatform%2Fpc_objects_onboarding.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fadd_and_remove_nodes%2Fsqlserver%2Fautomation_tests%2Fmssql_add_and_remove_nodes_vip_ip.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fmongo%2Fautomated_tests%2Fsharding.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fmysql%2Fha_clone_refresh%2Fmysql_ha_clone_refresh_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fmysql%2Fscale%2Fmysql_scale_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fmysql%2Ftde%2Fmysql_tde_cert_rotation_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Foracle%2Fmulti_standby_build_from_primary%2Fautomated_tests%2Foracle_multi_standby_source.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fpython_upgrade%2Fautomated_tests%2Fpython_upgrade_ft.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-master%2Ffunctional%2Fkms%2Fkms_crud.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-master%2Ffunctional%2Flogin%2Flogin_test.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-master%2Ffunctional%2Fpostgres%2Fcdm%2Fpostgres_cdm.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2Fndb-on-smsp%2Fndb_integration_with_marketplace_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fndb%2Ffunctional%2Fsmokes%2FNDB-2.11%2Fsmoke_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fndb%2Ffunctional%2Fsmokes%2Fmaster%2Fsmoke_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fndb%2Ffunctional%2Fsmokes%2Fpre_commit%2Fpre_commit_ui_tests.lst%5C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.deprecated%5C%22%3A%20false%5Cn%20%20%20%20%7D%5Cn%5D%22%5D%7D%5D&tab=package_type&type=All)",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 13,
+          "cells": [
+            "GA",
+            "",
+            "",
+            "TO DO",
+            ""
+          ]
+        }
+      ],
+      "header_inferred": false,
+      "col_count": 5,
+      "raw_row_count": 15
+    },
+    {
+      "table_index": 2,
+      "headers": [
+        "Run count",
+        "P0 QI"
+      ],
+      "rows": [
+        {
+          "row_index": 0,
+          "cells": [
+            "1",
+            "90 %"
+          ]
+        },
+        {
+          "row_index": 1,
+          "cells": [
+            "2 & 3",
+            "90 %"
+          ]
+        },
+        {
+          "row_index": 2,
+          "cells": [
+            "4",
+            "87 %"
+          ]
+        },
+        {
+          "row_index": 3,
+          "cells": [
+            "5",
+            "91 %"
+          ]
+        }
+      ],
+      "header_inferred": false,
+      "col_count": 2,
+      "raw_row_count": 5
+    },
+    {
+      "table_index": 3,
+      "headers": [
+        "Run count",
+        "P0 QI",
+        "TCMS URL"
+      ],
+      "rows": [
+        {
+          "row_index": 0,
+          "cells": [
+            "1 First Run",
+            "35%",
+            ""
+          ]
+        },
+        {
+          "row_index": 1,
+          "cells": [
+            "2 Second Run",
+            "57%",
+            ""
+          ]
+        },
+        {
+          "row_index": 2,
+          "cells": [
+            "3 Third Run",
+            "81%",
+            ""
+          ]
+        },
+        {
+          "row_index": 3,
+          "cells": [
+            "4 Fourth Run",
+            "95%",
+            "Link (https://tcms.eng.nutanix.com/#/testcases/NDB/2.12/qcow2?search=%5B%7B%22field%22%3A%22Raw%20Query%22%2C%22op%22%3A%22%24contains%22%2C%22value%22%3A%5B%22%5B%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22last_result.run.status%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24in%5C%22%3A%20%5B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22succeeded%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22failed%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22warning%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22infraerror%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22timeout%5C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22last_result.run.is_triaged%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24ne%5C%22%3A%20true%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.name%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24nin%5C%22%3A%20%5B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.ndb_object.test_ndb_objects_provision_removal.NDBObjectStoreTests.test_ndb_object_store_provision_domain_not_onboarded%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.ndb_object.test_ndb_objects_provision_removal.NDBObjectStoreTests.test_ndb_object_store_provision_flag_not_enabled%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.ndb_object.test_ndb_objects_provision_removal.NDBObjectStoreTests.test_ndb_object_store_provision_removal%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.ndb_object.test_ndb_objects_provision_removal.NDBObjectStoreTests.test_ndb_object_store_provision_removal_rbac%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.database.mssql.multi_db_group.brownfield.test_multi_db_group_brownfield.MSSQLMultiDbGroupBrownfield.test_register_multi_db_group_aag%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22ndb.functional.security.prism_proxy_service.test_prism_proxy_service.TestNdbHaSwitchFailure.test_ndb_ha_switch_failure%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.platform.ndb_ha.test_ndb_ha.TestNdbHa.test_ndb_ha_stretched_vlan%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.platform.dbserver_ip_change.test_dbserver_ip_change.TestDBServerIPChange.test_dbserver_ip_change_on_linux_multinic%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22ndb.functional.entity_sharing.postgres.si.test_entity_sharing.TestEntitySharing.test_post_ndb_upgrade_db_esp%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22ndb.functional.entity_sharing.postgres.si.test_entity_sharing.TestEntitySharing.test_pre_ndb_upgrade_db_esp%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.database.postgres.create_dr_standby.test_postgres_create_dr_standby.PostgresCreateDRStandby.test_create_dr_standby___rhel8_10_pg180_ce_cte%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.single_pd.test_single_pd.SinglePD.test_single_pd_si_multi_cluster___postgres_boks_x509_CTE%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.ndb_object.test_ndb_objects_provision_removal.NDBObjectStoreTests.test_ndb_object_store_create_delete_verify_bucket_license_tags%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.encryption.tde.edb.test_edb_tde.EDBTDE.test_pg_ha_edb_tde___boks_pg_ha_ubuntu20_pg15%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.encryption.tde.edb.test_edb_tde.EDBTDE.test_si_edb_tde___boks_si_ubuntu20_pg15%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.ops_manager.test_ops_manager_negative.OpsManagerNegative.test_ops_manager_register_with_non_whitelisted_ndb_ip%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.common_layer.dbserver_cache.test_dbserver_negative.DBServerCacheNegativeCases.test_dbserver_cache_port_retry_case%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.encryption.tde.edb.test_edb_tde.EDBTDE.test_pg_ha_edb_tde___boks_pg_ha_ubuntu20_pg15%20%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22era.encryption.tde.edb.test_edb_tde.EDBTDE.test_si_edb_tde___boks_si_ubuntu20_pg15%5C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.test_sets%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24exists%5C%22%3A%20true%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24not%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24size%5C%22%3A%200%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.test_sets%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24not%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24regex%5C%22%3A%20%5C%22systest%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24options%5C%22%3A%20%5C%22i%5C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.test_sets%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24not%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24regex%5C%22%3A%20%5C%22manual%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24options%5C%22%3A%20%5C%22i%5C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.test_sets%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24not%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24regex%5C%22%3A%20%5C%22NDB-3.0-EA%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24options%5C%22%3A%20%5C%22i%5C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.test_sets%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%24nin%5C%22%3A%20%5B%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fsqlserver%2Fdb_migration%2Fautomated_tests%2Fdb_migration.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fopensource%2Fndb_mongodb_opsmanager_ui.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fopensource%2Fndb_wells_integration_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fopensource%2Fndb_mysql_ha_ui_provisioning.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fopensource%2Fndb_mongodb_opsmanager_ui.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fndb_advanced_ovn_vlan_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2FUI%2Fndb_a11y_darkmode_ui.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fother%2Fndb_vpc_multicluster.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fnc2%2Fautomated_tests%2Fndb_on_nc2_smoke.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.11%2Ffunctional%2Fndb_dynamic_support%2Fautomated_tests%2Fndb_dynamic_support.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.12_FEATs_Automation_tests%2Fndb_oracle_26ai_automation.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fa11y%2Fautomated_tests%2Fa11y_timemachine_listview.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fopensource%2Fndb_mongodb_tde_key_rotation.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fopensource%2Fndb_mongodb_opsmanager.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.9_FEATs_Automation%2Fplatform%2Fndb_storage_consumption.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.11%2Ffunctional%2Falerts%2Fautomated_tests%2Fpc_playbook_webhook.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fopensource%2Ftde_key_rotation%2Fautomated_tests%2Fndb_mongodb_tde_key_rotation.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.11%2Ffunctional%2Fpostgres%2Fautomated_tests%2Fdisaster_recovery.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.11%2Ffunctional%2Fndb_back_comp_backups%2Fautomated_tests%2Fndb_back_comp_backups.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22%2Fhome%2Fsanthosh.s%2Fcode_repos%2Fmaster_new_3%2Fnutanix-era-airavata%2Fnutest%2Ftest_sets%2Fmilestones%2FNDB-2.12%2Fndb_2.10_FEATs_Automation%2Fplatform%2Fpc_objects_onboarding.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fadd_and_remove_nodes%2Fsqlserver%2Fautomation_tests%2Fmssql_add_and_remove_nodes_vip_ip.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fmongo%2Fautomated_tests%2Fsharding.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fmysql%2Fha_clone_refresh%2Fmysql_ha_clone_refresh_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fmysql%2Fscale%2Fmysql_scale_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fmysql%2Ftde%2Fmysql_tde_cert_rotation_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Foracle%2Fmulti_standby_build_from_primary%2Fautomated_tests%2Foracle_multi_standby_source.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-2.12%2Ffunctional%2Fpython_upgrade%2Fautomated_tests%2Fpython_upgrade_ft.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-master%2Ffunctional%2Fkms%2Fkms_crud.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-master%2Ffunctional%2Flogin%2Flogin_test.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2FNDB-master%2Ffunctional%2Fpostgres%2Fcdm%2Fpostgres_cdm.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fmilestones%2Fndb-on-smsp%2Fndb_integration_with_marketplace_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fndb%2Ffunctional%2Fsmokes%2FNDB-2.11%2Fsmoke_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fndb%2Ffunctional%2Fsmokes%2Fmaster%2Fsmoke_tests.lst%5C%22%22%2C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5C%22test_sets%2Fndb%2Ffunctional%2Fsmokes%2Fpre_commit%2Fpre_commit_ui_tests.lst%5C%22%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%5D%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%7D%22%2C%22%5Cn%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20%5C%22test_case.deprecated%5C%22%3A%20false%5Cn%20%20%20%20%7D%5Cn%5D%22%5D%7D%5D&tab=package_type&type=All)"
+          ]
+        }
+      ],
+      "header_inferred": false,
+      "col_count": 3,
+      "raw_row_count": 5
+    },
+    {
+      "table_index": 4,
+      "headers": [
+        "Release Milesone/Checklist Item",
+        "Area",
+        "Owner",
+        "Planned / Targeted Complete Date",
+        "Actual Complete Date",
+        "Status",
+        "Comment"
+      ],
+      "rows": [
+        {
+          "row_index": 0,
+          "cells": [
+            "Concept Commit Gate (CC)",
+            "PM Head",
+            "[x] Ahmad Elayat",
+            "CC 1: CC 2:",
+            "CC 1: CC 2:",
+            "DONE",
+            ""
+          ]
+        },
+        {
+          "row_index": 1,
+          "cells": [
+            "Execute Commit Gate (EC)",
+            "Engineering Head",
+            "[x] Bharat Kumar Beedu",
+            "",
+            "",
+            "DONE",
+            ""
+          ]
+        },
+        {
+          "row_index": 2,
+          "cells": [
+            "Code Complete Met Gate (CCM)",
+            "DRIs",
+            "[x] Dev DRI - [x] QA DRI -",
+            "",
+            "",
+            "DONE",
+            ""
+          ]
+        },
+        {
+          "row_index": 3,
+          "cells": [
+            "Commit Gate (CG)",
+            "DRI",
+            "[x] Dev DRI - [x] QA DRI-",
+            "",
+            "",
+            "DONE",
+            ""
+          ]
+        },
+        {
+          "row_index": 4,
+          "cells": [
+            "Promotion Gate",
+            "DRI",
+            "[x] Dev DRI - [x] QA DRI-",
+            "",
+            "",
+            "DONE",
+            ""
+          ]
+        },
+        {
+          "row_index": 5,
+          "cells": [
+            "0 Open Bugs",
+            "US Dev Owner",
+            "[x] 811 2f1d2287-44a8-44e5-bae8-647919f7ece2",
+            "",
+            "",
+            "DONE",
+            "project = ERA AND filter = NDB-2.12-All AND issuetype in (Bug) AND statusCategory != Done AND fixversion in (NDB-2.12) and (labels is EMPTY OR labels not in (\"ndb-2.12-deferred\",ndb-2.12-demo-site-test)) and assignee in (membersOf(\"team-anil-madan-org\"))"
+          ]
+        },
+        {
+          "row_index": 6,
+          "cells": [
+            "0 Open Bugs",
+            "Serbia Dev Owner",
+            "[x] 812 0b16b098-abd5-48a3-b96f-abba2b010dab",
+            "",
+            "",
+            "DONE",
+            "project = ERA AND filter = NDB-2.12-All AND issuetype in (Bug) AND statusCategory != Done AND fixversion in (NDB-2.12) and (labels is EMPTY OR labels not in (\"ndb-2.12-deferred\",ndb-2.12-demo-site-test)) and assignee in (membersOf(\"team-Jovan-Cukalovic-org\"))"
+          ]
+        },
+        {
+          "row_index": 7,
+          "cells": [
+            "0 Open Bugs",
+            "India Dev Owner",
+            "[ ] 813 07ff6b2a-deea-4f79-b43b-fa474e1b5e9f",
+            "",
+            "",
+            "DONE",
+            "project = ERA AND filter = NDB-2.12-All AND issuetype in (Bug) AND statusCategory != Done AND fixversion in (NDB-2.12) and (labels is EMPTY OR labels not in (\"ndb-2.12-deferred\",ndb-2.12-demo-site-test)) and assignee in (membersOf(team-NAVEEN-KUMAR-org)) ORDER BY priority DESC - Nothing pending on 2.12 - waiting on master merge, swagger issue."
+          ]
+        },
+        {
+          "row_index": 8,
+          "cells": [
+            "",
+            "QA owner",
+            "[ ] 899 9fad2b74-7c9a-47f4-921c-e81d6c54f962",
+            "",
+            "",
+            "DONE",
+            "project = ERA AND filter = NDB-2.12-All AND issuetype in (Bug) AND statusCategory != Done AND fixversion in (NDB-2.12) and (labels is EMPTY OR labels not in (\"ndb-2.12-deferred\",ndb-2.12-demo-site-test)) and assignee not in membersOf(\"team-anil-madan-org\") and assignee not in membersOf(\"team-jovan-cukalovic-org\") and assignee not in membersOf(\"team-naveen-kumar-org\")"
+          ]
+        },
+        {
+          "row_index": 9,
+          "cells": [
+            "0 Open tasks/Improvements",
+            "DRI",
+            "[x] Dev DRI - [x] QA DRI-",
+            "",
+            "",
+            "DONE",
+            "project=Era and filter = NDB-2.12-All AND issuetype in (Task,Improvement) AND statusCategory != Done AND fixversion in (NDB-2.12)This will be done before GA."
+          ]
+        },
+        {
+          "row_index": 10,
+          "cells": [
+            "Verification Completion",
+            "Functional",
+            "[ ] 814 74e17eff-0c65-41f7-9de5-9e14be281418",
+            "",
+            "",
+            "DONE",
+            "Bugs/Tasks/Improvements not closed ( resolution is fixed, done,closed,resolved:project = ERA and filter=NDB-2.12-All and status=Resolved and resolution in (fixed,done,complete,resolved) and issuetype in (Bug,Improvement,task) and (labels not in (NDB-2.12-deferred,ndb-2.12-deferred,ndb-2.12-demo-site-test) OR labels IS EMPTY) and fixversion in (NDB-2.12)"
+          ]
+        },
+        {
+          "row_index": 11,
+          "cells": [
+            "Verification Completion",
+            "Specific features that needed explicit system testing",
+            "[ ] 815 361fc6cf-94ff-4551-99c0-8a1ea64891f3",
+            "",
+            "",
+            "DONE",
+            "MSSQL"
+          ]
+        },
+        {
+          "row_index": 12,
+          "cells": [
+            "QA Sign-Offs",
+            "System Test",
+            "[ ] /",
+            "",
+            "",
+            "DONE",
+            "project = ERA and (labels is EMPTY or labels!=ndb-2.12-deferred) and filter=NDB-2.12-All and statusCategory!=Done and filter=NDB-System-Test - Openproject = ERA and (labels is EMPTY or labels!=ndb-2.12-deferred) and filter=NDB-2.12-All and status=Resolved and filter=NDB-System-Test and resolution in (fixed,resolved, done,complete) - Pending Verificationproject = ERA and (labels is EMPTY or labels!=ndb-2.12-deferred) and filter=NDB-2.12-All and status=Closed and filter=NDB-System-Test - Closed"
+          ]
+        },
+        {
+          "row_index": 13,
+          "cells": [
+            "",
+            "GUI",
+            "[ ] 817 517e0342-778f-4d5c-bb00-679b965b5783",
+            "",
+            "",
+            "DONE",
+            ""
+          ]
+        },
+        {
+          "row_index": 14,
+          "cells": [
+            "",
+            "Upgrade",
+            "[ ] 818 45ea84ee-4084-4c49-91a4-43707054d914",
+            "",
+            "",
+            "DONE",
+            "project = ERA and (labels is EMPTY or labels!=NDB-2.12-deferred) and filter=NDB-2.12-All and statusCategory!=Done and labels=ndb-upgrade - Openproject = ERA and filter=NDB-2.12-All and status=Resolved and labels=ndb-upgrade - Pending Verificationproject = ERA and filter=NDB-2.12-All and status=Closed and labels=ndb-upgrade - Closed"
+          ]
+        },
+        {
+          "row_index": 15,
+          "cells": [
+            "",
+            "Regression",
+            "[ ] 819 697bb2f9-d645-4399-9bee-a38f54b3ac6e",
+            "",
+            "",
+            "DONE",
+            "project = ERA and filter=NDB-2.12-All and statusCategory!=Done and filter=NDB-Product-Regressions and fixversion in (NDB-2.12)- Product Regression Openproject = ERA and filter=NDB-2.12-All and status=Resolved and filter=NDB-Product-Regressions and FIXVERSION IN (ndb-2.12) and resolution in (fixed,resolved,done,complete)- Product Regression Pending Verificationproject = ERA and filter=NDB-2.12-All and statusCategory!=Done and filter=NDB-Test-Regressions and (labels is EMPTY or labels!=ndb-2.11-deferred) and fixversion in (NDB-2.12)Test Regression Openproject = ERA and filter=NDB-2.12-All and status=Resolved and filter=NDB-Test-Regressions and fixVersion IN (NDB-2.12)- Test Regression Pending Verification"
+          ]
+        },
+        {
+          "row_index": 16,
+          "cells": [
+            "",
+            "Functional Test",
+            "[x] 900 c1d92778-d249-4a5f-a9ff-efd5dd7405f3",
+            "",
+            "",
+            "DONE",
+            ""
+          ]
+        },
+        {
+          "row_index": 17,
+          "cells": [
+            "Scalability and Longevity Testbeds upgrade",
+            "QA",
+            "[x] 821 a61611f4-e0d6-43c1-8125-0ac78c6c9e8d",
+            "",
+            "",
+            "DONE",
+            ""
+          ]
+        },
+        {
+          "row_index": 18,
+          "cells": [
+            "Upgrade to next version",
+            "QA",
+            "[x] 822 bd5e455f-751a-4bff-8b88-e50bd7576863",
+            "",
+            "",
+            "DONE",
+            "to be done as a part of GA readiness"
+          ]
+        },
+        {
+          "row_index": 19,
+          "cells": [
+            "API Review",
+            "Dev",
+            "[x] 823 57c40191-2a61-4955-bb09-30fd76f3846f",
+            "",
+            "",
+            "DONE",
+            "Confirmed by USER:8a96c0d56af05d57016b458b8380009f"
+          ]
+        },
+        {
+          "row_index": 20,
+          "cells": [
+            "Vulnerability Checks",
+            "Dev",
+            "[x] 824 a3747630-4949-4021-92f0-834ec3e7c46b",
+            "",
+            "",
+            "DONE",
+            ""
+          ]
+        },
+        {
+          "row_index": 21,
+          "cells": [
+            "",
+            "QA",
+            "[x] 825 83f959c7-e60e-4e36-818c-cace195f267a",
+            "",
+            "",
+            "DONE",
+            ""
+          ]
+        },
+        {
+          "row_index": 22,
+          "cells": [
+            "Legal and trade compliance Review (http://Open Source Software Program Office) InitiatedTrade Compliance (https://intranet.nutanix.com/site/92fd2754-6109-51c6-8395-7c14f88e085f/page/68389911-8b47-5eb9-a375-fe6b08703159)",
+            "",
+            "[x] 826 c2dc9957-7467-409f-af73-8d2af696f1e9 [x] Jilly Lin,",
+            "",
+            "",
+            "Done",
+            ""
+          ]
+        },
+        {
+          "row_index": 23,
+          "cells": [
+            "Security Tools Review",
+            "USER:8a847a995ecb98d30160fe382c580245 ; USER:8a847a99670971b501670c739745000e to be approved by Alexandra Adams",
+            "[x] 876 1faaedf1-7453-415c-bf0d-b21049b17d31",
+            "",
+            "",
+            "Done",
+            "SDL-13955"
+          ]
+        },
+        {
+          "row_index": 24,
+          "cells": [
+            "Open Source Compliance (legal)Review",
+            "",
+            "[x] 877 5d326e5e-0ccb-4d13-b97c-d570c51544eb",
+            "",
+            "",
+            "Done",
+            "LBDR-1207"
+          ]
+        },
+        {
+          "row_index": 25,
+          "cells": [
+            "Features Go/No Go Meeting",
+            "TPM",
+            "[ ] 830 89229e97-f938-49e4-b411-4ef3caafc9d7",
+            "",
+            "",
+            "IN PROGRESS",
+            "Planned 8th December"
+          ]
+        },
+        {
+          "row_index": 26,
+          "cells": [
+            "Release Version Bump",
+            "",
+            "[ ] 831 8fa1489d-7ea4-46ae-a1a2-9dfa4ff49a0e",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 27,
+          "cells": [
+            "GA/EOL/EOM dates",
+            "",
+            "[ ] 832 5ac4206b-11d1-41f5-8c4c-6d90d50b3c64",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 28,
+          "cells": [
+            "Documentation",
+            "Release Notes",
+            "[ ] 858 9a81dc8e-6f29-4f76-905f-ecc2607d6078 [ ] 859 0cafff5a-d9e8-46e0-ac2e-4d982fcbdb2d [ ] 860 3a53cf89-7337-4cc2-ae07-e5c036026502 [ ] 912 1dd1803f-8d27-4426-b084-1bd5dec84e08",
+            "",
+            "",
+            "IN PROGRESS",
+            "Few open comments on the RN doc is pending. @sandeep.ma (https://nutanix.slack.com/team/U0BTX951Z2Q) is working to close them."
+          ]
+        },
+        {
+          "row_index": 29,
+          "cells": [
+            "",
+            "User Guide",
+            "[ ] 913 232c58e1-3478-4e99-b883-74064db35e4b [ ] 914 51ffbdc5-1eaf-42bb-861c-5802d1a25567 [ ] 915 5b9b600a-5228-4c6a-9a9f-594fe581cbf5 [ ] 916 d63b6377-2795-468a-bbef-825d4917bf27 [ ] 861 daf65b07-4046-428c-8932-6077ad6584c6",
+            "",
+            "",
+            "IN PROGRESS",
+            "Migration user guide is pending on @Mayil (https://nutanix.slack.com/team/U025YLS58H2)project = TECHPUBS and fixVersion = NDB-2.12 and statusCategory != Donehttps://jira.nutanix.com/browse/TECHPUBS-5147 - need further inputs.https://jira.nutanix.com/browse/TECHPUBS-5164 - was assigned last night, Will try to wrap it ASAP."
+          ]
+        },
+        {
+          "row_index": 30,
+          "cells": [
+            "",
+            "Admin Guide",
+            "[ ] 917 3694b9da-aa81-4633-9732-cdef8eb7fdb2 [ ] 918 4b14939d-f331-42f0-bb60-dea04e38ef1f [ ] 919 88eaf352-cd6a-43b8-9185-6afc2d3d1289 [ ] 920 2308d0ad-be84-4499-8150-b3e72f639f45 [ ] 864 be4c89ce-84e0-4975-80d7-8eed296db67d",
+            "",
+            "",
+            "IN PROGRESS",
+            "USER:ff808081979a771301987920bcea01b6 , USER:ff8080819fbc867c01a05707625400b5"
+          ]
+        },
+        {
+          "row_index": 31,
+          "cells": [
+            "",
+            "API Documentation Complete",
+            "[ ] 901 25cae19d-7496-4fb4-ba3d-068f7e55d4d7",
+            "",
+            "",
+            "Done",
+            "USER:8a96dfdf8cfc0eb0018dcfe058be0111 TECHPUBS-5066 - Swagger change pendingTicket need to be closed after publishing"
+          ]
+        },
+        {
+          "row_index": 32,
+          "cells": [
+            "",
+            "Telemetry Documentation Complete",
+            "",
+            "",
+            "",
+            "Done",
+            "TECHPUBS-5070"
+          ]
+        },
+        {
+          "row_index": 33,
+          "cells": [
+            "Servicability",
+            "KB Articles",
+            "[ ] 837 d514b58e-3484-417c-8e39-c3b66f23f9a2",
+            "",
+            "",
+            "Done",
+            "project = SR and filter = NDB-2.12-All and statusCategory !=Done All created. will be published post GA"
+          ]
+        },
+        {
+          "row_index": 34,
+          "cells": [
+            "GA",
+            "DRIs",
+            "[ ] 839 7000cb5c-3f02-46b2-9c3a-ed005dfef664 [ ] 840 08567779-5c9d-4f14-b40e-209ddec90295",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 35,
+          "cells": [
+            "Release build upload to portal",
+            "",
+            "[x] 841 1fad4cb4-1c28-469a-8b5a-dfe4de649866",
+            "",
+            "",
+            "DONE",
+            ""
+          ]
+        },
+        {
+          "row_index": 36,
+          "cells": [
+            "Post Portal Push Activities",
+            "Release bits validation",
+            "[x] 842 d7bd3fba-3c21-4c5f-85f9-05afe68dbe02",
+            "",
+            "",
+            "DONE",
+            ""
+          ]
+        },
+        {
+          "row_index": 37,
+          "cells": [
+            "",
+            "One Click Upgrade",
+            "[x] 843 9afb2ad5-8551-47c3-a888-00313d18e18f",
+            "",
+            "",
+            "DONE",
+            ""
+          ]
+        },
+        {
+          "row_index": 38,
+          "cells": [
+            "Demo Site Upgrade",
+            "Dev",
+            "[ ] 844 e1c41628-7a05-416d-a05e-4906f212929c",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 39,
+          "cells": [
+            "",
+            "Release Notes verification on staging and portal",
+            "[ ] 870 bfe85b66-d96f-477c-bb86-9ccd740ab5bb",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 40,
+          "cells": [
+            "",
+            "PM Sign off",
+            "[ ] ,",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 41,
+          "cells": [
+            "Translations",
+            "",
+            "[ ] 845 8eaaaef4-3720-4b87-8cc1-559a806e5d31",
+            "",
+            "",
+            "Green",
+            ""
+          ]
+        },
+        {
+          "row_index": 42,
+          "cells": [
+            "All Demo Sign off",
+            "PM",
+            "[ ] 902 7425cfe8-a75f-4c85-badf-1a842ce347cb",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 43,
+          "cells": [
+            "TOI Sessions",
+            "",
+            "[ ] 846 4336ae23-1c94-400c-97d1-1e0d397ea770",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 44,
+          "cells": [
+            "Go/No Go Meeting",
+            "TPM",
+            "[ ] 847 bc873f68-48e4-4cdd-a5df-61acedba1f2c",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 45,
+          "cells": [
+            "GA Announcement",
+            "TPM",
+            "[ ] 848 eddb9148-f69c-457e-a8b5-bf0f5a54065b",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row_index": 46,
+          "cells": [
+            "What's new Deck",
+            "PM",
+            "[ ] @anand Chandak",
+            "",
+            "",
+            "Done",
+            ""
+          ]
+        },
+        {
+          "row_index": 47,
+          "cells": [
+            "Demo Site Update",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        }
+      ],
+      "header_inferred": false,
+      "col_count": 7,
+      "raw_row_count": 49
+    }
+  ],
+  "parser": "cheerio xmlMode v1.1",
+  "total_cells": 426,
+  "unreadable_cells": 0,
+  "unreadable_pct": "0.0"
+}

@@ -148,6 +148,9 @@ main() {
       -x "*/.DS_Store" \
       -x "*/*.log" \
       -x "*/server/.env" \
+      -x "*/server/config/teamBoardConfig.json" \
+      -x "*/server/config/kpiConfig.json" \
+      -x "*/server/config/allowedUsers.json" \
       -x "*/${ZIP_FILENAME}" \
       > /dev/null
   print_success "Archive created: ${ZIP_FILENAME} ($(du -h "$ZIP_FILENAME" | cut -f1))"
@@ -176,6 +179,9 @@ main() {
       sudo mkdir -p "$BACKUP_DIR" && sudo chown "$(whoami)" "$BACKUP_DIR"
       # Back up only config + nginx (code is in git; this keeps backups small).
       cp -a "$SERVER_PATH/apps/delivery-ops/server/.env" "$BACKUP_DIR/" 2>/dev/null || true
+      cp -a "$SERVER_PATH/apps/delivery-ops/server/config/teamBoardConfig.json" "$BACKUP_DIR/" 2>/dev/null || true
+      cp -a "$SERVER_PATH/apps/delivery-ops/server/config/kpiConfig.json" "$BACKUP_DIR/" 2>/dev/null || true
+      cp -a "$SERVER_PATH/apps/delivery-ops/server/config/allowedUsers.json" "$BACKUP_DIR/" 2>/dev/null || true
       sudo cp -a "/etc/nginx/conf.d/${PM2_APP_NAME}.conf" "$BACKUP_DIR/nginx.conf" 2>/dev/null || true
       echo -e "${GREEN}✓ Backup at $BACKUP_DIR${NC}"
     fi
@@ -185,11 +191,14 @@ main() {
     unzip -o -q "$SERVER_PATH/$ZIP_FILENAME" -d "$EXTRACT_DIR"
     echo -e "${BLUE}ℹ Extracted to $EXTRACT_DIR${NC}"
 
-    echo -e "${CYAN}▶ Syncing files into $SERVER_PATH (preserving server/.env)...${NC}"
+    echo -e "${CYAN}▶ Syncing files into $SERVER_PATH (preserving server/.env and 3 config files)...${NC}"
     SRC="$EXTRACT_DIR/$PROJECT_NAME"; [ -d "$SRC" ] || SRC="$EXTRACT_DIR"
     rsync -rl --no-perms --no-owner --no-group --omit-dir-times \
           --exclude='.git' --exclude='node_modules' \
           --exclude='apps/delivery-ops/server/.env' \
+          --exclude='apps/delivery-ops/server/config/teamBoardConfig.json' \
+          --exclude='apps/delivery-ops/server/config/kpiConfig.json' \
+          --exclude='apps/delivery-ops/server/config/allowedUsers.json' \
           "$SRC/" "$SERVER_PATH/"
     rm -rf "$EXTRACT_DIR"
 

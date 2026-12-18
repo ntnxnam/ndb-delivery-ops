@@ -18,6 +18,7 @@ const { sprintScopeFromBaseFilter } = require('./teamScope');
 
 const KPI_CONFIG_PATH = process.env.KPI_CONFIG_PATH || path.join(__dirname, '..', 'config', 'kpiConfig.json');
 const TEAM_CONFIG_PATH = process.env.TEAM_BOARD_CONFIG_PATH || path.join(__dirname, '..', 'config', 'teamBoardConfig.json');
+const ALLOWED_USERS_PATH = process.env.ALLOWED_USERS_PATH || process.env.ALLOWED_USERS_CONFIG_PATH || path.join(__dirname, '..', 'config', 'allowedUsers.json');
 
 const EMPTY_BOARD_CONFIG = { teams: [], defaultTeamId: null };
 
@@ -157,10 +158,15 @@ function bustRequireCache() {
  */
 function loadTeamBoardConfig() {
   try {
-    // Jest mocks teamBoardConfig.json; skip mtime cache so the mock is always read.
-    const skipCache = process.env.NODE_ENV === 'test';
-    const stat = skipCache ? { mtimeMs: -2 } : fs.statSync(TEAM_CONFIG_PATH);
-    if (!skipCache && boardCache.config && boardCache.mtimeMs === stat.mtimeMs) {
+    let stat;
+    try {
+      stat = fs.statSync(TEAM_CONFIG_PATH);
+      if (!stat || typeof stat.mtimeMs !== 'number') throw new Error('invalid stat');
+    } catch {
+      // fs is mocked in some tests (jest.mock('fs')) — fall back to uncached load
+      stat = { mtimeMs: -1 };
+    }
+    if (boardCache.config && stat.mtimeMs !== -1 && boardCache.mtimeMs === stat.mtimeMs) {
       return boardCache.config;
     }
     bustRequireCache();
@@ -287,6 +293,9 @@ function getComponentOwnerForComponent(teamId, componentName) {
 }
 
 module.exports = {
+  TEAM_CONFIG_PATH,
+  KPI_CONFIG_PATH,
+  ALLOWED_USERS_PATH,
   normalizeTeamId,
   normalizeTeamsList,
   findTeamInList,

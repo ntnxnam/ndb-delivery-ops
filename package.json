@@ -11,6 +11,7 @@
     "mcp/*"
   ],
   "scripts": {
+    "check:hardcoding": "node scripts/check-hardcoding.js",
     "check:no-localhost": "node scripts/lighthouse/checks/check-no-localhost.js",
     "check:product-agnostic": "node scripts/lighthouse/checks/check-product-agnostic.js",
     "check:mcp": "node scripts/loom/checks/check-mcp-bins-unique.js",

@@ -1,0 +1,82 @@
+[
+  {
+    "control_id": "CG-08",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=UX single, scope Cross-team",
+    "evidence": "source 560088757 v43 table 1 row 12"
+  },
+  {
+    "control_id": "CG-35",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Doc single, scope Cross-team",
+    "evidence": "source 560088757 v43 table 4 row 28"
+  },
+  {
+    "control_id": "CG-38",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T3, 2.10 R=Doc single, scope Cross-team",
+    "evidence": "source 560088757 v43 table 4 row 31"
+  },
+  {
+    "control_id": "PG-09",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Doc single, scope Cross-team",
+    "evidence": "source 554369071 v38 table 5 row 7"
+  },
+  {
+    "control_id": "CG-96",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Architect single, scope Cross-team",
+    "evidence": "source 560101517 v30 table 2 row 7"
+  },
+  {
+    "control_id": "CG-106",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R4, T1, 2.10 R=UX single, scope Cross-team",
+    "evidence": "source 560101517 v30 table 2 row 18"
+  },
+  {
+    "control_id": "CG-107",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=UX single, scope Cross-team",
+    "evidence": "source 560101517 v30 table 2 row 19"
+  },
+  {
+    "control_id": "CG-108",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=UX single, scope Cross-team",
+    "evidence": "source 560101517 v30 table 2 row 20"
+  },
+  {
+    "control_id": "CG-109",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=UX single, scope Cross-team",
+    "evidence": "source 560101517 v30 table 2 row 21"
+  },
+  {
+    "control_id": "CG-113",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "OK: R6, T3, 2.10 R=Doc single, scope Cross-team",
+    "evidence": "source 560101517 v30 table 2 row 25"
+  }
+]

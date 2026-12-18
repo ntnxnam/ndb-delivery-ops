@@ -15,8 +15,23 @@ const fs = require('fs');
 const path = require('path');
 const { JIRA_API_V2 } = require('../config/api');
 const { getJira } = require('../utils/jiraClient');
-const { generateFilterChain, RELEASE_PROJECTS } = require('../utils/jqlTemplates');
+const { generateFilterChain } = require('../utils/jqlTemplates');
 const logger = require('../utils/logger');
+const { loadTeamBoardConfig } = require('../utils/teamConfig');
+
+function _getReleaseProjectsForService(productId) {
+  const cfg = loadTeamBoardConfig();
+  const team = (cfg.teams || []).find((t) => String(t.id).trim().toLowerCase() === String(productId).trim().toLowerCase());
+  if (!team || !team.releaseProjects || !team.releaseProjects.primary) {
+    throw new Error(`jiraFilterService: product '${productId}' has no releaseProjects.primary — configure teams[].releaseProjects in teamBoardConfig.json`);
+  }
+  const primary = String(team.releaseProjects.primary).trim().toUpperCase();
+  const companions = Array.isArray(team.releaseProjects.companions) ? team.releaseProjects.companions.map((c) => String(c).trim().toUpperCase()).filter(Boolean) : [];
+  const seen = new Set();
+  const out = [];
+  for (const k of [primary, ...companions]) if (!seen.has(k)) { seen.add(k); out.push(k); }
+  return out;
+}
 
 const RELEASE_CONFIG_PATH = path.join(__dirname, '../config/releaseVersionsColumnsConfig.json');
 const FILTER_SUFFIXES = [
@@ -104,9 +119,15 @@ async function renameReleaseCascade(token, opts) {
   const oldVersion = (opts.oldVersion || '').trim();
   const newVersion = (opts.newVersion || '').trim();
   const excludeVersion = (opts.excludeVersion || '').trim();
-  const projects = Array.isArray(opts.projects) && opts.projects.length
-    ? opts.projects
-    : RELEASE_PROJECTS;
+  // Per-product: prefer explicit projects, else derive from productId, never fallback to global ERA
+  let projects = Array.isArray(opts.projects) && opts.projects.length ? opts.projects : null;
+  if (!projects) {
+    const pid = opts.productId || opts.teamId;
+    if (!pid) {
+      throw new Error('renameReleaseCascade: productId (or teamId) is required when projects not provided — global RELEASE_PROJECTS fallback removed');
+    }
+    projects = _getReleaseProjectsForService(pid);
+  }
   const dryRun = !!opts.dryRun;
   const actor = opts.actor || 'unknown';
 

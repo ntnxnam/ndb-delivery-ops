@@ -3,7 +3,7 @@ const router = express.Router();
 const { validateJiraTokenMiddleware } = require('../middleware/auth/jira');
 const { getStageForRelease } = require('../services/tpmStageService');
 const { checkKpiAdminAuthorization, usernameToEmail, normalizeToUsername } = require('../services/userService');
-const teamBoardConfig = require('../config/teamBoardConfig.json');
+const { loadTeamBoardConfig } = require('../utils/teamConfig');
 const releaseVersionsEmailConfig = require('../config/releaseVersionsEmailConfig.json');
 
 function getUsername(req) {
@@ -24,9 +24,12 @@ function getUserEmail(req) {
 function getKpisForStage(teamId, stage) {
   let kpiConfig;
   try {
-    kpiConfig = require('../config/kpiConfig.json');
+    const { KPI_CONFIG_PATH } = require('../utils/teamConfig');
+    const fs = require('fs');
+    const raw = fs.readFileSync(KPI_CONFIG_PATH, 'utf8');
+    kpiConfig = raw && raw.trim() ? JSON.parse(raw) : { teams: {} };
   } catch {
-    return [];
+    try { kpiConfig = require('../config/kpiConfig.json'); } catch { return []; }
   }
   const tid = String(teamId || '').trim().toLowerCase() || 'ndb';
   const all = (kpiConfig.teams && kpiConfig.teams[tid]) || [];
@@ -56,7 +59,7 @@ router.post('/preview', validateJiraTokenMiddleware, express.json(), async (req,
   try {
     const { teamId, releaseVersion, today } = req.body || {};
     if (!releaseVersion) return res.status(400).json({ error: 'releaseVersion is required' });
-    const tid = teamId || teamBoardConfig.defaultTeamId || 'ndb';
+    const tid = teamId || loadTeamBoardConfig().defaultTeamId || 'ndb';
     const gateDatesMap = releaseVersionsEmailConfig.releaseGateDates || {};
     const todayIso = today ? String(today).slice(0, 10) : new Date().toISOString().slice(0, 10);
     const stageInfo = getStageForRelease(releaseVersion, todayIso, gateDatesMap);
@@ -129,7 +132,7 @@ function resolveRecipients({ releaseVersion, teamId }) {
 
   if (dribEmails.length) return { to: dribEmails, cc: [] };
 
-  const team = (teamBoardConfig.teams || []).find((t) => t.id === teamId) || null;
+  const team = (loadTeamBoardConfig().teams || []).find((t) => t.id === teamId) || null;
   const mgrEmail = team?.notificationEmails?.managers || null;
   const execEmail = team?.notificationEmails?.exec || null;
   if (mgrEmail) return { to: [mgrEmail], cc: execEmail ? [execEmail] : [] };
@@ -145,7 +148,7 @@ router.post('/send', validateJiraTokenMiddleware, express.json(), async (req, re
   try {
     const { teamId, releaseVersion, today, testMode, subject, html } = req.body || {};
     if (!releaseVersion) return res.status(400).json({ error: 'releaseVersion is required' });
-    const tid = teamId || teamBoardConfig.defaultTeamId || 'ndb';
+    const tid = teamId || loadTeamBoardConfig().defaultTeamId || 'ndb';
     const isTest = !!testMode;
     const username = getUsername(req);
     const requestorEmail = getUserEmail(req);

@@ -6,9 +6,7 @@ const { apiLimiter } = require('../middleware/security');
 const { validateJiraTokenMiddleware, extractToken } = require('../middleware/auth/jira');
 const { requireAuth } = require('../middleware/authMiddleware');
 const { getFieldId, getFieldValue } = require('../utils/jiraFieldsConfig');
-const { loadKpiConfigSync, getKpisForTeam } = require('../utils/teamConfig');
-
-const PRODUCT_CONFIG_PATH = path.resolve(__dirname, '..', 'config', 'teamBoardConfig.json');
+const { loadKpiConfigSync, getKpisForTeam, TEAM_CONFIG_PATH } = require('../utils/teamConfig');
 const RELEASE_GATE_CONFIG_PATH = path.resolve(
   __dirname,
   '..',
@@ -466,7 +464,7 @@ router.get('/dashboard', auth, async (req, res) => {
       extractClosedDate,
     } = shared;
 
-    const productService = getProductService(PRODUCT_CONFIG_PATH);
+    const productService = getProductService(TEAM_CONFIG_PATH);
     const product = productService.getProduct('ndb');
     const projectKey = product.projectKey;
     const env = { ...loadEnv({ requirePat: false }), jiraPat: userJiraPat };

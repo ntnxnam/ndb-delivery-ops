@@ -1,0 +1,22 @@
+{
+  "files.exclude": {
+    "**/node_modules": true,
+    "mrcl-run": true,
+    "out": true,
+    "generated": true,
+    "_archive": true,
+    "apps/delivery-ops/client/build": true,
+    ".claude/worktrees": true,
+    "**/package-lock.json": true
+  },
+  "search.exclude": {
+    "**/node_modules": true,
+    "mrcl-run": true,
+    "out": true,
+    "generated": true,
+    "_archive": true,
+    "apps/delivery-ops/client/build": true,
+    ".claude/worktrees": true,
+    "**/package-lock.json": true
+  }
+}

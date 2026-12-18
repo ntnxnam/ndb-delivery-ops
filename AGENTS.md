@@ -27,6 +27,7 @@
 
 ## Hard rules
 - Product-agnostic: no tenant hardcoding, all NDB values config-driven.
+- Product-specific values live only in config/. check:hardcoding must pass.
 - 5 connectors only (`jira`/`confluence`/`github`/`slack`/`email`) in `shared/connectors`; no parallel impls.
 - No secrets in code/logs (PATs, .env, API keys); never open/print them.
 - No localhost/fallback ports (React 8899, Express 8001 fixed).

@@ -1,0 +1,1200 @@
+{
+  "page_id": "554391196",
+  "version": 24,
+  "tables": [
+    {
+      "table_index": 0,
+      "headers": [
+        "Checkpoint",
+        "Owner",
+        "Status",
+        "ETA",
+        "Date Completed",
+        "Comments"
+      ],
+      "rows": [
+        {
+          "row_index": 0,
+          "cells": [
+            "Checkpoint",
+            "Owner",
+            "Status",
+            "ETA",
+            "Date Completed",
+            "Comments"
+          ],
+          "headerInferred": true
+        },
+        {
+          "row_index": 1,
+          "cells": [
+            "0 P0/P1 Bugs",
+            "Dev/QA",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 2,
+          "cells": [
+            "All Deferred Bugs triaged, deferred bugs moved to the next release (not master), documented in release notes",
+            "Dev/QA",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 3,
+          "cells": [
+            "Overall QI &gt; 90% with Links",
+            "QA / ST",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "L1 signed off by USER:8a847a9962b960f6016368430e250123&#xa0; for FVN and FNS"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 4,
+          "cells": [
+            "Feat Level QI &gt; 90% across a minimum of 10 automation runs with Links",
+            "QA",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 5,
+          "cells": [
+            "90% UT Code Coverage (Overall) with Links",
+            "Dev",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 6,
+          "cells": [
+            "Advanced VLAN Qualification",
+            "QA",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 7,
+          "cells": [
+            "VPC Qualification",
+            "QA",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 8,
+          "cells": [
+            "AWS Qualification",
+            "QA",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 9,
+          "cells": [
+            "Azure Qualification",
+            "QA",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 10,
+          "cells": [
+            "Cross compatibility tests with different versions of PC/AOS/AHV",
+            "QA",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 11,
+          "cells": [
+            "Backward Compatibility - Legacy features",
+            "QA",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "-2 Releases covered (7.5 and 7.3)"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 12,
+          "cells": [
+            "PC/ANC Upgrade tests (inclusive of dark site testing)",
+            "QA",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "7.5,7.5.2,7.6.0.6 &#x2192; 7.6.17.3 &#x2192; 7.6.1"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 13,
+          "cells": [
+            "PM sign-off of all Feats",
+            "PM",
+            "NA",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "No feats in Janus.1"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 14,
+          "cells": [
+            "Blackduck Scanning Complete",
+            "Dev",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 15,
+          "cells": [
+            "OSS Disclosures",
+            "Dev",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "Published to Staging, will be pushed to Prod during GA"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 16,
+          "cells": [
+            "Trade Compliance",
+            "Dev",
+            "NA&#xa0;",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "NA for MRs"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 17,
+          "cells": [
+            "Security Scan - Overall",
+            "Dev",
+            "NA",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "NA for&#xa0;Patch Release"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 18,
+          "cells": [
+            "TOI Published with required sessions (serviceability/support/PM)",
+            "Dev",
+            "NA",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 19,
+          "cells": [
+            "Support Portal - Config Maximums",
+            "ST",
+            "NA",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "Same as Janus, no change"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 20,
+          "cells": [
+            "Support Portal - InterOp / Compatibility",
+            "Dev/PM",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "Published to Production"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 21,
+          "cells": [
+            "Support Portal - Downloads page (Dark Site Bundle)(Needs to be done in sync with PC availability)",
+            "Dev",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "Published to Production"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 22,
+          "cells": [
+            "Support Portal - Direct Upload Bundle - Dark Site",
+            "Dev",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 23,
+          "cells": [
+            "Support Portal - Upgrade Paths page(Meta file updates)",
+            "Dev/PM",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "Published to Production"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 24,
+          "cells": [
+            "Support Portal - Announcements Page",
+            "PM",
+            "N/A",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "USER:8a96dfdf7a10ae92017a56b085e80060&#xa0;"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 25,
+          "cells": [
+            "Support Portal - KBs",
+            "Serviceability",
+            "?",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "ENG-963636&#xa0;USER:8a96dfdf7a10ae92017a56b085e80060 anything else?&#xa0;"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 26,
+          "cells": [
+            "RC Build Available",
+            "[UNREADABLE]",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 27,
+          "cells": [
+            "FT Regression Complete on the RC build",
+            "QA",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "FT TCMS - Link (https://tcms.eng.nutanix.com/#/testcases/milestone/7.6.1?search=%5B%7B%22field%22%3A%22Test%20Sets%22%2C%22value%22%3A%5B%22test_sets%2Fmilestones%2F7.6.1%2F%22%5D%2C%22op%22%3A%22%24contains%22%7D%2C%7B%22field%22%3A%22Team%22%2C%22op%22%3A%22%24eq%22%2C%22value%22%3A%5B%227.6.1%2Fflow_networking%22%5D%7D%2C%7B%22field%22%3A%22Test%20Sets%22%2C%22op%22%3A%22%24contains%22%2C%22value%22%3A%5B%22overlay%22%5D%7D%5D&tab=package_type&pass=overall&type=Regression)ST TCMS -&#xa0;https://tcms.eng.nutanix.com/#/tiny/karthik.subramaniam/sgd5pk2 (https://tcms.eng.nutanix.com/#/tiny/karthik.subramaniam/sgd5pk2)"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 28,
+          "cells": [
+            "ST upgrade and longevity tests completion on RC build",
+            "ST",
+            "DONE (https://tcms.eng.nutanix.com/#/tiny/karthik.subramaniam/sgd5pk2)",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 29,
+          "cells": [
+            "Final QA Sign-off with all required bug fixes and new changes validated",
+            "QA",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 30,
+          "cells": [
+            "Final ST Sign-off with all required bug fixes and new changes validated",
+            "ST",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 31,
+          "cells": [
+            "Staging release (final bits)",
+            "Dev",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 32,
+          "cells": [
+            "Basic sanity on Staging release",
+            "QA",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 33,
+          "cells": [
+            "Darksite Posting - Pre release Validation",
+            "QA",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 34,
+          "cells": [
+            "Darksite Posting - Post release Validation",
+            "QA",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 35,
+          "cells": [
+            "Release notes/Documentation",
+            "Documentation",
+            "PENDING",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "USER:8a96dfdf7a10ae92017a56b085e80060 Anand"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 36,
+          "cells": [
+            "Review of Release Notes/Documentation",
+            "Dev/QA/PM",
+            "PENDING",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 37,
+          "cells": [
+            "Release Announcement (Email)",
+            "PM/TPM",
+            "NA",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "As discussed with USER:8a96dfdf7a10ae92017a56b085e80060&#xa0;"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 38,
+          "cells": [
+            "Bundle ANC builds in PC?",
+            "Dev",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 39,
+          "cells": [
+            "Marketing/Sales - Marketing Collaterals",
+            "PM",
+            "NA",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 40,
+          "cells": [
+            "Marketing/Sales - Field/Customer ppt / FAQ",
+            "PM/TME",
+            "NA",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 41,
+          "cells": [
+            "Update End of Support dates for previous release in metadata/portal",
+            "Dev",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 42,
+          "cells": [
+            "Document Performance numbers (perf.nutanix)- Release Level",
+            "ST",
+            "NA",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        }
+      ],
+      "header_inferred": true,
+      "col_count": 6,
+      "raw_row_count": 43
+    },
+    {
+      "table_index": 1,
+      "headers": [
+        "Checkpoint",
+        "Owner",
+        "Status",
+        "ETA",
+        "Date Completed",
+        "Comments"
+      ],
+      "rows": [
+        {
+          "row_index": 0,
+          "cells": [
+            "Checkpoint",
+            "Owner",
+            "Status",
+            "ETA",
+            "Date Completed",
+            "Comments"
+          ],
+          "headerInferred": true
+        },
+        {
+          "row_index": 1,
+          "cells": [
+            "AWS Qualification",
+            "QA",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 2,
+          "cells": [
+            "Azure Qualification",
+            "QA",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 3,
+          "cells": [
+            "Cross compatibility tests with different versions of PC/AOS/AHV/ANC",
+            "QA",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "N-2 covered"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 4,
+          "cells": [
+            "Backward Compatibility",
+            "QA",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "N-2"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 5,
+          "cells": [
+            "Flow Controller Upgrade tests (inclusive of dark site testing)",
+            "QA",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "Validated on PC7.6.0.8/7.5.2 with FC-7.6.2 upgrade."
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 6,
+          "cells": [
+            "Blackduck Scanning Complete",
+            "Dev",
+            "DONE",
+            "[UNREADABLE]",
+            "&#xa0;",
+            "LBDR-1235 (https://jira.nutanix.com/browse/LBDR-1235)"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 7,
+          "cells": [
+            "OSS Disclosures",
+            "Dev",
+            "DONE",
+            "[UNREADABLE]",
+            "&#xa0;",
+            "LBDR-1235 (https://jira.nutanix.com/browse/LBDR-1235)"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 8,
+          "cells": [
+            "Legal Approvals",
+            "Dev",
+            "DONE",
+            "[UNREADABLE]",
+            "&#xa0;",
+            "LBDR-1235 (https://jira.nutanix.com/browse/LBDR-1235)"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 9,
+          "cells": [
+            "Product Questionnaire / Trade &amp; Compliance&#xa0;",
+            "Dev",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 10,
+          "cells": [
+            "Security Scan - Overall",
+            "Dev",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "SDL-14048 (https://jira.nutanix.com/browse/SDL-14048) - Security review and approval for Flow Helm Chart repo for Flow Controller 7.6 release"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 11,
+          "cells": [
+            "Support Portal - Downloads page (Dark Site Bundle) (Needs to be done in sync with PC availability)",
+            "Dev",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "Bits are available, but will need to be updated once QA finishes their upgrade testing. This is the same for all portal asks."
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 12,
+          "cells": [
+            "Support Portal - Upgrade Paths page(Meta file updates)",
+            "Dev/PM",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 13,
+          "cells": [
+            "Support Portal - Config Maximums",
+            "ST",
+            "NA",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 14,
+          "cells": [
+            "Support Portal - Interop and compatibility details",
+            "Dev",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 15,
+          "cells": [
+            "Ports and Protocols",
+            "Dev",
+            "NA",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 16,
+          "cells": [
+            "Sizer",
+            "PM/Dev",
+            "NA",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "No sizing changes"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 17,
+          "cells": [
+            "RC Build Available",
+            "Dev",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 18,
+          "cells": [
+            "FT Regression Complete on the RC build",
+            "QA",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 19,
+          "cells": [
+            "ST upgrade and longevity tests completion on RC1 build",
+            "ST",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 20,
+          "cells": [
+            "Final QA Sign-off with all required bug fixes and new changes validated",
+            "QA",
+            "DONE",
+            "&#xa0;",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 21,
+          "cells": [
+            "Final ST Sign-off with all required bug fixes and new changes validated",
+            "ST",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 22,
+          "cells": [
+            "Staging release (final bits)",
+            "Dev",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 23,
+          "cells": [
+            "Basic sanity on Staging release",
+            "QA",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 24,
+          "cells": [
+            "Darksite Posting - Pre release Validation",
+            "QA",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 25,
+          "cells": [
+            "Darksite Posting - Post release ValidationManual testing of network gateway upgrade via the prod portal + automated FT of network gateway upgrade workflows",
+            "QA",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "NetworkGateway - NA"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 26,
+          "cells": [
+            "Release notes/Documentation",
+            "Documentation",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "USER:8a96c0d57114b5a701712fc061170010 USER:8a96dfdf7a10ae92017a56b085e80060&#xa0;"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 27,
+          "cells": [
+            "Review of Release Notes/Documentation",
+            "Dev/QA/PM/Support",
+            "DONE",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 28,
+          "cells": [
+            "Update End of Support dates for previous release in metadata/portal",
+            "PM",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 29,
+          "cells": [
+            "Document Performance numbers (perf.nutanix)- Release Level",
+            "ST",
+            "NA",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        }
+      ],
+      "header_inferred": true,
+      "col_count": 6,
+      "raw_row_count": 30
+    },
+    {
+      "table_index": 2,
+      "headers": [
+        "Checkpoint",
+        "Owner",
+        "Status",
+        "ETA",
+        "Date Completed",
+        "Comments"
+      ],
+      "rows": [
+        {
+          "row_index": 0,
+          "cells": [
+            "Checkpoint",
+            "Owner",
+            "Status",
+            "ETA",
+            "Date Completed",
+            "Comments"
+          ],
+          "headerInferred": true
+        },
+        {
+          "row_index": 1,
+          "cells": [
+            "Cross compatibility tests with different versions of PC/AOS/AHV/ANC",
+            "QA",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 2,
+          "cells": [
+            "Backward Compatibility",
+            "QA",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 3,
+          "cells": [
+            "Blackduck Scanning Complete",
+            "Dev",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 4,
+          "cells": [
+            "OSS Disclosures",
+            "Dev",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 5,
+          "cells": [
+            "Legal Approvals",
+            "Dev",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 6,
+          "cells": [
+            "Security Scan - Overall",
+            "Dev",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 7,
+          "cells": [
+            "Support Portal - Downloads page (Dark Site Bundle) (Needs to be done in sync with PC availability)",
+            "Dev",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 8,
+          "cells": [
+            "Support Portal - Upgrade Paths page(Meta file updates)",
+            "Dev",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 9,
+          "cells": [
+            "RC Build Available",
+            "Dev",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 10,
+          "cells": [
+            "FT Regression Complete on the RC build",
+            "QA",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 11,
+          "cells": [
+            "ST upgrade and longevity tests completion on RC build",
+            "ST",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 12,
+          "cells": [
+            "Final QA Sign-off with all required bug fixes and new changes validated",
+            "QA",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 13,
+          "cells": [
+            "Final ST Sign-off with all required bug fixes and new changes validated",
+            "ST",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 14,
+          "cells": [
+            "Staging release (final bits)",
+            "Dev",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 15,
+          "cells": [
+            "Basic sanity on Staging release",
+            "QA",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 16,
+          "cells": [
+            "Darksite Posting - Pre release Validation",
+            "QA",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 17,
+          "cells": [
+            "Darksite Posting - Post release ValidationManual testing of network gateway upgrade via the prod portal + automated FT of network gateway upgrade workflows",
+            "QA",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 18,
+          "cells": [
+            "Release notes/Documentation",
+            "Documentation",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 19,
+          "cells": [
+            "Review of Release Notes/Documentation",
+            "Dev/QA/PM/Support",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        },
+        {
+          "row_index": 20,
+          "cells": [
+            "Update End of Support dates for previous release in metadata/portal",
+            "Dev",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]",
+            "[UNREADABLE]"
+          ],
+          "headerInferred": false
+        }
+      ],
+      "header_inferred": true,
+      "col_count": 6,
+      "raw_row_count": 21
+    },
+    {
+      "table_index": "list-0",
+      "headers": [
+        "items"
+      ],
+      "rows": [
+        {
+          "row_index": 0,
+          "cells": [
+            "RELEASE STATUS&#xa0;RELEASED"
+          ]
+        }
+      ],
+      "header_inferred": false,
+      "is_list": true
+    }
+  ],
+  "parser": "cheerio xmlMode",
+  "storage_sha256": "0e8f70836632fd99fe0a9103e7299ae0968e5e392c7e941fbd87d6d6c50fc545"
+}

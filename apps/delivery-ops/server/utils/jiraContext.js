@@ -25,8 +25,10 @@ const path    = require('path');
 // ── Config ────────────────────────────────────────────────────────────────────
 const { JIRA_API_V2, JIRA_AGILE }    = require('../config/api');
 const jiraFieldsConfig               = require('../config/jiraFieldsConfig.json');
-const teamBoardConfig                = require('../config/teamBoardConfig.json');
-const allowedUsersConfig             = require('../config/allowedUsers.json');
+const { loadTeamBoardConfig }        = require('./teamConfig');
+const { ALLOWED_USERS_PATH } = require('./teamConfig');
+function loadAllowedUsersConfig() { const defaultPath = path.join(__dirname, '../config/allowedUsers.json'); try { if (ALLOWED_USERS_PATH === defaultPath) { delete require.cache[require.resolve(defaultPath)]; return require(defaultPath); } const raw = fs.readFileSync(ALLOWED_USERS_PATH, 'utf8'); return raw && raw.trim() ? JSON.parse(raw) : {}; } catch (_) { return {}; } }
+const allowedUsersConfig = loadAllowedUsersConfig();
 const releaseVersionsEmailConfig     = require('../config/releaseVersionsEmailConfig.json');
 
 // ── Middleware ────────────────────────────────────────────────────────────────
@@ -134,7 +136,8 @@ module.exports = {
   JIRA_API_V2,
   JIRA_AGILE,
   jiraFieldsConfig,
-  teamBoardConfig,
+  get teamBoardConfig() { return loadTeamBoardConfig(); },
+  loadTeamBoardConfig,
   allowedUsersConfig,
   releaseVersionsEmailConfig,
 

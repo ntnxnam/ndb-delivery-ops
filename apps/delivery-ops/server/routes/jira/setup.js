@@ -12,7 +12,9 @@ const { requireAuth } = require('../../middleware/authMiddleware');
 const { jiraTimeout } = require('../../middleware/timeout');
 const { getCached, setCached } = require('../../utils/simpleCache');
 const { apiLimiter, releaseVersionsLimiter, checkpointHistoryLimiter } = require('../../middleware/security');
-const allowedUsersConfig = require('../../config/allowedUsers.json');
+const { ALLOWED_USERS_PATH } = require('../../utils/teamConfig');
+function loadAllowedUsersConfig() { const defaultPath = path.join(__dirname, '../../config/allowedUsers.json'); try { if (ALLOWED_USERS_PATH === defaultPath) { delete require.cache[require.resolve(defaultPath)]; return require(defaultPath); } const raw = fs.readFileSync(ALLOWED_USERS_PATH, 'utf8'); return raw && raw.trim() ? JSON.parse(raw) : {}; } catch (_) { return {}; } }
+const allowedUsersConfig = loadAllowedUsersConfig();
 const releaseVersionsEmailConfig = require('../../config/releaseVersionsEmailConfig.json');
 const { extractUserName, extractAssigneeName, normalizeToUsername, usernameToEmail, checkKpiViewAuthorization, checkKpiTabAuthorization } = require('../../services/userService');
 const { formatRiskIndicator, sortByRiskIndicator, getRiskIndicatorPriority } = require('../../services/jiraService');
@@ -41,7 +43,6 @@ const { getAllFields } = require('../../utils/jiraFieldsConfig');
 const { processAllMilestones } = require('../../utils/milestoneProcessor');
 const jiraFieldsConfig = require('../../config/jiraFieldsConfig.json');
 const { runSearchByJql } = require('../../utils/jiraSearchByJql');
-const teamBoardConfig = require('../../config/teamBoardConfig.json');
 const { getSprintsForBoard, resolveSprintState, classifySprintIssue, getAddedToSprintAt } = require('../../utils/sprintCache');
 const { runWithConcurrency } = require('../../utils/concurrency');
 const releaseSetupService = require('../../services/releaseSetupService');
@@ -153,7 +154,7 @@ router.post('/create-filter', validateJiraTokenMiddleware, requireAuth('releaseS
 
 router.post('/rename-release-cascade', validateJiraTokenMiddleware, requireAuth('releaseSetup'), async (req, res) => {
   try {
-    const { oldVersion, newVersion, excludeVersion, projects, dryRun } = req.body || {};
+    const { oldVersion, newVersion, excludeVersion, projects, dryRun, productId, teamId } = req.body || {};
     if (!oldVersion || !newVersion) {
       return res.status(400).json({ success: false, error: 'oldVersion and newVersion are required' });
     }
@@ -163,7 +164,7 @@ router.post('/rename-release-cascade', validateJiraTokenMiddleware, requireAuth(
     const { renameReleaseCascade } = require('../../services/jiraFilterService');
     const actor = req.username || req.headers['x-username'] || 'unknown';
     const result = await renameReleaseCascade(req.jiraToken, {
-      oldVersion, newVersion, excludeVersion, projects, dryRun: !!dryRun, actor,
+      oldVersion, newVersion, excludeVersion, projects, productId: productId || teamId, teamId, dryRun: !!dryRun, actor,
     });
     return res.json({ success: true, ...result });
   } catch (error) {

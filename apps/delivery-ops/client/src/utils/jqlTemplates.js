@@ -64,24 +64,38 @@ export function generateFilterChain(version, excludeVersion) {
   ];
 }
 
-const COMPANION_RELEASE_PROJECTS = ['FEAT', 'SDL', 'LBDR', 'TECHPUBS', 'LEG', 'SR'];
-
 /**
- * Version checkboxes for Release Setup. The first project is the selected
- * team's JIRA project (ENG for Cerebro / DR). SDL, LBDR, TECHPUBS, LEG, SR
- * stay in the chain.
+ * Per-product release projects — derive from selectedTeam.releaseProjects.
+ * selectedTeam is the product's team entry from teamBoardConfig.json.
+ * Throws if missing (no NDB fallback).
  */
-export function releaseProjectsForTeam(projectKey) {
-  const key = String(projectKey || '').trim().toUpperCase();
-  const projects = [];
-  if (key) projects.push(key);
-  for (const companion of COMPANION_RELEASE_PROJECTS) {
-    if (companion !== key) projects.push(companion);
+export function getReleaseProjectsFromTeam(selectedTeam) {
+  if (!selectedTeam || !selectedTeam.releaseProjects || !selectedTeam.releaseProjects.primary) {
+    const pid = selectedTeam?.id || 'unknown';
+    throw new Error(`getReleaseProjects: team '${pid}' has no releaseProjects.primary — configure teams[].releaseProjects in teamBoardConfig.json`);
   }
-  return projects.length ? projects : ['ERA', ...COMPANION_RELEASE_PROJECTS];
+  const primary = String(selectedTeam.releaseProjects.primary).trim().toUpperCase();
+  const companions = Array.isArray(selectedTeam.releaseProjects.companions)
+    ? selectedTeam.releaseProjects.companions.map((c) => String(c).trim().toUpperCase()).filter(Boolean)
+    : [];
+  const seen = new Set();
+  const out = [];
+  for (const k of [primary, ...companions]) {
+    if (!seen.has(k)) { seen.add(k); out.push(k); }
+  }
+  return out;
 }
 
-export const RELEASE_PROJECTS = releaseProjectsForTeam('ERA');
+export function releaseProjectsForTeam(selectedTeam) {
+  if (!selectedTeam) return [];
+  // Back-compat: if passed a string projectKey, throw ясно — caller must pass team object
+  if (typeof selectedTeam === 'string') {
+    throw new Error('releaseProjectsForTeam(team) now requires selectedTeam object with releaseProjects, not projectKey string');
+  }
+  return getReleaseProjectsFromTeam(selectedTeam);
+}
+
+export const RELEASE_PROJECTS = undefined;
 
 /**
  * Validates that a version name is non-empty.

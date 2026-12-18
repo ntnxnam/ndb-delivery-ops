@@ -9,12 +9,10 @@
  * Does not invent JQL.
  */
 
-const path = require('path');
+const { TEAM_CONFIG_PATH } = require('../utils/teamConfig');
 const { buildReleaseIntelligence } = require('./releaseAiSummaryService');
 const { generateReleaseSummary } = require('./naiService');
 const logger = require('../utils/logger');
-
-const PRODUCT_CONFIG_PATH = path.resolve(__dirname, '..', 'config', 'teamBoardConfig.json');
 
 const RAG_RANK = { RED: 3, YELLOW: 2, GREEN: 1 };
 
@@ -105,7 +103,7 @@ async function fetchOutstandingTiles(jiraToken, productId, release) {
     computeOutstandingCounts,
   } = shared;
 
-  const productService = getProductService(PRODUCT_CONFIG_PATH);
+  const productService = getProductService(TEAM_CONFIG_PATH);
   const product = productService.getProduct(productId);
   const projectKey = product.projectKey;
   const labelPrefix = productService.getLabelPrefix(productId);

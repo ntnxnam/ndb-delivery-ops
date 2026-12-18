@@ -31,12 +31,10 @@ function classifyGapBuckets(closedStacks, cfg) {
   // For generic detection, check linked projectKey against onCallProject/techHelpProjects not — instead use NDB prefix directly
   // as per requirement: linked projectKey startsWith NDB or component contains NDB.
   // But allow config override: if engFixProjects provided, treat those as NDB candidates.
-  // Product-agnostic: derive gap prefixes from config (engFixProjects) with tenant fallback via cfg.gapProjectPrefixes or onCallProject family
-  const ndbProjectPrefixes = Array.isArray(cfg.gapProjectPrefixes) && cfg.gapProjectPrefixes.length
+  // Product-agnostic: derive gap prefixes from config (gapProjectPrefixes / engFixProjects) — no hardcoded tenant check
+  const ndbProjectPrefixes = Array.isArray(cfg.gapProjectPrefixes)
     ? cfg.gapProjectPrefixes.map((p) => String(p).toUpperCase())
-    : (cfg.engFixProjects || []).length
-      ? (cfg.engFixProjects || []).map((p) => String(p).toUpperCase())
-      : (String(cfg.teamId || '').toLowerCase() === 'ndb' ? ['NDB', 'NDB-', 'ERA'] : ['NDB', 'NDB-']); // NDB team uses ERA project for fixes — include ERA, else product-agnostic
+    : [];
   const engProjectsUpper = (cfg.engFixProjects || []).map((p) => String(p).toUpperCase()).filter(Boolean);
 
   for (const s of stacks) {

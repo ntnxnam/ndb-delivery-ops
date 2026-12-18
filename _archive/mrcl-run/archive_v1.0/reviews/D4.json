@@ -1,0 +1,58 @@
+[
+  {
+    "control_id": "CG-35",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Legal correct single role; gauge Mandatory/Mandatory/Mandatory per R4 shipping legal; scope Cross-team correct",
+    "evidence": "source 554369071 v38"
+  },
+  {
+    "control_id": "CG-36",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Trade Compliance correct single role; gauge Mandatory/Mandatory/Mandatory per R4; scope Cross-team correct",
+    "evidence": "source 554369071 v38"
+  },
+  {
+    "control_id": "CG-38",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Security correct single role; gauge Mandatory/Mandatory/Mandatory per R4; scope Cross-team correct",
+    "evidence": "source 554391196 v24"
+  },
+  {
+    "control_id": "CG-47",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Security correct single role; gauge Mandatory/Mandatory/Mandatory per From K1 Milestone ch; scope Cross-team correct",
+    "evidence": "source 560088757 v43"
+  },
+  {
+    "control_id": "CG-48",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Security correct single role; gauge Mandatory/Mandatory/Mandatory per From K1 Milestone ch; scope Cross-team correct",
+    "evidence": "source 560088757 v43"
+  },
+  {
+    "control_id": "REL-17",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Trade correct single role; gauge Mandatory/Mandatory/Mandatory per Distinct department ; scope Cross-team correct",
+    "evidence": "source 611044434 v25"
+  },
+  {
+    "control_id": "REL-20",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Security correct single role; gauge Mandatory/Mandatory/Mandatory per Distinct department ; scope Cross-team correct",
+    "evidence": "source 611044434 v25"
+  }
+]

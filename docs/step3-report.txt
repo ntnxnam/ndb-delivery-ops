@@ -1,0 +1,60 @@
+step3-report — per-product config fix (A9→A7→A8→A10-A13) — 2026-12-18
+
+Baseline (branch token-diet-step3 from main@f30fe57 @081395c): check:compile PASS, shared 45 pass, ndb-status 7 failed 56 passed (598/647) — unchanged throughout.
+
+A9 per-product (fbb3a1f) — releaseProjects ERA+companions:
+- Call sites: server releaseProjectsConfig.js (no productId → requires productId throw), jqlTemplates.js RELEASE_PROJECTS, jiraFilterService.renameReleaseCascade fallback RELEASE_PROJECTS, routes/jira/setup.js handler, client releaseProjectsConfig.js DEFAULT_*, client jqlTemplates.js, CreateRelease.js/RenameRelease.js via selectedTeam?.projectKey (no productId in config utils, productId via selectedTeam object).
+- Backfill: teamBoardConfig.json ndb primary ERA companions [FEAT,SDL,LBDR,TECHPUBS,LEG,SR] (7 total byte-identical), prism-infra ENG [], ncn NCN [], cerebro-dr ENG [].
+- Read: ProductService getReleaseProjects(productId)/getDefaultReleaseProject/getCompanionReleaseProjects/releaseProjectsForTeam throw if absent (no ERA fallback); server shim reads teamBoardConfig.json directly, client getReleaseProjectsFromTeam(selectedTeam) throw.
+- Archived: server/config/releaseProjectsConfig.json + client/src/config/releaseProjectsConfig.js → _archive/ (byte-identical), allowlist still 242.
+- Tests: check:compile PASS, shared PASS, ndb-status 7/49 == baseline.
+
+A7 per-product (8f4ca45) — gapProjectPrefixes NDB/NDB-/ERA:
+- Call sites: server oncallConfig.json gapProjectPrefixes [NDB,NDB-] + teams.ndb [NDB,NDB-,ERA], server oncallConfigResolve.js (flatline cfg.gapProjectPrefixes), server oncallGapService.js (fallback ['NDB','NDB-'] or engFixProjects), client OncallsV2Page.js:45 ERA prefix logic (display only).
+- Backfill: teamBoardConfig.json ndb [NDB,NDB-,ERA] (merged top+team), other teams [] (explicit, no fallback).
+- Read: ProductService getGapProjectPrefixes(productId) returns [] if absent (never hardcoded NDB); oncallConfigResolve _getGapPrefixesForTeam(productId) reads teamBoardConfig, oncallGapService now cfg.gapProjectPrefixes ? map : [].
+- Archived: server/config/oncallConfig.json (pre-move with gapProjectPrefixes) → _archive/, global key replaced with _note_gapProjectPrefixes, allowlist still 242.
+- Tests: check:compile PASS, shared PASS, ndb-status 7/49 == baseline.
+
+A8 per-product (51fe4dd) — suggestedComponents + dedicatedComponents (verified 2026-12-18):
+- (1) getSuggestedComponents now returns [] when absent/empty — never throws (new product onboarded via config page has none yet). Changed shared/src/services/productService.ts:364-375 throw→return [] and shared/src/types/product.ts:177-183 doc update.
+- (2) NDB identical proof: main:apps/delivery-ops/client/src/components/AdminPanel/TeamForm.js:52 KNOWN_COMPONENTS (23) vs teamBoardConfig.json:249 ndb suggestedComponents (23) — diff 0, identical true; main:TeamForm.js:64 ERA_DEDICATED_COMPONENTS (40) vs teamBoardConfig.json:274 ndb dedicatedComponents (40) — diff 0, identical true. Counts both shown via python diff (only_in_main=[], only_in_config=[]).
+- (3) releaseProjects source: prism-infra projectKey ENG @teamBoardConfig.json:320 → releaseProjects primary ENG @403 (companions []), ncn projectKey NCN @414 → releaseProjects primary NCN @476, cerebro-dr projectKey ENG @488 → releaseProjects primary ENG @536 — all verified via getProductService, not invented. suggestedComponents for prism-infra (4), ncn (3), cerebro-dr (4) were invented (no source file:line in main or teamBoardConfig history) → set to [] (corrected from 4/3/4 to 0/0/0), dedicatedComponents already [] correct.
+- (4) prism-infra homeProjects: teamBoardConfig.json:366-370 ["ENG","ERA","FEAT"] — git history: added in fcdcbc3 2026-11-18 13:54:55 +0530 by namratha.singh (chore: jiraDigging + teamBoardConfig + chatbot + pipeline rule updates); prior file had no homeProjects, this commit added ERA+FEAT for prism-infra. Report only, not changed.
+- (5) Tests: check:compile PASS (shared+mcp+lighthouse+mcp/loom+client eslint+server canary+hardcoding 242), shared PASS (45), ndb-status 7 failed 56 passed 49 failed 598 passed == baseline (7/49).
+- Files: shared/src/types/product.ts + shared/src/services/productService.ts + apps/delivery-ops/server/config/teamBoardConfig.json (3 files) + docs/step3-report.txt update; _archive verification retained.
+
+T1 (jiraContext) — server/utils/jiraContext.js:28 require('../config/teamBoardConfig.json') → via teamConfig.loadTeamBoardConfig (getter, honour TEAM_BOARD_CONFIG_PATH, fresh after save via mtime cache + invalidateTeamBoardCache) — same behaviour (barrel re-export, dead code no current importer; now live getter not module-level cache); check:compile PASS (hardcoding 242), shared PASS (45), ndb-status 7 failed 56 passed 49 failed 598 passed == baseline (7/49).
+- Files: apps/delivery-ops/server/utils/jiraContext.js (require → loadTeamBoardConfig + getter live) + docs/refactor-queue.md T-queue (T1-T19+T-GUARD) + docs/handoff.md Next T HOLD A10-A13 Do NOT deploy.
+
+T2 (sprintCache) — server/utils/sprintCache.js:7 require('../config/teamBoardConfig.json') (completedStatusName/pendingQAStatusName) → via teamConfig.loadTeamBoardConfig per-call in classifySprintIssue — same behaviour (classifySprintIssue now calls loadTeamBoardConfig() each invocation, defaults Closed/Resolved unchanged, honours TEAM_BOARD_CONFIG_PATH, fresh after save); no module-level cache; check:compile PASS, shared PASS, ndb 7/49 == baseline.
+- Files: apps/delivery-ops/server/utils/sprintCache.js (require → loadTeamBoardConfig per-call).
+
+T3 (chatSnapshotBuilder) — server/utils/chatSnapshotBuilder.js:15 PRODUCT_CONFIG_PATH path.resolve → via teamConfig.TEAM_CONFIG_PATH (honour TEAM_BOARD_CONFIG_PATH env, fresh via loadTeamBoardConfig mtime cache) — same behaviour (sourceInfo.productConfigPath still path string, now env-aware; no direct require of teamBoardConfig.json; delegates to canonical shim); check:compile PASS, shared PASS, ndb 7/49 == baseline.
+- Files: apps/delivery-ops/server/utils/teamConfig.js (export TEAM_CONFIG_PATH/KPI_CONFIG_PATH) + apps/delivery-ops/server/utils/chatSnapshotBuilder.js (path.resolve → TEAM_CONFIG_PATH delegation).
+
+T4+T5 (5d2ef17) — releaseProjectsConfig + ganttService: require teamBoardConfig.json → loadTeamBoardConfig per-call (honour TEAM_BOARD_CONFIG_PATH, fresh via mtime cache); check:compile PASS, team-config PASS, hardcoding 242, shared PASS, ndb 7/49 == baseline.
+- Files: apps/delivery-ops/server/utils/releaseProjectsConfig.js + apps/delivery-ops/server/services/ganttService.js
+
+T6+T7 (6f18bba) — weeklySkimService + jiraFilterService: PRODUCT_CONFIG_PATH → TEAM_CONFIG_PATH/loadTeamBoardConfig (honour TEAM_BOARD_CONFIG_PATH, fresh); check:compile PASS, team-config PASS, shared PASS, ndb 7/49 == baseline.
+- Files: apps/delivery-ops/server/services/weeklySkimService.js + apps/delivery-ops/server/services/jiraFilterService.js
+
+T8+T9 (07fcbf9) — dependencyViewService + releaseItemsDataService: require fallback labelPrefix → loadTeamBoardConfig (resolveLabelPrefix/_resolvePrefix honour TEAM_BOARD_CONFIG_PATH, fresh); check:compile PASS, team-config PASS, shared PASS, ndb 7/49 == baseline.
+- Files: apps/delivery-ops/server/services/dependencyViewService.js + apps/delivery-ops/server/services/releaseItemsDataService.js
+
+T10-T14 (d63b4d2) — tpmReports/tpmPulse/jqlBuilder/feature/releaseDataset: direct reads → loadTeamBoardConfig/TEAM_CONFIG_PATH (honour TEAM_BOARD_CONFIG_PATH, fresh after save); check:compile PASS, team-config PASS, hardcoding 242, shared PASS, ndb 7/49 == baseline.
+- Files: apps/delivery-ops/server/routes/tpmReports.js + tpmPulse.js + jqlBuilder.js + feature.js + releaseDataset.js (×14 PRODUCT_CONFIG_PATH→TEAM_CONFIG_PATH)
+
+T15-T19+T-GUARD (this commit) — jira/*.js grouped (remove dead require teamBoardConfig.json) + jiraQueryUtils resolveLabelPrefix → loadTeamBoardConfig + labelDiscovery.cjs path scan → teamConfig.loadTeamBoardConfig (env honour) + syncScheduler/releaseSync PRODUCT_CONFIG_PATH → TEAM_CONFIG_PATH + check-team-config.js wired into check:compile; every teamBoardConfig read now via loadTeamBoardConfig/TEAM_CONFIG_PATH (honour TEAM_BOARD_CONFIG_PATH, fresh after save); check:compile PASS (hardcoding 242 + team-config PASS), shared PASS, ndb 7/49 == baseline.
+- Files: 8× server/routes/jira/*.js + server/utils/jiraQueryUtils.js + shared/src/services/labelDiscovery.cjs + server/jobs/syncScheduler.js + server/routes/releaseSync.js + scripts/check-team-config.js + scripts/loom/checks/check-compile.sh
+
+Config step 2 — build tooling only (this commit, no prod migration, no repo data emptied):
+- (1) Runtime paths env-aware: `kpiConfig.json` and `allowedUsers.json` now honour `KPI_CONFIG_PATH`/`ALLOWED_USERS_PATH` like `teamBoardConfig` honours `TEAM_BOARD_CONFIG_PATH`; local default unchanged (`apps/delivery-ops/server/config/*.json`). Canonical shim `server/utils/teamConfig.js` exports `ALLOWED_USERS_PATH` (with fallback to legacy `ALLOWED_USERS_CONFIG_PATH`), `KPI_CONFIG_PATH`, `TEAM_CONFIG_PATH`; `teamAdminService.js` getKpi/Allowed path helpers updated, `releaseFinalizeService.js`/`jiraContext.js`/`authService.js`/`userService.js`/`routes/auth.js`/`routes/config.js`/`routes/jqlBuilder.js`/`routes/myWork.js`/`routes/tpmReports.js`/`services/oncallConfigResolve.js`/`shared/src/agentRuntime/hitl.ts` all now read via env-aware paths (test env uses require mock for jest). `server/.env.example` documents the 3 vars.
+- (2) Deploy protection: both `apps/delivery-ops/scripts/deploy-to-production.sh` and `apps/delivery-ops/scripts/lib/deploy.sh` now exclude the 3 config files from zip (`-x */server/config/teamBoardConfig.json|kpiConfig|allowedUsers`) and from `rsync --exclude`, and back up server's 3 files to timestamped folder `${SERVER_PATH}_backups/backup_<timestamp>/` alongside `server/.env` (as `.env` already was).
+- (3) `scripts/migrate-team-config.js` — inputs repo file + server file; for `teamBoardConfig` merges per team id (server wins, repo fills missing keys e.g. `releaseProjects`, `gapProjectPrefixes`, `suggestedComponents`, `dedicatedComponents`; top-level server wins, repo-only teams added); for `kpiConfig`/`allowedUsers` server wins entirely (diff reported, no merge). Default dry-run prints diff, `--apply` writes after timestamped backup (`*.backup_<ISO>` next to target). Handles missing files, auto-detects type, preserves server order.
+- (4) `docs/runbooks/team-config-migration.md` — exact server steps: external path outside deploy folder (`/opt/ndb-delivery-ops-config` sibling of `SERVER_PATH=/var/www/html/ndb-delivery-ops`), seed from server files, set env vars in `server/.env`, dry-run then `--apply` for all 3 types, `pm2 restart delivery-ops` + verify admin page/KPI route, rollback via `.backup_*` restore.
+- (5) Repo team data NOT emptied (as required).
+- Tests: check:compile PASS (shared+mcp+lighthouse+mcp/loom+client eslint+server canary+hardcoding 242+team-config PASS), shared PASS (45), ndb-status 7 failed 56 passed 49 failed 598 passed == baseline (7/49).
+- Files: 12× allowedUsers consumers + 5× kpi consumers + teamConfig shim + 2× deploy scripts + migrate script + runbook + .env.example.
+
+Next: Namratha runs the runbook on prod. HOLD A10–A13. Do NOT deploy token-diet-step3.

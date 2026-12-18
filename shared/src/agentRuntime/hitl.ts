@@ -61,7 +61,9 @@ function inferRoleFromUser(username: string, explicitRole?: string): string {
     const here = dirname(new URL(import.meta.url).pathname);
     // In compiled JS, import.meta.url is file://.../shared/dist/agentRuntime/hitl.js ; walk up
     // Fallback: try cwd resolution
+    const envPath = process.env.ALLOWED_USERS_PATH || process.env.ALLOWED_USERS_CONFIG_PATH;
     const candidates = [
+      ...(envPath ? [envPath] : []),
       join(here, '..', '..', '..', 'apps', 'delivery-ops', 'server', 'config', 'allowedUsers.json'),
       join(process.cwd(), 'apps', 'delivery-ops', 'server', 'config', 'allowedUsers.json'),
       join(process.cwd(), 'apps/delivery-ops/server/config/allowedUsers.json'),

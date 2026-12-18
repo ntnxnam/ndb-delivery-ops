@@ -4,6 +4,7 @@
  */
 
 const { getLabelJql } = require('./jiraFieldsConfig');
+const { loadTeamBoardConfig } = require('./teamConfig');
 
 const DEFAULT_LABEL_PREFIX = 'ndb';
 
@@ -27,7 +28,7 @@ function resolveLabelPrefix(arg) {
     const pid = arg.productId || arg.id;
     if (typeof pid === 'string' && pid.trim()) {
       try {
-        const cfg = require('../config/teamBoardConfig.json');
+        const cfg = loadTeamBoardConfig();
         const t = (cfg.teams || []).find((x) => x.id === pid.trim().toLowerCase());
         if (t && typeof t.labelPrefix === 'string' && t.labelPrefix.trim()) {
           return normalizeLabelPrefix(t.labelPrefix) || DEFAULT_LABEL_PREFIX;

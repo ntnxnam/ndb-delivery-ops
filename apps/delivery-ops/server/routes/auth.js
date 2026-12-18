@@ -6,7 +6,19 @@ const { JIRA_API_V2 } = require('../config/api');
 const { getJira } = require('../utils/jiraClient');
 const { extractApiError, getJiraErrorMessage } = require('../utils/errorMessages');
 const { requireAuth } = require('../middleware/authMiddleware');
-const allowedUsersConfig = require('../config/allowedUsers.json');
+const { ALLOWED_USERS_PATH } = require('../utils/teamConfig');
+function loadAllowedUsersConfig() {
+  const defaultPath = path.join(__dirname, '../config/allowedUsers.json');
+  try {
+    if (ALLOWED_USERS_PATH === defaultPath) {
+      delete require.cache[require.resolve(defaultPath)];
+      return require(defaultPath);
+    }
+    const raw = fs.readFileSync(ALLOWED_USERS_PATH, 'utf8');
+    return raw && raw.trim() ? JSON.parse(raw) : {};
+  } catch (_) { return {}; }
+}
+const allowedUsersConfig = loadAllowedUsersConfig();
 const logger = require('../utils/logger');
 
 /**

@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { authenticatedGet } from '../shared/services/apiService';
 
+export const DEFAULT_JIRA_BASE_URL = 'https://jira.nutanix.com';
+
 /**
  * JIRA configuration utility
  * Provides JIRA base URL for constructing links
@@ -28,7 +30,7 @@ export const fetchJiraBaseUrl = async () => {
   // Fetch from backend
   jiraBaseUrlPromise = authenticatedGet('/api/config/jira')
     .then(response => {
-      const baseUrl = response.data?.baseUrl || 'https://jira.nutanix.com';
+      const baseUrl = response.data?.baseUrl || DEFAULT_JIRA_BASE_URL;
       // Normalize: remove trailing slash
       jiraBaseUrlCache = baseUrl.replace(/\/+$/, '');
       return jiraBaseUrlCache;
@@ -36,7 +38,7 @@ export const fetchJiraBaseUrl = async () => {
     .catch(error => {
       console.error('Error fetching JIRA config:', error);
       // Fallback to default
-      jiraBaseUrlCache = 'https://jira.nutanix.com';
+      jiraBaseUrlCache = DEFAULT_JIRA_BASE_URL;
       return jiraBaseUrlCache;
     })
     .finally(() => {
@@ -70,7 +72,7 @@ export const getJiraProfilePatUrl = async () => {
  * @returns {object} - { jiraBaseUrl, loading }
  */
 export function useJiraConfig() {
-  const [jiraBaseUrl, setJiraBaseUrl] = useState('https://jira.nutanix.com'); // Default fallback
+  const [jiraBaseUrl, setJiraBaseUrl] = useState(DEFAULT_JIRA_BASE_URL); // Default fallback
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {

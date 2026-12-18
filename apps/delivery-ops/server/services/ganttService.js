@@ -3,7 +3,7 @@ const logger = require('../utils/logger');
 const { getJira } = require('../utils/jiraClient');
 const releaseItemsService = require('./releaseItemsDataService');
 const { buildCommitItemsJQL, buildLongTermItemsJQL } = require('../utils/jiraQueryUtils');
-const teamBoardConfig = require('../config/teamBoardConfig.json');
+const { loadTeamBoardConfig } = require('../utils/teamConfig');
 const { getFieldId } = require('../utils/jiraFieldsConfig');
 const { formatDate } = require('../utils/dateFormatter');
 
@@ -11,6 +11,7 @@ async function getReleaseCommitItems(fixVersion, jiraToken) {
   const requestId = `exec-commit-${Date.now()}`;
   const cleanToken = jiraToken?.replace(/^Bearer\s+/i, '') || jiraToken;
   try {
+    const teamBoardConfig = loadTeamBoardConfig();
     const teams = teamBoardConfig.teams || [];
     const team = teams.find((t) => t.id === teamBoardConfig.defaultTeamId) || teams[0];
     const jql = buildCommitItemsJQL(fixVersion, team);
@@ -26,6 +27,7 @@ async function getReleaseLongTermItems(fixVersion, jiraToken) {
   const requestId = `exec-longterm-${Date.now()}`;
   const cleanToken = jiraToken?.replace(/^Bearer\s+/i, '') || jiraToken;
   try {
+    const teamBoardConfig = loadTeamBoardConfig();
     const teams = teamBoardConfig.teams || [];
     const team = teams.find((t) => t.id === teamBoardConfig.defaultTeamId) || teams[0];
     const jql = buildLongTermItemsJQL(fixVersion, team);
@@ -43,7 +45,7 @@ async function fetchExecSummaryIssues(jiraToken, jqlQuery) {
     'key', 'summary', 'status', 'priority', 'assignee', 'issuetype',
     'fixVersions', 'labels', 'duedate', 'created', 'updated', 'resolution',
     getFieldId('codeComplete'), getFieldId('commitGate'), getFieldId('promotionGate'),
-    getFieldId('riskIndicator'), teamBoardConfig.sprintFieldId, getFieldId('tpmOwner')
+    getFieldId('riskIndicator'), loadTeamBoardConfig().sprintFieldId, getFieldId('tpmOwner')
   ].filter(Boolean).join(',');
   const jira = await getJira(cleanToken);
   const response = await jira.get(JIRA_API_V2.SEARCH, {

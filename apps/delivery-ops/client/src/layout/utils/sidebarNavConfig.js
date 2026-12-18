@@ -3,6 +3,8 @@
  * Icons are Lucide component names resolved in Sidebar (group headers only).
  */
 
+import { DEFAULT_PROJECT_PLAN_CREATOR_URL } from '../../config/externalUrlsConfig';
+
 function getBinPackingUrl() {
   // Bin-packing runs standalone on 8890 (not on 8001) — see apps/bin-packing/package.json
   const binPackingPort = process.env.REACT_APP_BINPACKING_PORT || '8890';
@@ -15,7 +17,7 @@ function getBinPackingUrl() {
 function getProjectPlanCreatorUrl() {
   return (
     process.env.REACT_APP_PROJECT_PLAN_CREATOR_URL ||
-    'http://shuryakumar-ns.r8.ubvm.nutanix.com:8080/'
+    DEFAULT_PROJECT_PLAN_CREATOR_URL
   );
 }
 

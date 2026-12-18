@@ -639,8 +639,7 @@ function resolveLabelPrefix(prefix) {
     if (v) {
       // If it looks like a team id, try to resolve via teamBoardConfig labelPrefix
       try {
-        // eslint-disable-next-line global-require
-        const cfg = require('../config/teamBoardConfig.json');
+        const cfg = loadTeamBoardConfig();
         const t = (cfg.teams || []).find((x) => x.id === v);
         if (t && typeof t.labelPrefix === 'string' && t.labelPrefix.trim()) return t.labelPrefix.trim().toLowerCase().replace(/-+$/, '');
       } catch {}

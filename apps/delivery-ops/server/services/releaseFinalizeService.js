@@ -11,7 +11,10 @@ const { sendEmailDirect } = require('./emailService');
 const { normalizeToUsername, usernameToEmail } = require('./userService');
 const EMAIL_CONFIG_PATH = path.join(__dirname, '../config/releaseVersionsEmailConfig.json');
 const CC_CONFIG_PATH = path.join(__dirname, '../config/releaseVersionsCCConfig.json');
-const ALLOWED_USERS = require('../config/allowedUsers.json');
+const { ALLOWED_USERS_PATH } = require('../utils/teamConfig');
+function loadAllowedUsersConfig() { const defaultPath = path.join(__dirname, '../config/allowedUsers.json'); try { if (ALLOWED_USERS_PATH === defaultPath) { delete require.cache[require.resolve(defaultPath)]; return require(defaultPath); } const raw = fs.readFileSync(ALLOWED_USERS_PATH, 'utf8'); return raw && raw.trim() ? JSON.parse(raw) : {}; } catch (_) { return {}; } }
+const ALLOWED_USERS = loadAllowedUsersConfig();
+const allowedUsersConfig = ALLOWED_USERS;
 const jiraConfig = require('../config/jiraConfig.json');
 const jiraFieldsConfig = require('../config/jiraFieldsConfig.json');
 const OPEN_EXCLUDED_STATUSES = ['Done', 'Complete', 'Closed', 'Cancelled', 'Fixed'];

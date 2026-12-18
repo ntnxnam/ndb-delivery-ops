@@ -3,7 +3,7 @@ import { PageLoading } from '../../shared/components/PageLoading';
 import { useOncallsV2, TIMEFRAMES } from '../../hooks/useOncallsV2';
 import { useTeam } from '../../contexts/TeamContext';
 import { TeamRequiredGate } from '../../layout/components/TeamRequiredGate';
-import { Hero, jiraHref, ticketHref, linkify } from '../Oncalls/OncallsParts';
+import { jiraHref, ticketHref, linkify } from '../Oncalls/OncallsParts';
 import KpiPulseBand from '../KpiPulse/KpiPulseBand';
 import PathDrill from '../Oncalls/PathDrill';
 import '../Oncalls/Oncalls.css';
@@ -42,7 +42,7 @@ function heroGlossary(label, agedDays) {
   if (l.includes('throughput')) return { what: 'Count resolved in window (closed-in-window total).', how: 'JQL = resolved window; net = created−resolved shown as meta.', why: 'Matches Closed in window — falling throughput = slower close rate.' };
   if (l.includes('aged share')) return { what: 'Aged / Open ratio as percent.', how: 'Derived: agedCount / openCount ×100; JQL links to aged hero.', why: 'Share >25% means a quarter of backlog is stale.' };
   if (l === 'duds') return { what: 'Closed tickets with dud resolution (Duplicate/Won’t Do/Cannot Reproduce/Invalid) or no linked fix.', how: 'key in (dudKeys) JQL; drill past-sample.', why: 'High duds = triage noise, not real gaps.' };
-  if (l === 'ndb gaps') return { what: 'Closed tickets with linked fix in NDB family (project prefix from cfg.gapProjectPrefixes, tenant includes ERA).', how: 'key in (ndbGapsKeys) proof; click to expand NDB sub-drill.', why: 'Our gaps — we own the fix.' };
+  if (l === 'ndb gaps') return { what: 'Closed tickets with linked fix in NDB family (project prefix from cfg.gapProjectPrefixes).', how: 'key in (ndbGapsKeys) proof; click to expand NDB sub-drill.', why: 'Our gaps — we own the fix.' };
   if (l.includes('other-team')) return { what: 'Closed tickets with linked fix outside NDB family (other product teams).', how: 'key in (otherTeamGapsKeys); externalize.', why: 'Hand off or track cross-team dependency.' };
   if (l === 'th linked') return { what: 'NDB-gap subset that already had TechHelp (SR/TH) linked.', how: 'NDB sub key set thLinked; proof JQL filtered to TH present.', why: 'Shows workaround coverage before eng fix.' };
   if (l === 'bugs') return { what: 'NDB-gap subset where linked fix issuetype is Bug.', how: 'Filtered by issuetype contains bug.', why: 'Product defects vs enhancements.' };
@@ -240,7 +240,7 @@ export default function OncallsV2Page() {
                 ['Throughput', 'Count resolved in window (closed-in-window total)', 'JQL = resolved window; net = created−resolved', 'Matches Closed in window; falling = slower close rate'],
                 ['Aged share', 'Aged / Open as percent', 'Derived agedCount/openCount×100; JQL links to aged hero', '>25% means quarter of backlog is stale'],
                 ['Duds', 'Closed with dud resolution (Duplicate/Won’t Do/Cannot Reproduce/Invalid) or no linked fix', 'key in (dudKeys) proof', 'High duds = triage noise not real gaps'],
-                ['NDB gaps', 'Closed with linked fix in NDB family (gapProjectPrefixes, includes ERA)', 'key in (ndbGapsKeys); expand for sub-breakdown', 'Our gaps — we own fix'],
+                ['NDB gaps', 'Closed with linked fix in NDB family (gapProjectPrefixes)', 'key in (ndbGapsKeys); expand for sub-breakdown', 'Our gaps — we own fix'],
                 ['Other-team gaps', 'Closed with linked fix outside NDB family', 'key in (otherTeamGapsKeys)', 'Cross-team dependency to hand off'],
                 ['TH linked', 'NDB-gap subset with TechHelp linked', 'NDB sub thLinked key set', 'Workaround coverage before eng fix'],
                 ['Bugs', 'NDB-gap subset issuetype Bug', 'Filtered by issuetype bug', 'Defects vs enhancements'],

@@ -1,0 +1,5106 @@
+[
+  {
+    "page_id": "594082348",
+    "title": "FEAT-14182 - Commit Gate (CG) checklist - NOT needed, went through CG for Kronos.",
+    "space": "AE",
+    "reason": "/NOT NEEDED/i",
+    "tier": "excluded"
+  },
+  {
+    "page_id": "623888028",
+    "title": "FEAT-14182 - Promotion Gate (PG) checklist - NOT needed, went through PG for Kronos.",
+    "space": "AE",
+    "reason": "/NOT NEEDED/i",
+    "tier": "excluded"
+  },
+  {
+    "page_id": "594082324",
+    "title": "FEAT-17436 - Commit Gate (CG) checklist - NOT NEEDED, CG done for Kronos",
+    "space": "AE",
+    "reason": "/NOT NEEDED/i",
+    "tier": "excluded"
+  },
+  {
+    "page_id": "623888053",
+    "title": "FEAT-17436 - Promotion Gate (PG) checklist - NOT NEEDED, PG done for Kronos",
+    "space": "AE",
+    "reason": "/NOT NEEDED/i",
+    "tier": "excluded"
+  },
+  {
+    "page_id": "554386644",
+    "title": "Kronos Release Readiness Checklist - November 2026 - still too early - take a copy of Janus in a couple of months",
+    "space": "RM",
+    "reason": "/still too early/i",
+    "tier": "excluded"
+  },
+  {
+    "page_id": "264457824",
+    "title": "CLSTR-6541 AOS and PC Commit Gate and Promotion Gate Criteria Checklist - not required.",
+    "space": "NTC",
+    "reason": "/not required/i",
+    "tier": "excluded"
+  },
+  {
+    "page_id": "264457781",
+    "title": "FEAT-14873 AOS and PC Commit Gate and Promotion Gate Criteria Checklist - N/A",
+    "space": "NTC",
+    "reason": "/\\bN\\/A\\b/i",
+    "tier": "excluded"
+  },
+  {
+    "page_id": "137592671",
+    "title": "Patchline Release Readiness Checklist Pict 051121.JPG",
+    "space": "RM",
+    "reason": "/\\.JPG/i",
+    "tier": "excluded"
+  },
+  {
+    "page_id": "171291743",
+    "title": "Readiness Criteria Checklist - Message Bus Jetstream integration (FEAT-13408)",
+    "space": "~abhijit.sudhindra",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "~abhijit.sudhindra"
+  },
+  {
+    "page_id": "183052675",
+    "title": "Readiness Criteria Checklist - PC Upgrade disk - Greenfield(ENG-427994)",
+    "space": "~abhijit.sudhindra",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "~abhijit.sudhindra"
+  },
+  {
+    "page_id": "171294933",
+    "title": "Readiness Criteria Checklist - Categories EA v4 (FEAT-10371)",
+    "space": "~abhijit.sudhindra",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "~abhijit.sudhindra"
+  },
+  {
+    "page_id": "171301105",
+    "title": "Readiness Criteria Checklist - PC Pause Backup (ENG-393427)",
+    "space": "~abhijit.sudhindra",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "~abhijit.sudhindra"
+  },
+  {
+    "page_id": "392340096",
+    "title": "Promotion Gate (PG) for FEAT-14036",
+    "space": "~shekar.nagesh",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "~shekar.nagesh"
+  },
+  {
+    "page_id": "392340101",
+    "title": "Promotion Gate (PG) for FEAT-14035",
+    "space": "~shekar.nagesh",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "~shekar.nagesh"
+  },
+  {
+    "page_id": "392333783",
+    "title": "Release Checklists",
+    "space": "~shekar.nagesh",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "~shekar.nagesh"
+  },
+  {
+    "page_id": "200398374",
+    "title": "Readiness Criteria Checklist - PC-PE Pulse Enablement",
+    "space": "~shekar.nagesh",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "~shekar.nagesh"
+  },
+  {
+    "page_id": "200398268",
+    "title": "Readiness Criteria Checklist - Prometheus Collector",
+    "space": "~shekar.nagesh",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "~shekar.nagesh"
+  },
+  {
+    "page_id": "208932669",
+    "title": "Readiness Criteria Checklist - CFS v4 APIs",
+    "space": "~shekar.nagesh",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "~shekar.nagesh"
+  },
+  {
+    "page_id": "200397730",
+    "title": "Readiness Criteria Checklist - NCC V4 APIs",
+    "space": "~shekar.nagesh",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "~shekar.nagesh"
+  },
+  {
+    "page_id": "435006496",
+    "title": "CG Serviceability Checklist - FEAT-16560 PC Backup and Restore",
+    "space": "AHVM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AHVM"
+  },
+  {
+    "page_id": "424223143",
+    "title": "FEAT-15665 - CG and PG Criteria Checklist",
+    "space": "AHVM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AHVM"
+  },
+  {
+    "page_id": "301300200",
+    "title": "CG Checklist (FEAT-14830)",
+    "space": "AHVM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AHVM"
+  },
+  {
+    "page_id": "301300177",
+    "title": "PG Checklist (FEAT-14936)",
+    "space": "AHVM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AHVM"
+  },
+  {
+    "page_id": "301277612",
+    "title": "PG Checklist (FEAT-14935)",
+    "space": "AHVM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AHVM"
+  },
+  {
+    "page_id": "345004119",
+    "title": "Serviceability Checklist (FEAT-14935) - PG",
+    "space": "AHVM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AHVM"
+  },
+  {
+    "page_id": "344989097",
+    "title": "Serviceability Checklist (FEAT-14936) - PG",
+    "space": "AHVM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AHVM"
+  },
+  {
+    "page_id": "301277604",
+    "title": "CG Checklist FEAT-14935",
+    "space": "AHVM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AHVM"
+  },
+  {
+    "page_id": "321027864",
+    "title": "Serviceability Checklist (FEAT-14936)",
+    "space": "AHVM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AHVM"
+  },
+  {
+    "page_id": "338587302",
+    "title": "AOS Serviceability Checklist (FEAT-14935)",
+    "space": "AHVM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AHVM"
+  },
+  {
+    "page_id": "321027870",
+    "title": "PC Serviceability Checklist (FEAT-14935)",
+    "space": "AHVM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AHVM"
+  },
+  {
+    "page_id": "301300173",
+    "title": "CG Checklist (FEAT-14936)",
+    "space": "AHVM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AHVM"
+  },
+  {
+    "page_id": "338570837",
+    "title": "FEAT-14936 - PG Supportability Checklist",
+    "space": "AHVM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AHVM"
+  },
+  {
+    "page_id": "321027874",
+    "title": "Serviceability Checklist (FEAT-14830)",
+    "space": "AHVM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AHVM"
+  },
+  {
+    "page_id": "301300206",
+    "title": "PG Checklist (FEAT-14830)",
+    "space": "AHVM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AHVM"
+  },
+  {
+    "page_id": "276675574",
+    "title": "PG Checklist - Vdisk",
+    "space": "AHVM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AHVM"
+  },
+  {
+    "page_id": "257520808",
+    "title": "PG Checklist (FEAT-15434)",
+    "space": "AHVM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AHVM"
+  },
+  {
+    "page_id": "276675527",
+    "title": "PG Checklist - Bundles",
+    "space": "AHVM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AHVM"
+  },
+  {
+    "page_id": "257510596",
+    "title": "PG Checklist  (FEAT-14714)",
+    "space": "AHVM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AHVM"
+  },
+  {
+    "page_id": "257510594",
+    "title": "CG Checklist (FEAT-14714)",
+    "space": "AHVM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AHVM"
+  },
+  {
+    "page_id": "276675571",
+    "title": "CG Checklist - FEAT-14831 - Vdisk",
+    "space": "AHVM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AHVM"
+  },
+  {
+    "page_id": "257520806",
+    "title": "CG Checklist (FEAT-15434)",
+    "space": "AHVM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AHVM"
+  },
+  {
+    "page_id": "276675516",
+    "title": "ENG-444888 - CG Checklist - Bundles",
+    "space": "AHVM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AHVM"
+  },
+  {
+    "page_id": "276675538",
+    "title": "Serviceability Checklist - Bundles",
+    "space": "AHVM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AHVM"
+  },
+  {
+    "page_id": "276675576",
+    "title": "Serviceability Checklist - Vdisk",
+    "space": "AHVM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AHVM"
+  },
+  {
+    "page_id": "143763046",
+    "title": "Prism Quotas - PC Readiness Criteria Checklist",
+    "space": "AHVM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AHVM"
+  },
+  {
+    "page_id": "344996118",
+    "title": "FEAT-15789 : SDKs authn via service certificates - PG Checklist",
+    "space": "AI",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AI Platform"
+  },
+  {
+    "page_id": "332879781",
+    "title": "FEAT-14705 - V4 Storage Container GA CG/PG Checklist",
+    "space": "AI",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AI Platform"
+  },
+  {
+    "page_id": "344996115",
+    "title": "FEAT-15785 - PG Checklist- Provide API End Point Rate Limiter Extension and Infrastructure",
+    "space": "AI",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AI Platform"
+  },
+  {
+    "page_id": "344996126",
+    "title": "FEAT-16216 - PG Checklist",
+    "space": "AI",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AI Platform"
+  },
+  {
+    "page_id": "332890057",
+    "title": "CG Checklist - FEAT-15789- mTLS support for SDK based authn",
+    "space": "AI",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AI Platform"
+  },
+  {
+    "page_id": "338560047",
+    "title": "CG Checklist - FEAT-15784- Batch Phase 2",
+    "space": "AI",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AI Platform"
+  },
+  {
+    "page_id": "332879392",
+    "title": "Review Tool Release Calendar",
+    "space": "AI",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AI Platform"
+  },
+  {
+    "page_id": "283251368",
+    "title": "Batch Service (ENG-580931) AOS and PC Commit Gate and Promotion Gate Criteria Checklist",
+    "space": "AI",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AI Platform"
+  },
+  {
+    "page_id": "283277262",
+    "title": "Dark Site support to MSP Service Manager AOS and PC Commit Gate and Promotion Gate Criteria Checklist(ENG-467213)",
+    "space": "AI",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AI Platform"
+  },
+  {
+    "page_id": "243778420",
+    "title": "Readiness Criteria Checklist - ENG-467213 Add support for Dark Sites and Air Gap Environments to MSP Service Manager",
+    "space": "AI",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AI Platform"
+  },
+  {
+    "page_id": "283270126",
+    "title": "Uber rate limiting AOS and PC Commit Gate and Promotion Gate Criteria Checklist (ENG-579846, FEAT-15476)",
+    "space": "AI",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AI Platform"
+  },
+  {
+    "page_id": "283270064",
+    "title": "Circuit breaker in Adonis AOS and PC Commit Gate and Promotion Gate Criteria Checklist (ENG-486597)",
+    "space": "AI",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AI Platform"
+  },
+  {
+    "page_id": "276675598",
+    "title": "Uber Rate limiting Prism Central Readiness Criteria Checklist (ENG-579846, FEAT-15476)",
+    "space": "AI",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AI Platform"
+  },
+  {
+    "page_id": "276677014",
+    "title": "Circuit breaker feature  Readiness Criteria Checklist (ENG-486597)",
+    "space": "AI",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AI Platform"
+  },
+  {
+    "page_id": "276684602",
+    "title": "Batch Service (ENG-580931) Prism Central Serviceability Requirements for CG (Commit Gate)",
+    "space": "AI",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AI Platform"
+  },
+  {
+    "page_id": "276684597",
+    "title": "Batch Service (ENG-580931) Prism Central Readiness Criteria Checklist",
+    "space": "AI",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AI Platform"
+  },
+  {
+    "page_id": "276679309",
+    "title": "Uber Rate limiting (ENG-579846) Serviceability Requirements for CG (Commit Gate)",
+    "space": "AI",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AI Platform"
+  },
+  {
+    "page_id": "200387424",
+    "title": "Readiness Criteria Checklist - Feature Flag Service FEAT-13837",
+    "space": "AI",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AI Platform"
+  },
+  {
+    "page_id": "208933093",
+    "title": "Readiness Criteria Checklist - PE grpc server FEAT-13660",
+    "space": "AI",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AI Platform"
+  },
+  {
+    "page_id": "200380901",
+    "title": "Readiness Criteria Checklist - Async Processor FEAT-13733",
+    "space": "AI",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AI Platform"
+  },
+  {
+    "page_id": "200395001",
+    "title": "Readiness Criteria Checklist",
+    "space": "AI",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AI Platform"
+  },
+  {
+    "page_id": "171297051",
+    "title": "Readiness Criteria Checklist - storage containers v4 API for early access FEAT-7984",
+    "space": "AI",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AI Platform"
+  },
+  {
+    "page_id": "163787571",
+    "title": "Readiness Criteria Checklist - Aplos redesign phase 1 FEAT-12063",
+    "space": "AI",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AI Platform"
+  },
+  {
+    "page_id": "460989951",
+    "title": "Feat-16525 CG Serviceability Checklist.",
+    "space": "AE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AOS / Nutanix (AE)"
+  },
+  {
+    "page_id": "443243091",
+    "title": "FEAT-17501 - CG Serviceability checklist",
+    "space": "AE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AOS / Nutanix (AE)"
+  },
+  {
+    "page_id": "435024279",
+    "title": "FEAT-17131 - CG Serviceability checklist",
+    "space": "AE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AOS / Nutanix (AE)"
+  },
+  {
+    "page_id": "443226590",
+    "title": "FEAT-5081 Serviceability CG checklist",
+    "space": "AE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AOS / Nutanix (AE)"
+  },
+  {
+    "page_id": "404267736",
+    "title": "New PG checklist",
+    "space": "AE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AOS / Nutanix (AE)"
+  },
+  {
+    "page_id": "372302201",
+    "title": "Serviceability Checklist for CG - STONITH - FEAT-15973",
+    "space": "AE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AOS / Nutanix (AE)"
+  },
+  {
+    "page_id": "372296202",
+    "title": "Serviceability Checklist for CG - Back Vendor Integration - FEAT-16928",
+    "space": "AE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AOS / Nutanix (AE)"
+  },
+  {
+    "page_id": "327150911",
+    "title": "PG Checklist FEAT-15859",
+    "space": "AE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AOS / Nutanix (AE)"
+  },
+  {
+    "page_id": "327150880",
+    "title": "PG Checklist FEAT-12807",
+    "space": "AE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AOS / Nutanix (AE)"
+  },
+  {
+    "page_id": "332874765",
+    "title": "V4 Tasks GA Serviceability Checklist 6.9",
+    "space": "AE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AOS / Nutanix (AE)"
+  },
+  {
+    "page_id": "338576740",
+    "title": "FEAT-4595 Serviceability PG checklist",
+    "space": "AE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AOS / Nutanix (AE)"
+  },
+  {
+    "page_id": "327150905",
+    "title": "CG Checklist FEAT-15859",
+    "space": "AE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AOS / Nutanix (AE)"
+  },
+  {
+    "page_id": "327150877",
+    "title": "CG Checklist FEAT-12807",
+    "space": "AE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AOS / Nutanix (AE)"
+  },
+  {
+    "page_id": "332860977",
+    "title": "FEAT-4595 VM-VM Anti-affinity policies Serviceability checklist",
+    "space": "AE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AOS / Nutanix (AE)"
+  },
+  {
+    "page_id": "327150913",
+    "title": "Serviceability Checklist FEAT-15859",
+    "space": "AE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AOS / Nutanix (AE)"
+  },
+  {
+    "page_id": "327150885",
+    "title": "Serviceability Checklist FEAT-12807",
+    "space": "AE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AOS / Nutanix (AE)"
+  },
+  {
+    "page_id": "276682300",
+    "title": "CG Supportability Checklist",
+    "space": "AE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AOS / Nutanix (AE)"
+  },
+  {
+    "page_id": "276682291",
+    "title": "CG Serviceability Checklist",
+    "space": "AE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AOS / Nutanix (AE)"
+  },
+  {
+    "page_id": "200387576",
+    "title": "PC 2022.9 Readiness Criteria Checklist -  FEAT-10235",
+    "space": "AE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AOS / Nutanix (AE)"
+  },
+  {
+    "page_id": "149873240",
+    "title": "Prism (PC) - Release Management Checklist",
+    "space": "AE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AOS / Nutanix (AE)"
+  },
+  {
+    "page_id": "149873248",
+    "title": "PC - Readiness Criteria Checklist",
+    "space": "AE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AOS / Nutanix (AE)"
+  },
+  {
+    "page_id": "143763177",
+    "title": "Prism Quotas - PC Readiness Criteria Checklist",
+    "space": "AE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "AOS / Nutanix (AE)"
+  },
+  {
+    "page_id": "451943251",
+    "title": "Serviceability checklist FEAT-17577 JDK Upgrade Epsilon",
+    "space": "CALM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Calm"
+  },
+  {
+    "page_id": "443237849",
+    "title": "Supportability/Serviceability Checklist (CG) - FEAT-15167 Global Variables",
+    "space": "CALM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Calm"
+  },
+  {
+    "page_id": "443239875",
+    "title": "QA - UI Checklist-CG/PG - FEAT-17019 - Calm should consume v4 apis",
+    "space": "CALM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Calm"
+  },
+  {
+    "page_id": "443226043",
+    "title": "Final release sign-off checklist",
+    "space": "CALM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Calm"
+  },
+  {
+    "page_id": "443226042",
+    "title": "pc.2023.1.0.1 Release renaming checklist",
+    "space": "CALM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Calm"
+  },
+  {
+    "page_id": "443226040",
+    "title": "Release renaming checklist",
+    "space": "CALM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Calm"
+  },
+  {
+    "page_id": "443226039",
+    "title": "Release posting checklist",
+    "space": "CALM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Calm"
+  },
+  {
+    "page_id": "443226035",
+    "title": "Commit Gate and Promotion Gate Criteria Checklists",
+    "space": "CALM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Calm"
+  },
+  {
+    "page_id": "352975541",
+    "title": "Runbook Phase2 CG/PG checklist",
+    "space": "CALM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Calm"
+  },
+  {
+    "page_id": "308329480",
+    "title": "Custom Providers CG/PG checklist",
+    "space": "CALM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Calm"
+  },
+  {
+    "page_id": "32413998",
+    "title": "Release Process and Checklist",
+    "space": "CALM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Calm"
+  },
+  {
+    "page_id": "276672359",
+    "title": "Escript3 CG/PG checklist",
+    "space": "CALM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Calm"
+  },
+  {
+    "page_id": "269291815",
+    "title": "NCM Licensing Self Service Serviceability Requirements for CG (Commit Gate)",
+    "space": "CALM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Calm"
+  },
+  {
+    "page_id": "269291880",
+    "title": "NCM Licensing Self Service Serviceability Requirements for PG (Promotion Gate)",
+    "space": "CALM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Calm"
+  },
+  {
+    "page_id": "190207281",
+    "title": "Release Approved Checklist",
+    "space": "CALM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Calm"
+  },
+  {
+    "page_id": "58258385",
+    "title": "Calm/Epsilon release checklist",
+    "space": "CALM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Calm"
+  },
+  {
+    "page_id": "435005343",
+    "title": "CG & PG Checklist:  FEAT-16485 - V4 API PC-based visibility (cluster type, node type, storage container - licensing, and visibility)",
+    "space": "CDPE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CDPE"
+  },
+  {
+    "page_id": "435005338",
+    "title": "CG & PG Checklist:  FEAT-16656 - Control path integration with Pure",
+    "space": "CDPE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CDPE"
+  },
+  {
+    "page_id": "435005325",
+    "title": "CG & PG Checklist:  FEAT-17399: OD CCLM Support for external storage (Compute+Storage Migration)",
+    "space": "CDPE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CDPE"
+  },
+  {
+    "page_id": "435005350",
+    "title": "CG & PG Checklist: FEAT-16823 - Standalone FC Appliance for AHV Server (FC 2.0)",
+    "space": "CDPE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CDPE"
+  },
+  {
+    "page_id": "435005352",
+    "title": "CG & PG Checklist: FEAT-16744 FC support for AHV compute clusters with external storage - Workflow #1(manually installed AHV- Any server) (FC 2.0)",
+    "space": "CDPE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CDPE"
+  },
+  {
+    "page_id": "435019107",
+    "title": "CG & PG Checklist: FEAT-17394 Neptune++: DR Cross Cluster Live Migration support for Dell external storage",
+    "space": "CDPE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CDPE"
+  },
+  {
+    "page_id": "435005345",
+    "title": "CG & PG Checklist:  ENG-714834 - Dell PowerEdge & HPE DL transitioning to CO nodes",
+    "space": "CDPE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CDPE"
+  },
+  {
+    "page_id": "435005347",
+    "title": "CG & PG Checklist:  ENG-767410(HEL-931 HEL-958) Cisco as compute for B/C/X-series; both CO use cases (CO+Ext. storage; CO+HCI)",
+    "space": "CDPE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CDPE"
+  },
+  {
+    "page_id": "372301341",
+    "title": "Project Neptune PG checklist",
+    "space": "CDPE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CDPE"
+  },
+  {
+    "page_id": "397770643",
+    "title": "Project Neptune GA Release Checklist",
+    "space": "CDPE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CDPE"
+  },
+  {
+    "page_id": "386217079",
+    "title": "FEAT-16587: CG Checklist for Credential Store service",
+    "space": "CDPE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CDPE"
+  },
+  {
+    "page_id": "372301347",
+    "title": "Neptune CG checklist",
+    "space": "CDPE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CDPE"
+  },
+  {
+    "page_id": "372301343",
+    "title": "PG checklist",
+    "space": "CDPE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CDPE"
+  },
+  {
+    "page_id": "332879569",
+    "title": "FEAT-15666: V4 Disk Pegasus CG/PG Checklist",
+    "space": "CDPE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CDPE"
+  },
+  {
+    "page_id": "338565921",
+    "title": "Volumes API GA CG checklist",
+    "space": "CDPE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CDPE"
+  },
+  {
+    "page_id": "338578096",
+    "title": "Nestle EA SDLC and Gate Keeping Checklist",
+    "space": "CDPE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CDPE"
+  },
+  {
+    "page_id": "289730879",
+    "title": "6.9 Release FEATs SDLC Checklist",
+    "space": "CDPE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CDPE"
+  },
+  {
+    "page_id": "276673260",
+    "title": "FEAT-13541 - Commit Gate and Promotion Gate Criteria Checklist",
+    "space": "CDPE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CDPE"
+  },
+  {
+    "page_id": "276678613",
+    "title": "PC 2024.1: Clustermgmt-nc2 V4 API Beta CG and PG Checklist",
+    "space": "CDPE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CDPE"
+  },
+  {
+    "page_id": "276677519",
+    "title": "VG V4 API Beta CG and PG Criteria Checklist",
+    "space": "CDPE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CDPE"
+  },
+  {
+    "page_id": "250333671",
+    "title": "CDP 6.8 Release FEATs SDLC Checklist",
+    "space": "CDPE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CDPE"
+  },
+  {
+    "page_id": "243767129",
+    "title": "FEAT-9666 (ISER): Serviceability checklist for PG",
+    "space": "CDPE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CDPE"
+  },
+  {
+    "page_id": "230203892",
+    "title": "CDP 6.7 Release FEATs SDLC Checklist",
+    "space": "CDPE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CDPE"
+  },
+  {
+    "page_id": "217126775",
+    "title": "Supportability checklist - ENG-500072(VG filter and orderby odata features for List Vg and Iscsiclients API)",
+    "space": "CDPE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CDPE"
+  },
+  {
+    "page_id": "200378521",
+    "title": "Supportability checklist - FEAT-12997 (GRBAC for VG)",
+    "space": "CDPE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CDPE"
+  },
+  {
+    "page_id": "200381564",
+    "title": "Supportability checklist - FEAT-13153 (Etag, RequestId, ErrorConstructs for VG API)",
+    "space": "CDPE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CDPE"
+  },
+  {
+    "page_id": "177842279",
+    "title": "Future Releases SDLC Checklist",
+    "space": "CDPE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CDPE"
+  },
+  {
+    "page_id": "177839455",
+    "title": "pc.2022.3 : ENG-431738 (Epic) : PC-Readiness-Review Checklist",
+    "space": "CDPE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CDPE"
+  },
+  {
+    "page_id": "171299767",
+    "title": "pc.2022.3 : FEAT-12997 PC-Release-Readiness Checklist",
+    "space": "CDPE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CDPE"
+  },
+  {
+    "page_id": "163784702",
+    "title": "6.6 Release SDLC Checklist",
+    "space": "CDPE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CDPE"
+  },
+  {
+    "page_id": "160992014",
+    "title": "CDP component level PG checklist and criteria (under construction)",
+    "space": "CDPE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CDPE"
+  },
+  {
+    "page_id": "149873186",
+    "title": "6.1 Release SDLC Checklist",
+    "space": "CDPE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CDPE"
+  },
+  {
+    "page_id": "81024279",
+    "title": "6.0 Release SDLC Checklists",
+    "space": "CDPE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CDPE"
+  },
+  {
+    "page_id": "33850970",
+    "title": "FEAT-6649 (Checksum-based Selective Dedup) - 5.11 PG Checklist",
+    "space": "CDPE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CDPE"
+  },
+  {
+    "page_id": "269313444",
+    "title": "FEAT-14702 Supportability/Serviceability Checklist",
+    "space": "CHP",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CHP"
+  },
+  {
+    "page_id": "372286407",
+    "title": "FEAT-15143 DLV Promotion Gate",
+    "space": "CLP",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CLP"
+  },
+  {
+    "page_id": "372286399",
+    "title": "[FEAT-15143] DLV Commit Gate",
+    "space": "CLP",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CLP"
+  },
+  {
+    "page_id": "338567946",
+    "title": "[FEAT-16158] PG Review Checklist",
+    "space": "CLP",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CLP"
+  },
+  {
+    "page_id": "344991177",
+    "title": "[FEAT-16158] Serviceability PG Checklist",
+    "space": "CLP",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CLP"
+  },
+  {
+    "page_id": "338567943",
+    "title": "[FEAT-16158] CG Review Checklist",
+    "space": "CLP",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CLP"
+  },
+  {
+    "page_id": "338572434",
+    "title": "[FEAT-16158] Serviceability CG Checklist",
+    "space": "CLP",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CLP"
+  },
+  {
+    "page_id": "289709519",
+    "title": "PG Review Checklist",
+    "space": "CLP",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CLP"
+  },
+  {
+    "page_id": "276685577",
+    "title": "Release Checklist",
+    "space": "CLP",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CLP"
+  },
+  {
+    "page_id": "236214674",
+    "title": "CG Review Checklist",
+    "space": "CLP",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CLP"
+  },
+  {
+    "page_id": "269305880",
+    "title": "PG Checklist",
+    "space": "CLP",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CLP"
+  },
+  {
+    "page_id": "269305854",
+    "title": "CG Checklist",
+    "space": "CLP",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CLP"
+  },
+  {
+    "page_id": "269305859",
+    "title": "CG - Serviceability Checklist",
+    "space": "CLP",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CLP"
+  },
+  {
+    "page_id": "269305864",
+    "title": "PG - Serviceability Checklist",
+    "space": "CLP",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CLP"
+  },
+  {
+    "page_id": "269306083",
+    "title": "Promotion Gate (PG)",
+    "space": "CLP",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CLP"
+  },
+  {
+    "page_id": "269306077",
+    "title": "Commit Gate (CG)",
+    "space": "CLP",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CLP"
+  },
+  {
+    "page_id": "156145754",
+    "title": "PG Readiness Checklist",
+    "space": "CLP",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CLP"
+  },
+  {
+    "page_id": "156145748",
+    "title": "CG Readiness Checklist",
+    "space": "CLP",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CLP"
+  },
+  {
+    "page_id": "156145765",
+    "title": "Serviceability CG Review checklist",
+    "space": "CLP",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "CLP"
+  },
+  {
+    "page_id": "366732654",
+    "title": "DR FEATs CG/PG Checklists-Hercules",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "382113625",
+    "title": "Copy of FEAT-12268 - Recovery Plan Network Mapping Enhancements(Unequal Subnets and many to one) - CG and PG Criteria Checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "332888883",
+    "title": "FEAT-16157 FEAT-16267 Serviceability Checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "264440727",
+    "title": "FEAT-9208 - Commit Gate and Promotion Gate Criteria Checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "264453428",
+    "title": "FEAT-14791 - MST DR on AWS CG and PG Criteria Checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "332882973",
+    "title": "AOS and PC Commit Gate and Promotion Gate Criteria Checklist - VSS API CG List",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "321001649",
+    "title": "FEAT-15113 - DR support for AHV Advanced Processor Compatibility - CG and PG Criteria Checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "314651795",
+    "title": "FEAT-15163 - Encryption hint with DR requirements  - CG and PG Criteria Checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "314649423",
+    "title": "CG/PG Checklists for FEATs",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "308316275",
+    "title": "FEAT-15278 - Separate Witness from PC - Phase 2 - CG and PG Criteria Checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "276662981",
+    "title": "FEAT-14791 Commit Gate and Promotion Gate Criteria Checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "296002151",
+    "title": "DR Promotion Gate (PG) Checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "296002149",
+    "title": "DR Commit Gate(CG) Checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "276670667",
+    "title": "FEAT-15728 & FEAT-15727 : v4 APIs VM/VG Revert (Beta): PC CG/PG Criteria Checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "276665999",
+    "title": "FEAT-15053: v4 APIs Recovery Points (Beta): PC CG/PG Criteria Checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "276670653",
+    "title": "FEAT-14147 : V4 APIs for Protected Resource (Beta) : PC CG/PG Criteria Checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "276665988",
+    "title": "FEAT-14931 : V4 APIs for Consistency Groups (Beta) : PC CG/PG Criteria Checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "168241627",
+    "title": "FEAT-13129 - VG/CG support for nearsync with autonomous COMMIT GATE MET",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "276663584",
+    "title": "FEAT-14682 Support for Floating IP with VPC in recovery plan CG and PG Checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "276670911",
+    "title": "FEAT-13923: vTPM Support in LTSS - AOS and PC Commit Gate and Promotion Gate Criteria Checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "276683806",
+    "title": "ENG-418186 v4 APIs CBT APIs (Internal): CG/PG Criteria Checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "283253977",
+    "title": "FEAT-14146 : V4 APIs for Protection policy (Beta) : PC CG/PG Criteria Checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "264445217",
+    "title": "FEAT-14033 - Independent Witness Commit Gate and Promotion Gate Criteria Checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "276672082",
+    "title": "ENG-543356: v4 APIs VG Revert (Beta): PC CG/PG Criteria Checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "276669721",
+    "title": "CG/PG Checklists for DR FEATs",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "230220613",
+    "title": "FEAT-12710 & FEAT-12711: LTSS AOS Integration(Push and Pull)- AOS and PC CG/PG Criteria Checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "236212511",
+    "title": "FEAT-7353: LTSS on Object Store- AOS and PC CG/PG Criteria Checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "236199123",
+    "title": "FEAT-13525: DR Securing the Snapshots SecureSnap Phase 1- AOS and PC CG/PG Criteria Checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "236214600",
+    "title": "FEAT-12782: DR Support for vTPM- AOS and PC CG/PG Criteria Checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "230220611",
+    "title": "FEAT-12886: DR AHV Metro Scale 4k VMs/Metro Pair- AOS and PC CG/PG Criteria Checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "236205910",
+    "title": "FEAT-12711: LTSS AOS Integration(Pull)- AOS and PC CG/PG Criteria Checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "223319998",
+    "title": "FEAT-12822 & FEAT-12823 - VG & CG Support in DR - Regression Handover Checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "177834151",
+    "title": "FEAT-9729 - RP Support for VG & CG Entities - Regression Handover Checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "177836626",
+    "title": "FEAT-9730 - PR Support for VG & CG Entities - Regression Handover Checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "183051985",
+    "title": "FEAT-12823 - [Leap] Entity Centric Consistency Group UI Support(PC Readiness Checklist)",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "171309444",
+    "title": "FEAT-12822 - [Leap] Entity Centric Volume Group UI Support (PC Readiness Checklist)",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "171309453",
+    "title": "FEAT-10319 - Move Volume Groups to Castor Service from Acropolis COMMIT GATE MET",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "171309945",
+    "title": "RP-RBAC FEAT-10459 PC Readiness Criteria Checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "156169365",
+    "title": "FEAT-9729 PC Readiness Criteria Checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "156169375",
+    "title": "FEAT-9730 PC Readiness Criteria Checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "156172205",
+    "title": "DR component level PG checklist and criteria",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "156169380",
+    "title": "FEAT-9730 PC Release renaming checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "156169379",
+    "title": "FEAT-9730 PC Release posting checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "156169374",
+    "title": "FEAT-9730 PC Release Management Checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "156169370",
+    "title": "FEAT-9729 PC Release renaming checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "156169369",
+    "title": "FEAT-9729 PC Release posting checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "156169364",
+    "title": "FEAT-9729 PC Release Management Checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "156169253",
+    "title": "Readiness Criteria Checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "156169258",
+    "title": "Release renaming checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "156169257",
+    "title": "Release posting checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "156169252",
+    "title": "Release Management Checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "156165304",
+    "title": "PC Readiness Criteria Checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "156163086",
+    "title": "RP RBAC Readiness Criteria Checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "133794688",
+    "title": "6.0 Release Checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "103591689",
+    "title": "5.19 Release Checklist",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "98379943",
+    "title": "DR Release Completion Checklist: QA",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Core / CER"
+  },
+  {
+    "page_id": "338574206",
+    "title": "Foundation Releases- Checklist, Content and Materials",
+    "space": "EN",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "EN"
+  },
+  {
+    "page_id": "327141535",
+    "title": "FNS 5.1.0 Release Checklist",
+    "space": "FLOW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "FLOW"
+  },
+  {
+    "page_id": "327141537",
+    "title": "FNS 4.2.0 Release Checklist",
+    "space": "FLOW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "FLOW"
+  },
+  {
+    "page_id": "372277847",
+    "title": "7.0 Pegasus Release Checklist",
+    "space": "FLOW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "FLOW"
+  },
+  {
+    "page_id": "327136577",
+    "title": "FNS 5.0.0 Release Checklist",
+    "space": "FLOW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "FLOW"
+  },
+  {
+    "page_id": "308318625",
+    "title": "FNS 4.1.0 Release Checklist",
+    "space": "FLOW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "FLOW"
+  },
+  {
+    "page_id": "269315634",
+    "title": "FNS 4.0 Release Checklist",
+    "space": "FLOW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "FLOW"
+  },
+  {
+    "page_id": "283261206",
+    "title": "FEAT-14822 - PG Review Checklist",
+    "space": "FLOW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "FLOW"
+  },
+  {
+    "page_id": "283261237",
+    "title": "FEAT-14768 - PG Review Checklist",
+    "space": "FLOW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "FLOW"
+  },
+  {
+    "page_id": "276678401",
+    "title": "FEAT-14754 -CG Review Checklist",
+    "space": "FLOW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "FLOW"
+  },
+  {
+    "page_id": "283261097",
+    "title": "FEAT-14754 - PG Review Checklist",
+    "space": "FLOW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "FLOW"
+  },
+  {
+    "page_id": "276671062",
+    "title": "FEAT-14822 - CG Review Checklist",
+    "space": "FLOW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "FLOW"
+  },
+  {
+    "page_id": "283261231",
+    "title": "FEAT-14768 - Serviceability Checklist for PG",
+    "space": "FLOW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "FLOW"
+  },
+  {
+    "page_id": "283261222",
+    "title": "FEAT-14822 - Serviceability Checklist PG",
+    "space": "FLOW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "FLOW"
+  },
+  {
+    "page_id": "283261189",
+    "title": "FEAT-14754 - Serviceability Checklist PG",
+    "space": "FLOW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "FLOW"
+  },
+  {
+    "page_id": "276670698",
+    "title": "FEAT-14768 - CG Review Checklist",
+    "space": "FLOW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "FLOW"
+  },
+  {
+    "page_id": "283261220",
+    "title": "FEAT-14803 - Serviceability Checklist PG",
+    "space": "FLOW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "FLOW"
+  },
+  {
+    "page_id": "283261218",
+    "title": "FEAT-14269 - Serviceability Checklist PG",
+    "space": "FLOW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "FLOW"
+  },
+  {
+    "page_id": "283261190",
+    "title": "FEAT-14803 PG Review Checklist",
+    "space": "FLOW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "FLOW"
+  },
+  {
+    "page_id": "283261204",
+    "title": "FEAT-14269 - PG Review Checklist",
+    "space": "FLOW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "FLOW"
+  },
+  {
+    "page_id": "276679909",
+    "title": "FEAT-12649 - CG Review Checklist",
+    "space": "FLOW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "FLOW"
+  },
+  {
+    "page_id": "276685159",
+    "title": "FEAT-14803 - CG Review Checklist",
+    "space": "FLOW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "FLOW"
+  },
+  {
+    "page_id": "276679275",
+    "title": "FEAT-14754 - Serviceability Checklist CG",
+    "space": "FLOW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "FLOW"
+  },
+  {
+    "page_id": "276679250",
+    "title": "FEAT-14959 - CG Review Checklist",
+    "space": "FLOW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "FLOW"
+  },
+  {
+    "page_id": "223324045",
+    "title": "FEAT-14267 PG Review Checklist",
+    "space": "FLOW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "FLOW"
+  },
+  {
+    "page_id": "250344045",
+    "title": "FEAT-14267 CG Review Checklist",
+    "space": "FLOW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "FLOW"
+  },
+  {
+    "page_id": "236192775",
+    "title": "FEAT-13064 CG Review Checklist",
+    "space": "FLOW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "FLOW"
+  },
+  {
+    "page_id": "236192773",
+    "title": "FEAT-13064 PG Review Checklist",
+    "space": "FLOW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "FLOW"
+  },
+  {
+    "page_id": "236193052",
+    "title": "FEAT-13121 PG Review Checklist",
+    "space": "FLOW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "FLOW"
+  },
+  {
+    "page_id": "236193050",
+    "title": "FEAT-13121 CG Review Checklist",
+    "space": "FLOW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "FLOW"
+  },
+  {
+    "page_id": "217140428",
+    "title": "FEAT-12862 PG Review Checklist",
+    "space": "FLOW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "FLOW"
+  },
+  {
+    "page_id": "217140417",
+    "title": "FEAT-12862 CG Review Checklist",
+    "space": "FLOW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "FLOW"
+  },
+  {
+    "page_id": "200397147",
+    "title": "FEAT-13066 (Enhanced Policy Model - Phase 1) PG Review Checklist",
+    "space": "FLOW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "FLOW"
+  },
+  {
+    "page_id": "411930647",
+    "title": "CG/PG - Checklists - Pegasus",
+    "space": "IAM20",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "IAM20"
+  },
+  {
+    "page_id": "379172499",
+    "title": "1. Renaming Self Service Admin - CG/PG Checklist",
+    "space": "IAM20",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "IAM20"
+  },
+  {
+    "page_id": "379172501",
+    "title": "2. Service Account UI - CG/PG checklist",
+    "space": "IAM20",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "IAM20"
+  },
+  {
+    "page_id": "379172496",
+    "title": "3. User group/policy mapping - CG/PG Checklist",
+    "space": "IAM20",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "IAM20"
+  },
+  {
+    "page_id": "379172521",
+    "title": "4. Phase 2 - Migration - CG/PG Checklist - Internal Review",
+    "space": "IAM20",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "IAM20"
+  },
+  {
+    "page_id": "379172493",
+    "title": "IAM DoDIN - CG/PG Checklist - Internal Review",
+    "space": "IAM20",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "IAM20"
+  },
+  {
+    "page_id": "379172488",
+    "title": "CG/PG Checklists - Hercules",
+    "space": "IAM20",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "IAM20"
+  },
+  {
+    "page_id": "379172490",
+    "title": "IAM Accessibility - CG/PG Checklist - Internal Review",
+    "space": "IAM20",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "IAM20"
+  },
+  {
+    "page_id": "338562277",
+    "title": "PG Serviceability Checklist - Service Accounts",
+    "space": "IAM20",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "IAM20"
+  },
+  {
+    "page_id": "344991425",
+    "title": "PG Serviceability Checklist - V4 APIs",
+    "space": "IAM20",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "IAM20"
+  },
+  {
+    "page_id": "332881997",
+    "title": "Serviceability Checklist - Capabilities APIs",
+    "space": "IAM20",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "IAM20"
+  },
+  {
+    "page_id": "332871674",
+    "title": "CG Serviceability Checklist - Service Accounts",
+    "space": "IAM20",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "IAM20"
+  },
+  {
+    "page_id": "283255524",
+    "title": "2024.1/6.8- Promotion Gate Status for FEAT-11332 (IAM-UI)",
+    "space": "IAM20",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "IAM20"
+  },
+  {
+    "page_id": "264456053",
+    "title": "2024.1/6.8- Commit Gate Status for FEAT-11332 (IAM-UI)",
+    "space": "IAM20",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "IAM20"
+  },
+  {
+    "page_id": "478167069",
+    "title": "CG & PG  Checklist - FEAT-18003 Introduce guardrails to prevent unsupported node additions with 3-media types",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "478166991",
+    "title": "CG & PG  Checklist - FEAT-18593 NetSeg v4 API and PC UI enablement - (phase 1)",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "478166975",
+    "title": "CG & PG  Checklist - FEAT-18415-CVM-CVM ssh removal off - Infra Phase 1",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "478152972",
+    "title": "FEAT Checklist (CC/EC/CG/PG) - Security Dashboard / Chg Password/ to work on NC2",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "435011128",
+    "title": "Containerd migration + K8s version update to 1.28 CG Serviceability Checklist",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "451953851",
+    "title": "(MSP TEAM) Image Management PG Serviceability Checklist",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "424217064",
+    "title": "FEAT Checklist Cluster Sync Improvements (CC/EC/CG/PG)",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "397759477",
+    "title": "FEAT Checklist Project Hawk Armor-Brownfield Support (CC/EC/CG/PG)",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "289711180",
+    "title": "FEAT Checklist for Restricted Shell-SSH Off (CC/EC/CG/PG)",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "397747486",
+    "title": "PG Serviceability Checklist - Ikat and Envoy unification",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "386223130",
+    "title": "CG Hercules Serviceability Checklist - Ikat and Envoy changes",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "289711165",
+    "title": "FEAT Checklist Project Hawk Armor (CC/EC/CG/PG)",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "392341476",
+    "title": "Hercules MSP Network Segementation - PG Serviceability Checklist",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "344989418",
+    "title": "AHV - Eliminate Default Password EC/CG/PG Checklist",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "379169420",
+    "title": "Tech Debt FEAT-16636 Integration with vSphere and ESX should use methods approved by Broadcom - Phase 1 CG/PG Checklist",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "344989360",
+    "title": "V4 APIs (GA) EC/CG/PG Checklist",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "379160569",
+    "title": "FEAT-16534 Infra LUKS Production ready completion Serviceability Checklist",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "379160599",
+    "title": "[Anchor] FEAT-16534-Infra LUKS Production ready completion CG/PG Checklist",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "379169425",
+    "title": "FEAT-16636 Integration with vSphere and ESX should use methods approved by Broadcom - Phase 1  Serviceability Checklist",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "386218663",
+    "title": "Serviceability Checklist for Network Segmentation",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "386222690",
+    "title": "Supportability Checklist For FEAT-15157 (Infra)",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "366729931",
+    "title": "Pegasus.1 SMSP DR - Serviceability CG Checklist",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "352947874",
+    "title": "FEAT-15283: LUKS feature support for Xenia -Supportability Checklist (N)",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "243773734",
+    "title": "CG/PG Checklist for 'Password Manager' FEAT",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "289711139",
+    "title": "FEAT Checklist for AHV Password Change(CC/EC/CG/PG)",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "250320525",
+    "title": "V4 APIs EC/CG/PG Checklist - 6.9/PC.2024.3",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "338572093",
+    "title": "PG Serviceability Checklist - MSP Registry & ETCD DVP to local Disk Migration (Brownfield)",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "320997470",
+    "title": "FEAT-15283: LUKS feature support for AOS 6.9 -Supportability Checklist",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "345000382",
+    "title": "FEAT-15283  LUKS support for Infra Green Field CG/PG Checklist",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "321014937",
+    "title": "Supportability Checklist For MultiCluster Profile(FEAT-5334)",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "332877303",
+    "title": "Supportability Checklist For Whole Node Maintenance Mode in PC (FEAT-14251)",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "338572114",
+    "title": "CG Serviceability Checklist : MSP Pulse Integration",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "332874707",
+    "title": "CG Serviceability Checklist - Registry & ETCD DVP to local Disk migration (Brownfield)",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "321022437",
+    "title": "Supportability Checklist For Network Segmentation APIs(FEAT-15450)",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "301274154",
+    "title": "FEAT Checklist for Secure Snapshot Enhancements (CC/EC/CG/PG)",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "236219662",
+    "title": "[Archived]- PC V4 APIs (EA) CG & PG Checklist for PC.2023.3",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "250320456",
+    "title": "Secure Snapshot EC/FEAT Planning Checklists (CG/PG)",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "236219688",
+    "title": "FEAT Checklist for Security Dashboard Ph2 (CC/EC/CG/PG)",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "269293027",
+    "title": "Supportability Checklist For FEAT-14695 Phase1 IPv6 Support USGv6",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "264440671",
+    "title": "Release Checklist for On-going Updates",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "156143019",
+    "title": "Release/FEAT Readiness Checklists/Reviews",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "276662572",
+    "title": "Supportability Checklist For  PC UI - Destroy Cluster(FEAT-15162)",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "276667735",
+    "title": "Supportability Checklist For  PC UI - Create Cluster(FEAT-14697)",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "276660369",
+    "title": "Supportability Checklist For  Destroy Cluster V4 API (FEAT-14582)",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "283251832",
+    "title": "Supportability Checklist For  <Feat Description>",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "250346994",
+    "title": "DoDIN Project EC/FEAT Gates Readiness Checklist",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "250316048",
+    "title": "EL8 EC/FEAT Gates Readiness Checklist",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "243765984",
+    "title": "CG Supportability Checklist For  PC UI -Password Manager (FEAT-13627)",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "236216509",
+    "title": "6.7-CG Checklist for 'Eliminate Default Password'",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "223330759",
+    "title": "Supportability Checklist For  PC UI -Expand/Remove Node (FEAT-13834)",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "236220293",
+    "title": "Secure Snapshot CG & PG Checklist",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "236219038",
+    "title": "[Archived] Page- PC CG Checklist for 'Password Manager' FEAT",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "183066169",
+    "title": "Serviceability/Supportability Checklist- Security Dashboard feat",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "177844495",
+    "title": "PC Release Checklist V4 API PUT (FEAT-13327)",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "183063537",
+    "title": "PC Release Checklist V4 API Remove Cluster (FEAT-13371)",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "177857213",
+    "title": "PC Release Checklist V4 API Expand Cluster (FEAT-13370)",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "183049383",
+    "title": "AOS 6.6 release checklist",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "183069828",
+    "title": "Serviceability/Supportability Checklist- V4 API for PC",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "163775183",
+    "title": "PC Release Checklist V4 API GET Calls",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage"
+  },
+  {
+    "page_id": "431329093",
+    "title": "CG/PG Checklists-Iris and Iris.1",
+    "space": "CER",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage (Iris)"
+  },
+  {
+    "page_id": "460989842",
+    "title": "7.5 and PC.7.5 - Iris - V4 API + RBAC PG Checklists",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage (Iris)"
+  },
+  {
+    "page_id": "435007555",
+    "title": "Teams CG and PG Checklists for Java Upgrade Program - Iris",
+    "space": "NE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage (Iris)"
+  },
+  {
+    "page_id": "435011133",
+    "title": "(MSP Team)Image Management Commit Gate and Promotion Gate Checklist for Iris Release",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage (Iris)"
+  },
+  {
+    "page_id": "424242958",
+    "title": "CFS/Flow - Iris PG Checklist",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage (Iris)"
+  },
+  {
+    "page_id": "443226505",
+    "title": "(Service Manager team)Image Management Commit Gate and Promotion Gate Checklist for Iris Release",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage (Iris)"
+  },
+  {
+    "page_id": "443233947",
+    "title": "7.5 and PC.7.5 - Iris - V4 API + RBAC CG Checklists",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage (Iris)"
+  },
+  {
+    "page_id": "424242975",
+    "title": "Stats Gateway/Flow - Iris PG Checklist",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage (Iris)"
+  },
+  {
+    "page_id": "435013947",
+    "title": "3. IAM Usability fixes - Iris CG/PG checklist",
+    "space": "IAM20",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage (Iris)"
+  },
+  {
+    "page_id": "424242971",
+    "title": "Mercury - Iris PG Checklist",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage (Iris)"
+  },
+  {
+    "page_id": "424242963",
+    "title": "IDF - Iris PG Checklist",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage (Iris)"
+  },
+  {
+    "page_id": "397759418",
+    "title": "FEAT-17053 Checklist for 'CVM, AHV External SSH off for Iris (opt-in)'- CG/PG",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage (Iris)"
+  },
+  {
+    "page_id": "435010341",
+    "title": "IPV6 - Commit Gate and Promotion Gate Checklist for Iris release",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage (Iris)"
+  },
+  {
+    "page_id": "435013943",
+    "title": "1. Accessibility (Roles page + LHS) - Iris CG/PG checklist",
+    "space": "IAM20",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage (Iris)"
+  },
+  {
+    "page_id": "451942122",
+    "title": "FEAT-17267, CMSP dual stack support - Iris PG Serviceability Checklist",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage (Iris)"
+  },
+  {
+    "page_id": "435012493",
+    "title": "DNSMasq Removal - Iris Release CG Serviceability Checklist",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage (Iris)"
+  },
+  {
+    "page_id": "424242932",
+    "title": "PC - Iris CG Checklist",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage (Iris)"
+  },
+  {
+    "page_id": "435011136",
+    "title": "FEAT-17614 - Image Management CG Serviceability Checklist for Iris Release",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage (Iris)"
+  },
+  {
+    "page_id": "424242930",
+    "title": "MSP - Iris CG Checklist",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage (Iris)"
+  },
+  {
+    "page_id": "424242918",
+    "title": "CFS/Flow - Iris CG Checklist - FEAT-17593",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage (Iris)"
+  },
+  {
+    "page_id": "443226506",
+    "title": "(Service Manager team)Image Management CG Serviceability Checklist for Iris Release",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage (Iris)"
+  },
+  {
+    "page_id": "424242928",
+    "title": "Mercury - Iris CG Checklist",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage (Iris)"
+  },
+  {
+    "page_id": "435005334",
+    "title": "(Removed from Iris -- Not tracked for CG & PG) Checklist:  FEAT-16868 - Cassandra resiliency improvements ",
+    "space": "CDPE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage (Iris)"
+  },
+  {
+    "page_id": "424242926",
+    "title": "IDF - Iris CG Checklist",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage (Iris)"
+  },
+  {
+    "page_id": "424242940",
+    "title": "Stats Gateway/Flow - Iris CG Checklist",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage (Iris)"
+  },
+  {
+    "page_id": "435011123",
+    "title": "IPV6 - CG Serviceability Checklist for Iris Release",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage (Iris)"
+  },
+  {
+    "page_id": "435011149",
+    "title": "MSP - Iris CG Serviceability Checklist",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage (Iris)"
+  },
+  {
+    "page_id": "435011141",
+    "title": "CG and PG Checklists for MSP-3.0.0- Iris Release",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage (Iris)"
+  },
+  {
+    "page_id": "435005332",
+    "title": "(Removed from Iris -- Not tracked for CG & PG)  Checklist:  FEAT-16840 - ZK resiliency improvements ",
+    "space": "CDPE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage (Iris)"
+  },
+  {
+    "page_id": "424242912",
+    "title": "Domain Manager - Iris CG Checklist",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage (Iris)"
+  },
+  {
+    "page_id": "435013945",
+    "title": "2. Java/Spring Updates - Iris CG/PG Checklist",
+    "space": "IAM20",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage (Iris)"
+  },
+  {
+    "page_id": "404275125",
+    "title": "Iris Release (CG/PG Checklist)",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage (Iris)"
+  },
+  {
+    "page_id": "435001726",
+    "title": "Iris - CG and PG Checklist",
+    "space": "CDPE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage (Iris)"
+  },
+  {
+    "page_id": "424242956",
+    "title": "Domain Manager - Iris PG Checklist",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Infra / Storage (Iris)"
+  },
+  {
+    "page_id": "404271768",
+    "title": "Release Checklist",
+    "space": "KAL",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "KAL"
+  },
+  {
+    "page_id": "320997981",
+    "title": "Checklist Log collection PC UI - [Dev + QA]AOS and PC Commit Gate and Promotion Gate Criteria Checklist",
+    "space": "KAL",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "KAL"
+  },
+  {
+    "page_id": "478181518",
+    "title": "Release Checklist - LCM 3.3",
+    "space": "LE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "LCM Framework"
+  },
+  {
+    "page_id": "487369115",
+    "title": "LCM IRIS Internal Bug Analysis Report - Commit Gate (CG) Phase - Draft 4",
+    "space": "~yen.vuong",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "LCM Framework"
+  },
+  {
+    "page_id": "487368971",
+    "title": "LCM IRIS Internal Bug Analysis Report - Commit Gate (CG) Phase - Draft 3",
+    "space": "~yen.vuong",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "LCM Framework"
+  },
+  {
+    "page_id": "487368445",
+    "title": "LCM IRIS Internal Bug Analysis Report - Commit Gate (CG) Phase - Draft2",
+    "space": "~yen.vuong",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "LCM Framework"
+  },
+  {
+    "page_id": "487368425",
+    "title": "LCM IRIS Internal Bug Analysis Report - Commit Gate (CG) Phase - Draft1",
+    "space": "~yen.vuong",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "LCM Framework"
+  },
+  {
+    "page_id": "478155645",
+    "title": "LCM-3.2.1.1 Release Manager checklist",
+    "space": "LE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "LCM Framework"
+  },
+  {
+    "page_id": "468277298",
+    "title": "LCM Module release checklist",
+    "space": "~abhishek.ghosh",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "LCM Framework"
+  },
+  {
+    "page_id": "478155647",
+    "title": "LCM-3.2.1.1 Release Portal Posting Checklist",
+    "space": "LE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "LCM Framework"
+  },
+  {
+    "page_id": "460996205",
+    "title": "Release Checklist - LCM 3.2.1",
+    "space": "LE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "LCM Framework"
+  },
+  {
+    "page_id": "451959403",
+    "title": "FEAT-17557 [LCM] Secure Access Promotion Gate Criteria Checklist",
+    "space": "LE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "LCM Framework"
+  },
+  {
+    "page_id": "460996130",
+    "title": "LCM Release Portal Posting Checklist",
+    "space": "LE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "LCM Framework"
+  },
+  {
+    "page_id": "460996155",
+    "title": "LCM-3.2.1 Release Manager checklist",
+    "space": "LE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "LCM Framework"
+  },
+  {
+    "page_id": "460996159",
+    "title": "LCM-3.2.1 Release Portal Posting Checklist",
+    "space": "LE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "LCM Framework"
+  },
+  {
+    "page_id": "435014824",
+    "title": "(LCM team)Image Management Commit Gate and Promotion Gate Checklist for Iris Release",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "LCM Framework"
+  },
+  {
+    "page_id": "460996087",
+    "title": "LCM Release Manager checklist",
+    "space": "LE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "LCM Framework"
+  },
+  {
+    "page_id": "451953843",
+    "title": "(LCM Team) Image Management PG Serviceability Checklist",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "LCM Framework"
+  },
+  {
+    "page_id": "451959405",
+    "title": "FEAT-17557 [LCM] Secure Access Off: Commit Gate Checklist",
+    "space": "LE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "LCM Framework"
+  },
+  {
+    "page_id": "435014825",
+    "title": "(LCM team)Image Management CG Serviceability Checklist for Iris Release",
+    "space": "INFRA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "LCM Framework"
+  },
+  {
+    "page_id": "424237996",
+    "title": "Release Checklist - LCM 3.2",
+    "space": "LE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "LCM Framework"
+  },
+  {
+    "page_id": "419661684",
+    "title": "LCM-3.3(Iris) PG checklist tracker",
+    "space": "LE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "LCM Framework"
+  },
+  {
+    "page_id": "397743425",
+    "title": "Release Checklist - LCM 3.1.1",
+    "space": "LE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "LCM Framework"
+  },
+  {
+    "page_id": "366729337",
+    "title": "Release Checklist - LCM 3.1",
+    "space": "LE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "LCM Framework"
+  },
+  {
+    "page_id": "296002767",
+    "title": "Release Checklist - LCM 3.0",
+    "space": "LE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "LCM Framework"
+  },
+  {
+    "page_id": "283247640",
+    "title": "LCM Framework Release Checklist",
+    "space": "LE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "LCM Framework"
+  },
+  {
+    "page_id": "283247674",
+    "title": "Release Checklist - LCM 2.7",
+    "space": "LE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "LCM Framework"
+  },
+  {
+    "page_id": "257496359",
+    "title": "Service Manager Readiness Checklist",
+    "space": "LE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "LCM Framework"
+  },
+  {
+    "page_id": "171294366",
+    "title": "LCM Releases Checklist",
+    "space": "LE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "LCM Framework"
+  },
+  {
+    "page_id": "171294373",
+    "title": "LCM HwModule Release Checklist.",
+    "space": "EN",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "LCM Framework"
+  },
+  {
+    "page_id": "208958391",
+    "title": "Release Checklist for subrepos",
+    "space": "LE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "LCM Framework"
+  },
+  {
+    "page_id": "92026627",
+    "title": "Support Readiness - LCM release",
+    "space": "SW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "LCM Framework"
+  },
+  {
+    "page_id": "443251764",
+    "title": "2.9 PG HA WAL logs migration to Object store FT handover checklist",
+    "space": "ED",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "NDB"
+  },
+  {
+    "page_id": "435002406",
+    "title": "NDB Feature Update - 2.9 - ERA-45686 - Deferred Bug Fixes from Previous Releases in NDB 2.9 - PG Readiness",
+    "space": "ED",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "NDB"
+  },
+  {
+    "page_id": "360438427",
+    "title": "NDB 2.7 - Promotion Gate Phase",
+    "space": "ED",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "NDB"
+  },
+  {
+    "page_id": "314640465",
+    "title": "NDB 2.6 Release Checklist",
+    "space": "ED",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "NDB"
+  },
+  {
+    "page_id": "379165276",
+    "title": "NDB | FEAT-xxxxxx PG Checklist",
+    "space": "ED",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "NDB"
+  },
+  {
+    "page_id": "379163593",
+    "title": "NDB | FEAT-xxxxxx CG Checklist",
+    "space": "ED",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "NDB"
+  },
+  {
+    "page_id": "366734638",
+    "title": "NDB 2.7 Release Checklist",
+    "space": "ED",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "NDB"
+  },
+  {
+    "page_id": "360444520",
+    "title": "NDB 2.7 PG Checklist",
+    "space": "ED",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "NDB"
+  },
+  {
+    "page_id": "360438423",
+    "title": "NDB 2.7 - Commit Gate Phase",
+    "space": "ED",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "NDB"
+  },
+  {
+    "page_id": "344995076",
+    "title": "NDB 2.6.1 Release Checklist",
+    "space": "ED",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "NDB"
+  },
+  {
+    "page_id": "332873121",
+    "title": "NDB 2.6 EA for Amex - Release Checklist",
+    "space": "ED",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "NDB"
+  },
+  {
+    "page_id": "321019287",
+    "title": "NDB 2.6 Promotion Gate",
+    "space": "ED",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "NDB"
+  },
+  {
+    "page_id": "321010649",
+    "title": "NDB 2.5.5 Release Checklist",
+    "space": "ED",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "NDB"
+  },
+  {
+    "page_id": "314663229",
+    "title": "NDB 2.6 Gates - Engineering Commit",
+    "space": "ED",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "NDB"
+  },
+  {
+    "page_id": "314640105",
+    "title": "NDB 2.6 Commit Gate",
+    "space": "ED",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "NDB"
+  },
+  {
+    "page_id": "321010551",
+    "title": "NDB QA 2.5.5 Release checklist",
+    "space": "ED",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "NDB"
+  },
+  {
+    "page_id": "314662120",
+    "title": "NDB 2.6 Commit Gates : Scalability FEATs",
+    "space": "ED",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "NDB"
+  },
+  {
+    "page_id": "320997080",
+    "title": "NDB 2.6 Commit Gates - Newly Discovered",
+    "space": "ED",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "NDB"
+  },
+  {
+    "page_id": "320996860",
+    "title": "NDB Commit Gates: Qualification FEATs",
+    "space": "ED",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "NDB"
+  },
+  {
+    "page_id": "308335663",
+    "title": "Platform Release Checklist Tests",
+    "space": "ED",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "NDB"
+  },
+  {
+    "page_id": "314670743",
+    "title": "NDB 2.5.5 - Commit Gate",
+    "space": "ED",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "NDB"
+  },
+  {
+    "page_id": "314651848",
+    "title": "NDB 2.6 Commit Gates Tech Initiatives / Debt",
+    "space": "ED",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "NDB"
+  },
+  {
+    "page_id": "314651846",
+    "title": "NDB 2.6 Commit Gates Customer / Field / PM Asks",
+    "space": "ED",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "NDB"
+  },
+  {
+    "page_id": "314649236",
+    "title": "NDB 2.6 Commit Gate - FEAT-15993 - EL8 Upgrade",
+    "space": "ED",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "NDB"
+  },
+  {
+    "page_id": "314640107",
+    "title": "NDB 2.6 Commit Gate - FEAT-15586 - Scale NDB to 1000 DB with 15 min log catch up",
+    "space": "ED",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "NDB"
+  },
+  {
+    "page_id": "289728924",
+    "title": "NDB 2.5.4 Release Checklist",
+    "space": "ED",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "NDB"
+  },
+  {
+    "page_id": "301300058",
+    "title": "NDB QA 2.5.4 Release checklist",
+    "space": "ED",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "NDB"
+  },
+  {
+    "page_id": "308328098",
+    "title": "NDB - Serviceability Requirements Checklist",
+    "space": "SW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "NDB"
+  },
+  {
+    "page_id": "257517184",
+    "title": "NDB UI Release checklist",
+    "space": "ED",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "NDB"
+  },
+  {
+    "page_id": "250340846",
+    "title": "NDB 2.5.3 Release Checklist",
+    "space": "ED",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "NDB"
+  },
+  {
+    "page_id": "236192432",
+    "title": "NDB 2.5.2 Release Checklist",
+    "space": "ED",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "NDB"
+  },
+  {
+    "page_id": "223342209",
+    "title": "NDB 2.5.1 Release Checklist",
+    "space": "ED",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "NDB"
+  },
+  {
+    "page_id": "208933613",
+    "title": "NDB - Support Readiness - Release Criteria",
+    "space": "~sandeep.mp",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "NDB"
+  },
+  {
+    "page_id": "478183374",
+    "title": "External Storage Integration in Janus CG & PG Checklist:  For FEATs",
+    "space": "CDPE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "478159932",
+    "title": "FEAT-15103: Subnet Extn (VTEP GW) Scaleout- Commit Gate and Promotion Gate Criteria Checklist",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "460991422",
+    "title": "FEAT-15665 - CG and PG Criteria Checklist-Janus",
+    "space": "AHVM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "468284624",
+    "title": "FEAT-18489 - CG and PG Criteria Checklist-Janus",
+    "space": "AHVM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "468284609",
+    "title": "FEAT-18472 - CG and PG Criteria Checklist-Janus",
+    "space": "AHVM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "435023479",
+    "title": "Promotion Gate - FEAT 16272",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "451951655",
+    "title": "FEAT-17028 - Flow Microseg support for K8s - Phase 1 GA - PG Checklist",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "443251174",
+    "title": "Promotion Gate: FEAT-17159",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "451949171",
+    "title": "Promotion Gate: FEAT-16982",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "443251167",
+    "title": "Promotion Gate: FEAT-16674",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "443251480",
+    "title": "Promotion Gate Serviceability: FEAT-16674",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "451949499",
+    "title": "FEAT-17379 - PG checklist",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "435017631",
+    "title": "FEAT-15150 CNI Plugin for Flow Virtual Networking CG/PG Checklist",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "443234156",
+    "title": "CG and PG Criteria Checklist - FNS a11y - FEAT-17470",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "434996328",
+    "title": "Promotion Gate: FEAT-15469",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "434997439",
+    "title": "FEAT-17379 - CG checklist",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "451968621",
+    "title": "Promotion Gate Serviceability: FEAT-17028 -- Deprecated. Page to be deleted..",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "443251476",
+    "title": "Promotion Gate Serviceability: FEAT-17159",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "451951639",
+    "title": "Promotion Gate: FEAT-17028-Flow Microseg support for K8s - Phase 1 GA",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "443252173",
+    "title": "FEAT-17496 BGP add-path PG checklist",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "443239313",
+    "title": "FEAT-17028 - Flow Microseg support for K8s - Phase 1 GA- CG Checklist",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "435023458",
+    "title": "Commit Gate - FEAT 16272",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "435017656",
+    "title": "FEAT-16674 FNS Support for OD/DR CCLM CG Checklist",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "435017637",
+    "title": "FEAT-17159 Multi PC DR Support FNS VPC Policies entity sync -  CG Checklist",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "434996248",
+    "title": "Commit Gate: FEAT-15469",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "443225924",
+    "title": "FEAT-16982: FNS-NG Service Insertion - Phase 2 CG Checklist",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "435008441",
+    "title": "BGP add-path CG checklist",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "443228056",
+    "title": "FVN Security Scan Reports for CG checklist",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "443220078",
+    "title": "FEAT-17028 -  CG Serviceability Checklist",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "435017199",
+    "title": "BGP add-path QA - UI CG Checklist",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "443220077",
+    "title": "FEAT-17028 - CG Checklist - Backup page only. Do not edit",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "404279257",
+    "title": "Serviceability Checklist for PG - FEAT-15234",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "404279221",
+    "title": "Serviceability checklist for CG - FEAT-15234",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "404279196",
+    "title": "FEAT-15234 - Flow Microseg support for K8s - CG, PG checklists",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "379174591",
+    "title": "Commit Gate: FEAT-13433 and FEAT-13078 (SmartNIC: SR-IOV and Network Offload Support)",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "379174592",
+    "title": "Promotion Gate : FEAT-13433 and FEAT-13078 (SmartNIC: SR-IOV and Network Offload Support)",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "379171856",
+    "title": "FEAT-16602 - PG checklist",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "379170380",
+    "title": "FEAT-12717: PC DVS - Commit Gate and Promotion Gate Criteria Checklist",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "379173329",
+    "title": "Promotion Gate : FEAT-15468",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "382112932",
+    "title": "Promotion Gate: FEAT-14583",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "379171873",
+    "title": "FEAT-16715 - PG checklist",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "397741505",
+    "title": "FEAT-16602-PG-Servicebility Checklist",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "382110236",
+    "title": "Promotion Gate : FEAT-15043",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "392342113",
+    "title": "FEAT-15873 : Promotion Gate Criteria Checklist",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "379161852",
+    "title": "Promotion Gate : FEAT-15475",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "397741826",
+    "title": "FEAT-16715 - PG serviceability checklist",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "379170784",
+    "title": "Commit Gate: FEAT-14583",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "379171851",
+    "title": "FEAT-16602 -Entity Type Support- CG checklist",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "379161840",
+    "title": "Commit Gate : FEAT-15475",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "379173328",
+    "title": "Commit Gate : FEAT-15468",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "382114649",
+    "title": "FEAT-16715 - Serviceability Checklist CG",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "379171869",
+    "title": "FEAT-16715 - Shared Service & Intra-tier services support - CG checklist",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "379174496",
+    "title": "FEAT-15873 : CG Checklist",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "382110234",
+    "title": "Commit Gate : FEAT-15043 FVN on NC2A - Gateway Scaleout with Distributed P2P",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "379174493",
+    "title": "FEAT-15873 : Network Controller Resiliency Enhancements Gate Checklist",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "338583379",
+    "title": "FEAT-10556 - Serviceability Checklist for PG",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "332878494",
+    "title": "FEAT-13838 Promotion Gate Criteria Checklist",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "338575800",
+    "title": "FEAT-15634: Promotion Gate Criteria checklist",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "338575793",
+    "title": "FEAT-10556: Promotion Gate Criteria checklist",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "338583399",
+    "title": "FEAT-15634 - Serviceability Checklist for PG",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "338576495",
+    "title": "FEAT-13065 - Serviceability Checklist PG",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "338559158",
+    "title": "FEAT-15651 - Serviceability Checklist CG",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "332878486",
+    "title": "Commit Gate Criteria Checklist",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "332882086",
+    "title": "FEAT-10556 - Serviceability Checklist CG",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "332876653",
+    "title": "FEAT-13065 - Serviceability Checklist CG",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "332880025",
+    "title": "CG Checklist and PG Checklist - FEAT-14425 Task_UX_Revamp",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "332878485",
+    "title": "FEAT-13838 :: L4 Load balancer CG/PG Checklist",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "314657415",
+    "title": "Networking Release Checklist",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "276671270",
+    "title": "FEAT-11959 - Commit Gate and Promotion Gate Criteria Checklist",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "276667290",
+    "title": "FEAT-14589 - Commit Gate and Promotion Gate Criteria Checklist",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "276678333",
+    "title": "Network Gateway Image Release Checklist",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "243788199",
+    "title": "PC 2023.3 CG/PG Checklist for FEAT-14222: Flow: Migration from basic stack to advanced",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "250315899",
+    "title": "FEAT-14263 (PC) - PG checklist for Networking V4 API BETA",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "250314992",
+    "title": "FEAT-14265 (PE) - PG checklist for Networking V4 API Beta",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "250315866",
+    "title": "Support for UVM VLAN-backed subnets on OVN stack - PG checklist",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "250320498",
+    "title": "PG Checklist - FEAT-13381: Auto Enable Flow Networking on XL PC",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "236219802",
+    "title": "FEAT-13381: Auto Enable Flow Networking on XL PC - CG Checklist",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "236219360",
+    "title": "SPAN (Traffic Mirroring) Source VM vNIC Support - PG checklist",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "236193457",
+    "title": "SPAN (Traffic Mirroring) Source VM vNIC Support - CG checklist",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "149872838",
+    "title": "Release renaming checklist",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "149872837",
+    "title": "Release posting checklist",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "149872833",
+    "title": "Readiness Criteria Checklist",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "149872832",
+    "title": "Release Management Checklist",
+    "space": "NET",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Networking / Janus"
+  },
+  {
+    "page_id": "411944074",
+    "title": "FEAT - 17598 Single data copy on ESAN, EBS, POC to reduce TCO CG and PG Criteria Checklist",
+    "space": "NTC",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "NTC / Cluster"
+  },
+  {
+    "page_id": "379161046",
+    "title": "FEAT-14248 ESAN on Azure CG and PG Criteria Checklist",
+    "space": "NTC",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "NTC / Cluster"
+  },
+  {
+    "page_id": "314644072",
+    "title": "FEAT-14244 BlockStore on AWS CG and PG Criteria Checklist",
+    "space": "NTC",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "NTC / Cluster"
+  },
+  {
+    "page_id": "321019061",
+    "title": "CLSTR-8331 (BlockStore and SPDK on Azure) CG and PG Criteria Checklist",
+    "space": "NTC",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "NTC / Cluster"
+  },
+  {
+    "page_id": "264457822",
+    "title": "CLSTR-3444 AOS and PC Commit Gate and Promotion Gate Criteria Checklist",
+    "space": "NTC",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "NTC / Cluster"
+  },
+  {
+    "page_id": "264457826",
+    "title": "FEAT-14244 AOS and PC Commit Gate and Promotion Gate Criteria Checklist",
+    "space": "NTC",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "NTC / Cluster"
+  },
+  {
+    "page_id": "264457830",
+    "title": "CLSTR-7674 AOS and PC Commit Gate and Promotion Gate Criteria Checklist",
+    "space": "NTC",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "NTC / Cluster"
+  },
+  {
+    "page_id": "443235925",
+    "title": "FEAT-17427 JDK Upgrade for Hyperint - CG/PG Checklist",
+    "space": "NE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Nutanix Enterprise (NE)"
+  },
+  {
+    "page_id": "435007739",
+    "title": "FEAT-17422 JDK Upgrade for AIOps - CG/PG Checklist",
+    "space": "NE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Nutanix Enterprise (NE)"
+  },
+  {
+    "page_id": "443238402",
+    "title": "FEAT-17421 JDK Upgrade for Prism Gateway - CG/PG Checklist",
+    "space": "NE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Nutanix Enterprise (NE)"
+  },
+  {
+    "page_id": "443237932",
+    "title": "FEAT-17091,FEAT-17092 JDK Upgrade forCassandra, Zookeeper - CG/PG Checklist",
+    "space": "NE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Nutanix Enterprise (NE)"
+  },
+  {
+    "page_id": "443243028",
+    "title": "FEAT-17577 JDK Upgrade Epsilon - CG/PG Checklist",
+    "space": "NE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Nutanix Enterprise (NE)"
+  },
+  {
+    "page_id": "435009561",
+    "title": "FEAT-17446 JDK Upgrade for IAM - CG/PG Checklist",
+    "space": "NE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Nutanix Enterprise (NE)"
+  },
+  {
+    "page_id": "332865115",
+    "title": "Objects v4 API Beta - PC Checklist - CG & PG",
+    "space": "OD",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "OD"
+  },
+  {
+    "page_id": "190194879",
+    "title": "QA Readiness Checklist For PG readiness",
+    "space": "PPRO",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "PPRO"
+  },
+  {
+    "page_id": "149862896",
+    "title": "Individual FEAT / Epic and other Planned Changes (CFD, Bug fixes) Readiness Checklist",
+    "space": "PPRO",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "PPRO"
+  },
+  {
+    "page_id": "103610319",
+    "title": "Promotion Gate Criteria",
+    "space": "PPRO",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "PPRO"
+  },
+  {
+    "page_id": "103610316",
+    "title": "Commit Gate Criteria",
+    "space": "PPRO",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "PPRO"
+  },
+  {
+    "page_id": "397751407",
+    "title": "7.3 and PC.7.3 - Hercules - V4 API + RBAC PG Checklists",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "392354559",
+    "title": "Hercules PG Serviceability Checklist - PC Disaggregation (MSP)",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "404265064",
+    "title": "FEAT-16587 V4 Credentials QA PG Checklist",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "392348922",
+    "title": "Hercules | PC Disagg Phase-2 - PG Checklist (Doman Manager)",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "358821602",
+    "title": "PC - Hercules CG Checklist",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "358821599",
+    "title": "MSP - Hercules CG Checklist",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "386218857",
+    "title": "7.3 and PC.7.3 - Hercules - V4 API + RBAC CG Checklists",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "366729929",
+    "title": "Hercules MSP - PC Disagg - Serviceability CG Checklist",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "379166765",
+    "title": "Pegasus.1 - PG Checklist (Mercury)",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "379166775",
+    "title": "Pegasus.1 - PG Checklist (IDF)",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "358821615",
+    "title": "IDF - Pegasus.1 CG Checklist",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "358821608",
+    "title": "Mercury - Pegasus.1 CG Checklist",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "372294093",
+    "title": "Pegasus.1 IDF - PC Disagg FEAT-15542 - Serviceability CG Checklist",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "314650283",
+    "title": "CG Checklist - PC Disaggregation (PC)",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "366732458",
+    "title": "Ergon - Pegasus.1 CG Checklist",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "344998187",
+    "title": "7.0 and PC.2024.3 - Pegasus - V4 API + RBAC PG Checklists",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "338563905",
+    "title": "7.0 and PC.2024.3 - Pegasus - V4 API + RBAC CG Checklists",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "327123432",
+    "title": "PG Checklist - PC Disaggregation (PC)",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "332877264",
+    "title": "PG Checklist - PC Disaggregation (Zk)",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "327140042",
+    "title": "Readiness link for FEAT-15071 - New Categories V4 API + RBAC - GA",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "327123441",
+    "title": "PG Checklist - PC Disaggregation (IDF)",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "321014446",
+    "title": "PG Checklist - PC Disaggregation (Ergon)",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "327123430",
+    "title": "PG Checklist - PC Disaggregation (MSP)",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "327123426",
+    "title": "PG Checklist - PC Disaggregation (DM)",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "321007094",
+    "title": "PG Checklist - PC Disaggregation (Mercury)",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "332876650",
+    "title": "PG Checklist - PC Disaggregation (IAM UI, Calm)",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "327123436",
+    "title": "PG Checklist - PC Disaggregation (Infra)",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "338578392",
+    "title": "PG Serviceability Checklist - PC Disaggregation (MSP)",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "332877260",
+    "title": "CG Checklist - PC Disaggregation (Zk)",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "314650278",
+    "title": "CG Checklist - PC Disaggregation (Domain Manager)",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "289728750",
+    "title": "PG Checklist - PC Disaggregation",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "332876645",
+    "title": "CG Checklist - PC Disaggregation (IAM UI, Calm)",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "321014452",
+    "title": "CG Checklist - PC Disaggregation (Ergon)",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "327123445",
+    "title": "CG Checklist - PC Disaggregation (IDF)",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "314650288",
+    "title": "CG Checklist - PC Disaggregation (Mercury)",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "314650280",
+    "title": "CG Checklist - PC Disaggregation (MSP)",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "332879927",
+    "title": "Serviceability Checklist - MSP PC Disaggregation",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "308324152",
+    "title": "CG Checklist - PC Disaggregation (Infra Team)",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "332879893",
+    "title": "Serviceability Checklist - IAM PC Disaggregation",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "327137016",
+    "title": "Serviceability  Compliance Checklist",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "264444077",
+    "title": "6.8 and PC.2024.1 - V4 API + RBAC CG/PG Checklists",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "289728746",
+    "title": "CG Checklist - PC Disaggregation",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "264457944",
+    "title": "[Beta] AHV VMM APIs AOS and PC CG & PG Checklist",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "264444364",
+    "title": "Storage Container - AOS and PC Commit Gate and Promotion Gate Criteria Checklist",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "276674451",
+    "title": "Disk - AOS and PC Commit Gate and Promotion Gate Criteria Checklist",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "283253600",
+    "title": "V4 QA Acceptance Criteria for ENG-585528 & ENG-543356:  VM/VG Revert (Beta): PC CG/PG Criteria Checklist BETA Sign off",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "276668125",
+    "title": "NC Release 1.2.0 Checklist",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "276667158",
+    "title": "NC Release 1.1.0 Checklist",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "276667156",
+    "title": "Release checklist for NC",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "243781222",
+    "title": "v4 API 6.7/PC.2023.3 CG/PG Checklists",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "243782474",
+    "title": "FEAT-14064 : V4 API for Storage Container Beta Readiness-AOS and PC CG/PG Criteria Checklist",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "143768173",
+    "title": "Release approved checklists",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "200392263",
+    "title": "Readiness Criteria Checklist - VIP manager FEAT-13905",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "125967236",
+    "title": "Commit Gate and Promotion Gate Criteria Checklists",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "243762769",
+    "title": "pc.2023.1.0.1 Release renaming checklist",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "236211830",
+    "title": "Release checklist",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "236193460",
+    "title": "Readiness Criteria Checklist - NCI License Enforcement in Prism ENG-505439",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "115710658",
+    "title": "Release renaming checklist",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "190216827",
+    "title": "Readiness Criteria Checklist - PC CMSP default On - FEAT-13026",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "171297073",
+    "title": "Final release sign-off checklist",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "171293437",
+    "title": "NC 1.0 Release Checklist",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "149872812",
+    "title": "AHV Networking pc2021.9 Release Management Checklist",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "128401129",
+    "title": "Release Management Checklist",
+    "space": "PRIS",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism"
+  },
+  {
+    "page_id": "443230174",
+    "title": "a11y - Commit Gate and Promotion Gate Criteria Checklist - FEAT-17462",
+    "space": "PUI",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism UI"
+  },
+  {
+    "page_id": "443230640",
+    "title": "a11y - Commit Gate and Promotion Gate Criteria Checklist - PCBR",
+    "space": "PUI",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Prism UI"
+  },
+  {
+    "page_id": "111422569",
+    "title": "New Product Release Mgmt Checklist",
+    "space": "RM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Release Management"
+  },
+  {
+    "page_id": "111422541",
+    "title": "FEAT Gates Checklist",
+    "space": "RM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Release Management"
+  },
+  {
+    "page_id": "98374421",
+    "title": "5.17.1.3 - Security Patch Release Checklist",
+    "space": "RM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Release Management"
+  },
+  {
+    "page_id": "81031809",
+    "title": "5.17 - Release Checklist",
+    "space": "RM",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Release Management"
+  },
+  {
+    "page_id": "392351218",
+    "title": "Release calendar 2025",
+    "space": "SE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SE"
+  },
+  {
+    "page_id": "296007242",
+    "title": "Release calendar 2024",
+    "space": "SE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SE"
+  },
+  {
+    "page_id": "289733708",
+    "title": "MyNutanix Release Process Checklist ",
+    "space": "SE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SE"
+  },
+  {
+    "page_id": "236193780",
+    "title": "Release calendar 2023",
+    "space": "SE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SE"
+  },
+  {
+    "page_id": "190196967",
+    "title": "Release calendar 2022",
+    "space": "SE",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SE"
+  },
+  {
+    "page_id": "451940426",
+    "title": "FEAT-17421 JDK Upgrade for Prism Gateway - CG Serviceability Checklist",
+    "space": "SW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SW"
+  },
+  {
+    "page_id": "443251562",
+    "title": "FEAT-17091,FEAT-17092 - JDK Upgrade forCassandra, Zookeeper - CG Checklist",
+    "space": "SW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SW"
+  },
+  {
+    "page_id": "443235067",
+    "title": "FEAT-17592 - CG Serviceability Checklist",
+    "space": "SW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SW"
+  },
+  {
+    "page_id": "435022993",
+    "title": "Mars FEATs CG/PG checklists",
+    "space": "SW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SW"
+  },
+  {
+    "page_id": "392335492",
+    "title": "[7.3] Hercules AOS PG Checklist",
+    "space": "SW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SW"
+  },
+  {
+    "page_id": "372294245",
+    "title": "[7.3] Hercules AOS CG Checklist",
+    "space": "SW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SW"
+  },
+  {
+    "page_id": "386219705",
+    "title": "[DRAFT] - FEAT-15894:  Licensing Serviceability Requirements for PG (Promotion Gate)",
+    "space": "SW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SW"
+  },
+  {
+    "page_id": "386219694",
+    "title": "[DRAFT] - FEAT-15894:  Licensing Serviceability Requirements for CG (Commit Gate)",
+    "space": "SW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SW"
+  },
+  {
+    "page_id": "379171214",
+    "title": "FEAT-16534 Infra LUKS Production ready completion Serviceability Checklist",
+    "space": "SW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SW"
+  },
+  {
+    "page_id": "366730970",
+    "title": "ERA-38888 - Serviceability checklist for PG",
+    "space": "SW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SW"
+  },
+  {
+    "page_id": "344996851",
+    "title": "PG Serviceability Checklist - PC Disaggregation (MSP)",
+    "space": "SW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SW"
+  },
+  {
+    "page_id": "338562201",
+    "title": "CG Serviceability Checklist - Registry & ETCD DVP to local Disk migration (Brownfield)",
+    "space": "SW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SW"
+  },
+  {
+    "page_id": "338562499",
+    "title": "CG Serviceability Checklist - MSP PC Disaggregation",
+    "space": "SW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SW"
+  },
+  {
+    "page_id": "236215217",
+    "title": "Prism Central Serviceability Requirements for CG (Commit Gate)",
+    "space": "SW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SW"
+  },
+  {
+    "page_id": "269291857",
+    "title": "6.8 CG serviceability checklists",
+    "space": "SW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SW"
+  },
+  {
+    "page_id": "183066041",
+    "title": "Files Serviceability Requirements for CG (Commit Gate)",
+    "space": "SW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SW"
+  },
+  {
+    "page_id": "243762793",
+    "title": "FEAT-13036 - Files Serviceability Requirements for CG (Commit Gate)",
+    "space": "SW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SW"
+  },
+  {
+    "page_id": "243793522",
+    "title": "FEAT-14305 - Prism Central Serviceability Requirements for CG (Commit Gate)",
+    "space": "SW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SW"
+  },
+  {
+    "page_id": "243762803",
+    "title": "FEAT-13068 - Files Serviceability Requirements for CG (Commit Gate)",
+    "space": "SW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SW"
+  },
+  {
+    "page_id": "243762808",
+    "title": "FEAT-14452 - Files Serviceability Requirements for CG (Commit Gate)",
+    "space": "SW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SW"
+  },
+  {
+    "page_id": "243762805",
+    "title": "FEAT-14087 - Files Serviceability Requirements for CG (Commit Gate)",
+    "space": "SW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SW"
+  },
+  {
+    "page_id": "183060981",
+    "title": "Prism Central Readiness Criteria Checklist",
+    "space": "SW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SW"
+  },
+  {
+    "page_id": "183060962",
+    "title": "Prism Central Serviceability Requirements for PG (Promotion Gate)",
+    "space": "SW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SW"
+  },
+  {
+    "page_id": "236196401",
+    "title": "6.7 CG serviceability checklist",
+    "space": "SW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SW"
+  },
+  {
+    "page_id": "149855548",
+    "title": "Support Readiness - Release Criteria",
+    "space": "SW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SW"
+  },
+  {
+    "page_id": "183066074",
+    "title": "FEAT-11094 - Files Serviceability Requirements for CG (Commit Gate)",
+    "space": "SW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SW"
+  },
+  {
+    "page_id": "183066072",
+    "title": "FEAT-11296 - Files Serviceability Requirements for CG (Commit Gate)",
+    "space": "SW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SW"
+  },
+  {
+    "page_id": "183066070",
+    "title": "FEAT-12456 - Files Serviceability Requirements for CG (Commit Gate)",
+    "space": "SW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SW"
+  },
+  {
+    "page_id": "183066068",
+    "title": "FEAT-12829 - Files Serviceability Requirements for CG (Commit Gate)",
+    "space": "SW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SW"
+  },
+  {
+    "page_id": "183066066",
+    "title": "FEAT-13134 - Files Serviceability Requirements for CG (Commit Gate)",
+    "space": "SW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SW"
+  },
+  {
+    "page_id": "183066063",
+    "title": "FEAT-13163 - Files Serviceability Requirements for CG (Commit Gate)",
+    "space": "SW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SW"
+  },
+  {
+    "page_id": "183066061",
+    "title": "FEAT-13207 - Files Serviceability Requirements for CG (Commit Gate)",
+    "space": "SW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SW"
+  },
+  {
+    "page_id": "183066059",
+    "title": "FEAT-13215 - Files Serviceability Requirements for CG (Commit Gate)",
+    "space": "SW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SW"
+  },
+  {
+    "page_id": "183066049",
+    "title": "FEAT-13281 - Files Serviceability Requirements for CG (Commit Gate)",
+    "space": "SW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SW"
+  },
+  {
+    "page_id": "183066045",
+    "title": "Files Serviceability Requirements for PG (Promotion Gate)",
+    "space": "SW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SW"
+  },
+  {
+    "page_id": "149857906",
+    "title": "FEAT-12520 | Supportability CG/PG Checklist",
+    "space": "SW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SW"
+  },
+  {
+    "page_id": "115704011",
+    "title": "Prism Promotion Gate Criteria",
+    "space": "SW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SW"
+  },
+  {
+    "page_id": "115704010",
+    "title": "Prism Commit Gate Criteria",
+    "space": "SW",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "SW"
+  },
+  {
+    "page_id": "236208936",
+    "title": "ARCHIVE - FEAT-13901 AOS and PC CG and PG Criteria Checklist",
+    "space": "WSA",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "WSA"
+  },
+  {
+    "page_id": "110167715",
+    "title": "5.19.1 AHV Promotion Checklist : Final AHV build in this release",
+    "space": "Xi",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Xi"
+  },
+  {
+    "page_id": "103600716",
+    "title": "Release Management - Checklist",
+    "space": "Xi",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Xi"
+  },
+  {
+    "page_id": "110167717",
+    "title": "5.19.1 Release Management - Checklist",
+    "space": "Xi",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Xi"
+  },
+  {
+    "page_id": "103604291",
+    "title": "Release Management - Checklist - 6.0",
+    "space": "Xi",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Xi"
+  },
+  {
+    "page_id": "41131237",
+    "title": "Testing Service PG (Promotion Gate) Criteria",
+    "space": "Xi",
+    "reason": "Tier2 cap 3 per team — lower recency",
+    "tier": "excluded_by_cap",
+    "product_team": "Xi"
+  }
+]

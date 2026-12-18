@@ -304,6 +304,86 @@ export class ProductService {
     return p.sprintCalendar;
   }
 
+  /**
+   * Release projects for a product — primary + companions.
+   * Throws if releaseProjects is absent or primary is empty (no NDB fallback).
+   * Returns [] for companions when not configured.
+   */
+  getReleaseProjects(productId: string): string[] {
+    const p = this.getProduct(productId);
+    if (!p.releaseProjects || !p.releaseProjects.primary) {
+      throw new Error(
+        `ProductService: product '${productId}' has no releaseProjects.primary configured. ` +
+          `Add teams[].releaseProjects = { primary, companions } in teamBoardConfig.json.`
+      );
+    }
+    const primary = String(p.releaseProjects.primary).trim().toUpperCase();
+    const companions = Array.isArray(p.releaseProjects.companions)
+      ? p.releaseProjects.companions.map((c) => String(c).trim().toUpperCase()).filter(Boolean)
+      : [];
+    const seen = new Set<string>();
+    const out: string[] = [];
+    for (const k of [primary, ...companions]) {
+      if (!seen.has(k)) {
+        seen.add(k);
+        out.push(k);
+      }
+    }
+    return out;
+  }
+
+  getDefaultReleaseProject(productId: string): string {
+    return this.getReleaseProjects(productId)[0]!;
+  }
+
+  getCompanionReleaseProjects(productId: string): string[] {
+    const all = this.getReleaseProjects(productId);
+    return all.slice(1);
+  }
+
+  /**
+   * Projects for a team-aware release cascade — primary first, then companions
+   * (deduped). Identical to getReleaseProjects but kept as semantic alias
+   * for releaseProjectsForTeam call sites.
+   */
+  releaseProjectsForTeam(productId: string): string[] {
+    return this.getReleaseProjects(productId);
+  }
+
+
+  /**
+   * Gap project prefixes for OnCall gap taxonomy — e.g. NDB's ["NDB","NDB-","ERA"].
+   * Returns [] when not configured (non-NDB teams legitimately have none).
+   * Never falls back to hardcoded NDB literals.
+   */
+  getGapProjectPrefixes(productId: string): string[] {
+    const p = this.getProduct(productId);
+    if (!Array.isArray(p.gapProjectPrefixes)) return [];
+    return p.gapProjectPrefixes.map((v) => String(v).trim()).filter(Boolean);
+  }
+
+  /**
+   * Suggested component values for TeamForm autocomplete — per-product
+   * replacement for client/src/config/teamComponentsConfig DEFAULT_KNOWN_COMPONENTS.
+   * Returns [] when absent/empty (new product onboarded via config page has none yet) — never throws.
+   */
+  getSuggestedComponents(productId: string): string[] {
+    const p = this.getProduct(productId);
+    if (!Array.isArray(p.suggestedComponents)) return [];
+    return p.suggestedComponents.map((v) => String(v).trim()).filter(Boolean);
+  }
+
+  /**
+   * Dedicated-project component inventory for private-project teams —
+   * per-product replacement for DEFAULT_ERA_DEDICATED_COMPONENTS (39 for NDB).
+   * Returns [] when not configured (shared-project teams legitimately have none).
+   */
+  getDedicatedComponents(productId: string): string[] {
+    const p = this.getProduct(productId);
+    if (!Array.isArray(p.dedicatedComponents)) return [];
+    return p.dedicatedComponents.map((v) => String(v).trim()).filter(Boolean);
+  }
+
   // ── internals ─────────────────────────────────────────────────────────────
 
   private normalise(parsed: ProductRegistry): ProductRegistry {

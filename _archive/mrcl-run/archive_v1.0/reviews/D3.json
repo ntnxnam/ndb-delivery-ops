@@ -1,0 +1,642 @@
+[
+  {
+    "control_id": "CG-01",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R PM correct single role; gauge Mandatory/Mandatory/Mandatory per SPLIT FROM Concept C; scope In-team correct",
+    "evidence": "source 560088757 v43"
+  },
+  {
+    "control_id": "CG-02",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R PM correct single role; gauge Mandatory/Mandatory/Mandatory per  2.2 prerequisite gates go into CG section 0; scope In-team correct",
+    "evidence": "source 560088757 v43"
+  },
+  {
+    "control_id": "CG-03",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Architect correct single role; gauge Mandatory/Mandatory/Mandatory per  2.2; scope Cross-team correct",
+    "evidence": "source 560088757 v43"
+  },
+  {
+    "control_id": "CG-05",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R FM correct single role; gauge Mandatory/Mandatory/Mandatory per  gate; scope In-team correct",
+    "evidence": "source 560088757 v43"
+  },
+  {
+    "control_id": "CG-06",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R PM correct single role; gauge Mandatory/Mandatory/Mandatory per  2.10; scope In-team correct",
+    "evidence": "source 560101517 v30"
+  },
+  {
+    "control_id": "CG-07",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Dev correct single role; gauge Mandatory/Mandatory/Mandatory per SPLIT — R=Dev for De; scope In-team correct",
+    "evidence": "source 560101517 v30"
+  },
+  {
+    "control_id": "CG-14",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Dev correct single role; gauge Mandatory/Mandatory/Mandatory per R3 If versioned API/; scope Cross-team correct",
+    "evidence": "source 560101517 v30"
+  },
+  {
+    "control_id": "CG-19",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Dev correct single role; gauge Mandatory/Mandatory/Mandatory per ; scope In-team correct",
+    "evidence": "source 560101517 v30"
+  },
+  {
+    "control_id": "CG-20",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R FM correct single role; gauge N/A/Advisory/Mandatory per R2 demo; secret reda; scope In-team correct",
+    "evidence": "source 560101517 v30"
+  },
+  {
+    "control_id": "CG-21",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R SME correct single role; gauge N/A/Advisory/Mandatory per t review; scope Cross-team correct",
+    "evidence": "source 560101517 v30"
+  },
+  {
+    "control_id": "CG-22",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R UX correct single role; gauge N/A/Advisory/Mandatory per R2 UX review; scope Cross-team correct",
+    "evidence": "source 560101517 v30"
+  },
+  {
+    "control_id": "CG-26",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Dev correct single role; gauge Mandatory/Mandatory/Mandatory per R3 If new alert; scope Cross-team correct",
+    "evidence": "source 560101517 v30"
+  },
+  {
+    "control_id": "CG-28",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R UX correct single role; gauge Mandatory/Mandatory/Mandatory per R3 If UI change; scope Cross-team correct",
+    "evidence": "source 560101517 v30"
+  },
+  {
+    "control_id": "CG-29",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R PM correct single role; gauge N/A/Advisory/Mandatory per R2 docs guides; scope Cross-team correct",
+    "evidence": "source 560101517 v30"
+  },
+  {
+    "control_id": "CG-30",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Svc correct single role; gauge N/A/Advisory/Mandatory per 2.4 Support Readines; scope Cross-team correct",
+    "evidence": "source 560101517 v30"
+  },
+  {
+    "control_id": "CG-36",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Trade Compliance correct single role; gauge Mandatory/Mandatory/Mandatory per R4; scope Cross-team correct",
+    "evidence": "source 554369071 v38"
+  },
+  {
+    "control_id": "PG-08",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Doc correct single role; gauge N/A/Advisory/Mandatory per 2.4 User/Admin guide; scope Cross-team correct",
+    "evidence": "source 554369071 v38"
+  },
+  {
+    "control_id": "PG-10",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Dev correct single role; gauge N/A/Advisory/Mandatory per R2 telemetry field; scope Cross-team correct",
+    "evidence": "source 554369071 v38"
+  },
+  {
+    "control_id": "REL-01",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R PM correct single role; gauge Mandatory/Mandatory/Mandatory per R4 shipping bits; scope Cross-team correct",
+    "evidence": "source 611044434 v25"
+  },
+  {
+    "control_id": "REL-02",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Support correct single role; gauge Mandatory/Mandatory/Mandatory per  2.11; scope Cross-team correct",
+    "evidence": "source 611044434 v25"
+  },
+  {
+    "control_id": "REL-03",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R DevOps correct single role; gauge Mandatory/Mandatory/Mandatory per R4 portal posting; scope In-team correct",
+    "evidence": "source 560088757 v43"
+  },
+  {
+    "control_id": "REL-04",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R RM correct single role; gauge Mandatory/Mandatory/Mandatory per  2.4; scope In-team correct",
+    "evidence": "source 611044434 v25"
+  },
+  {
+    "control_id": "CG-39",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Doc correct single role; gauge N/A/Advisory/Mandatory per R2 docs guides; scope Cross-team correct",
+    "evidence": "source 554391196 v24"
+  },
+  {
+    "control_id": "REL-06",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R TPM correct single role; gauge Mandatory/Mandatory/Mandatory per 2.4 TPM owns dates; scope In-team correct",
+    "evidence": "source 223332609 v99"
+  },
+  {
+    "control_id": "CG-40",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Dev correct single role; gauge N/A/Advisory/Mandatory per  row; scope Cross-team correct",
+    "evidence": "source 560101517 v30"
+  },
+  {
+    "control_id": "CG-41",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Dev correct single role; gauge N/A/Advisory/Mandatory per SPLIT distinct; scope Cross-team correct",
+    "evidence": "source 560101517 v30"
+  },
+  {
+    "control_id": "CG-42",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Dev correct single role; gauge N/A/Advisory/Mandatory per SPLIT; scope Cross-team correct",
+    "evidence": "source 560101517 v30"
+  },
+  {
+    "control_id": "CG-43",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Dev correct single role; gauge N/A/Advisory/Mandatory per SPLIT; Confidence Lo; scope Cross-team correct",
+    "evidence": "source 560101517 v30"
+  },
+  {
+    "control_id": "CG-44",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Dev correct single role; gauge N/A/Advisory/Mandatory per SPLIT; scope In-team correct",
+    "evidence": "source 560101517 v30"
+  },
+  {
+    "control_id": "CG-45",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Svc correct single role; gauge N/A/Advisory/Mandatory per  2.11; scope Cross-team correct",
+    "evidence": "source 560101517 v30"
+  },
+  {
+    "control_id": "CG-47",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Security correct single role; gauge Mandatory/Mandatory/Mandatory per From K1 Milestone ch; scope Cross-team correct",
+    "evidence": "source 560088757 v43"
+  },
+  {
+    "control_id": "CG-48",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Security correct single role; gauge Mandatory/Mandatory/Mandatory per From K1 Milestone ch; scope Cross-team correct",
+    "evidence": "source 560088757 v43"
+  },
+  {
+    "control_id": "CG-49",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Doc correct single role; gauge Mandatory/Mandatory/Mandatory per From K1 Milestone ch; scope Cross-team correct",
+    "evidence": "source 560088757 v43"
+  },
+  {
+    "control_id": "PG-12",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Doc correct single role; gauge Mandatory/Mandatory/Mandatory per From K1 Milestone ch; scope Cross-team correct",
+    "evidence": "source 560088757 v43"
+  },
+  {
+    "control_id": "PG-13",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Support correct single role; gauge Mandatory/Mandatory/Mandatory per From K1 Milestone ch; scope Cross-team correct",
+    "evidence": "source 560088757 v43"
+  },
+  {
+    "control_id": "PG-14",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Dev correct single role; gauge Mandatory/Mandatory/Mandatory per From K1 Milestone ch; scope In-team correct",
+    "evidence": "source 560088757 v43"
+  },
+  {
+    "control_id": "CG-50",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R FM correct single role; gauge Mandatory/Mandatory/Mandatory per From K1 Milestone ch; scope In-team correct",
+    "evidence": "source 560088757 v43"
+  },
+  {
+    "control_id": "CG-51",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R FM correct single role; gauge Mandatory/Mandatory/Mandatory per From K1 Milestone ch; scope In-team correct",
+    "evidence": "source 560088757 v43"
+  },
+  {
+    "control_id": "CG-52",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R QA correct single role; gauge Mandatory/Mandatory/Mandatory per From K1 Milestone ch; scope In-team correct",
+    "evidence": "source 560088757 v43"
+  },
+  {
+    "control_id": "REL-07",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R PM correct single role; gauge Mandatory/Mandatory/Mandatory per From K1 Milestone ch; scope Cross-team correct",
+    "evidence": "source 560088757 v43"
+  },
+  {
+    "control_id": "REL-08",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R RM correct single role; gauge Mandatory/Mandatory/Mandatory per From K1 Milestone ch; scope Cross-team correct",
+    "evidence": "source 560088757 v43"
+  },
+  {
+    "control_id": "CG-53",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R TPM correct single role; gauge Mandatory/Mandatory/Mandatory per From K1 Milestone ch; scope Cross-team correct",
+    "evidence": "source 560088757 v43"
+  },
+  {
+    "control_id": "CG-54",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R FM correct single role; gauge Mandatory/Mandatory/Mandatory per From K1 Milestone ch; scope In-team correct",
+    "evidence": "source 560088757 v43"
+  },
+  {
+    "control_id": "CG-55",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Component Mgr correct single role; gauge Mandatory/Mandatory/Mandatory per From K1 Milestone ch; scope Cross-team correct",
+    "evidence": "source 560088757 v43"
+  },
+  {
+    "control_id": "PG-15",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R QA correct single role; gauge Mandatory/Mandatory/Mandatory per From K1 Milestone ch; scope In-team correct",
+    "evidence": "source 560088757 v43"
+  },
+  {
+    "control_id": "CG-56",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R QA correct single role; gauge N/A/Advisory/Mandatory per Distinct check from ; scope In-team correct",
+    "evidence": "source 554391196 v24"
+  },
+  {
+    "control_id": "CG-57",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R QA correct single role; gauge N/A/Advisory/Mandatory per Distinct check from ; scope In-team correct",
+    "evidence": "source 554391196 v24"
+  },
+  {
+    "control_id": "CG-58",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R QA correct single role; gauge N/A/Advisory/Mandatory per Distinct check from ; scope In-team correct",
+    "evidence": "source 554391196 v24"
+  },
+  {
+    "control_id": "CG-59",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R QA correct single role; gauge N/A/Advisory/Mandatory per Distinct check from ; scope In-team correct",
+    "evidence": "source 554391196 v24"
+  },
+  {
+    "control_id": "CG-60",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R QA correct single role; gauge N/A/Advisory/Mandatory per Distinct check from ; scope In-team correct",
+    "evidence": "source 554391196 v24"
+  },
+  {
+    "control_id": "CG-61",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R QA correct single role; gauge N/A/Advisory/Mandatory per Distinct check from ; scope In-team correct",
+    "evidence": "source 554391196 v24"
+  },
+  {
+    "control_id": "CG-62",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R QA correct single role; gauge N/A/Advisory/Mandatory per Distinct check from ; scope In-team correct",
+    "evidence": "source 554391196 v24"
+  },
+  {
+    "control_id": "CG-63",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R QA correct single role; gauge N/A/Advisory/Mandatory per Distinct check from ; scope In-team correct",
+    "evidence": "source 554391196 v24"
+  },
+  {
+    "control_id": "CG-64",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R QA correct single role; gauge N/A/Advisory/Mandatory per Distinct check from ; scope In-team correct",
+    "evidence": "source 554391196 v24"
+  },
+  {
+    "control_id": "CG-65",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R QA correct single role; gauge N/A/Advisory/Mandatory per Distinct check from ; scope In-team correct",
+    "evidence": "source 554391196 v24"
+  },
+  {
+    "control_id": "CG-66",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R QA correct single role; gauge N/A/Advisory/Mandatory per Distinct check from ; scope In-team correct",
+    "evidence": "source 554391196 v24"
+  },
+  {
+    "control_id": "CG-67",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R QA correct single role; gauge N/A/Advisory/Mandatory per Distinct check from ; scope In-team correct",
+    "evidence": "source 554391196 v24"
+  },
+  {
+    "control_id": "CG-68",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R QA correct single role; gauge N/A/Advisory/Mandatory per Distinct check from ; scope In-team correct",
+    "evidence": "source 554391196 v24"
+  },
+  {
+    "control_id": "CG-69",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R QA correct single role; gauge N/A/Advisory/Mandatory per Distinct check from ; scope In-team correct",
+    "evidence": "source 554391196 v24"
+  },
+  {
+    "control_id": "CG-70",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R QA correct single role; gauge N/A/Advisory/Mandatory per Distinct check from ; scope In-team correct",
+    "evidence": "source 554391196 v24"
+  },
+  {
+    "control_id": "CG-71",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R QA correct single role; gauge N/A/Advisory/Mandatory per Distinct check from ; scope In-team correct",
+    "evidence": "source 554391196 v24"
+  },
+  {
+    "control_id": "CG-72",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R QA correct single role; gauge N/A/Advisory/Mandatory per Distinct check from ; scope In-team correct",
+    "evidence": "source 554391196 v24"
+  },
+  {
+    "control_id": "CG-73",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R QA correct single role; gauge N/A/Advisory/Mandatory per Distinct check from ; scope In-team correct",
+    "evidence": "source 554391196 v24"
+  },
+  {
+    "control_id": "CG-74",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R QA correct single role; gauge N/A/Advisory/Mandatory per Distinct check from ; scope In-team correct",
+    "evidence": "source 554391196 v24"
+  },
+  {
+    "control_id": "CG-75",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R QA correct single role; gauge N/A/Advisory/Mandatory per Distinct check from ; scope In-team correct",
+    "evidence": "source 554391196 v24"
+  },
+  {
+    "control_id": "REL-09",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Eng correct single role; gauge Mandatory/Mandatory/Mandatory per Distinct department ; scope Cross-team correct",
+    "evidence": "source 611044434 v25"
+  },
+  {
+    "control_id": "REL-10",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R PMM correct single role; gauge Mandatory/Mandatory/Mandatory per Distinct department ; scope Cross-team correct",
+    "evidence": "source 611044434 v25"
+  },
+  {
+    "control_id": "REL-11",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Sales correct single role; gauge Mandatory/Mandatory/Mandatory per Distinct department ; scope Cross-team correct",
+    "evidence": "source 611044434 v25"
+  },
+  {
+    "control_id": "REL-12",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Support correct single role; gauge Mandatory/Mandatory/Mandatory per Distinct department ; scope Cross-team correct",
+    "evidence": "source 611044434 v25"
+  },
+  {
+    "control_id": "REL-13",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R DevOps correct single role; gauge Mandatory/Mandatory/Mandatory per Distinct department ; scope Cross-team correct",
+    "evidence": "source 611044434 v25"
+  },
+  {
+    "control_id": "REL-14",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Portal correct single role; gauge Mandatory/Mandatory/Mandatory per Distinct department ; scope Cross-team correct",
+    "evidence": "source 611044434 v25"
+  },
+  {
+    "control_id": "REL-15",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Platform correct single role; gauge Mandatory/Mandatory/Mandatory per Distinct department ; scope Cross-team correct",
+    "evidence": "source 611044434 v25"
+  },
+  {
+    "control_id": "REL-16",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Solutions correct single role; gauge Mandatory/Mandatory/Mandatory per Distinct department ; scope Cross-team correct",
+    "evidence": "source 611044434 v25"
+  },
+  {
+    "control_id": "REL-17",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Trade correct single role; gauge Mandatory/Mandatory/Mandatory per Distinct department ; scope Cross-team correct",
+    "evidence": "source 611044434 v25"
+  },
+  {
+    "control_id": "REL-18",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Operations correct single role; gauge Mandatory/Mandatory/Mandatory per Distinct department ; scope Cross-team correct",
+    "evidence": "source 611044434 v25"
+  },
+  {
+    "control_id": "REL-19",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Doc correct single role; gauge Mandatory/Mandatory/Mandatory per Distinct department ; scope Cross-team correct",
+    "evidence": "source 611044434 v25"
+  },
+  {
+    "control_id": "REL-20",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Security correct single role; gauge Mandatory/Mandatory/Mandatory per Distinct department ; scope Cross-team correct",
+    "evidence": "source 611044434 v25"
+  },
+  {
+    "control_id": "REL-21",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Svc correct single role; gauge Mandatory/Mandatory/Mandatory per Distinct department ; scope Cross-team correct",
+    "evidence": "source 611044434 v25"
+  },
+  {
+    "control_id": "REL-22",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Support correct single role; gauge Mandatory/Mandatory/Mandatory per Distinct department ; scope Cross-team correct",
+    "evidence": "source 611044434 v25"
+  },
+  {
+    "control_id": "REL-23",
+    "field": "all",
+    "current": "OK",
+    "proposed": "OK",
+    "reason": "R Exec correct single role; gauge Mandatory/Mandatory/Mandatory per Distinct department ; scope Cross-team correct",
+    "evidence": "source 611044434 v25"
+  }
+]

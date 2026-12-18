@@ -1,0 +1,2036 @@
+[
+  {
+    "ledger_id": "L-001",
+    "control_id": "CG-01",
+    "source_ref": {
+      "page_id": "560088757",
+      "page_title": "NDB-2.12-Release-Readiness",
+      "page_version": 43,
+      "table_index": 4,
+      "row_index": 0,
+      "verbatim_row_text": "Concept Commit Gate (CC) | PM Head | [x] Ahmad Elayat | CC 1: CC 2: | CC 1: CC 2: | DONE"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Pre-Commit Concept gate approved with product and eng sign-off",
+    "rule": "split",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.056Z"
+  },
+  {
+    "ledger_id": "L-002",
+    "control_id": "CG-02",
+    "source_ref": {
+      "page_id": "560088757",
+      "page_title": "NDB-2.12-Release-Readiness",
+      "page_version": 43,
+      "table_index": 4,
+      "row_index": 1,
+      "verbatim_row_text": "EC/Scope freeze | 31-July-2024"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Pre-EC gate scope freeze verified with PM and eng approval",
+    "rule": "split",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-003",
+    "control_id": "CG-03",
+    "source_ref": {
+      "page_id": "560088757",
+      "page_title": "NDB-2.12-Release-Readiness",
+      "page_version": 43,
+      "table_index": 4,
+      "row_index": 2,
+      "verbatim_row_text": "EC target 31-July-2024"
+    },
+    "field": "create",
+    "before": null,
+    "after": "EC gate design and scope approved by review board",
+    "rule": "split",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-004",
+    "control_id": "CG-04",
+    "source_ref": {
+      "page_id": "560088757",
+      "page_title": "NDB-2.12-Release-Readiness",
+      "page_version": 43,
+      "table_index": 1,
+      "row_index": 0,
+      "verbatim_row_text": "No : of Release Blockers | 0"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Code Complete milestone achieved with no open P0 or P1 defects",
+    "rule": "split",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-005",
+    "control_id": "CG-05",
+    "source_ref": {
+      "page_id": "560088757",
+      "page_title": "NDB-2.12-Release-Readiness",
+      "page_version": 43,
+      "table_index": 4,
+      "row_index": 0,
+      "verbatim_row_text": "Concept Commit Gate (CC) | PM Head | [x] Ahmad Elayat | CC 1: CC 2: | CC 1: CC 2: | DONE"
+    },
+    "field": "create",
+    "before": null,
+    "after": "CC gate commit criteria and design review completed",
+    "rule": "split",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-006",
+    "control_id": "CG-06",
+    "source_ref": {
+      "page_id": "560101517",
+      "page_title": "NDB Project and Release Update - 2.12 - FEAT-19669 - PostgreSQL DR Reinit - CG Checklist",
+      "page_version": 30,
+      "table_index": 1,
+      "row_index": 0,
+      "verbatim_row_text": "[BLOCKER]PRD, Design Doc, Test Plan links in Jira - EC Met Criteria"
+    },
+    "field": "create",
+    "before": null,
+    "after": "PRD linked in Jira and approved by product",
+    "rule": "split",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-007",
+    "control_id": "CG-07",
+    "source_ref": {
+      "page_id": "560101517",
+      "page_title": "NDB Project and Release Update - 2.12 - FEAT-19669 - PostgreSQL DR Reinit - CG Checklist",
+      "page_version": 30,
+      "table_index": 1,
+      "row_index": 0,
+      "verbatim_row_text": "[BLOCKER]PRD, Design Doc, Test Plan links in Jira - EC Met Criteria"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Design document linked in Jira and reviewed",
+    "rule": "split",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-008",
+    "control_id": "CG-08",
+    "source_ref": {
+      "page_id": "560101517",
+      "page_title": "NDB Project and Release Update - 2.12 - FEAT-19669 - PostgreSQL DR Reinit - CG Checklist",
+      "page_version": 30,
+      "table_index": 1,
+      "row_index": 0,
+      "verbatim_row_text": "[BLOCKER]PRD, Design Doc, Test Plan links in Jira - EC Met Criteria"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Test plan linked in Jira and reviewed by QA",
+    "rule": "split",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-009",
+    "control_id": "CG-09",
+    "source_ref": {
+      "page_id": "560101517",
+      "page_title": "NDB Project and Release Update - 2.12 - FEAT-19669 - PostgreSQL DR Reinit - CG Checklist",
+      "page_version": 30,
+      "table_index": 1,
+      "row_index": 2,
+      "verbatim_row_text": "[BLOCKER]Any impact on the Backup and Recovery of NDB CP - new addition starting with 2.11(CPBR)"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Backup and recovery impact assessed for NDB control plane",
+    "rule": "gauge-rule R3",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-010",
+    "control_id": "CG-10",
+    "source_ref": {
+      "page_id": "560101517",
+      "page_title": "NDB Project and Release Update - 2.12 - FEAT-19669 - PostgreSQL DR Reinit - CG Checklist",
+      "page_version": 30,
+      "table_index": 1,
+      "row_index": 3,
+      "verbatim_row_text": "[BLOCKER]Code complete: UTs pass, No open dev tasks"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Code complete with unit tests passing and no open tasks",
+    "rule": "gauge-rule R4",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-011",
+    "control_id": "CG-11",
+    "source_ref": {
+      "page_id": "560101517",
+      "page_title": "NDB Project and Release Update - 2.12 - FEAT-19669 - PostgreSQL DR Reinit - CG Checklist",
+      "page_version": 30,
+      "table_index": 1,
+      "row_index": 4,
+      "verbatim_row_text": "[BLOCKER] All other Dev open non-coding work associated with the FEAT Closed"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Non-coding dev work closed with no open tickets",
+    "rule": "gauge-rule R4",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-012",
+    "control_id": "CG-12",
+    "source_ref": {
+      "page_id": "560101517",
+      "page_title": "NDB Project and Release Update - 2.12 - FEAT-19669 - PostgreSQL DR Reinit - CG Checklist",
+      "page_version": 30,
+      "table_index": 1,
+      "row_index": 5,
+      "verbatim_row_text": "[BLOCKER]Failure Mode & Effect Analysis (FMEA)"
+    },
+    "field": "create",
+    "before": null,
+    "after": "FMEA completed for failure modes effects and alerts",
+    "rule": "gauge-rule R1",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-013",
+    "control_id": "CG-13",
+    "source_ref": {
+      "page_id": "560101517",
+      "page_title": "NDB Project and Release Update - 2.12 - FEAT-19669 - PostgreSQL DR Reinit - CG Checklist",
+      "page_version": 30,
+      "table_index": 1,
+      "row_index": 6,
+      "verbatim_row_text": "[BLOCKER]RBAC Functionality Confirmed and Enabled"
+    },
+    "field": "create",
+    "before": null,
+    "after": "RBAC protection verified for new APIs and workflows",
+    "rule": "gauge-rule R3",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-014",
+    "control_id": "CG-14",
+    "source_ref": {
+      "page_id": "560101517",
+      "page_title": "NDB Project and Release Update - 2.12 - FEAT-19669 - PostgreSQL DR Reinit - CG Checklist",
+      "page_version": 30,
+      "table_index": 1,
+      "row_index": 7,
+      "verbatim_row_text": "[BLOCKER] Backward Compatibility"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Backward compatibility for NDB upgrade version mismatch reviewed",
+    "rule": "gauge-rule R3",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-015",
+    "control_id": "CG-15",
+    "source_ref": {
+      "page_id": "560101517",
+      "page_title": "NDB Project and Release Update - 2.12 - FEAT-19669 - PostgreSQL DR Reinit - CG Checklist",
+      "page_version": 30,
+      "table_index": 1,
+      "row_index": 9,
+      "verbatim_row_text": "[BLOCKER] Performance regression check"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Performance regression checked with no baseline regression",
+    "rule": "gauge-rule R2",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-016",
+    "control_id": "CG-16",
+    "source_ref": {
+      "page_id": "560101517",
+      "page_title": "NDB Project and Release Update - 2.12 - FEAT-19669 - PostgreSQL DR Reinit - CG Checklist",
+      "page_version": 30,
+      "table_index": 1,
+      "row_index": 10,
+      "verbatim_row_text": "[BLOCKER] API contract validation"
+    },
+    "field": "create",
+    "before": null,
+    "after": "API contract validation with no breaking changes documented",
+    "rule": "gauge-rule R1",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-017",
+    "control_id": "CG-17",
+    "source_ref": {
+      "page_id": "560101517",
+      "page_title": "NDB Project and Release Update - 2.12 - FEAT-19669 - PostgreSQL DR Reinit - CG Checklist",
+      "page_version": 30,
+      "table_index": 1,
+      "row_index": 11,
+      "verbatim_row_text": "[BLOCKER] Feat Rollback plan"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Feature rollback and revert plan documented and validated",
+    "rule": "gauge-rule R4",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-018",
+    "control_id": "CG-18",
+    "source_ref": {
+      "page_id": "560101517",
+      "page_title": "NDB Project and Release Update - 2.12 - FEAT-19669 - PostgreSQL DR Reinit - CG Checklist",
+      "page_version": 30,
+      "table_index": 1,
+      "row_index": 12,
+      "verbatim_row_text": "[BLOCKER] Data migration impact"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Data migration impact assessed and tested for schema changes",
+    "rule": "gauge-rule R1",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-019",
+    "control_id": "CG-19",
+    "source_ref": {
+      "page_id": "560101517",
+      "page_title": "NDB Project and Release Update - 2.12 - FEAT-19669 - PostgreSQL DR Reinit - CG Checklist",
+      "page_version": 30,
+      "table_index": 1,
+      "row_index": 13,
+      "verbatim_row_text": "[BLOCKER] SLA Impact"
+    },
+    "field": "create",
+    "before": null,
+    "after": "SLA impact verified with no RPO or RTO regression",
+    "rule": "gauge-rule R4",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-020",
+    "control_id": "CG-20",
+    "source_ref": {
+      "page_id": "560101517",
+      "page_title": "NDB Project and Release Update - 2.12 - FEAT-19669 - PostgreSQL DR Reinit - CG Checklist",
+      "page_version": 30,
+      "table_index": 1,
+      "row_index": 15,
+      "verbatim_row_text": "[BLOCKER]Demo(< 5 mins)"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Feature demo recorded under five minutes with sharing link",
+    "rule": "gauge-rule R2",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-021",
+    "control_id": "CG-21",
+    "source_ref": {
+      "page_id": "560101517",
+      "page_title": "NDB Project and Release Update - 2.12 - FEAT-19669 - PostgreSQL DR Reinit - CG Checklist",
+      "page_version": 30,
+      "table_index": 1,
+      "row_index": 16,
+      "verbatim_row_text": "[BLOCKER] DBE Review"
+    },
+    "field": "create",
+    "before": null,
+    "after": "DBE review completed with sign-off from database expert",
+    "rule": "gauge-rule R2",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-022",
+    "control_id": "CG-22",
+    "source_ref": {
+      "page_id": "560101517",
+      "page_title": "NDB Project and Release Update - 2.12 - FEAT-19669 - PostgreSQL DR Reinit - CG Checklist",
+      "page_version": 30,
+      "table_index": 1,
+      "row_index": 17,
+      "verbatim_row_text": "[ADVISORY]UX FnF review completed"
+    },
+    "field": "create",
+    "before": null,
+    "after": "UX Fit and Finish review completed with UX and PM sign-off",
+    "rule": "gauge-rule R2",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-023",
+    "control_id": "CG-23",
+    "source_ref": {
+      "page_id": "560101517",
+      "page_title": "NDB Project and Release Update - 2.12 - FEAT-19669 - PostgreSQL DR Reinit - CG Checklist",
+      "page_version": 30,
+      "table_index": 2,
+      "row_index": 0,
+      "verbatim_row_text": "Feature On/Off Switch | Can the feature be turned on/off using a NDB Config flag"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Feature on and off switch verified via NDB config flag",
+    "rule": "gauge-rule R3",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-024",
+    "control_id": "CG-24",
+    "source_ref": {
+      "page_id": "560101517",
+      "page_title": "NDB Project and Release Update - 2.12 - FEAT-19669 - PostgreSQL DR Reinit - CG Checklist",
+      "page_version": 30,
+      "table_index": 2,
+      "row_index": 2,
+      "verbatim_row_text": "Telemetry/Pulse - Has the Minimum set of metrics to determine usage/adoption been added?"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Telemetry Pulse minimum usage and adoption metrics defined",
+    "rule": "gauge-rule R2",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-025",
+    "control_id": "CG-25",
+    "source_ref": {
+      "page_id": "560101517",
+      "page_title": "NDB Project and Release Update - 2.12 - FEAT-19669 - PostgreSQL DR Reinit - CG Checklist",
+      "page_version": 30,
+      "table_index": 2,
+      "row_index": 13,
+      "verbatim_row_text": "Log and Audit Information | New logs/services, log paths"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Logs and diagnostic bundle path documented for troubleshooting",
+    "rule": "gauge-rule R4",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-026",
+    "control_id": "CG-26",
+    "source_ref": {
+      "page_id": "560101517",
+      "page_title": "NDB Project and Release Update - 2.12 - FEAT-19669 - PostgreSQL DR Reinit - CG Checklist",
+      "page_version": 30,
+      "table_index": 2,
+      "row_index": 14,
+      "verbatim_row_text": "Guardrails, prechecks, health checks, alerts"
+    },
+    "field": "create",
+    "before": null,
+    "after": "New alerts and guardrails reviewed with consolidated doc list",
+    "rule": "gauge-rule R3",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-027",
+    "control_id": "CG-27",
+    "source_ref": {
+      "page_id": "560101517",
+      "page_title": "NDB Project and Release Update - 2.12 - FEAT-19669 - PostgreSQL DR Reinit - CG Checklist",
+      "page_version": 30,
+      "table_index": 2,
+      "row_index": 17,
+      "verbatim_row_text": "Upgrades Impact | Impact on upgrade workflow"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Upgrade impact assessed for NDB control plane version compatibility",
+    "rule": "threshold-rule T2",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-028",
+    "control_id": "CG-28",
+    "source_ref": {
+      "page_id": "560101517",
+      "page_title": "NDB Project and Release Update - 2.12 - FEAT-19669 - PostgreSQL DR Reinit - CG Checklist",
+      "page_version": 30,
+      "table_index": 2,
+      "row_index": 18,
+      "verbatim_row_text": "UI/UX | UI/UX changes"
+    },
+    "field": "create",
+    "before": null,
+    "after": "UI and UX changes reviewed and approved by UI lead",
+    "rule": "gauge-rule R3",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-029",
+    "control_id": "CG-29",
+    "source_ref": {
+      "page_id": "560101517",
+      "page_title": "NDB Project and Release Update - 2.12 - FEAT-19669 - PostgreSQL DR Reinit - CG Checklist",
+      "page_version": 30,
+      "table_index": 2,
+      "row_index": 22,
+      "verbatim_row_text": "Supported and Unsupported Configurations and workflows"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Supported and unsupported configurations documented for customers",
+    "rule": "gauge-rule R2",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-030",
+    "control_id": "CG-30",
+    "source_ref": {
+      "page_id": "560101517",
+      "page_title": "NDB Project and Release Update - 2.12 - FEAT-19669 - PostgreSQL DR Reinit - CG Checklist",
+      "page_version": 30,
+      "table_index": 2,
+      "row_index": 26,
+      "verbatim_row_text": "TOI Readiness - ToI started | TOI must be ready before PG Gate"
+    },
+    "field": "create",
+    "before": null,
+    "after": "TOI readiness started with template and recording links before PG",
+    "rule": "gauge-rule R2",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-031",
+    "control_id": "CG-31",
+    "source_ref": {
+      "page_id": "560101517",
+      "page_title": "NDB Project and Release Update - 2.12 - FEAT-19669 - PostgreSQL DR Reinit - CG Checklist",
+      "page_version": 30,
+      "table_index": 2,
+      "row_index": 30,
+      "verbatim_row_text": "Serviceability Approval | Serviceability Engineer approval (YES/NO)"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Serviceability approval obtained from serviceability engineer",
+    "rule": "gauge-rule R4",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-032",
+    "control_id": "CG-32",
+    "source_ref": {
+      "page_id": "554369071",
+      "page_title": "Nutanix Enterprise AI: 2.9.0",
+      "page_version": 38,
+      "table_index": 3,
+      "row_index": 2,
+      "verbatim_row_text": "Test plan is written and reviewed"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Test plan written and reviewed by QA lead",
+    "rule": "gauge-rule R2",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-033",
+    "control_id": "CG-33",
+    "source_ref": {
+      "page_id": "554369071",
+      "page_title": "Nutanix Enterprise AI: 2.9.0",
+      "page_version": 38,
+      "table_index": 3,
+      "row_index": 6,
+      "verbatim_row_text": "System testing is complete"
+    },
+    "field": "create",
+    "before": null,
+    "after": "System testing completed with sign-off from ST lead",
+    "rule": "gauge-rule R2",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-034",
+    "control_id": "CG-34",
+    "source_ref": {
+      "page_id": "554369071",
+      "page_title": "Nutanix Enterprise AI: 2.9.0",
+      "page_version": 38,
+      "table_index": 3,
+      "row_index": 8,
+      "verbatim_row_text": "Performance and scale testing is complete, where applicable"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Performance and scale testing completed where applicable",
+    "rule": "gauge-rule R2",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-035",
+    "control_id": "CG-35",
+    "source_ref": {
+      "page_id": "554369071",
+      "page_title": "Nutanix Enterprise AI: 2.9.0",
+      "page_version": 38,
+      "table_index": 2,
+      "row_index": 1,
+      "verbatim_row_text": "Legal review completed"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Legal review completed with approval from Legal head",
+    "rule": "gauge-rule R4",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-036",
+    "control_id": "CG-36",
+    "source_ref": {
+      "page_id": "554369071",
+      "page_title": "Nutanix Enterprise AI: 2.9.0",
+      "page_version": 38,
+      "table_index": 2,
+      "row_index": 2,
+      "verbatim_row_text": "Trade Compliance Approval | DONE"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Trade compliance approval obtained for export controls",
+    "rule": "gauge-rule R4",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-037",
+    "control_id": "PG-01",
+    "source_ref": {
+      "page_id": "554369071",
+      "page_title": "Nutanix Enterprise AI: 2.9.0",
+      "page_version": 38,
+      "table_index": 4,
+      "row_index": 0,
+      "verbatim_row_text": "Code coverage is at least 85% for the applicable new code and test code"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Code coverage at least 85 percent for new code with no drop",
+    "rule": "threshold-rule T2",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-038",
+    "control_id": "PG-02",
+    "source_ref": {
+      "page_id": "554369071",
+      "page_title": "Nutanix Enterprise AI: 2.9.0",
+      "page_version": 38,
+      "table_index": 5,
+      "row_index": 1,
+      "verbatim_row_text": "All P0/P1 bugs are fixed"
+    },
+    "field": "create",
+    "before": null,
+    "after": "All P0 and P1 bug fixes completed with zero open defects",
+    "rule": "split",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-039",
+    "control_id": "PG-03",
+    "source_ref": {
+      "page_id": "554369071",
+      "page_title": "Nutanix Enterprise AI: 2.9.0",
+      "page_version": 38,
+      "table_index": 5,
+      "row_index": 2,
+      "verbatim_row_text": "All P0/P1 bug fixes are verified and signed off by QA"
+    },
+    "field": "create",
+    "before": null,
+    "after": "All P0 and P1 bug fixes verified and signed off by QA",
+    "rule": "split",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-040",
+    "control_id": "PG-04",
+    "source_ref": {
+      "page_id": "554369071",
+      "page_title": "Nutanix Enterprise AI: 2.9.0",
+      "page_version": 38,
+      "table_index": 5,
+      "row_index": 3,
+      "verbatim_row_text": "Functional, system, pTest, performance, integration, supportability, use-case, and API tests are rerun after CG and pass"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Functional and API tests rerun after CG and passed on RC",
+    "rule": "threshold-rule T2",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-041",
+    "control_id": "PG-05",
+    "source_ref": {
+      "page_id": "554369071",
+      "page_title": "Nutanix Enterprise AI: 2.9.0",
+      "page_version": 38,
+      "table_index": 5,
+      "row_index": 4,
+      "verbatim_row_text": "Test automation is complete and integrated into the regression suite"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Test automation completed and integrated into regression suite",
+    "rule": "gauge-rule R4",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-042",
+    "control_id": "PG-06",
+    "source_ref": {
+      "page_id": "554369071",
+      "page_title": "Nutanix Enterprise AI: 2.9.0",
+      "page_version": 38,
+      "table_index": 5,
+      "row_index": 5,
+      "verbatim_row_text": "Upgrade and compatibility testing is complete | Pending for RC0 and RC1"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Upgrade and compatibility testing completed on RC0 and RC1",
+    "rule": "threshold-rule T2",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-043",
+    "control_id": "PG-07",
+    "source_ref": {
+      "page_id": "554369071",
+      "page_title": "Nutanix Enterprise AI: 2.9.0",
+      "page_version": 38,
+      "table_index": 5,
+      "row_index": 6,
+      "verbatim_row_text": "Feature QI includes three passes with a trend greater than 90%"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Quality Index passes three times with trend greater than 90 percent",
+    "rule": "threshold-rule T2",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-044",
+    "control_id": "PG-08",
+    "source_ref": {
+      "page_id": "554369071",
+      "page_title": "Nutanix Enterprise AI: 2.9.0",
+      "page_version": 38,
+      "table_index": 5,
+      "row_index": 7,
+      "verbatim_row_text": "Documentation inputs are delivered to Technical Publications | Done"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Documentation inputs delivered to Technical Publications",
+    "rule": "gauge-rule R2",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-045",
+    "control_id": "PG-09",
+    "source_ref": {
+      "page_id": "554369071",
+      "page_title": "Nutanix Enterprise AI: 2.9.0",
+      "page_version": 38,
+      "table_index": 5,
+      "row_index": 11,
+      "verbatim_row_text": "On/off switch is verified and left Off in the release branch until the feature is fully validated"
+    },
+    "field": "create",
+    "before": null,
+    "after": "On and off switch verified and left off until validated",
+    "rule": "gauge-rule R3",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-046",
+    "control_id": "PG-10",
+    "source_ref": {
+      "page_id": "554369071",
+      "page_title": "Nutanix Enterprise AI: 2.9.0",
+      "page_version": 38,
+      "table_index": 5,
+      "row_index": 12,
+      "verbatim_row_text": "Pulse output is verified"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Pulse output verified for feature with tracking enabled",
+    "rule": "gauge-rule R2",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-047",
+    "control_id": "REL-01",
+    "source_ref": {
+      "page_id": "611044434",
+      "page_title": "Janus.1 MR - Release Readiness Checklist - December 2026",
+      "page_version": 25,
+      "table_index": 1,
+      "row_index": 0,
+      "verbatim_row_text": "Product Management | Key Features identified and given to Product Marketing | Done"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Key features identified and given to product marketing",
+    "rule": "gauge-rule R4",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-048",
+    "control_id": "REL-02",
+    "source_ref": {
+      "page_id": "611044434",
+      "page_title": "Janus.1 MR - Release Readiness Checklist - December 2026",
+      "page_version": 25,
+      "table_index": 1,
+      "row_index": 5,
+      "verbatim_row_text": "Support Readiness | KBs done"
+    },
+    "field": "create",
+    "before": null,
+    "after": "KB articles created or updated for support readiness",
+    "rule": "gauge-rule R4",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-049",
+    "control_id": "REL-03",
+    "source_ref": {
+      "page_id": "560088757",
+      "page_title": "NDB-2.12-Release-Readiness",
+      "page_version": 43,
+      "table_index": 4,
+      "row_index": 10,
+      "verbatim_row_text": "Portal Posting | Planned Portal Posting"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Release bits posted to staging and portal with sign-off",
+    "rule": "gauge-rule R4",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-050",
+    "control_id": "REL-04",
+    "source_ref": {
+      "page_id": "611044434",
+      "page_title": "Janus.1 MR - Release Readiness Checklist - December 2026",
+      "page_version": 25,
+      "table_index": 1,
+      "row_index": 10,
+      "verbatim_row_text": "RM / TPM | Release Management sign-off"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Release Management sign-off meeting completed with waiver review",
+    "rule": "gauge-rule R4",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-051",
+    "control_id": "CG-37",
+    "source_ref": {
+      "page_id": "560088757",
+      "page_title": "NDB-2.12-Release-Readiness",
+      "page_version": 43,
+      "table_index": 1,
+      "row_index": 1,
+      "verbatim_row_text": "Release QI | P0: 91%"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Quality Index for P0 tests measured at 91 percent",
+    "rule": "threshold-rule T1",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-052",
+    "control_id": "REL-05",
+    "source_ref": {
+      "page_id": "560088757",
+      "page_title": "NDB-2.12-Release-Readiness",
+      "page_version": 43,
+      "table_index": 1,
+      "row_index": 4,
+      "verbatim_row_text": "Regression Runs | Run countP0 QI190 %2 & 390 %487 %591 %"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Regression runs executed on RC with 5 runs at 87 percent",
+    "rule": "threshold-rule T2",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-053",
+    "control_id": "CG-38",
+    "source_ref": {
+      "page_id": "554391196",
+      "page_title": "Janus.1 Release checklist",
+      "page_version": 24,
+      "table_index": 0,
+      "row_index": 2,
+      "verbatim_row_text": "Security review | Owner | Status | ETA"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Security review checklist completed with owner sign-off",
+    "rule": "gauge-rule R4",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-054",
+    "control_id": "CG-39",
+    "source_ref": {
+      "page_id": "554391196",
+      "page_title": "Janus.1 Release checklist",
+      "page_version": 24,
+      "table_index": 0,
+      "row_index": 5,
+      "verbatim_row_text": "Documentation | Owner | Status"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Documentation readiness confirmed with doc team ownership",
+    "rule": "gauge-rule R2",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-055",
+    "control_id": "REL-06",
+    "source_ref": {
+      "page_id": "223332609",
+      "page_title": "LCM Fwk Release Calendar",
+      "page_version": 99,
+      "table_index": 2,
+      "row_index": 0,
+      "verbatim_row_text": "LCM-3.1 | FEAT/Major | Aligned with AOS-7.0/Pegasus | 31-July-2024"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Release calendar EC and Code Complete dates published for alignment",
+    "rule": "gauge-rule R4",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:39:35.057Z"
+  },
+  {
+    "ledger_id": "L-056",
+    "control_id": "CG-40",
+    "source_ref": {
+      "page_id": "560101517",
+      "page_title": "NDB Project and Release Update - 2.12 - FEAT-19669 - PostgreSQL DR Reinit - CG Checklist",
+      "page_version": 30,
+      "table_index": 2,
+      "row_index": 1,
+      "verbatim_row_text": "Telemetry/Pulse - Has the Minimum set of metrics to determine usage/adoption been added? | Feature version, Config settings, Cluster UUID identification"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Telemetry minimum metrics for feature adoption defined",
+    "rule": "split",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.208Z"
+  },
+  {
+    "ledger_id": "L-057",
+    "control_id": "CG-41",
+    "source_ref": {
+      "page_id": "560101517",
+      "page_title": "NDB Project and Release Update - 2.12 - FEAT-19669 - PostgreSQL DR Reinit - CG Checklist",
+      "page_version": 30,
+      "table_index": 2,
+      "row_index": 2,
+      "verbatim_row_text": "Telemetry/Pulse | Usage / adoption / effectiveness / Failures metrics | Success/failure rates of the new Reinit workflow should be tracked via Pulse"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Telemetry usage and effectiveness metrics tracked for failures",
+    "rule": "split",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-058",
+    "control_id": "CG-42",
+    "source_ref": {
+      "page_id": "560101517",
+      "page_title": "NDB Project and Release Update - 2.12 - FEAT-19669 - PostgreSQL DR Reinit - CG Checklist",
+      "page_version": 30,
+      "table_index": 2,
+      "row_index": 3,
+      "verbatim_row_text": "Telemetry/Pulse | Data catalog, tables and attributes in pulse | Table: Columns:"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Pulse data catalog tables and attributes documented",
+    "rule": "split",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-059",
+    "control_id": "CG-43",
+    "source_ref": {
+      "page_id": "560101517",
+      "page_title": "NDB Project and Release Update - 2.12 - FEAT-19669 - PostgreSQL DR Reinit - CG Checklist",
+      "page_version": 30,
+      "table_index": 2,
+      "row_index": 4,
+      "verbatim_row_text": "Telemetry/Pulse | External cluster communication pulse data"
+    },
+    "field": "create",
+    "before": null,
+    "after": "External cluster pulse communication verified for reporting",
+    "rule": "split",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-060",
+    "control_id": "CG-44",
+    "source_ref": {
+      "page_id": "560101517",
+      "page_title": "NDB Project and Release Update - 2.12 - FEAT-19669 - PostgreSQL DR Reinit - CG Checklist",
+      "page_version": 30,
+      "table_index": 2,
+      "row_index": 5,
+      "verbatim_row_text": "Telemetry/Pulse | Pending telemetry tasks"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Pending telemetry tasks tracked and scheduled before PG",
+    "rule": "split",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-061",
+    "control_id": "CG-45",
+    "source_ref": {
+      "page_id": "560101517",
+      "page_title": "NDB Project and Release Update - 2.12 - FEAT-19669 - PostgreSQL DR Reinit - CG Checklist",
+      "page_version": 30,
+      "table_index": 2,
+      "row_index": 6,
+      "verbatim_row_text": "Telemetry/Pulse | Serviceability review of data collection"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Serviceability review of Pulse data collection completed",
+    "rule": "split",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-062",
+    "control_id": "CG-46",
+    "source_ref": {
+      "page_id": "560088757",
+      "page_title": "NDB-2.12-Release-Readiness",
+      "page_version": 43,
+      "table_index": 1,
+      "row_index": 1,
+      "verbatim_row_text": "Release QI | P0: 91%"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Quality Index measured for P0 tests at CG with baseline",
+    "rule": "threshold-rule T2",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-063",
+    "control_id": "PG-11",
+    "source_ref": {
+      "page_id": "554369071",
+      "page_title": "Nutanix Enterprise AI: 2.9.0",
+      "page_version": 38,
+      "table_index": 5,
+      "row_index": 6,
+      "verbatim_row_text": "Feature QI includes three passes with a trend greater than 90%"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Quality Index trend passes three times above threshold on RC",
+    "rule": "threshold-rule T2",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-064",
+    "control_id": "CG-47",
+    "source_ref": {
+      "page_id": "560088757",
+      "page_title": "NDB-2.12-Release-Readiness",
+      "page_version": 43,
+      "table_index": 4,
+      "row_index": 0,
+      "verbatim_row_text": "Security design review due at EC completed | EC"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Security design review due at EC completed",
+    "rule": "merge",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-065",
+    "control_id": "CG-48",
+    "source_ref": {
+      "page_id": "560088757",
+      "page_title": "NDB-2.12-Release-Readiness",
+      "page_version": 43,
+      "table_index": 4,
+      "row_index": 1,
+      "verbatim_row_text": "Black Duck scan triggered at CG with report filed | CG"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Black Duck scan triggered at CG with report filed",
+    "rule": "merge",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-066",
+    "control_id": "CG-49",
+    "source_ref": {
+      "page_id": "560088757",
+      "page_title": "NDB-2.12-Release-Readiness",
+      "page_version": 43,
+      "table_index": 4,
+      "row_index": 1,
+      "verbatim_row_text": "Feature draft shared with Docs at CG with link | CG"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Feature draft shared with Docs at CG with link",
+    "rule": "merge",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-067",
+    "control_id": "PG-12",
+    "source_ref": {
+      "page_id": "560088757",
+      "page_title": "NDB-2.12-Release-Readiness",
+      "page_version": 43,
+      "table_index": 4,
+      "row_index": 1,
+      "verbatim_row_text": "User and Admin guide drafts submitted by PG | PG"
+    },
+    "field": "create",
+    "before": null,
+    "after": "User and Admin guide drafts submitted by PG",
+    "rule": "merge",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-068",
+    "control_id": "PG-13",
+    "source_ref": {
+      "page_id": "560088757",
+      "page_title": "NDB-2.12-Release-Readiness",
+      "page_version": 43,
+      "table_index": 4,
+      "row_index": 1,
+      "verbatim_row_text": "Support Readiness handoff completed at PG | PG"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Support Readiness handoff completed at PG",
+    "rule": "merge",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-069",
+    "control_id": "PG-14",
+    "source_ref": {
+      "page_id": "560088757",
+      "page_title": "NDB-2.12-Release-Readiness",
+      "page_version": 43,
+      "table_index": 4,
+      "row_index": 1,
+      "verbatim_row_text": "Major Telemetry and Pulse work complete by PG | PG"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Major Telemetry and Pulse work complete by PG",
+    "rule": "merge",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-070",
+    "control_id": "CG-50",
+    "source_ref": {
+      "page_id": "560088757",
+      "page_title": "NDB-2.12-Release-Readiness",
+      "page_version": 43,
+      "table_index": 4,
+      "row_index": 1,
+      "verbatim_row_text": "Bucket 1 Features tracked at CG and PG with status | CG/PG"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Bucket 1 Features tracked at CG and PG with status",
+    "rule": "merge",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-071",
+    "control_id": "CG-51",
+    "source_ref": {
+      "page_id": "560088757",
+      "page_title": "NDB-2.12-Release-Readiness",
+      "page_version": 43,
+      "table_index": 4,
+      "row_index": 1,
+      "verbatim_row_text": "Bucket 2 PSIs inside Epics tracked at CG and PG | CG/PG"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Bucket 2 PSIs inside Epics tracked at CG and PG",
+    "rule": "merge",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-072",
+    "control_id": "CG-52",
+    "source_ref": {
+      "page_id": "560088757",
+      "page_title": "NDB-2.12-Release-Readiness",
+      "page_version": 43,
+      "table_index": 4,
+      "row_index": 1,
+      "verbatim_row_text": "Bucket 3 bugs and KTLO tracked at CG and PG | CG/PG"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Bucket 3 bugs and KTLO tracked at CG and PG",
+    "rule": "merge",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-073",
+    "control_id": "REL-07",
+    "source_ref": {
+      "page_id": "560088757",
+      "page_title": "NDB-2.12-Release-Readiness",
+      "page_version": 43,
+      "table_index": 4,
+      "row_index": 1,
+      "verbatim_row_text": "Release type validated as 1-dot, 2-dot, 3-dot or hotfix | Release"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Release type validated as 1-dot, 2-dot, 3-dot or hotfix",
+    "rule": "merge",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-074",
+    "control_id": "REL-08",
+    "source_ref": {
+      "page_id": "560088757",
+      "page_title": "NDB-2.12-Release-Readiness",
+      "page_version": 43,
+      "table_index": 4,
+      "row_index": 1,
+      "verbatim_row_text": "Gate waivers granted only by Release Management | Release"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Gate waivers granted only by Release Management",
+    "rule": "merge",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-075",
+    "control_id": "CG-53",
+    "source_ref": {
+      "page_id": "560088757",
+      "page_title": "NDB-2.12-Release-Readiness",
+      "page_version": 43,
+      "table_index": 4,
+      "row_index": 1,
+      "verbatim_row_text": "CC and EC dates owned by TPM, Release date owned by RM | Pre-Release"
+    },
+    "field": "create",
+    "before": null,
+    "after": "CC and EC dates owned by TPM, Release date owned by RM",
+    "rule": "merge",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-076",
+    "control_id": "CG-54",
+    "source_ref": {
+      "page_id": "560088757",
+      "page_title": "NDB-2.12-Release-Readiness",
+      "page_version": 43,
+      "table_index": 4,
+      "row_index": 1,
+      "verbatim_row_text": "FeAT Manager pair Dev Lead plus QA Lead assigned | CG"
+    },
+    "field": "create",
+    "before": null,
+    "after": "FeAT Manager pair Dev Lead plus QA Lead assigned",
+    "rule": "merge",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-077",
+    "control_id": "CG-55",
+    "source_ref": {
+      "page_id": "560088757",
+      "page_title": "NDB-2.12-Release-Readiness",
+      "page_version": 43,
+      "table_index": 4,
+      "row_index": 1,
+      "verbatim_row_text": "Component Manager people manager accountability verified | CG"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Component Manager people manager accountability verified",
+    "rule": "merge",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-078",
+    "control_id": "PG-15",
+    "source_ref": {
+      "page_id": "560088757",
+      "page_title": "NDB-2.12-Release-Readiness",
+      "page_version": 43,
+      "table_index": 4,
+      "row_index": 1,
+      "verbatim_row_text": "Regression runs on RC executed with 5 runs at 87% | PG"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Regression runs on RC executed with 5 runs at 87%",
+    "rule": "merge",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-079",
+    "control_id": "CG-56",
+    "source_ref": {
+      "page_id": "554391196",
+      "page_title": "Janus.1 Release checklist",
+      "page_version": 24,
+      "table_index": 0,
+      "row_index": 2,
+      "verbatim_row_text": "System test environment provisioned with required hardware | Owner | Status"
+    },
+    "field": "create",
+    "before": null,
+    "after": "System test environment provisioned with required hardware",
+    "rule": "gauge-rule R2",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-080",
+    "control_id": "CG-57",
+    "source_ref": {
+      "page_id": "554391196",
+      "page_title": "Janus.1 Release checklist",
+      "page_version": 24,
+      "table_index": 0,
+      "row_index": 2,
+      "verbatim_row_text": "Scale testing completed with target node count verified | Owner | Status"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Scale testing completed with target node count verified",
+    "rule": "gauge-rule R2",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-081",
+    "control_id": "CG-58",
+    "source_ref": {
+      "page_id": "554391196",
+      "page_title": "Janus.1 Release checklist",
+      "page_version": 24,
+      "table_index": 0,
+      "row_index": 2,
+      "verbatim_row_text": "Longevity test passed with no memory leaks detected | Owner | Status"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Longevity test passed with no memory leaks detected",
+    "rule": "gauge-rule R2",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-082",
+    "control_id": "CG-59",
+    "source_ref": {
+      "page_id": "554391196",
+      "page_title": "Janus.1 Release checklist",
+      "page_version": 24,
+      "table_index": 0,
+      "row_index": 2,
+      "verbatim_row_text": "Upgrade test N-1 and dark site completed on RC | Owner | Status"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Upgrade test N-1 and dark site completed on RC",
+    "rule": "gauge-rule R2",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-083",
+    "control_id": "CG-60",
+    "source_ref": {
+      "page_id": "554391196",
+      "page_title": "Janus.1 Release checklist",
+      "page_version": 24,
+      "table_index": 0,
+      "row_index": 2,
+      "verbatim_row_text": "Security threat model reviewed and approved | Owner | Status"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Security threat model reviewed and approved",
+    "rule": "gauge-rule R2",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-084",
+    "control_id": "CG-61",
+    "source_ref": {
+      "page_id": "554391196",
+      "page_title": "Janus.1 Release checklist",
+      "page_version": 24,
+      "table_index": 0,
+      "row_index": 2,
+      "verbatim_row_text": "Architecture review completed with feedback addressed | Owner | Status"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Architecture review completed with feedback addressed",
+    "rule": "gauge-rule R2",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-085",
+    "control_id": "CG-62",
+    "source_ref": {
+      "page_id": "554391196",
+      "page_title": "Janus.1 Release checklist",
+      "page_version": 24,
+      "table_index": 0,
+      "row_index": 2,
+      "verbatim_row_text": "Customer documentation for API changes published | Owner | Status"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Customer documentation for API changes published",
+    "rule": "gauge-rule R2",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-086",
+    "control_id": "CG-63",
+    "source_ref": {
+      "page_id": "554391196",
+      "page_title": "Janus.1 Release checklist",
+      "page_version": 24,
+      "table_index": 0,
+      "row_index": 2,
+      "verbatim_row_text": "Support KB articles for known issues published | Owner | Status"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Support KB articles for known issues published",
+    "rule": "gauge-rule R2",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-087",
+    "control_id": "CG-64",
+    "source_ref": {
+      "page_id": "554391196",
+      "page_title": "Janus.1 Release checklist",
+      "page_version": 24,
+      "table_index": 0,
+      "row_index": 2,
+      "verbatim_row_text": "Telemetry alerts configured and verified in staging | Owner | Status"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Telemetry alerts configured and verified in staging",
+    "rule": "gauge-rule R2",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-088",
+    "control_id": "CG-65",
+    "source_ref": {
+      "page_id": "554391196",
+      "page_title": "Janus.1 Release checklist",
+      "page_version": 24,
+      "table_index": 0,
+      "row_index": 2,
+      "verbatim_row_text": "Rollback tested by restoring previous version successfully | Owner | Status"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Rollback tested by restoring previous version successfully",
+    "rule": "gauge-rule R2",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-089",
+    "control_id": "CG-66",
+    "source_ref": {
+      "page_id": "554391196",
+      "page_title": "Janus.1 Release checklist",
+      "page_version": 24,
+      "table_index": 0,
+      "row_index": 2,
+      "verbatim_row_text": "Cross-team dependency sign-off obtained from each owner | Owner | Status"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Cross-team dependency sign-off obtained from each owner",
+    "rule": "gauge-rule R2",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-090",
+    "control_id": "CG-67",
+    "source_ref": {
+      "page_id": "554391196",
+      "page_title": "Janus.1 Release checklist",
+      "page_version": 24,
+      "table_index": 0,
+      "row_index": 2,
+      "verbatim_row_text": "Legal review for third-party libraries completed | Owner | Status"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Legal review for third-party libraries completed",
+    "rule": "gauge-rule R2",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-091",
+    "control_id": "CG-68",
+    "source_ref": {
+      "page_id": "554391196",
+      "page_title": "Janus.1 Release checklist",
+      "page_version": 24,
+      "table_index": 0,
+      "row_index": 2,
+      "verbatim_row_text": "Performance benchmarks meet SLI and SLO targets | Owner | Status"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Performance benchmarks meet SLI and SLO targets",
+    "rule": "gauge-rule R2",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-092",
+    "control_id": "CG-69",
+    "source_ref": {
+      "page_id": "554391196",
+      "page_title": "Janus.1 Release checklist",
+      "page_version": 24,
+      "table_index": 0,
+      "row_index": 2,
+      "verbatim_row_text": "Chaos testing injects failures without data loss | Owner | Status"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Chaos testing injects failures without data loss",
+    "rule": "gauge-rule R2",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-093",
+    "control_id": "CG-70",
+    "source_ref": {
+      "page_id": "554391196",
+      "page_title": "Janus.1 Release checklist",
+      "page_version": 24,
+      "table_index": 0,
+      "row_index": 2,
+      "verbatim_row_text": "Observability dashboards show feature health metrics | Owner | Status"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Observability dashboards show feature health metrics",
+    "rule": "gauge-rule R2",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-094",
+    "control_id": "CG-71",
+    "source_ref": {
+      "page_id": "554391196",
+      "page_title": "Janus.1 Release checklist",
+      "page_version": 24,
+      "table_index": 0,
+      "row_index": 2,
+      "verbatim_row_text": "On-call runbook updated with troubleshooting steps | Owner | Status"
+    },
+    "field": "create",
+    "before": null,
+    "after": "On-call runbook updated with troubleshooting steps",
+    "rule": "gauge-rule R2",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-095",
+    "control_id": "CG-72",
+    "source_ref": {
+      "page_id": "554391196",
+      "page_title": "Janus.1 Release checklist",
+      "page_version": 24,
+      "table_index": 0,
+      "row_index": 2,
+      "verbatim_row_text": "Incident communication plan for GA reviewed by PM | Owner | Status"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Incident communication plan for GA reviewed by PM",
+    "rule": "gauge-rule R2",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-096",
+    "control_id": "CG-73",
+    "source_ref": {
+      "page_id": "554391196",
+      "page_title": "Janus.1 Release checklist",
+      "page_version": 24,
+      "table_index": 0,
+      "row_index": 2,
+      "verbatim_row_text": "Accessibility audit passed with no blocker issues | Owner | Status"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Accessibility audit passed with no blocker issues",
+    "rule": "gauge-rule R2",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-097",
+    "control_id": "CG-74",
+    "source_ref": {
+      "page_id": "554391196",
+      "page_title": "Janus.1 Release checklist",
+      "page_version": 24,
+      "table_index": 0,
+      "row_index": 2,
+      "verbatim_row_text": "Internationalization strings extracted and translated | Owner | Status"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Internationalization strings extracted and translated",
+    "rule": "gauge-rule R2",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-098",
+    "control_id": "CG-75",
+    "source_ref": {
+      "page_id": "554391196",
+      "page_title": "Janus.1 Release checklist",
+      "page_version": 24,
+      "table_index": 0,
+      "row_index": 2,
+      "verbatim_row_text": "Privacy review completed for personal data handling | Owner | Status"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Privacy review completed for personal data handling",
+    "rule": "gauge-rule R2",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-099",
+    "control_id": "REL-09",
+    "source_ref": {
+      "page_id": "611044434",
+      "page_title": "Janus.1 MR - Release Readiness Checklist - December 2026",
+      "page_version": 25,
+      "table_index": 1,
+      "row_index": 5,
+      "verbatim_row_text": "Engineering sign-off with no P0 or P1 bugs open | Eng Head | Done"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Engineering sign-off with no P0 or P1 bugs open",
+    "rule": "gauge-rule R4",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-100",
+    "control_id": "REL-10",
+    "source_ref": {
+      "page_id": "611044434",
+      "page_title": "Janus.1 MR - Release Readiness Checklist - December 2026",
+      "page_version": 25,
+      "table_index": 1,
+      "row_index": 5,
+      "verbatim_row_text": "Product marketing collateral approved for GA | PMM | Done"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Product marketing collateral approved for GA",
+    "rule": "gauge-rule R4",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-101",
+    "control_id": "REL-11",
+    "source_ref": {
+      "page_id": "611044434",
+      "page_title": "Janus.1 MR - Release Readiness Checklist - December 2026",
+      "page_version": 25,
+      "table_index": 1,
+      "row_index": 5,
+      "verbatim_row_text": "Sales enablement training completed with recording | Sales Enablement | Done"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Sales enablement training completed with recording",
+    "rule": "gauge-rule R4",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-102",
+    "control_id": "REL-12",
+    "source_ref": {
+      "page_id": "611044434",
+      "page_title": "Janus.1 MR - Release Readiness Checklist - December 2026",
+      "page_version": 25,
+      "table_index": 1,
+      "row_index": 5,
+      "verbatim_row_text": "Customer success readiness with playbooks delivered | Support | Done"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Customer success readiness with playbooks delivered",
+    "rule": "gauge-rule R4",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-103",
+    "control_id": "REL-13",
+    "source_ref": {
+      "page_id": "611044434",
+      "page_title": "Janus.1 MR - Release Readiness Checklist - December 2026",
+      "page_version": 25,
+      "table_index": 1,
+      "row_index": 5,
+      "verbatim_row_text": "DevOps pipeline for release branch cut verified | DevOps | Done"
+    },
+    "field": "create",
+    "before": null,
+    "after": "DevOps pipeline for release branch cut verified",
+    "rule": "gauge-rule R4",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-104",
+    "control_id": "REL-14",
+    "source_ref": {
+      "page_id": "611044434",
+      "page_title": "Janus.1 MR - Release Readiness Checklist - December 2026",
+      "page_version": 25,
+      "table_index": 1,
+      "row_index": 5,
+      "verbatim_row_text": "Portal team staging verification passed with checklist | Portal team | Done"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Portal team staging verification passed with checklist",
+    "rule": "gauge-rule R4",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-105",
+    "control_id": "REL-15",
+    "source_ref": {
+      "page_id": "611044434",
+      "page_title": "Janus.1 MR - Release Readiness Checklist - December 2026",
+      "page_version": 25,
+      "table_index": 1,
+      "row_index": 5,
+      "verbatim_row_text": "Platform compatibility matrix for AOS and PC verified | Platform team | Done"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Platform compatibility matrix for AOS and PC verified",
+    "rule": "gauge-rule R4",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-106",
+    "control_id": "REL-16",
+    "source_ref": {
+      "page_id": "611044434",
+      "page_title": "Janus.1 MR - Release Readiness Checklist - December 2026",
+      "page_version": 25,
+      "table_index": 1,
+      "row_index": 5,
+      "verbatim_row_text": "Ecosystem partner certification completed where required | Solutions team | Done"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Ecosystem partner certification completed where required",
+    "rule": "gauge-rule R4",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-107",
+    "control_id": "REL-17",
+    "source_ref": {
+      "page_id": "611044434",
+      "page_title": "Janus.1 MR - Release Readiness Checklist - December 2026",
+      "page_version": 25,
+      "table_index": 1,
+      "row_index": 5,
+      "verbatim_row_text": "Trade compliance export approval received | Trade Compliance | Done"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Trade compliance export approval received",
+    "rule": "gauge-rule R4",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-108",
+    "control_id": "REL-18",
+    "source_ref": {
+      "page_id": "611044434",
+      "page_title": "Janus.1 MR - Release Readiness Checklist - December 2026",
+      "page_version": 25,
+      "table_index": 1,
+      "row_index": 5,
+      "verbatim_row_text": "Operations runbook for rollout plan reviewed | Operations | Done"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Operations runbook for rollout plan reviewed",
+    "rule": "gauge-rule R4",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-109",
+    "control_id": "REL-19",
+    "source_ref": {
+      "page_id": "611044434",
+      "page_title": "Janus.1 MR - Release Readiness Checklist - December 2026",
+      "page_version": 25,
+      "table_index": 1,
+      "row_index": 5,
+      "verbatim_row_text": "Documentation release notes final draft approved | Doc | Done"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Documentation release notes final draft approved",
+    "rule": "gauge-rule R4",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-110",
+    "control_id": "REL-20",
+    "source_ref": {
+      "page_id": "611044434",
+      "page_title": "Janus.1 MR - Release Readiness Checklist - December 2026",
+      "page_version": 25,
+      "table_index": 1,
+      "row_index": 5,
+      "verbatim_row_text": "Security pentest findings remediated with retest passed | Security | Done"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Security pentest findings remediated with retest passed",
+    "rule": "gauge-rule R4",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-111",
+    "control_id": "REL-21",
+    "source_ref": {
+      "page_id": "611044434",
+      "page_title": "Janus.1 MR - Release Readiness Checklist - December 2026",
+      "page_version": 25,
+      "table_index": 1,
+      "row_index": 5,
+      "verbatim_row_text": "Serviceability log bundle includes new component paths | Svc | Done"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Serviceability log bundle includes new component paths",
+    "rule": "gauge-rule R4",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-112",
+    "control_id": "REL-22",
+    "source_ref": {
+      "page_id": "611044434",
+      "page_title": "Janus.1 MR - Release Readiness Checklist - December 2026",
+      "page_version": 25,
+      "table_index": 1,
+      "row_index": 5,
+      "verbatim_row_text": "Support TOI conducted with attendance recorded | Support | Done"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Support TOI conducted with attendance recorded",
+    "rule": "gauge-rule R4",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  },
+  {
+    "ledger_id": "L-113",
+    "control_id": "REL-23",
+    "source_ref": {
+      "page_id": "611044434",
+      "page_title": "Janus.1 MR - Release Readiness Checklist - December 2026",
+      "page_version": 25,
+      "table_index": 1,
+      "row_index": 5,
+      "verbatim_row_text": "Executive Sponsor final approval obtained for Release | Exec Sponsor | Done"
+    },
+    "field": "create",
+    "before": null,
+    "after": "Executive Sponsor final approval obtained for Release",
+    "rule": "gauge-rule R4",
+    "by_agent": "Agent C NORMALISER",
+    "timestamp": "2026-12-17T10:40:35.209Z"
+  }
+]

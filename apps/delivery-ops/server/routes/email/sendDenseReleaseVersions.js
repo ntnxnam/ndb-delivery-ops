@@ -1,3 +1,5 @@
+const fs = require('fs');
+const path = require('path');
 /**
  * POST /api/email/send-dense-release-versions
  * Dense format — matches 2026-03-19 NDB-2.11 .eml: Executive Summary (AI) + Breakdown + Highlights/Lowlights/Visibility Gaps.
@@ -9,7 +11,9 @@
  * separately via POST /api/ai/project-assessments exactly once per version (client single-flight guard).
  */
 
-const allowedUsersConfig = require('../../config/allowedUsers.json');
+const { ALLOWED_USERS_PATH } = require('../../utils/teamConfig');
+function loadAllowedUsersConfig() { const defaultPath = path.join(__dirname, '../../config/allowedUsers.json'); try { if (ALLOWED_USERS_PATH === defaultPath) { delete require.cache[require.resolve(defaultPath)]; return require(defaultPath); } const raw = fs.readFileSync(ALLOWED_USERS_PATH, 'utf8'); return raw && raw.trim() ? JSON.parse(raw) : {}; } catch (_) { return {}; } }
+const allowedUsersConfig = loadAllowedUsersConfig();
 const releaseVersionsCCConfig = require('../../config/releaseVersionsCCConfig.json');
 const logger = require('../../utils/logger');
 const { emailLimiter } = require('../../middleware/security');
