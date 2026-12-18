@@ -1,6 +1,7 @@
 const cron = require('node-cron');
 const path = require('path');
 const fs = require('fs');
+const { RELEASE_VERSIONS_EMAIL_CONFIG_PATH } = require('../utils/teamConfig');
 const store = require('../utils/tpmSchedulesStore');
 
 function getNowInTz(tz) {
@@ -40,7 +41,7 @@ function isAfterPg(schedule) {
   const rel = schedule.tpmScope?.release;
   if (!rel) return false;
   try {
-    const cfgPath = path.join(__dirname, '../config/releaseVersionsEmailConfig.json');
+    const cfgPath = RELEASE_VERSIONS_EMAIL_CONFIG_PATH;
     const raw = fs.readFileSync(cfgPath, 'utf8');
     const cfg = JSON.parse(raw);
     const relCfg = cfg.releaseGateDates?.[rel];

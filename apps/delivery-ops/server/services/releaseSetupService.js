@@ -23,7 +23,7 @@ const { JIRA_API_V2 } = require('../config/api');
 const { getJira, wrapJiraError } = require('../utils/jiraClient');
 
 const JIRA_TIMEOUT_MS = 15000;
-const RELEASE_COLUMNS_CONFIG_PATH = path.join(__dirname, '..', 'config', 'releaseVersionsColumnsConfig.json');
+const { RELEASE_VERSIONS_COLUMNS_CONFIG_PATH: RELEASE_COLUMNS_CONFIG_PATH } = require('../utils/teamConfig');
 
 /**
  * Check whether a fixVersion already exists in a JIRA project.

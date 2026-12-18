@@ -11,8 +11,7 @@ const { fetchPreviouslyLinked } = require('../utils/previouslyLinkedDeps');
 const jiraFieldsConfig = require('../config/jiraFieldsConfig.json');
 const { getFieldId, getFieldValue } = require('../utils/jiraFieldsConfig');
 
-const CONFIG_PATH = path.join(__dirname, '../config/dependencyViewConfig.json');
-const RELEASE_CFG_PATH = path.join(__dirname, '../config/releaseVersionsEmailConfig.json');
+const { DEPENDENCY_VIEW_CONFIG_PATH: CONFIG_PATH, RELEASE_VERSIONS_EMAIL_CONFIG_PATH: RELEASE_CFG_PATH } = require('../utils/teamConfig');
 const RELEASE_COMMIT_FIELD =
   jiraFieldsConfig?.fields?.indicators?.releaseCommit?.id || getFieldId('releaseCommit');
 const CODE_COMPLETE_FIELD =

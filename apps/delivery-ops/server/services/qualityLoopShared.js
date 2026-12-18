@@ -23,7 +23,7 @@ function loadConfig() {
   }
 }
 
-const RELEASE_CFG_PATH = path.join(__dirname, '..', 'config', 'releaseVersionsEmailConfig.json');
+const { RELEASE_VERSIONS_EMAIL_CONFIG_PATH: RELEASE_CFG_PATH } = require('../utils/teamConfig');
 function loadReleases() {
   try {
     if (!fs.existsSync(RELEASE_CFG_PATH)) return [];

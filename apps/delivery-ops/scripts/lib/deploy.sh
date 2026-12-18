@@ -153,7 +153,7 @@ $DRY_RUN || confirm "Deploy $APP_NAME to $DEPLOY_SERVER?"
 # ── step 1: create archive ────────────────────────────────────────────────────
 step "Creating archive"
 
-# Build exclusion list — exclude 3 config files (preserved on server per deploy-to-production.sh pattern)
+# Build exclusion list — exclude runtime-written configs+data (preserved on server per deploy-to-production.sh pattern)
 EXCLUDES=(
   "*/node_modules/*"
   "*/.git/*"
@@ -167,6 +167,16 @@ EXCLUDES=(
   "*/server/config/teamBoardConfig.json"
   "*/server/config/kpiConfig.json"
   "*/server/config/allowedUsers.json"
+  "*/server/config/releaseVersionsEmailConfig.json"
+  "*/server/config/releaseVersionsColumnsConfig.json"
+  "*/server/config/releaseVersionsCCConfig.json"
+  "*/server/config/dependencyViewConfig.json"
+  "*/server/config/schedules.json"
+  "*/server/config/teamOrgConfig.json"
+  "*/server/JIRA-fields-history-for-sos.json"
+  "*/server/config/userProfiles/*"
+  "*/server/config/audit/*"
+  "*/server/data/*"
   "$ARCHIVE"
 )
 for pat in $DEPLOY_EXCLUDE; do EXCLUDES+=("$pat"); done
@@ -259,7 +269,7 @@ for item in "\$BACKEND_REL" "\$FRONTEND_REL" package.json nginx*.conf *.sh resta
   [[ -e "\$DEPLOY_PATH/\$item" ]] && cp -a "\$DEPLOY_PATH/\$item" "\$BACKUP_DIR/" 2>/dev/null || true
 done
 # Backup server/.env + 3 config files (timestamped, same as deploy-to-production.sh)
-for cfg in "apps/delivery-ops/server/.env" "apps/delivery-ops/server/config/teamBoardConfig.json" "apps/delivery-ops/server/config/kpiConfig.json" "apps/delivery-ops/server/config/allowedUsers.json" "server/.env" "server/config/teamBoardConfig.json" "server/config/kpiConfig.json" "server/config/allowedUsers.json"; do
+for cfg in "apps/delivery-ops/server/.env" "apps/delivery-ops/server/config/userProfiles" "apps/delivery-ops/server/config/audit" "apps/delivery-ops/server/config/teamBoardConfig.json" "apps/delivery-ops/server/config/kpiConfig.json" "apps/delivery-ops/server/config/allowedUsers.json" "apps/delivery-ops/server/config/releaseVersionsEmailConfig.json" "apps/delivery-ops/server/config/releaseVersionsColumnsConfig.json" "apps/delivery-ops/server/config/releaseVersionsCCConfig.json" "apps/delivery-ops/server/config/dependencyViewConfig.json" "apps/delivery-ops/server/config/schedules.json" "apps/delivery-ops/server/config/teamOrgConfig.json" "apps/delivery-ops/server/JIRA-fields-history-for-sos.json" "apps/delivery-ops/server/data" "server/.env" "server/config/teamBoardConfig.json" "server/config/kpiConfig.json" "server/config/allowedUsers.json"; do
   [[ -e "\$DEPLOY_PATH/\$cfg" ]] && cp -a "\$DEPLOY_PATH/\$cfg" "\$BACKUP_DIR/" 2>/dev/null || true
 done
 # Backup nginx config if present
@@ -292,6 +302,16 @@ rsync -rl --no-perms --no-owner --no-group --omit-dir-times \
   --exclude='apps/delivery-ops/server/config/teamBoardConfig.json' \
   --exclude='apps/delivery-ops/server/config/kpiConfig.json' \
   --exclude='apps/delivery-ops/server/config/allowedUsers.json' \
+  --exclude='apps/delivery-ops/server/config/releaseVersionsEmailConfig.json' \
+  --exclude='apps/delivery-ops/server/config/releaseVersionsColumnsConfig.json' \
+  --exclude='apps/delivery-ops/server/config/releaseVersionsCCConfig.json' \
+  --exclude='apps/delivery-ops/server/config/dependencyViewConfig.json' \
+  --exclude='apps/delivery-ops/server/config/schedules.json' \
+  --exclude='apps/delivery-ops/server/config/teamOrgConfig.json' \
+  --exclude='apps/delivery-ops/server/JIRA-fields-history-for-sos.json' \
+  --exclude='apps/delivery-ops/server/config/userProfiles/' \
+  --exclude='apps/delivery-ops/server/config/audit/' \
+  --exclude='apps/delivery-ops/server/data/' \
   --exclude='server/.env' \
   --exclude='server/config/teamBoardConfig.json' \
   --exclude='server/config/kpiConfig.json' \

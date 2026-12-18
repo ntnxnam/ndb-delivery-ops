@@ -9,9 +9,7 @@ const { getJira } = require('../utils/jiraClient');
 const { resolveTeamForRelease } = require('../utils/teamResolve');
 const { sendEmailDirect } = require('./emailService');
 const { normalizeToUsername, usernameToEmail } = require('./userService');
-const EMAIL_CONFIG_PATH = path.join(__dirname, '../config/releaseVersionsEmailConfig.json');
-const CC_CONFIG_PATH = path.join(__dirname, '../config/releaseVersionsCCConfig.json');
-const { ALLOWED_USERS_PATH } = require('../utils/teamConfig');
+const { RELEASE_VERSIONS_EMAIL_CONFIG_PATH: EMAIL_CONFIG_PATH, RELEASE_VERSIONS_CC_CONFIG_PATH: CC_CONFIG_PATH, ALLOWED_USERS_PATH } = require('../utils/teamConfig');
 function loadAllowedUsersConfig() { const defaultPath = path.join(__dirname, '../config/allowedUsers.json'); try { if (ALLOWED_USERS_PATH === defaultPath) { delete require.cache[require.resolve(defaultPath)]; return require(defaultPath); } const raw = fs.readFileSync(ALLOWED_USERS_PATH, 'utf8'); return raw && raw.trim() ? JSON.parse(raw) : {}; } catch (_) { return {}; } }
 const ALLOWED_USERS = loadAllowedUsersConfig();
 const allowedUsersConfig = ALLOWED_USERS;

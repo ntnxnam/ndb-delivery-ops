@@ -27,7 +27,7 @@ const {
   isOneDotRelease,
 } = require('../utils/teamScope');
 
-const COLUMNS_CONFIG_PATH = path.join(__dirname, '..', 'config', 'releaseVersionsColumnsConfig.json');
+const { RELEASE_VERSIONS_COLUMNS_CONFIG_PATH: COLUMNS_CONFIG_PATH } = require('../utils/teamConfig');
 
 async function createAxiosJira(jiraToken) {
   return getJira(jiraToken);

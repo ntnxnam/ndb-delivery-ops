@@ -19,6 +19,12 @@ const { sprintScopeFromBaseFilter } = require('./teamScope');
 const KPI_CONFIG_PATH = process.env.KPI_CONFIG_PATH || path.join(__dirname, '..', 'config', 'kpiConfig.json');
 const TEAM_CONFIG_PATH = process.env.TEAM_BOARD_CONFIG_PATH || path.join(__dirname, '..', 'config', 'teamBoardConfig.json');
 const ALLOWED_USERS_PATH = process.env.ALLOWED_USERS_PATH || process.env.ALLOWED_USERS_CONFIG_PATH || path.join(__dirname, '..', 'config', 'allowedUsers.json');
+const RELEASE_VERSIONS_EMAIL_CONFIG_PATH = process.env.RELEASE_VERSIONS_EMAIL_CONFIG_PATH || path.join(__dirname, '..', 'config', 'releaseVersionsEmailConfig.json');
+const RELEASE_VERSIONS_COLUMNS_CONFIG_PATH = process.env.RELEASE_VERSIONS_COLUMNS_CONFIG_PATH || path.join(__dirname, '..', 'config', 'releaseVersionsColumnsConfig.json');
+const RELEASE_VERSIONS_CC_CONFIG_PATH = process.env.RELEASE_VERSIONS_CC_CONFIG_PATH || path.join(__dirname, '..', 'config', 'releaseVersionsCCConfig.json');
+const DEPENDENCY_VIEW_CONFIG_PATH = process.env.DEPENDENCY_VIEW_CONFIG_PATH || path.join(__dirname, '..', 'config', 'dependencyViewConfig.json');
+const SCHEDULES_CONFIG_PATH = process.env.SCHEDULES_CONFIG_PATH || path.join(__dirname, '..', 'config', 'schedules.json');
+const JIRA_FIELDS_HISTORY_SOS_PATH = process.env.JIRA_FIELDS_HISTORY_SOS_PATH || path.join(__dirname, '..', 'JIRA-fields-history-for-sos.json');
 
 const EMPTY_BOARD_CONFIG = { teams: [], defaultTeamId: null };
 
@@ -296,6 +302,12 @@ module.exports = {
   TEAM_CONFIG_PATH,
   KPI_CONFIG_PATH,
   ALLOWED_USERS_PATH,
+  RELEASE_VERSIONS_EMAIL_CONFIG_PATH,
+  RELEASE_VERSIONS_COLUMNS_CONFIG_PATH,
+  RELEASE_VERSIONS_CC_CONFIG_PATH,
+  DEPENDENCY_VIEW_CONFIG_PATH,
+  SCHEDULES_CONFIG_PATH,
+  JIRA_FIELDS_HISTORY_SOS_PATH,
   normalizeTeamId,
   normalizeTeamsList,
   findTeamInList,

@@ -18,12 +18,8 @@ const { extractTextFieldValue } = require('../utils/adfText');
 const { getReleaseBaseFilter } = require('../utils/jiraRouteHelpers');
 const { mapExtraTicketFields, withExtraTicketFields } = require('../utils/ticketRowFields');
 
+const { RELEASE_VERSIONS_CC_CONFIG_PATH: CC_CONFIG_PATH, RELEASE_VERSIONS_EMAIL_CONFIG_PATH } = require('../utils/teamConfig');
 const CONFIG_PATH = path.join(__dirname, '../config/releaseOutstandingWorkConfig.json');
-const CC_CONFIG_PATH = path.join(__dirname, '../config/releaseVersionsCCConfig.json');
-const RELEASE_EMAIL_CONFIG_PATH = path.join(
-  __dirname,
-  '../config/releaseVersionsEmailConfig.json'
-);
 const DEFERRAL_JUSTIFICATION_FIELD = getFieldId('deferralJustification') || getFieldId('deferralJustification');
 const ASSIGNEE_MANAGER_FIELD = getFieldId('assigneeManager') || getFieldId('assigneeManager');
 const QA_CONTACT_FIELD = getFieldId('qaContact') || getFieldId('qaContact');

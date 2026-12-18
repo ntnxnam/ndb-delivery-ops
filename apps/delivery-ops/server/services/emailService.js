@@ -227,7 +227,8 @@ function wrapReleaseVersionsEmailHTML(selectedVersion, tableHTML, lowlights = ''
   // Load email config for notes
   let emailConfig;
   try {
-    emailConfig = require(path.join(__dirname, '../config/releaseVersionsEmailConfig.json'));
+    delete require.cache[require.resolve(RELEASE_VERSIONS_EMAIL_CONFIG_PATH)];
+    emailConfig = require(RELEASE_VERSIONS_EMAIL_CONFIG_PATH);
   } catch (err) {
     console.error('Error loading releaseVersionsEmailConfig.json:', err);
     emailConfig = {

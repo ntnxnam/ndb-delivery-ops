@@ -37,7 +37,7 @@ const {
 // Disk snapshot of the last successful SoS history walk. Mirrors the
 // project-status failure ladder (live → snapshot → empty) so a JIRA
 // rate-limit / timeout no longer blanks the movement overlay.
-const SOS_HISTORY_SNAPSHOT_PATH = path.join(__dirname, '..', '..', 'JIRA-fields-history-for-sos.json');
+const { JIRA_FIELDS_HISTORY_SOS_PATH: SOS_HISTORY_SNAPSHOT_PATH } = require('../../utils/teamConfig');
 
 router.post('/sos-items', validateJiraTokenMiddleware, apiLimiter, async (req, res) => {
   try {

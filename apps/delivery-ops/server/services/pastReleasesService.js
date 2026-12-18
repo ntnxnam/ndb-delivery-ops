@@ -12,7 +12,7 @@ const qualityLoopPeriod = require('../utils/qualityLoopPeriod');
 const { getFieldId, getFieldValue } = require('../utils/jiraFieldsConfig');
 const { getLabelJql } = require('../utils/jiraFieldsConfig');
 
-const RELEASE_EMAIL_CFG_PATH = path.join(__dirname, '..', 'config', 'releaseVersionsEmailConfig.json');
+const { RELEASE_VERSIONS_EMAIL_CONFIG_PATH: RELEASE_EMAIL_CFG_PATH } = require('../utils/teamConfig');
 
 function loadReleaseGatesMap() {
   try {

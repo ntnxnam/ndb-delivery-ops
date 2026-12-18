@@ -8,7 +8,7 @@ const path = require('path');
 const { sendEmailDirect } = require('./emailService');
 const { getDashboard } = require('./oncallDashboardV2');
 
-const CC_CONFIG_PATH = path.join(__dirname, '../config/releaseVersionsCCConfig.json');
+const { RELEASE_VERSIONS_CC_CONFIG_PATH: CC_CONFIG_PATH } = require('../utils/teamConfig');
 // NDB tenant fallback — used when oncallConfig.json has no reportDefaults; sourced from oncallConfig.reportDefaults when present (see defaultRecipients).
 const DEFAULT_REPORT_TO = 'ndb-exec-updates@nutanix.com';
 const DEFAULT_LEADERSHIP_CC = ['ndb-tech-leads@nutanix.com', 'ndb-managers@nutanix.com'];

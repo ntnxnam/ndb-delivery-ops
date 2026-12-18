@@ -8,9 +8,9 @@
  *   Top-level keys also server-wins, repo fills missing.
  *   Teams present only in repo are added; teams only in server are kept.
  *
- * For kpiConfig.json / allowedUsers.json:
+ * For kpiConfig.json / allowedUsers.json / any other runtime config (releaseVersions*, dependencyView, schedules, teamOrg, JIRA-fields-history):
  *   Server wins entirely — no key-level merging. Diff is reported; --apply just
- *   ensures server file is kept (or repo copied if server missing).
+ *   ensures server file is kept (or repo copied if server missing). The same script works for all 10 runtime configs by passing the file paths; --type is auto-detected.
  *
  * Usage:
  *   node scripts/migrate-team-config.js --repo <repoFile> --server <serverFile> [--target <outFile>] [--apply]

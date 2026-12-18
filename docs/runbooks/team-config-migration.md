@@ -2,7 +2,7 @@
 
 **Purpose:** Move the 3 runtime config files out of the deploy folder so future `deploy-to-production.sh` runs never overwrite prod edits. Current server path is `SERVER_PATH=/var/www/html/ndb-delivery-ops` (default in `apps/delivery-ops/scripts/deploy-to-production.sh`). External path is a sibling directory **outside** that folder.
 
-**Files:** `teamBoardConfig.json`, `kpiConfig.json`, `allowedUsers.json` — all under `apps/delivery-ops/server/config/` in the repo.
+**Files (10 runtime-written configs + data):** `teamBoardConfig.json`, `kpiConfig.json`, `allowedUsers.json`, `releaseVersionsEmailConfig.json`, `releaseVersionsColumnsConfig.json`, `releaseVersionsCCConfig.json`, `dependencyViewConfig.json`, `schedules.json`, `teamOrgConfig.json`, `JIRA-fields-history-for-sos.json` — all under `apps/delivery-ops/server/config/` (plus `server/data/*` for emailHistory/scheduledEmails/statusSnapshots/quality-loop). All are auto-excluded from deploys (`zip -x` + `rsync --exclude` + backup in both `deploy-to-production.sh` and `lib/deploy.sh`) and support external paths via env vars.
 
 **Prereqs:** SSH access to prod (`santhosh.s@santhosh-s-1.umsvm.nutanix.com` or your `PRODUCTION_SERVER`), `node` on prod (already installed for delivery-ops).
 
@@ -179,18 +179,27 @@ cat /var/www/html/ndb-delivery-ops/apps/delivery-ops/server/.env
 # Add these 3 lines (values must match the external dir from step 1a):
 ```
 
-Add to `/var/www/html/ndb-delivery-ops/apps/delivery-ops/server/.env`:
+Add to `/var/www/html/ndb-delivery-ops/apps/delivery-ops/server/.env` (all 10 + data):
 
 ```
 TEAM_BOARD_CONFIG_PATH=/opt/ndb-delivery-ops-config/teamBoardConfig.json
 KPI_CONFIG_PATH=/opt/ndb-delivery-ops-config/kpiConfig.json
 ALLOWED_USERS_PATH=/opt/ndb-delivery-ops-config/allowedUsers.json
+RELEASE_VERSIONS_EMAIL_CONFIG_PATH=/opt/ndb-delivery-ops-config/releaseVersionsEmailConfig.json
+RELEASE_VERSIONS_COLUMNS_CONFIG_PATH=/opt/ndb-delivery-ops-config/releaseVersionsColumnsConfig.json
+RELEASE_VERSIONS_CC_CONFIG_PATH=/opt/ndb-delivery-ops-config/releaseVersionsCCConfig.json
+DEPENDENCY_VIEW_CONFIG_PATH=/opt/ndb-delivery-ops-config/dependencyViewConfig.json
+SCHEDULES_CONFIG_PATH=/opt/ndb-delivery-ops-config/schedules.json
+TEAM_ORG_CONFIG_PATH=/opt/ndb-delivery-ops-config/teamOrgConfig.json
+JIRA_FIELDS_HISTORY_SOS_PATH=/opt/ndb-delivery-ops-config/JIRA-fields-history-for-sos.json
+QUALITY_LOOP_DB_PATH=/opt/ndb-delivery-ops-config/quality-loop.json
+# server/data/* (emailHistory, scheduledEmails, statusSnapshots, fieldHistory) stay in DATA_DIR; if externalized set via symlink or DATA_DIR env
 ```
 
 Verify `.env` has no duplicates:
 
 ```bash
-grep -E "TEAM_BOARD_CONFIG_PATH|KPI_CONFIG_PATH|ALLOWED_USERS_PATH" /var/www/html/ndb-delivery-ops/apps/delivery-ops/server/.env
+grep -E "TEAM_BOARD_CONFIG_PATH|KPI_CONFIG_PATH|ALLOWED_USERS_PATH|RELEASE_VERSIONS|DEPENDENCY_VIEW|SCHEDULES_CONFIG|TEAM_ORG_CONFIG|JIRA_FIELDS_HISTORY|QUALITY_LOOP_DB" /var/www/html/ndb-delivery-ops/apps/delivery-ops/server/.env
 ```
 
 > `teamConfig.js` in `token-diet-step3` honours all 3 env vars (with fallback to `ALLOWED_USERS_CONFIG_PATH` for backwards compat). Local dev keeps default `apps/delivery-ops/server/config/*.json` when env is unset.
@@ -264,7 +273,7 @@ ls -lt /var/www/html/ndb-delivery-ops_backups/
 
 # 2. Remove the 3 env lines added in step 4a (must be done together with code rollback):
 ssh $PRODUCTION_SERVER
-sed -i.bak '/TEAM_BOARD_CONFIG_PATH/d; /KPI_CONFIG_PATH/d; /ALLOWED_USERS_PATH/d' /var/www/html/ndb-delivery-ops/apps/delivery-ops/server/.env
+sed -i.bak '/TEAM_BOARD_CONFIG_PATH/d; /KPI_CONFIG_PATH/d; /ALLOWED_USERS_PATH/d; /RELEASE_VERSIONS/d; /DEPENDENCY_VIEW/d; /SCHEDULES_CONFIG/d; /TEAM_ORG_CONFIG/d; /JIRA_FIELDS_HISTORY/d; /QUALITY_LOOP_DB/d' /var/www/html/ndb-delivery-ops/apps/delivery-ops/server/.env
 grep -E "TEAM_BOARD_CONFIG_PATH|KPI_CONFIG_PATH|ALLOWED_USERS_PATH" /var/www/html/ndb-delivery-ops/apps/delivery-ops/server/.env || echo "env lines removed OK"
 
 # 3. If external files were corrupted, restore their backups (co-located with target):

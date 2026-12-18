@@ -20,8 +20,11 @@ const {
   KPI_CONFIG_PATH,
   ALLOWED_USERS_PATH,
 } = require('../utils/teamConfig');
-const RELEASE_VERSIONS_COLUMNS_CONFIG_PATH = path.join(__dirname, '../config/releaseVersionsColumnsConfig.json');
-const RELEASE_VERSIONS_EMAIL_CONFIG_PATH = path.join(__dirname, '../config/releaseVersionsEmailConfig.json');
+const {
+  RELEASE_VERSIONS_COLUMNS_CONFIG_PATH,
+  RELEASE_VERSIONS_EMAIL_CONFIG_PATH,
+  RELEASE_VERSIONS_CC_CONFIG_PATH: _RELEASE_CC_FROM_TEAMCONFIG,
+} = require('../utils/teamConfig');
 const releaseVersionsEmailConfig = require('../config/releaseVersionsEmailConfig.json');
 
 // ── Release-config HITL (D30) — preview → approve with audit ─────────────────
@@ -244,7 +247,7 @@ function normalizeDriList(value) {
   return out;
 }
 
-const RELEASE_VERSIONS_CC_CONFIG_PATH = path.join(__dirname, '../config/releaseVersionsCCConfig.json');
+const RELEASE_VERSIONS_CC_CONFIG_PATH = process.env.RELEASE_VERSIONS_CC_CONFIG_PATH || _RELEASE_CC_FROM_TEAMCONFIG;
 
 /** Keep email versionDRIs in sync with releaseGateDates.devDRIs (emails for CC). */
 function syncVersionDrisFromReleaseConfig(version, devDRIs) {

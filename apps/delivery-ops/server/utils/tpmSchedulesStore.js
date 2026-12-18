@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { randomUUID } = require('crypto');
 
-const CONFIG_PATH = path.join(__dirname, '../config/schedules.json');
+const { SCHEDULES_CONFIG_PATH: CONFIG_PATH } = require('./teamConfig');
 
 function loadRaw() {
   try {

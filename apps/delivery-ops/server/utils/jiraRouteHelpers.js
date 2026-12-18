@@ -13,7 +13,7 @@
 const path = require('path');
 const { getTeamById, loadTeamBoardConfig } = require('./teamConfig');
 
-const COLUMNS_CONFIG_PATH = path.join(__dirname, '..', 'config', 'releaseVersionsColumnsConfig.json');
+const { RELEASE_VERSIONS_COLUMNS_CONFIG_PATH: COLUMNS_CONFIG_PATH } = require('./teamConfig');
 
 /**
  * JIRA occasionally returns 501 Not Implemented for queries we know are valid.

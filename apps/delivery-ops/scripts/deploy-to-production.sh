@@ -151,6 +151,16 @@ main() {
       -x "*/server/config/teamBoardConfig.json" \
       -x "*/server/config/kpiConfig.json" \
       -x "*/server/config/allowedUsers.json" \
+      -x "*/server/config/releaseVersionsEmailConfig.json" \
+      -x "*/server/config/releaseVersionsColumnsConfig.json" \
+      -x "*/server/config/releaseVersionsCCConfig.json" \
+      -x "*/server/config/dependencyViewConfig.json" \
+      -x "*/server/config/schedules.json" \
+      -x "*/server/config/teamOrgConfig.json" \
+      -x "*/server/JIRA-fields-history-for-sos.json" \
+      -x "*/server/config/userProfiles/*" \
+      -x "*/server/config/audit/*" \
+      -x "*/server/data/*" \
       -x "*/${ZIP_FILENAME}" \
       > /dev/null
   print_success "Archive created: ${ZIP_FILENAME} ($(du -h "$ZIP_FILENAME" | cut -f1))"
@@ -177,11 +187,21 @@ main() {
     if [ -d "$SERVER_PATH/apps" ]; then
       BACKUP_DIR="${SERVER_PATH}_backups/backup_${TIMESTAMP}"
       sudo mkdir -p "$BACKUP_DIR" && sudo chown "$(whoami)" "$BACKUP_DIR"
-      # Back up only config + nginx (code is in git; this keeps backups small).
+      # Back up config + data + nginx (runtime-written files must survive deploys).
       cp -a "$SERVER_PATH/apps/delivery-ops/server/.env" "$BACKUP_DIR/" 2>/dev/null || true
       cp -a "$SERVER_PATH/apps/delivery-ops/server/config/teamBoardConfig.json" "$BACKUP_DIR/" 2>/dev/null || true
       cp -a "$SERVER_PATH/apps/delivery-ops/server/config/kpiConfig.json" "$BACKUP_DIR/" 2>/dev/null || true
       cp -a "$SERVER_PATH/apps/delivery-ops/server/config/allowedUsers.json" "$BACKUP_DIR/" 2>/dev/null || true
+      cp -a "$SERVER_PATH/apps/delivery-ops/server/config/releaseVersionsEmailConfig.json" "$BACKUP_DIR/" 2>/dev/null || true
+      cp -a "$SERVER_PATH/apps/delivery-ops/server/config/releaseVersionsColumnsConfig.json" "$BACKUP_DIR/" 2>/dev/null || true
+      cp -a "$SERVER_PATH/apps/delivery-ops/server/config/releaseVersionsCCConfig.json" "$BACKUP_DIR/" 2>/dev/null || true
+      cp -a "$SERVER_PATH/apps/delivery-ops/server/config/dependencyViewConfig.json" "$BACKUP_DIR/" 2>/dev/null || true
+      cp -a "$SERVER_PATH/apps/delivery-ops/server/config/schedules.json" "$BACKUP_DIR/" 2>/dev/null || true
+      cp -a "$SERVER_PATH/apps/delivery-ops/server/config/teamOrgConfig.json" "$BACKUP_DIR/" 2>/dev/null || true
+      cp -a "$SERVER_PATH/apps/delivery-ops/server/JIRA-fields-history-for-sos.json" "$BACKUP_DIR/" 2>/dev/null || true
+      cp -a "$SERVER_PATH/apps/delivery-ops/server/config/userProfiles" "$BACKUP_DIR/" 2>/dev/null || true
+      cp -a "$SERVER_PATH/apps/delivery-ops/server/config/audit" "$BACKUP_DIR/" 2>/dev/null || true
+      cp -a "$SERVER_PATH/apps/delivery-ops/server/data" "$BACKUP_DIR/" 2>/dev/null || true
       sudo cp -a "/etc/nginx/conf.d/${PM2_APP_NAME}.conf" "$BACKUP_DIR/nginx.conf" 2>/dev/null || true
       echo -e "${GREEN}✓ Backup at $BACKUP_DIR${NC}"
     fi
@@ -191,13 +211,23 @@ main() {
     unzip -o -q "$SERVER_PATH/$ZIP_FILENAME" -d "$EXTRACT_DIR"
     echo -e "${BLUE}ℹ Extracted to $EXTRACT_DIR${NC}"
 
-    echo -e "${CYAN}▶ Syncing files into $SERVER_PATH (preserving server/.env and 3 config files)...${NC}"
+    echo -e "${CYAN}▶ Syncing files into $SERVER_PATH (preserving server/.env and runtime configs/data)...${NC}"
     SRC="$EXTRACT_DIR/$PROJECT_NAME"; [ -d "$SRC" ] || SRC="$EXTRACT_DIR"
     rsync -rl --no-perms --no-owner --no-group --omit-dir-times \
           --exclude='.git' --exclude='node_modules' \
           --exclude='apps/delivery-ops/server/.env' \
           --exclude='apps/delivery-ops/server/config/teamBoardConfig.json' \
           --exclude='apps/delivery-ops/server/config/kpiConfig.json' \
+          --exclude='apps/delivery-ops/server/config/releaseVersionsEmailConfig.json' \
+          --exclude='apps/delivery-ops/server/config/releaseVersionsColumnsConfig.json' \
+          --exclude='apps/delivery-ops/server/config/releaseVersionsCCConfig.json' \
+          --exclude='apps/delivery-ops/server/config/dependencyViewConfig.json' \
+          --exclude='apps/delivery-ops/server/config/schedules.json' \
+          --exclude='apps/delivery-ops/server/config/teamOrgConfig.json' \
+          --exclude='apps/delivery-ops/server/JIRA-fields-history-for-sos.json' \
+          --exclude='apps/delivery-ops/server/config/userProfiles/' \
+          --exclude='apps/delivery-ops/server/config/audit/' \
+          --exclude='apps/delivery-ops/server/data/' \
           --exclude='apps/delivery-ops/server/config/allowedUsers.json' \
           "$SRC/" "$SERVER_PATH/"
     rm -rf "$EXTRACT_DIR"

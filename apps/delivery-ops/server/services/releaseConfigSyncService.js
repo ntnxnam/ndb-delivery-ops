@@ -8,10 +8,9 @@
 
 const { getJira } = require('../utils/jiraClient');
 const { loadTeamBoardConfig, getTeamById } = require('../utils/teamConfig');
-const path = require('path');
 const fs = require('fs');
 
-const RELEASE_VERSIONS_EMAIL_CONFIG_PATH = path.join(__dirname, '../config/releaseVersionsEmailConfig.json');
+const { RELEASE_VERSIONS_EMAIL_CONFIG_PATH } = require('../utils/teamConfig');
 
 function loadReleaseDatesConfig() {
   let config = { releases: {} };

@@ -13,7 +13,7 @@ const { resolveTeamForRelease } = require('../utils/teamResolve');
 const { sendEmailDirect } = require('./emailService');
 const { usernameToEmail } = require('./userService');
 
-const EMAIL_CONFIG_PATH = path.join(__dirname, '../config/releaseVersionsEmailConfig.json');
+const { RELEASE_VERSIONS_EMAIL_CONFIG_PATH: EMAIL_CONFIG_PATH } = require('../utils/teamConfig');
 
 function escapeHtml(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');

@@ -33,7 +33,7 @@ function _getReleaseProjectsForService(productId) {
   return out;
 }
 
-const RELEASE_CONFIG_PATH = path.join(__dirname, '../config/releaseVersionsColumnsConfig.json');
+const { RELEASE_VERSIONS_COLUMNS_CONFIG_PATH: RELEASE_CONFIG_PATH } = require('../utils/teamConfig');
 const FILTER_SUFFIXES = [
   'FeaturesAndInitiatives',
   'EpicsOfFeaturesAndInitiatives',

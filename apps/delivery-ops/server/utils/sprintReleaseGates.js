@@ -7,7 +7,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const GATE_CONFIG_PATH = path.join(__dirname, '..', 'config', 'releaseVersionsEmailConfig.json');
+const { RELEASE_VERSIONS_EMAIL_CONFIG_PATH: GATE_CONFIG_PATH } = require('./teamConfig');
 const DAY_MS = 86400000;
 const KINDS = ['EC', 'CCM', 'CG', 'PG', 'GA'];
 

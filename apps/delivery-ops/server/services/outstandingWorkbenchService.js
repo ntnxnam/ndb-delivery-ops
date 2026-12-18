@@ -31,11 +31,7 @@ const DEFAULT_LEADERSHIP_CC = [
   'ndb-managers@nutanix.com',
 ];
 
-const CC_CONFIG_PATH = path.join(__dirname, '../config/releaseVersionsCCConfig.json');
-const RELEASE_EMAIL_CONFIG_PATH = path.join(
-  __dirname,
-  '../config/releaseVersionsEmailConfig.json'
-);
+const { RELEASE_VERSIONS_CC_CONFIG_PATH: CC_CONFIG_PATH, RELEASE_VERSIONS_EMAIL_CONFIG_PATH: RELEASE_EMAIL_CONFIG_PATH } = require('../utils/teamConfig');
 const SAMPLE_LIMIT = 80;
 const PROJECT_PAGE_SIZE = 100;
 const PROJECT_MAX_PAGES = 50; // up to 5k for project discovery
