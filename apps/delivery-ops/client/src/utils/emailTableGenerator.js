@@ -7,7 +7,6 @@
 import { formatDateWithHistoryHTML } from './dateHistoryDisplay';
 import { RAG_COLORS, getRagColor, riskWord, formatRiskWithHistoryHTML } from './riskHistoryDisplay';
 import { getFieldValue, getFieldId } from './jiraFields';
-import { DEFAULT_JIRA_BASE_URL } from './jiraConfig';
 
 /**
  * Generate HTML table for email from release version items
@@ -32,7 +31,7 @@ export function generateTableHTMLForEmail(
   extractExecutiveSummary,
   getExtensionLabelInfo,
   getExtensionColor,
-  jiraBaseUrl = DEFAULT_JIRA_BASE_URL,
+  jiraBaseUrl = '',
   sectionMetadata = null
 ) {
   let html = '';
@@ -241,7 +240,9 @@ export function generateTableHTMLForEmail(
   // Helper to format cell value based on column type
   const formatCellValue = (item, columnKey) => {
     if (columnKey === 'key') {
-      return `<a href="${jiraBaseUrl}/browse/${escapeHtml(item.key)}" style="color: #0065ff; text-decoration: none;">${escapeHtml(item.key)}</a>`;
+      if (!jiraBaseUrl) return escapeHtml(item.key);
+      const base = String(jiraBaseUrl).replace(/\/+$/, '');
+      return `<a href="${base}/browse/${escapeHtml(item.key)}" style="color: #0065ff; text-decoration: none;">${escapeHtml(item.key)}</a>`;
     }
     if (columnKey === 'summary') {
       return escapeHtml(item.summary || 'N/A');

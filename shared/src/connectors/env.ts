@@ -86,7 +86,37 @@ export interface LoadEnvOptions {
 
 export function loadEnv(options?: LoadEnvOptions): Env {
   const requirePat = options?.requirePat ?? true;
-  const rawJiraBaseUrl = process.env.JIRA_BASE_URL || process.env.JIRA_BASE || '';
+  let rawJiraBaseUrl = process.env.JIRA_BASE_URL || process.env.JIRA_BASE || '';
+  // Fallback to server/config/jiraConfig.json when running inside delivery-ops
+  // (org-wide exempt file, not a hardcoded default). Keeps shared usable standalone
+  // (env still required) while allowing server to be config-file-driven.
+  if (!rawJiraBaseUrl) {
+    // Try delivery-ops org-wide config as fallback (env wins; no hardcoded URL).
+    // Works both from src (ts-node) and dist (node) — try cwd-relative then repo-relative.
+    const candidates = [
+      // when cwd is repo root (normal: npm --workspace …)
+      'apps/delivery-ops/server/config/jiraConfig.json',
+      // when cwd is apps/delivery-ops/server
+      'server/config/jiraConfig.json',
+      // when shared is built to dist and caller is server
+      '../../apps/delivery-ops/server/config/jiraConfig.json',
+    ];
+    for (const rel of candidates) {
+      try {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const cfg = require(rel.startsWith('.') ? rel : `${process.cwd()}/${rel}`);
+        if (cfg?.baseUrl) { rawJiraBaseUrl = String(cfg.baseUrl); break; }
+      } catch {}
+      try {
+        const fs = require('fs'); const path = require('path');
+        const abs = path.isAbsolute(rel) ? rel : path.join(process.cwd(), rel);
+        if (fs.existsSync(abs)) {
+          const cfg = JSON.parse(fs.readFileSync(abs, 'utf8'));
+          if (cfg?.baseUrl) { rawJiraBaseUrl = String(cfg.baseUrl); break; }
+        }
+      } catch {}
+    }
+  }
   if (!rawJiraBaseUrl) {
     throw new Error('JIRA_BASE_URL is required — set JIRA_BASE_URL env or jiraConfig.json baseUrl (no hardcoded default)');
   }

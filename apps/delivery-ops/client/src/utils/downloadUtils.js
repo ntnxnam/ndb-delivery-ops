@@ -11,7 +11,6 @@
 
 import { getFieldValue } from './jiraFields';
 import { formatters } from '../shared/utils/formatters';
-import { DEFAULT_JIRA_BASE_URL } from './jiraConfig';
 
 import html2canvas from 'html2canvas';
 import * as XLSX from '@e965/xlsx';
@@ -245,7 +244,8 @@ function buildHTMLSection(rows, checkpointHistory, sectionTitle, jiraBaseUrl) {
     const cells = headers.map(h => {
       let val = row[h];
       if (h === 'Key') {
-        return `<td><a href="${escH(jiraBaseUrl)}/browse/${escH(val)}" target="_blank" style="color:#0052cc;font-weight:600;">${escH(val)}</a></td>`;
+        if (!jiraBaseUrl) return `<td>${escH(val)}</td>`;
+        return `<td><a href="${escH(String(jiraBaseUrl).replace(/\/+$/, ''))}/browse/${escH(val)}" target="_blank" style="color:#0052cc;font-weight:600;">${escH(val)}</a></td>`;
       }
       if (h === 'Risk Indicator') {
         return `<td style="text-align:center;">${riskBadge(val || 'Not Set')}</td>`;
@@ -268,7 +268,7 @@ function buildHTMLSection(rows, checkpointHistory, sectionTitle, jiraBaseUrl) {
     </div>`;
 }
 
-export function downloadHTML({ filteredItems, checkpointHistory, version, jiraBaseUrl = DEFAULT_JIRA_BASE_URL }) {
+export function downloadHTML({ filteredItems, checkpointHistory, version, jiraBaseUrl = '' }) {
   const commitSection = buildHTMLSection(filteredItems.commit || [], checkpointHistory, 'Section 1: Commit', jiraBaseUrl);
   const ltfSection = buildHTMLSection(filteredItems.longTermFunded || [], checkpointHistory, 'Section 2: Long-term-funded', jiraBaseUrl);
   const total = (filteredItems.commit?.length || 0) + (filteredItems.longTermFunded?.length || 0);

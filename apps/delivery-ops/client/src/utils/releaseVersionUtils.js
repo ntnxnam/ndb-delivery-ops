@@ -6,7 +6,6 @@
 import React from 'react';
 import '../styles/shared.css'; /* shared .rv-notset — avoids utils → components inversion */
 import { getLabelPattern } from './jiraFields';
-import { DEFAULT_JIRA_BASE_URL } from './jiraConfig';
 
 /**
  * Check if a date is older than specified days
@@ -125,7 +124,7 @@ export function getColumnMinWidth(columnsConfig, columnKey) {
  * @param {string} jiraBaseUrl - JIRA base URL for links
  * @returns {string} HTML string
  */
-export function formatJiraWikiMarkup(text, jiraBaseUrl = DEFAULT_JIRA_BASE_URL) {
+export function formatJiraWikiMarkup(text, jiraBaseUrl = '') {
   if (!text || typeof text !== 'string') return '';
   
   // Escape HTML first
@@ -273,8 +272,11 @@ export function formatJiraWikiMarkup(text, jiraBaseUrl = DEFAULT_JIRA_BASE_URL) 
   formatted = formatted.replace(/\[([^\]]+)\|([^\]]+)\]/g, '<a href="$2" style="color: #0065ff; text-decoration: none;">$1</a>');
   formatted = formatted.replace(/\[([^\]]+)\]/g, '<a href="#" style="color: #0065ff; text-decoration: none;">$1</a>');
   
-  // JIRA issue keys
-  formatted = formatted.replace(/([A-Z]+-\d+)/g, `<a href="${jiraBaseUrl}/browse/$1" style="color: #0065ff; text-decoration: none;">$1</a>`);
+  // JIRA issue keys — only link when base URL is configured (caller passes from PublicConfigContext)
+  if (jiraBaseUrl) {
+    const base = String(jiraBaseUrl).replace(/\/+$/, '');
+    formatted = formatted.replace(/([A-Z]+-\d+)/g, `<a href="${base}/browse/$1" style="color: #0065ff; text-decoration: none;">$1</a>`);
+  }
   
   return formatted;
 }

@@ -79,7 +79,8 @@ export const authenticatedGet = async (url, params = {}, options = {}, axiosConf
   const { jiraToken, username, ignoreFailureCooldown = false } = options;
   const authHeaders = getAuthHeaders(jiraToken, username);
   let timeout = 30000;
-  if (url.includes('/system-test-scale')) timeout = 180000;
+  if (url.includes('/api/component')) timeout = 120000;
+  else if (url.includes('/system-test-scale')) timeout = 180000;
   else if (url.includes('/release-items') || url.includes('/project-status') || url.includes('/per-release') || url.includes('/release-dataset/synopsis') || url.includes('/release-dataset/outstanding')) timeout = 180000;
   else if (url.includes('/api/feature/dashboard')) timeout = 180000;
   else if (url.includes('/api/quality-loop')) timeout = 120000;

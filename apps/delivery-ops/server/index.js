@@ -15,6 +15,21 @@
     path.join(process.cwd(), '.env'), // repo root — backward compat
   ];
   for (const p of candidates) dotenv.config({ path: p, override: false });
+  // JIRA_BASE_URL lives in server/config/jiraConfig.json (org-wide, not .env).
+  // shared loadEnv() reads process.env only, so inject from file if env missing.
+  // No hardcoded default — require throws if neither is set.
+  if (!process.env.JIRA_BASE_URL && !process.env.JIRA_BASE) {
+    try {
+      const jiraCfg = require('./config/jiraConfig.json');
+      if (jiraCfg?.baseUrl) process.env.JIRA_BASE_URL = String(jiraCfg.baseUrl).replace(/\/+$/, '');
+    } catch {}
+  }
+  if (!process.env.CONFLUENCE_BASE_URL) {
+    try {
+      const confCfg = require('./config/confluenceConfig.json');
+      if (confCfg?.baseUrl) process.env.CONFLUENCE_BASE_URL = String(confCfg.baseUrl).replace(/\/+$/, '');
+    } catch {}
+  }
 })();
 
 const express = require('express');
