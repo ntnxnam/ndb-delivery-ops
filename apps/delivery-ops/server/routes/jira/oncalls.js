@@ -1,4 +1,5 @@
 const express = require('express');
+const { getJiraBaseUrl } = require('../../utils/getJiraBaseUrl');
 const router = express.Router();
 const { validateJiraTokenMiddleware } = require('../../middleware/auth/jira');
 const { apiLimiter } = require('../../middleware/security');
@@ -75,7 +76,7 @@ async function ensureCitedShape(data) {
     } catch {}
   }
   if (jql) {
-    const base = data.jiraBaseUrl || 'https://jira.nutanix.com';
+    const base = data.jiraBaseUrl || getJiraBaseUrl();
     data.cited = [{ jql, ts: asOf, jiraUrl: `${base}/issues/?jql=${encodeURIComponent(jql)}` }];
     data.jiraBaseUrl = base;
   }

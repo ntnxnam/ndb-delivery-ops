@@ -1,4 +1,5 @@
 const express = require('express');
+const { getJiraBaseUrl } = require('../utils/getJiraBaseUrl');
 const router = express.Router();
 const { validateJiraTokenMiddleware } = require('../middleware/auth/jira');
 const { getStageForRelease } = require('../services/tpmStageService');
@@ -194,7 +195,7 @@ router.post('/send', validateJiraTokenMiddleware, express.json(), async (req, re
           const n = await jira.searchCount(jql);
           count = n != null ? String(n) : '—';
         } catch { /* keep — */ }
-        const jiraBase = process.env.JIRA_BASE_URL || 'https://jira.nutanix.com';
+        const jiraBase = process.env.JIRA_BASE_URL || getJiraBaseUrl();
         const link = `${jiraBase}/issues/?jql=${encodeURIComponent(jql)}`;
         return `<tr><td style="padding:6px 8px;border:1px solid var(--border)">${k.name}</td><td style="padding:6px 8px;border:1px solid var(--border);text-align:center">${count}</td><td style="padding:6px 8px;border:1px solid var(--border);font-size:12px"><a href="${link}">JQL</a></td><td style="padding:6px 8px;border:1px solid var(--border);font-size:10px;word-break:break-all">${jql.slice(0, 300)}</td></tr>`;
       }));

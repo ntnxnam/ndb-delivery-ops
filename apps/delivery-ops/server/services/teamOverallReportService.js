@@ -4,6 +4,7 @@
  */
 
 const fs = require('fs');
+const { getJiraBaseUrl } = require('../utils/getJiraBaseUrl');
 const path = require('path');
 const { getJira } = require('../utils/jiraClient');
 const { getTeamById } = require('../utils/teamConfig');
@@ -255,7 +256,7 @@ async function generate(input, token) {
       generatedBy: input.username || 'unknown',
       issueCount: totalIssues,
       isCached: false,
-      jiraBaseUrl: 'https://jira.nutanix.com',
+      jiraBaseUrl: getJiraBaseUrl(),
       companionProjects: (team.companionDisciplines || []).map(d => d.projectKey || d),
       primaryIssueCount: primaryIssues.length,
       companionIssueCount: companionIssues.length,
@@ -289,7 +290,7 @@ async function generate(input, token) {
       fixVersion: (issue.fields?.fixVersions || []).map(v => v.name),
       integratedVersion: (getFieldValue(issue.fields, 'integratedVersion') || []).map(v => v.name || v),
       parentKey: issue.fields?.parent?.key || null,
-      url: `https://jira.nutanix.com/browse/${issue.key}`,
+      url: `${getJiraBaseUrl()}/browse/${issue.key}`,
       sourceProject: issue._sourceProject || null,
     })),
   };

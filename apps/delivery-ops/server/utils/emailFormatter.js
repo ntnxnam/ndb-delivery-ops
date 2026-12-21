@@ -4,6 +4,7 @@
  */
 
 const { JIRA_BASE_URL } = require('../config/api');
+const { getJiraBaseUrl } = require('./getJiraBaseUrl');
 const { sanitizeEmailHtml, safeHttpUrl } = require('./emailHtmlSanitize');
 
 /**
@@ -216,7 +217,7 @@ function formatJiraWikiMarkupForEmail(text) {
  * @param {string} jiraBaseUrl - Base URL for Jira (e.g. for issue keys)
  * @returns {string} HTML string
  */
-function adfToHtml(node, jiraBaseUrl = 'https://jira.nutanix.com') {
+function adfToHtml(node, jiraBaseUrl = getJiraBaseUrl()) {
   if (!node || typeof node !== 'object') return '';
   const escape = (s) => String(s || '')
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -283,7 +284,7 @@ function formatAdfForEmail(value, jiraBaseUrl) {
  * @param {string} jiraBaseUrl - Base URL for JIRA links
  * @returns {string} - HTML-safe string for table cell
  */
-function formatGenericEmailerCellValue(value, jiraBaseUrl = 'https://jira.nutanix.com') {
+function formatGenericEmailerCellValue(value, jiraBaseUrl = getJiraBaseUrl()) {
   if (value == null || value === undefined) return 'N/A';
   if (typeof value === 'string') {
     if (value.trim() === '') return 'N/A';

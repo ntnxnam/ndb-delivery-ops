@@ -1,2 +1,3 @@
-export const DEFAULT_TCMS_BASE_URL = 'https://tcms.eng.nutanix.com';
-export const DEFAULT_TCMS_PROJECT_SEGMENT = 'NDB';
+// No hardcoded defaults — TCMS is per-team config (team.tcms.baseUrl + projectSegment).
+// When team.tcms is missing the UI must hide the TCMS link (null) rather than fallback.
+export const TCMS_MISSING = null;

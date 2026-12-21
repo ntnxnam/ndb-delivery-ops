@@ -3,7 +3,7 @@
  * Icons are Lucide component names resolved in Sidebar (group headers only).
  */
 
-import { DEFAULT_PROJECT_PLAN_CREATOR_URL } from '../../config/externalUrlsConfig';
+import { PROJECT_PLAN_CREATOR_URL } from '../../config/externalUrlsConfig';
 
 function getBinPackingUrl() {
   // Bin-packing runs standalone on 8890 (not on 8001) — see apps/bin-packing/package.json
@@ -15,10 +15,7 @@ function getBinPackingUrl() {
 }
 
 function getProjectPlanCreatorUrl() {
-  return (
-    process.env.REACT_APP_PROJECT_PLAN_CREATOR_URL ||
-    DEFAULT_PROJECT_PLAN_CREATOR_URL
-  );
+  return PROJECT_PLAN_CREATOR_URL || process.env.REACT_APP_PROJECT_PLAN_CREATOR_URL || null;
 }
 
 /**
@@ -200,32 +197,38 @@ export const SIDEBAR_NAV_GROUPS = [
     id: 'tools',
     label: 'Tools',
     icon: 'Wrench',
-    children: [
-      {
-        path: '/generic-emailer',
-        label: 'JIRA Emailer',
-        description: 'Send emails from JIRA queries',
-      },
-      {
-        path: '/email-history',
-        label: 'Email History',
-        description: 'View sent email history',
-      },
-      {
-        path: getBinPackingUrl(),
-        label: 'Bin Packing',
-        description: 'Project bin-packing Gantt (opens in new tab)',
-        external: true,
-        newTab: true,
-      },
-      {
-        path: getProjectPlanCreatorUrl(),
-        label: 'Project Plan Creator',
-        description: 'External project plan creator (opens in new tab)',
-        external: true,
-        newTab: true,
-      },
-    ],
+    children: (() => {
+      const items = [
+        {
+          path: '/generic-emailer',
+          label: 'JIRA Emailer',
+          description: 'Send emails from JIRA queries',
+        },
+        {
+          path: '/email-history',
+          label: 'Email History',
+          description: 'View sent email history',
+        },
+        {
+          path: getBinPackingUrl(),
+          label: 'Bin Packing',
+          description: 'Project bin-packing Gantt (opens in new tab)',
+          external: true,
+          newTab: true,
+        },
+      ];
+      const ppc = getProjectPlanCreatorUrl();
+      if (ppc) {
+        items.push({
+          path: ppc,
+          label: 'Project Plan Creator',
+          description: 'External project plan creator (opens in new tab)',
+          external: true,
+          newTab: true,
+        });
+      }
+      return items;
+    })(),
   },
   {
     id: 'admin',

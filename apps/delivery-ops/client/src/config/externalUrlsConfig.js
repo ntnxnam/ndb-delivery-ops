@@ -1,1 +1,3 @@
-export const DEFAULT_PROJECT_PLAN_CREATOR_URL = 'http://shuryakumar-ns.r8.ubvm.nutanix.com:8080/';
+// No hardcoded VM default — external URL comes only from env (REACT_APP_PROJECT_PLAN_CREATOR_URL)
+// or team config; missing → hide the nav item.
+export const PROJECT_PLAN_CREATOR_URL = process.env.REACT_APP_PROJECT_PLAN_CREATOR_URL || null;

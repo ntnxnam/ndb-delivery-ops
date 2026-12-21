@@ -6,6 +6,7 @@
  * D10 citation-first: every count cites JQL + timestamp.
  */
 const { JIRA_API_V2 } = require('../config/api');
+const { getJiraBaseUrl } = require('../utils/getJiraBaseUrl');
 const { loadKpiConfigSync, getKpisForTeam } = require('../utils/teamConfig');
 const kpiService = require('./kpiService');
 
@@ -16,7 +17,7 @@ function scopeTeamId(scope) {
 }
 
 function buildJiraSearchUrl(jql) {
-  const base = (JIRA_API_V2 && JIRA_API_V2.BASE_URL) || process.env.JIRA_BASE_URL || 'https://jira.nutanix.com';
+  const base = (JIRA_API_V2 && JIRA_API_V2.BASE_URL) || process.env.JIRA_BASE_URL || getJiraBaseUrl();
   return `${base.replace(/\/$/, '')}/issues/?jql=${encodeURIComponent(jql)}`;
 }
 

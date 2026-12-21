@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { authenticatedGet } from '../shared/services/apiService';
 
-export const DEFAULT_JIRA_BASE_URL = 'https://jira.nutanix.com';
+export const DEFAULT_JIRA_BASE_URL = process.env.REACT_APP_JIRA_BASE_URL || process.env.REACT_APP_JIRA_BASE || null;
+
+// Resolved from env (REACT_APP_JIRA_BASE_URL) or fetched from backend; no hardcoded host outside config/.
 
 /**
  * JIRA configuration utility
@@ -31,15 +33,21 @@ export const fetchJiraBaseUrl = async () => {
   jiraBaseUrlPromise = authenticatedGet('/api/config/jira')
     .then(response => {
       const baseUrl = response.data?.baseUrl || DEFAULT_JIRA_BASE_URL;
+      if (!baseUrl) {
+        console.error('JIRA base URL not configured — set REACT_APP_JIRA_BASE_URL or backend jiraConfig');
+        throw new Error('JIRA base URL not configured');
+      }
       // Normalize: remove trailing slash
       jiraBaseUrlCache = baseUrl.replace(/\/+$/, '');
       return jiraBaseUrlCache;
     })
     .catch(error => {
       console.error('Error fetching JIRA config:', error);
-      // Fallback to default
-      jiraBaseUrlCache = DEFAULT_JIRA_BASE_URL;
-      return jiraBaseUrlCache;
+      if (DEFAULT_JIRA_BASE_URL) {
+        jiraBaseUrlCache = DEFAULT_JIRA_BASE_URL;
+        return jiraBaseUrlCache;
+      }
+      throw error;
     })
     .finally(() => {
       jiraBaseUrlPromise = null;
@@ -72,7 +80,7 @@ export const getJiraProfilePatUrl = async () => {
  * @returns {object} - { jiraBaseUrl, loading }
  */
 export function useJiraConfig() {
-  const [jiraBaseUrl, setJiraBaseUrl] = useState(DEFAULT_JIRA_BASE_URL); // Default fallback
+  const [jiraBaseUrl, setJiraBaseUrl] = useState(DEFAULT_JIRA_BASE_URL || ''); // No hardcoded host; env or fetched
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {

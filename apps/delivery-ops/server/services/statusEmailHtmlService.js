@@ -4,6 +4,7 @@
  */
 
 const { formatContentForEmail } = require('../utils/emailFormatter');
+const { getJiraBaseUrl } = require('../utils/getJiraBaseUrl');
 const {
   renderAiRiskSummaryEmailSection,
   renderSprintGanttEmailSection,
@@ -359,7 +360,7 @@ function buildStatusEmailHtml({
     
     // Add JIRA data if provided - match UI table format
     if (jiraData) {
-      const jiraBaseUrl = 'https://jira.nutanix.com';
+      const jiraBaseUrl = getJiraBaseUrl();
       const keyForUrl = safeJiraKey(jiraKey || jiraData.key);
       const jiraUrl = keyForUrl ? `${jiraBaseUrl}/browse/${encodeURIComponent(keyForUrl)}` : '';
       
@@ -537,7 +538,7 @@ function buildStatusEmailHtml({
           if (k) epicKeys.push(k);
         });
       });
-      const jiraSearchBase = 'https://jira.nutanix.com/issues/?jql=';
+      const jiraSearchBase = `${getJiraBaseUrl()}/issues/?jql=`;
       const totalEpicsJql = epicKeys.length > 0 ? `key in (${epicKeys.join(', ')})` : '';
       const totalEpicsUrl = totalEpicsJql
         ? `${jiraSearchBase}${encodeURIComponent(totalEpicsJql)}`
@@ -572,7 +573,7 @@ function buildStatusEmailHtml({
         const featureKeySafe = safeJiraKey(feature.key);
         const featureKeyDisplay = escapeHtml(feature.key || 'N/A');
         const featureUrl = featureKeySafe
-          ? `https://jira.nutanix.com/browse/${encodeURIComponent(featureKeySafe)}`
+          ? `${getJiraBaseUrl()}/browse/${encodeURIComponent(featureKeySafe)}`
           : '';
         const featureKeyCell = featureUrl
           ? `<a href="${featureUrl}">${featureKeyDisplay}</a>`
@@ -599,7 +600,7 @@ function buildStatusEmailHtml({
             const epicKeySafe = safeJiraKey(epic.key);
             const epicKeyDisplay = escapeHtml(epic.key || 'N/A');
             const epicUrl = epicKeySafe
-              ? `https://jira.nutanix.com/browse/${encodeURIComponent(epicKeySafe)}`
+              ? `${getJiraBaseUrl()}/browse/${encodeURIComponent(epicKeySafe)}`
               : '';
             const epicKeyCell = epicUrl
               ? `<a href="${epicUrl}">${epicKeyDisplay}</a>`

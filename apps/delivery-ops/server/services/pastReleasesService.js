@@ -4,6 +4,7 @@
  * per selected release to fetch Features/Initiatives. Reuses existing taxonomies.
  */
 const fs = require('fs');
+const { getJiraBaseUrl } = require('../utils/getJiraBaseUrl');
 const path = require('path');
 const { getJira } = require('../utils/jiraClient');
 const { loadTeamBoardConfig, getTeamById, normalizeTeamId } = require('../utils/teamConfig');
@@ -58,7 +59,7 @@ function gatesForRelease(name, gatesMap) {
 }
 
 function jiraBaseUrl() {
-  return process.env.JIRA_BASE_URL || 'https://jira.nutanix.com';
+  return process.env.JIRA_BASE_URL || getJiraBaseUrl();
 }
 
 function jiraBrowseUrl(key) {

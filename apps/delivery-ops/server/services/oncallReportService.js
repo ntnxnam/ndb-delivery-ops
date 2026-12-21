@@ -4,6 +4,7 @@
  * Data: oncallDashboardV2.getDashboard() (timeframe-scoped hero/health/taxonomy + ticket samples).
  */
 const fs = require('fs');
+const { getJiraBaseUrl } = require('../utils/getJiraBaseUrl');
 const path = require('path');
 const { sendEmailDirect } = require('./emailService');
 const { getDashboard } = require('./oncallDashboardV2');
@@ -58,11 +59,11 @@ function escapeHtml(s) {
     .replace(/'/g, '&#39;');
 }
 function jiraIssuesUrl(jiraBaseUrl, jql) {
-  const base = String(jiraBaseUrl || 'https://jira.nutanix.com').replace(/\/$/, '');
+  const base = String(jiraBaseUrl || getJiraBaseUrl()).replace(/\/$/, '');
   return `${base}/issues/?jql=${encodeURIComponent(jql || '')}`;
 }
 function jiraBrowseUrl(jiraBaseUrl, key) {
-  const base = String(jiraBaseUrl || 'https://jira.nutanix.com').replace(/\/$/, '');
+  const base = String(jiraBaseUrl || getJiraBaseUrl()).replace(/\/$/, '');
   return `${base}/browse/${encodeURIComponent(key)}`;
 }
 const TH = 'padding:6px 8px;border:1px solid #e4e4e7;background:#f4f4f5;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.03em;color:#52525b;white-space:nowrap;';
@@ -82,7 +83,7 @@ function ticketRowsHtml(tickets, jiraBaseUrl, opts = {}) {
 }
 function buildOncallReportHtml({ teamId, timeframe, dashboard, aiConcern }) {
   const d = dashboard || {};
-  const jiraBaseUrl = d.jiraBaseUrl || 'https://jira.nutanix.com';
+  const jiraBaseUrl = d.jiraBaseUrl || getJiraBaseUrl();
   const hero = d.hero || {};
   const health = d.health || {};
   const workflow = d.workflow || {};

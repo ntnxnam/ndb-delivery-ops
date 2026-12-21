@@ -3,6 +3,7 @@
  * KPI-scoped JQL bases, null-safe JIRA counting, batching, status.
  */
 const fs = require('fs');
+const { getJiraBaseUrl } = require('../utils/getJiraBaseUrl');
 const path = require('path');
 const { loadKpiConfigSync, getKpisForTeam, getTeamBaseFilter } = require('../utils/teamConfig');
 const qualityLoopTarget = require('../utils/qualityLoopTarget');
@@ -52,7 +53,7 @@ function loadReleases() {
 
 function jiraBaseUrl() {
   const cfg = loadConfig();
-  return cfg.jiraBaseUrl || 'https://jira.nutanix.com';
+  return cfg.jiraBaseUrl || getJiraBaseUrl();
 }
 function jiraUrlForJql(jql) {
   return `${jiraBaseUrl()}/issues/?jql=${encodeURIComponent(jql)}`;

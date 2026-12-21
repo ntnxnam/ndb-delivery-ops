@@ -50,7 +50,6 @@ export interface Env {
   diodosPageId: string | null;
 }
 
-const DEFAULT_BASE_URL = 'https://jira.nutanix.com';
 const DEFAULT_TIMEOUT_MS = 30000;
 const DEFAULT_GLEAN_URL = 'https://panacea-mcp-aigw.gamma.p10y.ntnxdpro.com/mcp/glean';
 const DEFAULT_GLEAN_TIMEOUT_MS = 15000;
@@ -87,7 +86,11 @@ export interface LoadEnvOptions {
 
 export function loadEnv(options?: LoadEnvOptions): Env {
   const requirePat = options?.requirePat ?? true;
-  const jiraBaseUrl = (process.env.JIRA_BASE_URL || DEFAULT_BASE_URL).replace(/\/+$/, '');
+  const rawJiraBaseUrl = process.env.JIRA_BASE_URL || process.env.JIRA_BASE || '';
+  if (!rawJiraBaseUrl) {
+    throw new Error('JIRA_BASE_URL is required — set JIRA_BASE_URL env or jiraConfig.json baseUrl (no hardcoded default)');
+  }
+  const jiraBaseUrl = rawJiraBaseUrl.replace(/\/+$/, '');
   const jiraPat = process.env.JIRA_PAT || process.env.JIRA_TOKEN || '';
   if (requirePat && !jiraPat) {
     throw new Error(

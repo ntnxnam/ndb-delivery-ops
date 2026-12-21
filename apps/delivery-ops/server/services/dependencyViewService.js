@@ -3,6 +3,7 @@
  * No JIRA mutates. JQL builders match agent-pack/context/domain/cross-team-dependencies.md.
  */
 const fs = require('fs');
+const { getJiraBaseUrl } = require('../utils/getJiraBaseUrl');
 const path = require('path');
 const { runSearchByJql } = require('../utils/jiraSearchByJql');
 const { getJira } = require('../utils/jiraClient');
@@ -549,7 +550,7 @@ function loadReleaseGates() {
 }
 
 function jiraSearchUrl(base, jql) {
-  const root = String(base || 'https://jira.nutanix.com').replace(/\/+$/, '');
+  const root = String(base || getJiraBaseUrl()).replace(/\/+$/, '');
   return `${root}/issues/?jql=${encodeURIComponent(jql)}`;
 }
 
@@ -1616,7 +1617,7 @@ async function getOverview({ token, teamId, release } = {}) {
     const syntheticVersions = Object.keys(gateDates).map((n) => ({ name: n, released: false, releaseDate: getGateGaDate(n) }));
     effectiveRelease = pickNextUpcomingGaVersion(syntheticVersions) || '';
   }
-  const jiraBaseUrl = process.env.JIRA_BASE_URL || cfg.jiraBaseUrlDefault || 'https://jira.nutanix.com';
+  const jiraBaseUrl = process.env.JIRA_BASE_URL || cfg.jiraBaseUrlDefault || getJiraBaseUrl();
   const releaseGatesCfg = loadReleaseGates();
   const ndbGates = pickNdbGates(releaseGatesCfg, effectiveRelease);
   const releaseCtx = {

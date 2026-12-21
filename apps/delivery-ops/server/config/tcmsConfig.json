@@ -1,6 +1,7 @@
 {
   "_comment": "TCMS mapping: milestone = release (NDB-2.12), requirements = project key (FEAT-xxxxx). See HAR + tcmsService.js",
   "baseUrl": "https://tcms.eng.nutanix.com",
+  "projectSegment": "NDB",
   "auth": {
     "endpoint": "/api/v1/refresh_auth_token",
     "method": "POST",

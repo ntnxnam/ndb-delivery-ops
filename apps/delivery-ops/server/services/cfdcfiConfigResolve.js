@@ -4,6 +4,7 @@
  */
 
 const fs = require('fs');
+const { getJiraBaseUrl } = require('../utils/getJiraBaseUrl');
 const path = require('path');
 const { loadKpiConfigSync, getKpisForTeam, normalizeTeamId, getTeamBaseFilter } = require('../utils/teamConfig');
 
@@ -97,7 +98,7 @@ function resolveRuntimeConfig(teamId) {
     doneStatusJql: teamCfg.doneStatusJql || cfg.doneStatusJql || 'statusCategory = Done',
     maxOpenIssuesFetch: cfg.maxOpenIssuesFetch || 200,
     maxPastIssuesFetch: cfg.maxPastIssuesFetch || 200,
-    jiraBaseUrl: cfg.jiraBaseUrl || 'https://jira.nutanix.com',
+    jiraBaseUrl: cfg.jiraBaseUrl || getJiraBaseUrl(),
     rag: { ...(cfg.rag || {}), ...(teamCfg.rag || {}) },
     slaThresholds: { ...(cfg.slaThresholds || {}), ...(teamCfg.slaThresholds || {}) },
     customFields: { ...(cfg.customFields || {}), ...(teamCfg.customFields || {}) },

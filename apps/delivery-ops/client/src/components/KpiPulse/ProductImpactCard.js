@@ -1,10 +1,10 @@
 import React from 'react';
 
 const TICKET_RE = /\b([A-Z][A-Z0-9]+-\d+)\b/g;
-const DEFAULT_JIRA = 'https://jira.nutanix.com';
 
 function ticketHref(base, key) {
-  return `${String(base || DEFAULT_JIRA).replace(/\/+$/, '')}/browse/${key}`;
+  if (!base) return null;
+  return `${String(base).replace(/\/+$/, '')}/browse/${key}`;
 }
 
 function linkify(text, jiraBase) {

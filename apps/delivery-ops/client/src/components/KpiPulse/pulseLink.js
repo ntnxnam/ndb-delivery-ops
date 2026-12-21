@@ -1,8 +1,7 @@
-const DEFAULT_JIRA = 'https://jira.nutanix.com';
-
 export function jiraIssuesHref(jiraBaseUrl, jql) {
   if (!jql) return null;
-  const base = String(jiraBaseUrl || DEFAULT_JIRA).replace(/\/+$/, '');
+  if (!jiraBaseUrl) return null;
+  const base = String(jiraBaseUrl).replace(/\/+$/, '');
   return `${base}/issues/?jql=${encodeURIComponent(jql)}`;
 }
 

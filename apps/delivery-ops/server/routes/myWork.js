@@ -1,4 +1,5 @@
 const express = require('express');
+const { getJiraBaseUrl } = require('../utils/getJiraBaseUrl');
 const router = express.Router();
 const { getJira } = require('../utils/jiraClient');
 const { loadTeamBoardConfig } = require('../utils/teamConfig');
@@ -8,7 +9,19 @@ const path = require('path');
 const fs = require('fs');
 
 let QA_CONTACT_FIELD_MYWORK;
-try { const { getFieldId } = require('../utils/jiraFieldsConfig'); QA_CONTACT_FIELD_MYWORK = getFieldId('qaContact') || 'customfield_10860'; } catch { QA_CONTACT_FIELD_MYWORK = 'customfield_10860'; }
+try {
+  const { getFieldId: _getFieldId } = require('../utils/jiraFieldsConfig');
+  const _id = _getFieldId('qaContact');
+  if (!_id) {
+    const _err = new Error(`jiraFieldsConfig missing field 'qaContact' — set it in server/config/jiraFieldsConfig.json`);
+    _err.code = 'TEAM_CONFIG_MISSING'; _err.field = 'qaContact'; throw _err;
+  }
+  QA_CONTACT_FIELD_MYWORK = _id;
+} catch (e) {
+  if (e && e.code === 'TEAM_CONFIG_MISSING') throw e;
+  const _err2 = new Error(`Failed to load QA contact field from jiraFieldsConfig: ${e && e.message || e}`);
+  _err2.code = 'TEAM_CONFIG_MISSING'; _err2.field = 'qaContact'; throw _err2;
+}
 
 function getTeam(teamId) {
   const cfg = loadTeamBoardConfig();
@@ -56,7 +69,7 @@ router.get('/tab', async (req, res) => {
         total = await jira.searchCount(jql);
         const issues = await jira.searchAll(jql, `key,summary,issuetype,priority,status,assignee,${QA_CONTACT_FIELD_MYWORK},updated`, { pageSize: 50 });
         issuesSample = issues.slice(0, 5).map((iss) => ({ key: iss.key, summary: iss.fields?.summary, status: iss.fields?.status?.name }));
-        jqlUrl = `${jira.env?.jiraBaseUrl || 'https://jira.nutanix.com'}/issues/?jql=${encodeURIComponent(jql)}`;
+        jqlUrl = `${jira.env?.jiraBaseUrl || getJiraBaseUrl()}/issues/?jql=${encodeURIComponent(jql)}`;
       } catch (_) {}
     }
     res.json({ jql, total, issuesSample, jqlUrl, handle, tab, card });

@@ -4,6 +4,7 @@
  * Must-fix (Dev DRI / QA DRI / QA) is a separate label-driven list with org chips.
  */
 const fs = require('fs');
+const { getJiraBaseUrl } = require('../utils/getJiraBaseUrl');
 const path = require('path');
 const { getJira } = require('../utils/jiraClient');
 const {
@@ -967,7 +968,7 @@ function resolveTeam(teamId) {
   return {
     teamId: (team && team.id) || requested,
     projectKey,
-    jiraBaseUrl: process.env.JIRA_BASE_URL || 'https://jira.nutanix.com',
+    jiraBaseUrl: process.env.JIRA_BASE_URL || getJiraBaseUrl(),
   };
 }
 

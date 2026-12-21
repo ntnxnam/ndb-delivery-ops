@@ -3,28 +3,24 @@ const { getFieldId } = require('../utils/jiraFieldsConfig');
 
 const ND = 'statusCategory != Done';
 
-// Resolve config-driven field IDs with literal fallback (same values, behaviour unchanged)
-let QA_CONTACT_FIELD;
-let TEST_LEAD_FIELD;
-let ASSIGNEE_MANAGER_FIELD;
-let CODE_COMPLETE_FIELD;
-let COMMIT_GATE_FIELD;
-let PROMOTION_GATE_FIELD;
-try {
-  QA_CONTACT_FIELD = getFieldId('qaContact') || 'customfield_10860';
-  TEST_LEAD_FIELD = getFieldId('testLead') || 'customfield_11065';
-  ASSIGNEE_MANAGER_FIELD = getFieldId('assigneeManager') || 'customfield_19262';
-  CODE_COMPLETE_FIELD = getFieldId('codeComplete') || 'customfield_11067';
-  COMMIT_GATE_FIELD = getFieldId('commitGate') || 'customfield_35863';
-  PROMOTION_GATE_FIELD = getFieldId('promotionGate') || 'customfield_35864';
-} catch {
-  QA_CONTACT_FIELD = 'customfield_10860';
-  TEST_LEAD_FIELD = 'customfield_11065';
-  ASSIGNEE_MANAGER_FIELD = 'customfield_19262';
-  CODE_COMPLETE_FIELD = 'customfield_11067';
-  COMMIT_GATE_FIELD = 'customfield_35863';
-  PROMOTION_GATE_FIELD = 'customfield_35864';
+function requireFieldId(key) {
+  const id = getFieldId(key);
+  if (!id) {
+    const err = new Error(`jiraFieldsConfig missing field '${key}' — set it in server/config/jiraFieldsConfig.json`);
+    err.code = 'TEAM_CONFIG_MISSING';
+    err.field = key;
+    throw err;
+  }
+  return id;
 }
+
+// Field IDs come only from jiraFieldsConfig; missing → startup error (no literal fallback)
+const QA_CONTACT_FIELD = requireFieldId('qaContact');
+const TEST_LEAD_FIELD = requireFieldId('testLead');
+const ASSIGNEE_MANAGER_FIELD = requireFieldId('assigneeManager');
+const CODE_COMPLETE_FIELD = requireFieldId('codeComplete');
+const COMMIT_GATE_FIELD = requireFieldId('commitGate');
+const PROMOTION_GATE_FIELD = requireFieldId('promotionGate');
 
 function esc(v) { return String(v).replace(/\\/g, '\\\\').replace(/"/g, '\\"'); }
 

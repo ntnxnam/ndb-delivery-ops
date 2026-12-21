@@ -3,14 +3,18 @@ const confluenceConfig = require('./confluenceConfig.json');
 
 // Helper function to normalize JIRA base URL (remove trailing slash)
 function normalizeJiraBaseUrl(url) {
-  if (!url) return 'https://jira.nutanix.com';
-  return url.replace(/\/+$/, ''); // Remove trailing slashes
+  if (!url) {
+    throw new Error('JIRA base URL not configured — set jiraConfig.json baseUrl or JIRA_BASE_URL env');
+  }
+  return url.replace(/\/+$/, '');
 }
 
 // Helper function to normalize Confluence base URL (remove trailing slash)
 function normalizeConfluenceBaseUrl(url) {
-  if (!url) return 'https://confluence.eng.nutanix.com:8443';
-  return url.replace(/\/+$/, ''); // Remove trailing slashes
+  if (!url) {
+    throw new Error('Confluence base URL not configured — set confluenceConfig.json baseUrl or CONFLUENCE_BASE_URL env');
+  }
+  return url.replace(/\/+$/, '');
 }
 
 // Fixed base URLs

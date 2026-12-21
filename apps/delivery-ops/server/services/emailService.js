@@ -8,6 +8,7 @@
  */
 
 const { createEmailConnector } = require('../utils/emailClient');
+const { getJiraBaseUrl } = require('../utils/getJiraBaseUrl');
 const path = require('path');
 const emailConfig = require('../config/emailConfig.json');
 const { formatContentForEmail } = require('../utils/emailFormatter');
@@ -223,7 +224,7 @@ async function tryFallbackSMTP(mailOptions, originalError) {
  * @param {string} callToAction - Call to action content (HTML)
  * @returns {string} - Complete HTML with notes, table, and legend
  */
-function wrapReleaseVersionsEmailHTML(selectedVersion, tableHTML, lowlights = '', highlights = '', callToAction = '', ganttConfig = null, items = null, jiraBaseUrl = 'https://jira.nutanix.com', ganttChartImageData = null) {
+function wrapReleaseVersionsEmailHTML(selectedVersion, tableHTML, lowlights = '', highlights = '', callToAction = '', ganttConfig = null, items = null, jiraBaseUrl = getJiraBaseUrl(), ganttChartImageData = null) {
   // Load email config for notes
   let emailConfig;
   try {

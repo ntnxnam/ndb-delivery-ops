@@ -3,6 +3,7 @@
  * pairs from JIRA Link changelog. No local snapshot. Does not change Q1–Q7.
  */
 const { getJira } = require('./jiraClient');
+const { getJiraBaseUrl } = require('./getJiraBaseUrl');
 const { fetchAllChangelogHistories } = require('./changelogPagination');
 
 const KEY_RE = /([A-Z][A-Z0-9_]+-\d+)/gi;
@@ -285,7 +286,7 @@ function stubIssue(key) {
 }
 
 function jiraSearchUrl(base, jql) {
-  const root = String(base || 'https://jira.nutanix.com').replace(/\/+$/, '');
+  const root = String(base || getJiraBaseUrl()).replace(/\/+$/, '');
   return `${root}/issues/?jql=${encodeURIComponent(jql)}`;
 }
 
@@ -340,7 +341,7 @@ async function fetchPreviouslyLinked({
   }
 
   const removedEdges = [];
-  const baseUrl = jiraBaseUrl || process.env.JIRA_BASE_URL || 'https://jira.nutanix.com';
+  const baseUrl = jiraBaseUrl || process.env.JIRA_BASE_URL || getJiraBaseUrl();
 
   await mapPool(seeds, CONCURRENCY, async (seedKey) => {
     try {

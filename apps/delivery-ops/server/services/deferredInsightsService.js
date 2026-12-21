@@ -5,6 +5,7 @@
  */
 
 const { getJira, searchPages } = require('../utils/jiraClient');
+const { getJiraBaseUrl } = require('../utils/getJiraBaseUrl');
 const { loadTeamBoardConfig, normalizeTeamId } = require('../utils/teamConfig');
 const { getLabelPattern } = require('../utils/jiraFieldsConfig');
 const { SimpleCache } = require('../utils/simpleCache');
@@ -54,8 +55,8 @@ function jiraBaseUrl() {
   if (_jiraBaseUrlCached) return _jiraBaseUrlCached;
   try {
     const raw = require('../config/jiraFieldsConfig.json');
-    _jiraBaseUrlCached = raw?.jiraBaseUrl || 'https://jira.nutanix.com';
-  } catch (_) { _jiraBaseUrlCached = 'https://jira.nutanix.com'; }
+    _jiraBaseUrlCached = raw?.jiraBaseUrl || getJiraBaseUrl();
+  } catch (_) { _jiraBaseUrlCached = getJiraBaseUrl(); }
   return _jiraBaseUrlCached;
 }
 

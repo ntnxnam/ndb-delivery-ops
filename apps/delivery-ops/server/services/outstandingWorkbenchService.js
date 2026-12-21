@@ -4,6 +4,7 @@
  * Projects rollup: (All OR fixVersion) AND statusCategory != Done (chips dynamic by project).
  */
 const fs = require('fs');
+const { getJiraBaseUrl } = require('../utils/getJiraBaseUrl');
 const path = require('path');
 const { getJira } = require('../utils/jiraClient');
 const { getTeamById, loadTeamBoardConfig, normalizeTeamId } = require('../utils/teamConfig');
@@ -137,7 +138,7 @@ function resolveTeam(teamId) {
   return {
     teamId: (team && team.id) || requested,
     projectKey,
-    jiraBaseUrl: process.env.JIRA_BASE_URL || 'https://jira.nutanix.com',
+    jiraBaseUrl: process.env.JIRA_BASE_URL || getJiraBaseUrl(),
     companionProjects: companionProjectKeys(team),
   };
 }
@@ -799,7 +800,7 @@ function escapeHtml(s) {
 }
 
 function jiraIssuesUrl(jiraBaseUrl, jql) {
-  const base = String(jiraBaseUrl || 'https://jira.nutanix.com').replace(/\/$/, '');
+  const base = String(jiraBaseUrl || getJiraBaseUrl()).replace(/\/$/, '');
   return `${base}/issues/?jql=${encodeURIComponent(jql || '')}`;
 }
 
@@ -867,7 +868,7 @@ function cfdCfiBucketFromStrip(cfdCfi) {
 }
 
 function ticketRowHtml(row, jiraBaseUrl, showChip) {
-  const base = String(jiraBaseUrl || 'https://jira.nutanix.com').replace(/\/$/, '');
+  const base = String(jiraBaseUrl || getJiraBaseUrl()).replace(/\/$/, '');
   const href = `${base}/browse/${encodeURIComponent(row.key)}`;
   const mustFixChip =
     showChip && row.isMustFix

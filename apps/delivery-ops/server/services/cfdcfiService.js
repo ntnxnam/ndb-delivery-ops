@@ -3,6 +3,7 @@
  * KPI names/ids are never hard-coded (kpi-config-driven).
  */
 const fs = require('fs');
+const { getJiraBaseUrl } = require('../utils/getJiraBaseUrl');
 const path = require('path');
 const { loadKpiConfigSync, getKpisForTeam, normalizeTeamId } = require('../utils/teamConfig');
 const { buildKpiCombinedJql, resolveKpiJql } = require('./kpiService');
@@ -135,7 +136,7 @@ async function getDashboard({ token, teamId }) {
   if (!matched.length) {
     return {
       teamId: effectiveTeamId,
-      jiraBaseUrl: cfg.jiraBaseUrl || 'https://jira.nutanix.com',
+      jiraBaseUrl: cfg.jiraBaseUrl || getJiraBaseUrl(),
       kpiNamePattern: cfg.kpiNamePattern || 'CFD|CFI',
       asOf: new Date().toISOString(),
       kpis: [],
@@ -156,7 +157,7 @@ async function getDashboard({ token, teamId }) {
 
   return {
     teamId: effectiveTeamId,
-    jiraBaseUrl: cfg.jiraBaseUrl || 'https://jira.nutanix.com',
+    jiraBaseUrl: cfg.jiraBaseUrl || getJiraBaseUrl(),
     kpiNamePattern: cfg.kpiNamePattern || 'CFD|CFI',
     asOf: new Date().toISOString(),
     kpis: slices,

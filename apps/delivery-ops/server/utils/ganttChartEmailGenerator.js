@@ -1,4 +1,5 @@
 const { getFieldId, getFieldValue } = require('./jiraFieldsConfig');
+const { getJiraBaseUrl } = require('./getJiraBaseUrl');
 /**
  * Gantt Chart Email Generator
  * 
@@ -31,7 +32,7 @@ function escapeHtml(text) {
  * @param {string} params.jiraBaseUrl - JIRA base URL for links
  * @returns {string} - SVG string ready for embedding in HTML
  */
-function generateGanttChartSVG({ ganttConfig, selectedVersion, items = [], jiraBaseUrl = 'https://jira.nutanix.com' }) {
+function generateGanttChartSVG({ ganttConfig, selectedVersion, items = [], jiraBaseUrl = getJiraBaseUrl() }) {
   if (!ganttConfig || !selectedVersion || !ganttConfig.ecDate) {
     return '';
   }
@@ -315,7 +316,7 @@ function generateGanttChartSVG({ ganttConfig, selectedVersion, items = [], jiraB
  * @param {string} params.jiraBaseUrl - JIRA base URL
  * @returns {string} - HTML string with table-based Gantt chart
  */
-function generateGanttChartHTMLTable({ ganttConfig, selectedVersion, items = [], jiraBaseUrl = 'https://jira.nutanix.com' }) {
+function generateGanttChartHTMLTable({ ganttConfig, selectedVersion, items = [], jiraBaseUrl = getJiraBaseUrl() }) {
   if (!ganttConfig || !selectedVersion || !ganttConfig.ecDate) {
     return '';
   }

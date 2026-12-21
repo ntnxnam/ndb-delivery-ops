@@ -141,7 +141,7 @@ router.get('/kpi/result', validateJiraTokenMiddleware, apiLimiter, async (req, r
           payload = { total: total || 0, combinedJql };
         }
         const asOf = new Date().toISOString();
-        const jiraBaseUrl = (productServiceStub && productServiceStub.getJiraBaseUrl && productServiceStub.getJiraBaseUrl()) || 'https://jira.nutanix.com';
+        const jiraBaseUrl = (productServiceStub && productServiceStub.getJiraBaseUrl && productServiceStub.getJiraBaseUrl()) || getJiraBaseUrl();
         payload.asOf = asOf;
         payload.jiraBaseUrl = jiraBaseUrl;
         payload.cited = [{ jql: combinedJql, ts: asOf, jiraUrl: `${jiraBaseUrl}/issues/?jql=${encodeURIComponent(combinedJql)}` }];
@@ -165,7 +165,7 @@ router.get('/kpi/result', validateJiraTokenMiddleware, apiLimiter, async (req, r
     const asOf = new Date().toISOString();
     if (cj) setParityHeaders(res, cj, asOf);
     if (cj && !fallback.cited) {
-      const base = fallback.jiraBaseUrl || 'https://jira.nutanix.com';
+      const base = fallback.jiraBaseUrl || getJiraBaseUrl();
       fallback.cited = [{ jql: cj, ts: asOf, jiraUrl: `${base}/issues/?jql=${encodeURIComponent(cj)}` }];
       fallback.asOf = asOf;
       fallback.jiraBaseUrl = base;

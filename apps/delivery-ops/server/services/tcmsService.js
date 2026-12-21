@@ -11,10 +11,18 @@
 const axios = require('axios');
 const { tcmsCache } = require('../utils/simpleCache');
 
-const TCMS_API_BASE = 'https://tcms.eng.nutanix.com';
 const TCMS_QI_PATH = '/api/v1/quality_index';
 const TCMS_MILESTONE_AGG = '/api-readonly/v1/milestone_all_test_cases/aggregate';
 const TCMS_MILESTONE_TOTAL = '/api-readonly/v1/milestone_all_test_cases/aggregate/total';
+
+function getTcmsBaseUrl(tcmsConfig) {
+  if (tcmsConfig?.baseUrl) return tcmsConfig.baseUrl;
+  try { return require('../config/tcmsConfig.json').baseUrl || null; } catch { return null; }
+}
+function getTcmsSegment(tcmsConfig) {
+  if (tcmsConfig?.projectSegment) return tcmsConfig.projectSegment;
+  try { return require('../config/tcmsConfig.json').projectSegment || null; } catch { return null; }
+}
 const CONCURRENCY_LIMIT = 5;
 const TCMS_TIMEOUT_MS = 15000; // Reduced from 30s to 15s
 
@@ -25,7 +33,9 @@ function getTestSetsMilestone(milestone) {
   return milestone;
 }
 
-async function fetchMilestoneMetrics(featKey, milestone, timeFilter = 'all', category = 'all') {
+async function fetchMilestoneMetrics(featKey, milestone, timeFilter = 'all', category = 'all', tcmsConfig) {
+  const baseUrl = getTcmsBaseUrl(tcmsConfig);
+  if (!baseUrl) return null;
   try {
     const baseAnd = [{ 'test_case.metadata.requirements': featKey }, { 'test_case.deprecated': false }];
     if (category === 'system' || category === 'functional') {
@@ -40,7 +50,7 @@ async function fetchMilestoneMetrics(featKey, milestone, timeFilter = 'all', cat
     const LEGACY_TIME_FILTERS = { 'Last 4 Week': 'four_weeks', 'Last 4 Weeks': 'four_weeks' };
     const VALID_TIME_FILTERS = ['all', 'four_weeks'];
     const tcmsTimeFilter = LEGACY_TIME_FILTERS[timeFilter] || (VALID_TIME_FILTERS.includes(timeFilter) ? timeFilter : 'all');
-    const resp = await axios.get(`${TCMS_API_BASE}/api/v1/all_test_cases/aggregate/metrics`, {
+    const resp = await axios.get(`${baseUrl}/api/v1/all_test_cases/aggregate/metrics`, {
       params: { aggregation_field: 'test_case.metadata.requirements', time_filter: tcmsTimeFilter, target: `${milestone}-qcow2`, feat_type: 'all', filters },
       timeout: TCMS_TIMEOUT_MS,
     });
@@ -63,10 +73,12 @@ async function fetchMilestoneMetrics(featKey, milestone, timeFilter = 'all', cat
   }
 }
 
-async function fetchMilestoneCount(featKey, milestone) {
+async function fetchMilestoneCount(featKey, milestone, tcmsConfig) {
+  const baseUrl = getTcmsBaseUrl(tcmsConfig);
+  if (!baseUrl) return null;
   try {
     const body = [{ $match: { $and: [{ target_milestone: milestone }, { 'test_case.metadata.requirements': featKey }, { 'test_case.deprecated': false }] } }];
-    const resp = await axios.post(`${TCMS_API_BASE}${TCMS_MILESTONE_TOTAL}`, body, { timeout: TCMS_TIMEOUT_MS, headers: { 'Content-Type': 'application/json' } });
+    const resp = await axios.post(`${baseUrl}${TCMS_MILESTONE_TOTAL}`, body, { timeout: TCMS_TIMEOUT_MS, headers: { 'Content-Type': 'application/json' } });
     if (resp.data && typeof resp.data.total === 'number') {
       return { total: resp.data.total, qi: null };
     }
@@ -85,8 +97,9 @@ async function fetchMilestoneCount(featKey, milestone) {
  */
 function stripReleasePrefix(version, tcmsConfig) { if (!version) return ''; const prefixes = tcmsConfig?.releasePrefixes || []; for (const p of prefixes) { if (!p) continue; if (version.startsWith(p)) return version.slice(p.length); if (version.toLowerCase().startsWith(p.toLowerCase())) return version.slice(p.length); } const m = version.match(/^[A-Za-z]+\s*[- ]\s*(.*)/); if (m) return m[1]; return version; }
 function buildTcmsQueryUrl(featKey, fixVersion, tcmsConfig) {
-  const baseUrl = tcmsConfig?.baseUrl || TCMS_API_BASE;
-  const segment = tcmsConfig?.projectSegment || 'NDB';
+  const baseUrl = getTcmsBaseUrl(tcmsConfig);
+  const segment = getTcmsSegment(tcmsConfig);
+  if (!baseUrl || !segment) return null;
   const versionNum = stripReleasePrefix(fixVersion, tcmsConfig);
   const search = encodeURIComponent(JSON.stringify([
     { field: 'Requirements', op: '$eq', value: [featKey] }
@@ -109,7 +122,10 @@ function buildTcmsQueryUrl(featKey, fixVersion, tcmsConfig) {
  * @param {string} featKey  - Jira feature key, e.g. "FEAT-16363"
  * @param {string} milestone - TCMS milestone name, e.g. "master" or "NDB-2.11"
  */
-async function fetchFeatureMetrics(featKey, milestone) {
+async function fetchFeatureMetrics(featKey, milestone, tcmsConfig) {
+  const baseUrl = tcmsConfig ? getTcmsBaseUrl(tcmsConfig) : null;
+  if (tcmsConfig && !baseUrl) return null;
+  const effectiveBase = baseUrl || null;
   const cacheKey = `${featKey}:${milestone}`;
   
   // Check cache first
@@ -121,7 +137,9 @@ async function fetchFeatureMetrics(featKey, milestone) {
 
   try {
     console.log(`[tcmsService] Fetching TCMS data for ${cacheKey}`);
-    const response = await axios.get(`${TCMS_API_BASE}${TCMS_QI_PATH}`, {
+    // If no tcmsConfig supplied, this is legacy direct call — require baseUrl
+    if (!effectiveBase) return null;
+    const response = await axios.get(`${effectiveBase}${TCMS_QI_PATH}`, {
       params: {
         milestone: milestone,
         feats: featKey
@@ -159,13 +177,13 @@ async function fetchFeatureMetrics(featKey, milestone) {
       return result;
     }
     // quality_index has no entry -> fallback to milestone+requirements metrics (all_test_cases/aggregate/metrics)
-    const m = await fetchMilestoneMetrics(featKey, milestone, 'all');
+    const m = await fetchMilestoneMetrics(featKey, milestone, 'all', undefined, tcmsConfig);
     if (m) {
       const result = { qi: m.qi, total: m.total, run: m.run, passed: m.passed, failed: m.failed, manual: m.manual, automation: m.automation, raw: m.raw, date: data.date || null, overallQI: null, featureQI: null };
       tcmsCache.set(cacheKey, result);
       return result;
     }
-    const fallback = await fetchMilestoneCount(featKey, milestone);
+    const fallback = await fetchMilestoneCount(featKey, milestone, tcmsConfig);
     if (fallback && fallback.total != null) {
       const result = { qi: null, total: fallback.total, passed: null, failed: null, components: [], date: data.date || null, overallQI: null, featureQI: null };
       tcmsCache.set(cacheKey, result);
@@ -174,13 +192,13 @@ async function fetchFeatureMetrics(featKey, milestone) {
     tcmsCache.set(cacheKey, null, 60000);
     return null;
   } catch (err) {
-    const m = await fetchMilestoneMetrics(featKey, milestone, 'all');
+    const m = await fetchMilestoneMetrics(featKey, milestone, 'all', undefined, tcmsConfig);
     if (m) {
       const result = { qi: m.qi, total: m.total, run: m.run, passed: m.passed, failed: m.failed, manual: m.manual, automation: m.automation, raw: m.raw, date: null, overallQI: null, featureQI: null };
       tcmsCache.set(cacheKey, result);
       return result;
     }
-    const fallback = await fetchMilestoneCount(featKey, milestone);
+    const fallback = await fetchMilestoneCount(featKey, milestone, tcmsConfig);
     if (fallback && fallback.total != null) {
       const result = { qi: null, total: fallback.total, passed: null, failed: null, components: [], date: null, overallQI: null, featureQI: null };
       tcmsCache.set(cacheKey, result);
@@ -198,13 +216,17 @@ async function fetchFeatureMetrics(featKey, milestone) {
  * Release-level QI for a TCMS milestone (milestone = release name, e.g. "NDB-2.11").
  * Returns { qi, date } or null when TCMS has no quality_index for the milestone.
  */
-async function fetchReleaseQI(milestone) {
+async function fetchReleaseQI(milestone, tcmsConfig) {
   if (!milestone) return null;
+  const baseUrl = tcmsConfig ? getTcmsBaseUrl(tcmsConfig) : null;
+  if (tcmsConfig && !baseUrl) return null;
+  const effectiveBase = baseUrl;
+  if (!effectiveBase) return null;
   const cacheKey = `release-qi:${milestone}`;
   const cached = tcmsCache.get(cacheKey);
   if (cached) return cached.none ? null : cached;
   try {
-    const response = await axios.get(`${TCMS_API_BASE}${TCMS_QI_PATH}`, {
+    const response = await axios.get(`${effectiveBase}${TCMS_QI_PATH}`, {
       params: { milestone },
       timeout: TCMS_TIMEOUT_MS,
     });
@@ -232,8 +254,8 @@ async function fetchReleaseQI(milestone) {
  * @param {string}  fixVersion - e.g. "NDB-2.11"
  * @param {boolean} isLongTerm - if true, only fetch master (branch doesn't exist for long-term)
  */
-async function fetchMergedMetrics(featKey, milestone, timeFilter = 'all', category = 'all') {
-  const [qiRes, mRes] = await Promise.allSettled([fetchFeatureMetrics(featKey, milestone), fetchMilestoneMetrics(featKey, milestone, timeFilter, category)]);
+async function fetchMergedMetrics(featKey, milestone, timeFilter = 'all', category = 'all', tcmsConfig) {
+  const [qiRes, mRes] = await Promise.allSettled([fetchFeatureMetrics(featKey, milestone, tcmsConfig), fetchMilestoneMetrics(featKey, milestone, timeFilter, category, tcmsConfig)]);
   const qi = qiRes.status === 'fulfilled' ? qiRes.value : null;
   const m = mRes.status === 'fulfilled' ? mRes.value : null;
   if (!qi && !m) return null;
@@ -258,7 +280,14 @@ async function fetchMergedMetrics(featKey, milestone, timeFilter = 'all', catego
 async function enrichItemWithQuality(item, fixVersion, isLongTerm = false, tcmsConfig) {
   try {
     item.tcmsQueryUrl = buildTcmsQueryUrl(item.key, fixVersion, tcmsConfig);
-    const masterMilestone = tcmsConfig?.projectSegment ? `${tcmsConfig.projectSegment}-master` : 'NDB-master';
+    const segment = getTcmsSegment(tcmsConfig);
+    if (!segment) {
+      // No TCMS segment configured — hide TCMS data, keep URL as null
+      item.tcmsQuality = null;
+      item.tcmsQI = null;
+      return item;
+    }
+    const masterMilestone = `${segment}-master`;
     const branchMilestone = fixVersion;
     // Fetch functional / system separately per window (distinct TCMS filters via test_case.test_sets regex)
     const [
@@ -267,14 +296,14 @@ async function enrichItemWithQuality(item, fixVersion, isLongTerm = false, tcmsC
       branchAllFunc, branchAllSys,
       branchLastFunc, branchLastSys,
     ] = await Promise.all([
-      fetchMergedMetrics(item.key, masterMilestone, 'all', 'functional'),
-      fetchMergedMetrics(item.key, masterMilestone, 'all', 'system'),
-      fetchMergedMetrics(item.key, masterMilestone, 'four_weeks', 'functional'),
-      fetchMergedMetrics(item.key, masterMilestone, 'four_weeks', 'system'),
-      isLongTerm ? null : fetchMergedMetrics(item.key, branchMilestone, 'all', 'functional'),
-      isLongTerm ? null : fetchMergedMetrics(item.key, branchMilestone, 'all', 'system'),
-      isLongTerm ? null : fetchMergedMetrics(item.key, branchMilestone, 'four_weeks', 'functional'),
-      isLongTerm ? null : fetchMergedMetrics(item.key, branchMilestone, 'four_weeks', 'system'),
+      fetchMergedMetrics(item.key, masterMilestone, 'all', 'functional', tcmsConfig),
+      fetchMergedMetrics(item.key, masterMilestone, 'all', 'system', tcmsConfig),
+      fetchMergedMetrics(item.key, masterMilestone, 'four_weeks', 'functional', tcmsConfig),
+      fetchMergedMetrics(item.key, masterMilestone, 'four_weeks', 'system', tcmsConfig),
+      isLongTerm ? null : fetchMergedMetrics(item.key, branchMilestone, 'all', 'functional', tcmsConfig),
+      isLongTerm ? null : fetchMergedMetrics(item.key, branchMilestone, 'all', 'system', tcmsConfig),
+      isLongTerm ? null : fetchMergedMetrics(item.key, branchMilestone, 'four_weeks', 'functional', tcmsConfig),
+      isLongTerm ? null : fetchMergedMetrics(item.key, branchMilestone, 'four_weeks', 'system', tcmsConfig),
     ]);
     const toTable = (funcM, sysM) => {
       if (!funcM && !sysM) return null;

@@ -1,9 +1,10 @@
+const { getJiraBaseUrl } = require('./getJiraBaseUrl');
 /**
  * Email-safe sprint timeline (Gantt substitute) for status emails.
  * Prefer compact ticket + bar rows over the wide UI month matrix (Outlook-hostile).
  */
 
-const JIRA_BASE = 'https://jira.nutanix.com';
+const JIRA_BASE = getJiraBaseUrl();
 const MAX_TICKETS = 60;
 
 function escapeHtml(value) {
