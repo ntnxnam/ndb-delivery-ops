@@ -1,6 +1,6 @@
 {
   "_schema_version": "2.0-team-agnostic",
-  "_description": "Multi-team registry. Each Admin-onboarded team is one entry (NDB, Prism-Infra, \u2026). NDB remains the default tenant. ProductService reads this file. D43 \u2014 the 2026-05-20 NDB-only freeze is lifted.",
+  "_description": "Multi-team registry. Each Admin-onboarded team is one entry (NDB, Prism-Infra, …). NDB remains the default tenant. ProductService reads this file. D43 — the 2026-05-20 NDB-only freeze is lifted.",
   "sprintFieldId": "customfield_10360",
   "storyPointsFieldId": "customfield_10002",
   "completedStatusName": "Closed",
@@ -49,6 +49,11 @@
         {
           "projectKey": "OSS",
           "label": "OSS / Third-party",
+          "hardGate": "GA"
+        },
+        {
+          "projectKey": "LBDR",
+          "label": "Third Party Compliance",
           "hardGate": "GA"
         }
       ],
@@ -122,8 +127,8 @@
         "managers": "ndb-managers@nutanix.com"
       },
       "tcms": {
-        "projectSegment": "NDB",
-        "baseUrl": "https://tcms.eng.nutanix.com"
+        "baseUrl": "https://tcms.eng.nutanix.com",
+        "projectSegment": "NDB"
       },
       "qaEnv": {
         "devUrl": "https://qa-ndb.dev.nutanix.com:8899",
@@ -153,32 +158,39 @@
         "Team-Ramesh-Velureunni-Org",
         "Team-Ashish-Kumar-Org"
       ],
-      "emailSenders": ["namratha.singh", "sneha.kulkarni"],
+      "emailSenders": [
+        "namratha.singh",
+        "sneha.kulkarni"
+      ],
       "aiUsers": [],
       "contacts": {
         "team": {
           "entries": [
             "Team-Anil-Madan-Org"
           ],
-          "isDL": true
+          "isDL": true,
+          "dotted": false
         },
         "others": {
           "entries": [
             "namratha.singh"
           ],
-          "isDL": false
+          "isDL": false,
+          "dotted": false
         },
         "serv_team": {
           "entries": [
             "ramalakshmi.r"
           ],
-          "isDL": false
+          "isDL": false,
+          "dotted": false
         },
         "doc_team": {
           "entries": [
             "binu.mathew"
           ],
-          "isDL": false
+          "isDL": false,
+          "dotted": false
         }
       },
       "leadership": {
@@ -188,12 +200,14 @@
           "handle": "ramesh.velureunni",
           "orgGroup": "Team-Ramesh-Velureunni-Org",
           "responsibility": "VP Engineering - NDB (Dev Leadership)",
+          "dotted": false,
           "children": [
             {
               "displayName": "Anil Madan",
               "handle": "anil.madan",
               "orgGroup": "Team-Anil-Madan-Org",
               "responsibility": "Sr Director (dotted)",
+              "dotted": false,
               "children": []
             },
             {
@@ -201,6 +215,7 @@
               "handle": "ashish.kumar",
               "orgGroup": "Team-Ashish-Kumar-Org",
               "responsibility": "Director (dotted)",
+              "dotted": false,
               "children": []
             },
             {
@@ -208,6 +223,7 @@
               "handle": "jovan.cukalovic",
               "orgGroup": "Team-Jovan-Cukalovic-Org",
               "responsibility": "Sr Director",
+              "dotted": false,
               "children": []
             },
             {
@@ -215,6 +231,7 @@
               "handle": "naveen.kumar",
               "orgGroup": "Team-Naveen-Kumar-Org",
               "responsibility": "Sr Director",
+              "dotted": false,
               "children": []
             },
             {
@@ -222,6 +239,7 @@
               "handle": "pranay.ega",
               "orgGroup": "Team-Pranay-Ega-Org",
               "responsibility": "Director",
+              "dotted": false,
               "children": []
             }
           ]
@@ -231,10 +249,6 @@
         "NDB": {
           "owner": "akshay",
           "ownerDisplayName": "Akshay"
-        },
-        "Storage": {
-          "owner": "akshay",
-          "ownerDisplayName": "Akshay Chandak"
         }
       },
       "releaseProjects": {
@@ -256,7 +270,6 @@
       "suggestedComponents": [
         "NDB",
         "Era",
-        "ERA",
         "NDB-API-Infra",
         "NDB-Backup-Restore",
         "NDB-CP-Availability",
@@ -319,10 +332,91 @@
         "Era-Backup",
         "Era-Restore",
         "Era-LCM"
-      ]
+      ],
+      "capacity": {
+        "enabled": true,
+        "fyStartMonth": 8,
+        "roles": [
+          {
+            "key": "SWE",
+            "label": "SWE",
+            "pct": 0.8,
+            "kind": "dev"
+          },
+          {
+            "key": "TL",
+            "label": "TL",
+            "pct": 0.4,
+            "kind": "dev"
+          }
+        ],
+        "tshirt": [
+          {
+            "size": "XS",
+            "minWeeks": 0,
+            "maxWeeks": 1
+          },
+          {
+            "size": "S",
+            "minWeeks": 1,
+            "maxWeeks": 3
+          },
+          {
+            "size": "M",
+            "minWeeks": 3,
+            "maxWeeks": 5
+          },
+          {
+            "size": "L",
+            "minWeeks": 5,
+            "maxWeeks": 8
+          },
+          {
+            "size": "XL",
+            "minWeeks": 8,
+            "maxWeeks": 13
+          },
+          {
+            "size": "XXL",
+            "minWeeks": 13,
+            "maxWeeks": 26
+          },
+          {
+            "size": "XXXL",
+            "minWeeks": 26,
+            "maxWeeks": 52
+          }
+        ],
+        "gates": [
+          {
+            "key": "allocationStart",
+            "label": "EC"
+          },
+          {
+            "key": "commitGate",
+            "label": "CG"
+          },
+          {
+            "key": "codeComplete",
+            "label": "CC"
+          },
+          {
+            "key": "ship",
+            "label": "PG"
+          }
+        ],
+        "reservePct": 20,
+        "demandJql": "",
+        "fields": {},
+        "ktloJql": "",
+        "workstreams": []
+      }
     },
     {
-      "emailSenders": ["namratha.singh", "sneha.kulkarni"],
+      "emailSenders": [
+        "namratha.singh",
+        "sneha.kulkarni"
+      ],
       "aiUsers": [],
       "id": "prism-infra",
       "name": "prism-infra",
@@ -414,7 +508,10 @@
       "dedicatedComponents": []
     },
     {
-      "emailSenders": ["namratha.singh", "sneha.kulkarni"],
+      "emailSenders": [
+        "namratha.singh",
+        "sneha.kulkarni"
+      ],
       "aiUsers": [],
       "id": "ncn",
       "name": "Nutanix Cloud Native",
@@ -485,7 +582,10 @@
       "dedicatedComponents": []
     },
     {
-      "emailSenders": ["namratha.singh", "sneha.kulkarni"],
+      "emailSenders": [
+        "namratha.singh",
+        "sneha.kulkarni"
+      ],
       "aiUsers": [],
       "id": "cerebro-dr",
       "name": "Cerebro / DR",

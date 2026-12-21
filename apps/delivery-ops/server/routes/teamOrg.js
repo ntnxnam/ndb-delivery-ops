@@ -1,4 +1,5 @@
 const express = require('express');
+const { validateJiraTokenMiddleware } = require('../middleware/auth/jira');
 const { checkFeatureAccess, checkTeamManagementAdmin } = require('../services/authService');
 const teamOrgService = require('../services/teamOrgService');
 const { loadTeamBoardConfig } = require('../utils/teamConfig');
@@ -38,7 +39,7 @@ function requireAuth(req, res, next) {
   next();
 }
 
-router.get('/teams-overview', requireAuth, (req, res) => {
+router.get('/teams-overview', validateJiraTokenMiddleware, requireAuth, (req, res) => {
   try {
     const username = getValidatedUsername(req);
     const config = loadTeamBoardConfig();
@@ -50,7 +51,7 @@ router.get('/teams-overview', requireAuth, (req, res) => {
   } catch (error) { return sendError(res, error, 'Failed to load teams'); }
 });
 
-router.get('/team-org', requireAuth, (req, res) => {
+router.get('/team-org', validateJiraTokenMiddleware, requireAuth, (req, res) => {
   try {
     const { productId } = req.query;
     if (!productId) return res.status(400).json({ success: false, error: 'productId is required' });
@@ -58,7 +59,7 @@ router.get('/team-org', requireAuth, (req, res) => {
   } catch (error) { return sendError(res, error, 'Failed to load org'); }
 });
 
-router.get('/admin/team-org', requireSuperAdmin, (req, res) => {
+router.get('/admin/team-org', validateJiraTokenMiddleware, requireSuperAdmin, (req, res) => {
   try {
     const { productId } = req.query;
     if (!productId) return res.status(400).json({ success: false, error: 'productId is required' });
@@ -66,7 +67,7 @@ router.get('/admin/team-org', requireSuperAdmin, (req, res) => {
   } catch (error) { return sendError(res, error, 'Failed to load org'); }
 });
 
-router.put('/admin/team-org', requireTeamAdmin, (req, res) => {
+router.put('/admin/team-org', validateJiraTokenMiddleware, requireTeamAdmin, (req, res) => {
   try {
     const productId = req.query.productId || req.body.productId;
     if (!productId) return res.status(400).json({ success: false, error: 'productId is required' });
