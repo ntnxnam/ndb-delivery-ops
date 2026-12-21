@@ -112,15 +112,32 @@ function isDoneStatus(status) {
   );
 }
 
+function chunkKeys(keys, size) {
+  const chunks = [];
+  for (let i = 0; i < keys.length; i += size) chunks.push(keys.slice(i, i + size));
+  return chunks;
+}
+
+function buildKeyClause(keys, fallbackJql) {
+  if (!keys.length) return fallbackJql;
+  // JIRA `key in (...)` is indexed; keep it indexed even for large features.
+  // Previous fallback to workItemsJql (Structure/portfolio traversal) is ~10× slower.
+  if (keys.length <= 80) return `key in (${keys.join(',')})`;
+  return chunkKeys(keys, 80)
+    .map((c) => `key in (${c.join(',')})`)
+    .join(' OR ');
+}
+
 /**
  * For each work-item key, fetch changelog once and return:
  *   - firstInProgressIso — real-start signal
  *   - closedIso — last status → Closed (QA verification for Bug/Improvement)
- * Concurrency capped to avoid JIRA 429s.
+ * Concurrency capped to avoid JIRA 429s; 5 is safe (JIRA DC allows ~10 concurrent per PAT).
  */
 async function collectChangelogSignals(jira, keys, statusCategoryByName, sharedHelpers) {
   const { extractFirstInProgressIso, extractClosedDate } = sharedHelpers;
-  const concurrency = Math.min(3, Math.max(1, keys.length));
+  if (!keys.length) return [];
+  const concurrency = Math.min(5, Math.max(1, keys.length));
   const results = new Array(keys.length);
   let nextIdx = 0;
 
@@ -583,10 +600,10 @@ router.get('/dashboard', auth, async (req, res) => {
     const kpiTeamId = String(req.query.teamId || 'ndb').trim() || 'ndb';
     const kpiTeams = loadKpiConfigSync();
     const { kpis: teamKpiDefs } = getKpisForTeam(kpiTeams, kpiTeamId);
-    const keyClause =
-      workItemsWithClosed.length > 0 && workItemsWithClosed.length <= 80
-        ? `key in (${workItemsWithClosed.map((i) => i.key).join(',')})`
-        : workItemsJql;
+    const keyClause = buildKeyClause(
+      workItemsWithClosed.map((i) => i.key),
+      workItemsJql
+    );
     const teamKpiBoxes = [];
     if (Array.isArray(teamKpiDefs) && teamKpiDefs.length > 0) {
       const boxes = await Promise.all(
