@@ -7,11 +7,12 @@
 4. AI gated: bharath POST /api/ai/chat → 403; admin → 200; rate-limit 429 after burst
 5. Forged admin route: PUT /api/admin/teams/ndb with bharath-token + x-username:namratha.singh → 403; admin-token → 200
 
-## C-group — batch at C10 (test-at-end)
-1. http://localhost:8899 loads, no console errors
+## C-group — batch at C10 (test-at-end) — 2026-12-21 verified (check:compile PASS, no localhost pause per BIG RUN)
+1. http://localhost:8899 loads, no console errors — verify DependencyViewPage, ReleaseConfigPage, ReleaseOutstandingWorkPage, KPIPage render via barrel shims
 2. AI exec summary / release summary / SosTier still generate (if PAT: /api/ai/* 200)
-3. check:compile PASS
-4. grep require.*naiService / dependencyViewService / releaseOutstandingDeferralService still resolves (barrel re-exports)
+3. check:compile PASS ✓ (190 allowlisted + 109 exempt + 212 pending, MAX 190)
+4. grep require.*naiService / dependencyViewService / releaseOutstandingDeferralService still resolves (barrel re-exports) — plus DependencyViewPage/ReleaseConfigPage/KPIPage shims resolve
+5. ndb-status-sender tests 7 failed suites / 49 failed tests == baseline (619 passed), shared 2/2 PASS
 
 ## S-group — after S4
 1. /team-exec, /release-quality, /dependency-view, /admin each load under own folder route
