@@ -36,6 +36,7 @@
 - Workflows for recurring artefacts, agents for ad-hoc questions.
 - Never delete: move to `_archive/<original path>`.
 - No app-code edits on token-diet tasks (config/docs/manifests only).
+- LOCALHOST TEST CHECKPOINT: every major step (lettered group A/U/B/C/S…) ends with a stop — list 3–5 things for Namratha to click at http://localhost:8899 and wait for "checkpoint passed" before continuing; PARKED means "resume after localhost testing passes".
 
 ## Read only when needed
 | Task | Read |
