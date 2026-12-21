@@ -395,6 +395,23 @@ router.get('/allowed-users', validateJiraTokenMiddleware, (req, res) => {
 });
 
 /**
+ * Public bootstrap config — unauthenticated. Returns Jira base URL from server
+ * env/jiraConfig.json via getJiraBaseUrl() so client never needs REACT_APP_JIRA_BASE_URL
+ * build-time env. If unavailable, returns 500 with config error (client shows banner, no crash).
+ * GET /api/config/public
+ */
+router.get('/public', (req, res) => {
+  try {
+    const { getJiraBaseUrl } = require('../utils/getJiraBaseUrl');
+    const jiraBaseUrl = getJiraBaseUrl();
+    res.json({ jiraBaseUrl });
+  } catch (error) {
+    console.error('Error loading public config (jiraBaseUrl):', error.message);
+    res.status(500).json({ error: error.message || 'JIRA base URL not configured', code: 'JIRA_CONFIG_MISSING' });
+  }
+});
+
+/**
  * Get JIRA configuration (base URL)
  * GET /api/config/jira
  */

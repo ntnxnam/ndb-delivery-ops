@@ -1,5 +1,5 @@
 {
-  "_comment": "TCMS mapping: milestone = release (NDB-2.12), requirements = project key (FEAT-xxxxx). See HAR + tcmsService.js",
+  "_comment": "TCMS mapping: milestone = release (NDB-2.12), requirements = project key (FEAT-xxxxx). See HAR + tcmsService.js — baseUrl org-wide, projectSegment default NDB (fallback for legacy direct calls); per-product override via teamBoardConfig.json teams[].tcms (managed via Admin Advanced). Server hides TCMS tables when both team and global segment missing.",
   "baseUrl": "https://tcms.eng.nutanix.com",
   "projectSegment": "NDB",
   "auth": {

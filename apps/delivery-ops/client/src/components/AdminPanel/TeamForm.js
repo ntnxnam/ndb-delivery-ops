@@ -303,6 +303,8 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
     const raw = initialTeam?.componentOwnership || {};
     return Object.entries(raw).map(([k, v]) => ({ pattern: String(k).trim(), owner: String(v?.owner || v || '').trim(), ownerDisplayName: String(v?.ownerDisplayName || v?.owner || v || '').trim() })).filter((r) => r.pattern);
   });
+  const [tcmsBaseUrl, setTcmsBaseUrl] = useState(() => String(initialTeam?.tcms?.baseUrl || '').trim());
+  const [tcmsProjectSegment, setTcmsProjectSegment] = useState(() => String(initialTeam?.tcms?.projectSegment || '').trim());
   const [advancedOpen, setAdvancedOpen] = useState(false);
   // Per-team component registry via productService/teamBoardConfig (D1) — replaces global teamComponentsConfig constants
   // For ndb: 23 suggested / 40 dedicated; for ncn/prism-infra empty → [] (no fallback, empty list for teams with none)
@@ -427,6 +429,8 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
       const raw = initialTeam?.componentOwnership || {};
       return Object.entries(raw).map(([k, v]) => ({ pattern: String(k).trim(), owner: String(v?.owner || v || '').trim(), ownerDisplayName: String(v?.ownerDisplayName || v?.owner || v || '').trim() })).filter((r) => r.pattern);
     });
+    setTcmsBaseUrl(String(initialTeam?.tcms?.baseUrl || '').trim());
+    setTcmsProjectSegment(String(initialTeam?.tcms?.projectSegment || '').trim());
     setBaseFilter(initialTeam?.baseFilter || initialTeam?.base_jql || '');
     setLeadership(initialTeam?.leadership || null);
     setBaseFilterTouched(false);
@@ -461,6 +465,13 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
   const labelPrefixError = labelPrefix.trim() && !/^[a-z0-9-]+$/.test(labelPrefix.trim()) ? 'Must be lowercase letters, numbers, hyphen' : '';
   const releasePrefixError = releasePrefix.trim() && !/^[A-Z0-9\- ]+$/.test(releasePrefix.trim()) ? 'Must be uppercase letters, numbers, hyphen, space' : '';
   const confluenceSpaceKeyError = confluenceSpaceKey.trim() && !/^[A-Z][A-Z0-9]+$/.test(confluenceSpaceKey.trim().toUpperCase()) ? 'Invalid space key (A-Z, 0-9, start with letter)' : '';
+  const tcmsBaseUrlError = (() => {
+    const v = tcmsBaseUrl.trim();
+    if (!v) return '';
+    try { new URL(v); return ''; } catch { return 'Must be a valid URL (https://…)'; }
+  })();
+  const tcmsProjectSegmentError = tcmsProjectSegment.trim() && !/^[A-Z0-9_-]+$/i.test(tcmsProjectSegment.trim()) ? 'Alphanumeric, hyphen, underscore only' : '';
+  const tcmsError = (tcmsBaseUrl.trim() || tcmsProjectSegment.trim()) && (!tcmsBaseUrl.trim() || !tcmsProjectSegment.trim()) ? 'Both TCMS Base URL and Project Segment are required when either is set' : (tcmsBaseUrlError || tcmsProjectSegmentError);
 
   // Prefill primary from projectKey/custom_project_key when empty (A11): infer from first custom key or projectKey
   React.useEffect(() => {
@@ -472,7 +483,7 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
   }, [isShared, customKey, selection.projectKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // TeamForm.js:canSave — Component + sprintCalendar + releasePrimary mandatory (pre-A11)
-  const canSave = Boolean(name.trim() && teamId && components.length > 0 && (!isShared ? customKey.trim() : true) && releasePrimary.trim() && selection.sprintCalendar && !sprintCalendarError && !releasePrimaryError && !releaseCompanionsError && !featureProjectKeyError && !labelPrefixError && !releasePrefixError && !confluenceSpaceKeyError) && !saving;
+  const canSave = Boolean(name.trim() && teamId && components.length > 0 && (!isShared ? customKey.trim() : true) && releasePrimary.trim() && selection.sprintCalendar && !sprintCalendarError && !releasePrimaryError && !releaseCompanionsError && !featureProjectKeyError && !labelPrefixError && !releasePrefixError && !confluenceSpaceKeyError && !tcmsError) && !saving;
 
   const handleSave = async () => {
     setTriedSave(true);
@@ -507,6 +518,7 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
       labelPrefix: labelPrefix.trim() ? labelPrefix.trim() : null,
       releasePrefix: releasePrefix.trim() ? releasePrefix.trim() : null,
       confluenceSpaceKey: confluenceSpaceKey.trim() ? confluenceSpaceKey.trim().toUpperCase() : null,
+      tcms: (tcmsBaseUrl.trim() || tcmsProjectSegment.trim()) ? { baseUrl: tcmsBaseUrl.trim() || null, projectSegment: tcmsProjectSegment.trim() || null } : null,
       componentOwnership: (() => {
         const out = {};
         for (const r of componentOwnership) {
@@ -799,6 +811,24 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
               <input id="confluence-space" aria-invalid={Boolean(confluenceSpaceKeyError)} style={confluenceSpaceKeyError ? inputError : input} value={confluenceSpaceKey} onChange={(e) => setConfluenceSpaceKey(e.target.value.toUpperCase())} placeholder="NDB" />
               {confluenceSpaceKeyError && <div style={fieldError}>{confluenceSpaceKeyError}</div>}
               <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>Confluence space for release docs (NDB: NDB, ENG: ENG). Used by publish. Saved as teams[].confluenceSpaceKey.</p>
+            </div>
+            <div style={{ marginBottom: '12px', border: '1px solid #e0e7ff', borderRadius: '6px', padding: '10px', background: '#f5f3ff' }}>
+              <label style={fieldLabel}>TCMS (per-product) — Base URL + Project Segment</label>
+              <p style={{ fontSize: '11px', color: '#6b7280', margin: '0 0 8px' }}>When both are set, Release TCMS enrichment is enabled for this product. When cleared, TCMS tables/links hide (server returns null). Saved as teams[].tcms {`{ baseUrl, projectSegment }`}.</p>
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                <div style={{ flex: '2 1 240px' }}>
+                  <label htmlFor="tcms-base-url" style={{ fontSize: '12px', fontWeight: 500 }}>TCMS Base URL</label>
+                  <input id="tcms-base-url" aria-invalid={Boolean(tcmsBaseUrlError)} style={tcmsBaseUrlError ? inputError : input} value={tcmsBaseUrl} onChange={(e) => setTcmsBaseUrl(e.target.value.trim())} placeholder="https://tcms.eng.nutanix.com" />
+                  {tcmsBaseUrlError && <div style={fieldError}>{tcmsBaseUrlError}</div>}
+                </div>
+                <div style={{ flex: '1 1 160px' }}>
+                  <label htmlFor="tcms-segment" style={{ fontSize: '12px', fontWeight: 500 }}>Project Segment</label>
+                  <input id="tcms-segment" aria-invalid={Boolean(tcmsProjectSegmentError)} style={tcmsProjectSegmentError ? inputError : input} value={tcmsProjectSegment} onChange={(e) => setTcmsProjectSegment(e.target.value.trim())} placeholder="NDB" />
+                  {tcmsProjectSegmentError && <div style={fieldError}>{tcmsProjectSegmentError}</div>}
+                </div>
+              </div>
+              {tcmsError && <div style={fieldError}>{tcmsError}</div>}
+              <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>Both required when set. Leave both empty to disable TCMS for this product.</p>
             </div>
             <div style={{ marginBottom: '12px', border: '1px solid #e5e7eb', borderRadius: '6px', padding: '10px', background: 'white' }}>
               <label style={fieldLabel}>Component Ownership (pattern → owner)</label>

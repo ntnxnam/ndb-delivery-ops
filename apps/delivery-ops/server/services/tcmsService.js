@@ -16,12 +16,14 @@ const TCMS_MILESTONE_AGG = '/api-readonly/v1/milestone_all_test_cases/aggregate'
 const TCMS_MILESTONE_TOTAL = '/api-readonly/v1/milestone_all_test_cases/aggregate/total';
 
 function getTcmsBaseUrl(tcmsConfig) {
-  if (tcmsConfig?.baseUrl) return tcmsConfig.baseUrl;
-  try { return require('../config/tcmsConfig.json').baseUrl || null; } catch { return null; }
+  if (tcmsConfig?.baseUrl) return String(tcmsConfig.baseUrl).trim().replace(/\/+$/, '') || null;
+  try { const g = require('../config/tcmsConfig.json'); if (g?.baseUrl) return String(g.baseUrl).trim().replace(/\/+$/, '') || null; } catch {}
+  return null;
 }
 function getTcmsSegment(tcmsConfig) {
-  if (tcmsConfig?.projectSegment) return tcmsConfig.projectSegment;
-  try { return require('../config/tcmsConfig.json').projectSegment || null; } catch { return null; }
+  if (tcmsConfig?.projectSegment) return String(tcmsConfig.projectSegment).trim() || null;
+  try { const g = require('../config/tcmsConfig.json'); if (g?.projectSegment) return String(g.projectSegment).trim() || null; } catch {}
+  return null;
 }
 const CONCURRENCY_LIMIT = 5;
 const TCMS_TIMEOUT_MS = 15000; // Reduced from 30s to 15s

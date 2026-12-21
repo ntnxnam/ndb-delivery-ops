@@ -395,6 +395,20 @@ export class ProductService {
     return p.dedicatedComponents.map((v) => String(v).trim()).filter(Boolean);
   }
 
+  /**
+   * TCMS config for a product — per-team only. Returns null when the
+   * product has no TCMS integration (missing tcms.baseUrl or
+   * projectSegment). Caller should hide TCMS UI when null.
+   */
+  getTcmsConfig(productId: string): { baseUrl: string; projectSegment: string } | null {
+    const p = this.getProduct(productId);
+    const t = (p as any).tcms as { baseUrl?: string; projectSegment?: string } | undefined;
+    const baseUrl = t?.baseUrl ? String(t.baseUrl).trim().replace(/\/+$/, '') : '';
+    const projectSegment = t?.projectSegment ? String(t.projectSegment).trim() : '';
+    if (!baseUrl || !projectSegment) return null;
+    return { baseUrl, projectSegment };
+  }
+
   // ── internals ─────────────────────────────────────────────────────────────
 
   private normalise(parsed: ProductRegistry): ProductRegistry {

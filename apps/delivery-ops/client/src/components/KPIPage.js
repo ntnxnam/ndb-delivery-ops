@@ -11,6 +11,7 @@ import { Link } from 'react-router-dom';
 import { PageLoading } from '../shared/components/PageLoading';
 import { authenticatedGet, authenticatedPost, authenticatedDelete, getApiBase } from '../shared/services/apiService';
 import { useTeam } from '../contexts/TeamContext';
+import { usePublicConfig } from '../contexts/PublicConfigContext';
 import { TeamRequiredGate } from '../layout/components/TeamRequiredGate';
 import { usePermissions } from '../auth/hooks/usePermissions';
 import { useExecPageBriefing } from '../hooks/useExecPageBriefing';
@@ -103,10 +104,11 @@ const PHASE_SUBTITLE = {
 const LIST_PAGE_SIZE = 5;
 
 function KPIWidgetCard({ kpi, data, onRefresh, isRefreshing }) {
+  const { jiraBaseUrl: publicJiraBaseUrl } = usePublicConfig();
   const isSuperImportant = kpi.isSuperImportant === true;
   const displayType = kpi.displayType === 'list' ? 'list' : 'count';
   const [listPage, setListPage] = useState(1);
-  const jiraBase = (typeof process !== 'undefined' && process.env?.REACT_APP_JIRA_BASE) || 'https://jira.nutanix.com';
+  const jiraBase = publicJiraBaseUrl || '';
   const err = data && data.error;
   const hasData = data && !data.error;
   const loading = isRefreshing;

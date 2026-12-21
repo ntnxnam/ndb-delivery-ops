@@ -1,52 +1,36 @@
 import { useState, useEffect } from 'react';
-import { authenticatedGet } from '../shared/services/apiService';
+import { getApiBase } from '../shared/services/apiService';
 
-export const DEFAULT_JIRA_BASE_URL = process.env.REACT_APP_JIRA_BASE_URL || process.env.REACT_APP_JIRA_BASE || null;
+// No REACT_APP_JIRA_BASE_URL — resolved from server GET /api/config/public via getJiraBaseUrl().
+// No hardcoded host; client loads once at startup via PublicConfigContext.
 
-// Resolved from env (REACT_APP_JIRA_BASE_URL) or fetched from backend; no hardcoded host outside config/.
-
-/**
- * JIRA configuration utility
- * Provides JIRA base URL for constructing links
- */
-
-// Cache for JIRA base URL (loaded once)
+/** Cache for JIRA base URL (loaded once from public endpoint). */
 let jiraBaseUrlCache = null;
 let jiraBaseUrlPromise = null;
 
 /**
- * Fetches JIRA base URL from backend config
+ * Fetches JIRA base URL from public bootstrap endpoint (unauthenticated).
  * @returns {Promise<string>} JIRA base URL
  */
 export const fetchJiraBaseUrl = async () => {
-  // Return cached value if available
-  if (jiraBaseUrlCache) {
+  if (jiraBaseUrlCache) return jiraBaseUrlCache;
+  if (jiraBaseUrlPromise) return jiraBaseUrlPromise;
+
+  jiraBaseUrlPromise = (async () => {
+    const apiBase = getApiBase();
+    const res = await fetch(`${apiBase}/api/config/public`);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      console.error('JIRA base URL not configured — GET /api/config/public failed:', data.error || res.status);
+      throw new Error(data.error || 'JIRA base URL not configured');
+    }
+    const baseUrl = data.jiraBaseUrl ? String(data.jiraBaseUrl).replace(/\/+$/, '') : null;
+    if (!baseUrl) throw new Error('JIRA base URL not configured — server /api/config/public returned empty');
+    jiraBaseUrlCache = baseUrl;
     return jiraBaseUrlCache;
-  }
-
-  // Return existing promise if already fetching
-  if (jiraBaseUrlPromise) {
-    return jiraBaseUrlPromise;
-  }
-
-  // Fetch from backend
-  jiraBaseUrlPromise = authenticatedGet('/api/config/jira')
-    .then(response => {
-      const baseUrl = response.data?.baseUrl || DEFAULT_JIRA_BASE_URL;
-      if (!baseUrl) {
-        console.error('JIRA base URL not configured — set REACT_APP_JIRA_BASE_URL or backend jiraConfig');
-        throw new Error('JIRA base URL not configured');
-      }
-      // Normalize: remove trailing slash
-      jiraBaseUrlCache = baseUrl.replace(/\/+$/, '');
-      return jiraBaseUrlCache;
-    })
-    .catch(error => {
+  })()
+    .catch((error) => {
       console.error('Error fetching JIRA config:', error);
-      if (DEFAULT_JIRA_BASE_URL) {
-        jiraBaseUrlCache = DEFAULT_JIRA_BASE_URL;
-        return jiraBaseUrlCache;
-      }
       throw error;
     })
     .finally(() => {
@@ -76,29 +60,37 @@ export const getJiraProfilePatUrl = async () => {
 };
 
 /**
- * React hook for JIRA base URL
- * @returns {object} - { jiraBaseUrl, loading }
+ * React hook for JIRA base URL — prefers PublicConfigContext when mounted,
+ * otherwise falls back to fetchJiraBaseUrl().
+ * @returns {object} - { jiraBaseUrl, loading, error }
  */
 export function useJiraConfig() {
-  const [jiraBaseUrl, setJiraBaseUrl] = useState(DEFAULT_JIRA_BASE_URL || ''); // No hardcoded host; env or fetched
+  const [jiraBaseUrl, setJiraBaseUrl] = useState('');
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
 
   useEffect(() => {
-    const loadJiraConfig = async () => {
+    let cancelled = false;
+    const load = async () => {
       try {
         const baseUrl = await fetchJiraBaseUrl();
-        setJiraBaseUrl(baseUrl);
+        if (!cancelled) setJiraBaseUrl(baseUrl);
       } catch (error) {
+        if (!cancelled) setLoadError(error.message || 'Failed to load JIRA config');
         console.error('Error loading JIRA config:', error);
-        // Keep default fallback
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
-
-    loadJiraConfig();
+    load();
+    return () => { cancelled = true; };
   }, []);
 
-  return { jiraBaseUrl, loading };
+  return { jiraBaseUrl, loading, error: loadError };
 }
 
+/** Test helper: reset cache */
+export function _resetJiraBaseUrlCache() {
+  jiraBaseUrlCache = null;
+  jiraBaseUrlPromise = null;
+}

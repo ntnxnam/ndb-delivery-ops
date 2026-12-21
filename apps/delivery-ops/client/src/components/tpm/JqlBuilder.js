@@ -1,11 +1,12 @@
 import React from 'react';
 import { useJqlBuilder } from '../../hooks/useJqlBuilder';
+import { usePublicConfig } from '../../contexts/PublicConfigContext';
 import './JqlBuilder.css';
-
-const JIRA_BASE = process.env.REACT_APP_JIRA_BASE_URL || 'https://jira.nutanix.com';
 
 export default function JqlBuilder({ teamId, releaseVersion }) {
   const { plaintext, result, loading, testResult, onChange, test } = useJqlBuilder();
+  const { jiraBaseUrl } = usePublicConfig();
+  const JIRA_BASE = jiraBaseUrl || '';
   const jql = result?.jql || '';
 
   return (

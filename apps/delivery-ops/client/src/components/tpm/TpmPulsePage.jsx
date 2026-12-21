@@ -4,14 +4,8 @@ import useTpmPulse from '../../hooks/useTpmPulse';
 import useTpmStage from '../../hooks/useTpmStage';
 import { formatDate } from '../../shared/utils/dateFormatter';
 import { getApiBase, getAuthHeaders } from '../../shared/services/apiService';
+import { usePublicConfig } from '../../contexts/PublicConfigContext';
 import './TpmPulsePage.css';
-
-function getJiraBase() {
-  return process.env.REACT_APP_JIRA_BASE_URL || 'https://jira.nutanix.com';
-}
-function jiraUrl(jql) {
-  return `${getJiraBase()}/issues/?jql=${encodeURIComponent(jql)}`;
-}
 
 const STAGE_LABELS = { execution: 'Execution', release: 'At release', postRelease: 'Post-release', overall: 'Overall' };
 const STAGE_TONE = { execution: 'var(--accent)', release: 'var(--warning)', postRelease: 'var(--success)', overall: 'var(--muted)' };
@@ -47,6 +41,8 @@ function StageBadge({ stage, nextGate }) {
 }
 
 function ReportPreviewModal({ open, onClose, teamId, releaseVersion, today, onSent }) {
+  const { jiraBaseUrl } = usePublicConfig();
+  const jiraUrl = useCallback((jql) => `${jiraBaseUrl || ''}/issues/?jql=${encodeURIComponent(jql)}`, [jiraBaseUrl]);
   const [preview, setPreview] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -164,6 +160,8 @@ function ReportPreviewModal({ open, onClose, teamId, releaseVersion, today, onSe
 
 export default function TpmPulsePage() {
   const { selectedTeamId } = useTeam();
+  const { jiraBaseUrl } = usePublicConfig();
+  const jiraUrl = useCallback((jql) => `${jiraBaseUrl || ''}/issues/?jql=${encodeURIComponent(jql)}`, [jiraBaseUrl]);
   const [todayOverride, setTodayOverride] = useState('');
   const todayIso = todayOverride || new Date().toISOString().slice(0, 10);
   const { releases, activeRelease, setActiveRelease, phases, gates, loading, error, fetchedAt, refresh } = useTpmPulse(selectedTeamId);

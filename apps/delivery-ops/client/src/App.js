@@ -4,6 +4,7 @@ import { AuthProvider } from './auth/context/AuthContext';
 import { TeamProvider } from './contexts/TeamContext';
 import { SelectedReleaseProvider } from './contexts/SelectedReleaseContext';
 import { ReleaseDataProvider } from './contexts/ReleaseDataContext';
+import { PublicConfigProvider, usePublicConfig } from './contexts/PublicConfigContext';
 import { ProtectedRoute } from './auth/components/ProtectedRoute';
 import { LoginForm } from './auth/components/LoginForm';
 import { Layout } from './layout/components/Layout';
@@ -501,6 +502,17 @@ const AuthenticatedApp = () => {
   );
 };
 
+function PublicConfigBanner() {
+  const { error, loading, jiraBaseUrl } = usePublicConfig();
+  if (loading || !error) return null;
+  // Jira URL missing is a deploy/config error — show banner, don't blank-crash
+  return (
+    <div role="alert" style={{ background: '#fef2f2', border: '1px solid #fca5a5', color: '#991b1b', padding: '10px 16px', fontSize: '13px', textAlign: 'center' }}>
+      Configuration error: JIRA base URL not configured — {error} {jiraBaseUrl ? '' : '(set JIRA_BASE_URL env or server/config/jiraConfig.json baseUrl on the server)'}.
+    </div>
+  );
+}
+
 // Root app router with auto-login loading state
 const AppRouter = () => {
   const { isAuthenticated, loading } = useAuth();
@@ -520,29 +532,32 @@ const AppRouter = () => {
   }
 
   return (
-    <Routes>
-      <Route 
-        path="/login" 
-        element={
-          !isAuthenticated ? (
-            <LoginPage />
-          ) : (
-            <Navigate to="/" replace />
-          )
-        } 
-      />
-      
-      <Route 
-        path="/*" 
-        element={
-          isAuthenticated ? (
-            <AuthenticatedApp />
-          ) : (
-            <Navigate to="/login" replace />
-          )
-        }
-      />
-    </Routes>
+    <>
+      <PublicConfigBanner />
+      <Routes>
+        <Route
+          path="/login"
+          element={
+            !isAuthenticated ? (
+              <LoginPage />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
+
+        <Route
+          path="/*"
+          element={
+            isAuthenticated ? (
+              <AuthenticatedApp />
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        />
+      </Routes>
+    </>
   );
 };
 
@@ -552,9 +567,11 @@ function App() {
   return (
     <ErrorBoundary>
       <BrowserRouter>
-        <AuthProvider>
-          <AppRouter />
-        </AuthProvider>
+        <PublicConfigProvider>
+          <AuthProvider>
+            <AppRouter />
+          </AuthProvider>
+        </PublicConfigProvider>
       </BrowserRouter>
     </ErrorBoundary>
   );

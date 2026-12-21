@@ -157,6 +157,16 @@ export interface ProductConfig {
     root: LeadershipNode;
   };
   /**
+   * TCMS (test-case management) per-product config. Both fields required
+   * for TCMS enrichment; when absent the UI hides TCMS links and the
+   * server short-circuits fetches (returns null tables).
+   */
+  tcms?: {
+    baseUrl?: string;
+    projectSegment?: string;
+    releasePrefixes?: string[];
+  };
+  /**
    * Per-component ownership override: component name or regex pattern → {owner, ownerDisplayName}.
    * Keys may be literal names ("NDB"), regex strings ("DB.*"), or /regex/ literals. Matched via
    * shared/src/domain/componentReportDerive matchComponentOwnership (exact → regex → case-insensitive).
