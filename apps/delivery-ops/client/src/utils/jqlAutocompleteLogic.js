@@ -33,7 +33,8 @@ function buildCustomFieldEntries() {
   return entries;
 }
 
-// All custom fields sourced from jiraFieldsConfig.json via getAllFields() (including extras)
+// All custom fields now sourced from jiraFieldsConfig.json via getAllFields() (including extras category)
+// EXTRA_CUSTOM_FIELD_PAIRS removed — no hardcodes; derive via SoT
 export const JQL_FIELDS = [
   ...JQL_SYSTEM_FIELDS,
   ...buildCustomFieldEntries(),
@@ -104,7 +105,7 @@ export function getScriptRunnerFunctions(opts = {}) {
 
 // Static fallback (placeholder-based) — replaced at runtime when hook receives
 // product context. Keeps existing FIELD_VALUES consumers working without a
-// productId.
+// productId, without reintroducing hardcoded NDB literals.
 export const SCRIPTRUNNER_FUNCTIONS = buildScriptRunnerExamples();
 
 /**

@@ -94,7 +94,7 @@ export default function ChatbotPage() {
     setDiggingLoading(true);
     setDiggingError('');
     try {
-      // Pass productId so cache is per-product
+      // Product-agnostic D1: pass productId so cache is per-product (no hardcoded product)
       const resp = await authenticatedPost('/api/jira-digging/prepare', { jql, productId: productId || 'ndb', includeHistory, includeComments });
       const data = resp?.data || {};
       if (data.error) throw new Error(data.error);

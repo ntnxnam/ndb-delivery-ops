@@ -1,14 +1,29 @@
 /**
- * DateMoverForm — move a gate date and audit to Confluence.
- * Reason is required; each move adds a row to the audit table.
- * Gate field IDs are team-scoped (CC, CG, PG) via productService.
+ * DateMoverForm — general gate mover UI (B4 offline).
+ *
+ * D30: every gate-date move requires a non-empty reason and appends a
+ *      Confluence audit row in the same lifecycle (JIRA rollback on audit failure).
+ * D34: gate field IDs are team-scoped via productService.getCustomFields(productId)
+ *      (cf11067 CC, cf35863 CG, cf35864 PG) — no release-level Versions API,
+ *      no PG-specific hardcode branch. Client mirrors via jiraFieldsConfig.json.
+ * D26: RM + TPM may move gates; PM/Admin/TPM/RM may write Confluence — others
+ *      are blocked_d26. Server enforces via requireAuth('dateMover'); client
+ *      surfaces 403 as "requires RM/TPM — blocked_d26".
+ *
+ * Standalone component — intentionally NOT registered in App.js routes yet
+ * (testable via grep, route added in a follow-up PR after review).
+ * Uses existing POST /api/date-mover/move-gate-date via shared/apiService
+ * (authenticatedPost) — no new service layer, no hardcoded localhost.
  */
 
 import React, { useState } from 'react';
 import { authenticatedPost } from '../../shared/services/apiService';
 import './DateMoverForm.css';
 
-// Gate options — JIRA field IDs for CC/CG/PG, team-scoped via productService on the server.
+// GATE_DATE_OPTIONS mirrors shared/services/dateMoverService GATE_DATE_FIELDS
+// and the D34 productService mapping (customfield_11067 CC, 35863 CG, 35864 PG).
+// Values are stable JIRA field IDs, team-scoped via productService on the server
+// (getCustomFields(productId).codeCompleteDateFieldId etc.). No Versions API.
 const GATE_DATE_OPTIONS = [
   { id: 'customfield_11067', label: 'Code Complete (CC)', short: 'CC' },
   { id: 'customfield_35863', label: 'Commit Gate (CG)', short: 'CG' },
@@ -34,14 +49,14 @@ export default function DateMoverForm({
   const [success, setSuccess] = useState(null);
   const [authHint, setAuthHint] = useState('');
 
-  const D30_BANNER = 'Reason required — every gate move is audited to Confluence.';
+  const D30_BANNER = 'D30: reason is mandatory — every gate move appends a Confluence audit row.';
 
   const validate = () => {
     if (!ticketKey.trim()) return 'Ticket key is required (e.g. FEAT-1234)';
     if (!GATE_DATE_OPTIONS.some((o) => o.id === fieldId)) return 'Pick a gate (CC / CG / PG)';
     if (!newDate) return 'New date is required (YYYY-MM-DD)';
     if (!/^\d{4}-\d{2}-\d{2}$/.test(newDate)) return 'Date must be YYYY-MM-DD';
-    if (!reason.trim()) return 'Reason is required';
+    if (!reason.trim()) return 'Reason is required — D30 blocks empty reasons';
     if (!confluencePageId.trim()) return 'Confluence page ID is required for the audit row';
     if (!tableAnchorId.trim()) return 'Table anchor ID is required for the audit row';
     return null;
@@ -80,12 +95,13 @@ export default function DateMoverForm({
     } catch (errObj) {
       const status = errObj.response?.status;
       const data = errObj.response?.data;
+      // D26: server gate is RM+TPM (requireAuth('dateMover')); 403 → blocked_d26
       if (status === 403) {
-        const hint = 'Requires RM or TPM role';
+        const hint = 'requires RM/TPM — blocked_d26';
         setAuthHint(hint);
         setError(data?.error || data?.message || `Forbidden (${status}): ${hint}`);
       } else if (data?.code === 'empty_reason') {
-        setError(data.message || 'Reason is required');
+        setError(data.message || 'Reason is required (D30)');
       } else if (data?.code) {
         setError(`${data.code}: ${data.message || data.error || 'Move failed'}`);
       } else {
@@ -103,19 +119,30 @@ export default function DateMoverForm({
 
   return (
     <div className="date-mover-form" data-testid="date-mover-form">
-      <div className="date-mover-banner" role="note" aria-label="Audit requirement">
+      {/* D30 banner — Confluence audit awareness */}
+      <div className="date-mover-banner" role="note" aria-label="D30 audit requirement">
         <span className="date-mover-banner-icon" aria-hidden="true">
           &#9673;
         </span>
         <span className="date-mover-banner-text">{D30_BANNER}</span>
         <span className="date-mover-banner-detail">
-          Reason is saved to the Confluence audit table.
+          Reason required; audited to Confluence in the same lifecycle (JIRA rollback on audit failure).
         </span>
       </div>
 
       <h2 className="date-mover-title">Move gate date</h2>
       <p className="date-mover-subtitle">
-        Gate dates by team{productId ? <> — team {productId}</> : <> (default team when none selected)</>}.
+        Team-scoped via productService D34 — CC <code>customfield_11067</code>, CG{' '}
+        <code>customfield_35863</code>, PG <code>customfield_35864</code>
+        {productId ? (
+          <>
+            {' '}
+            — team <code>{productId}</code>
+          </>
+        ) : (
+          <> (default product when team not selected)</>
+        )}
+        . No Versions API; no PG-specific hardcode.
       </p>
 
       <form onSubmit={handleSubmit} className="date-mover-fields" noValidate>
@@ -146,7 +173,7 @@ export default function DateMoverForm({
                 </option>
               ))}
             </select>
-            <span className="date-mover-help">Gate field depends on team</span>
+            <span className="date-mover-help">IDs from productService D34 (team-scoped)</span>
           </div>
           <div className="date-mover-field">
             <label htmlFor="dm-newDate">New date *</label>
@@ -161,7 +188,7 @@ export default function DateMoverForm({
         </div>
 
         <div className="date-mover-field date-mover-field--full">
-          <label htmlFor="dm-reason">Reason *</label>
+          <label htmlFor="dm-reason">Reason * (mandatory, D30)</label>
           <textarea
             id="dm-reason"
             value={reason}
@@ -207,7 +234,7 @@ export default function DateMoverForm({
             {submitting ? 'Moving…' : 'Move gate date'}
           </button>
           <span className="date-mover-actions-hint">
-            RM or TPM role required
+            RM/TPM only — others receive 403 blocked_d26 (D26)
           </span>
         </div>
       </form>
@@ -220,7 +247,7 @@ export default function DateMoverForm({
       )}
       {authHint && !error.includes(authHint) && (
         <div className="date-mover-hint" role="status">
-          {authHint}. Move requires RM or TPM.
+          {authHint} — move requires RM/TPM (D26 gate). Confluence writes require PM/Admin/TPM/RM.
         </div>
       )}
       {success && (

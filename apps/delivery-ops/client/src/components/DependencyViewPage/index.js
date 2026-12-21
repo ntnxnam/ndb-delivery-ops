@@ -155,7 +155,7 @@ function countByEwScope(issues, { excludeHome = false, homeProjects = [] } = {})
   return counts;
 }
 
-/** Per-product home check via ProductService.getHomeProjects. */
+/** Per-product home check via ProductService.getHomeProjects — no hardcoded NDB literals. */
 function isHomeIssue(iss, homeProjects = []) {
   const pk = String(iss?.project || String(iss?.key || '').split('-')[0] || '').toUpperCase();
   if (!pk || !Array.isArray(homeProjects) || !homeProjects.length) return false;

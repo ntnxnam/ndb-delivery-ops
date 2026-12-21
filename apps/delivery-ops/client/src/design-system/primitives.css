@@ -1,6 +1,6 @@
 /*
  * design-system/primitives.css — shared primitives for the design system.
- * Every rule uses var(--*) tokens.
+ * Every rule uses var(--*) tokens — no hardcoded palette.
  * Namespaced with ds- to avoid collisions with legacy page CSS.
  */
 

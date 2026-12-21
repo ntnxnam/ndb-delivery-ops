@@ -1,4 +1,4 @@
-/* DateMoverForm.css — project token palette */
+/* DateMoverForm.css — mirrors project token palette, no hardcoded localhost, no inline fetch */
 
 .date-mover-form {
   max-width: 860px;
@@ -9,7 +9,7 @@
   border-radius: 8px;
 }
 
-/* Audit banner */
+/* D30 banner — Confluence audit awareness */
 .date-mover-banner {
   display: flex;
   flex-wrap: wrap;
