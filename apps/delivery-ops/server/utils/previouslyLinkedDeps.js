@@ -190,10 +190,10 @@ function projectOfKey(key) {
   return m ? m[1].toUpperCase() : '';
 }
 
-function isHomeKey(key, isEraHomeProject, cfg) {
+function isHomeKey(key, isHomeProject, cfg) {
   const pk = projectOfKey(key);
   if (!pk) return false;
-  if (typeof isEraHomeProject === 'function') return isEraHomeProject(pk, cfg);
+  if (typeof isHomeProject === 'function') return isHomeProject(pk, cfg);
   if (Array.isArray(cfg?.homeProjects) && cfg.homeProjects.length) {
     const set = new Set(cfg.homeProjects.map((s) => String(s).trim().toUpperCase()).filter(Boolean));
     return set.has(pk);
@@ -204,7 +204,7 @@ function isHomeKey(key, isEraHomeProject, cfg) {
 /**
  * Home first, then live-chain partners, capped.
  */
-function collectPreviouslyLinkedSeeds(sections, { isEraHomeProject, cfg, maxSeeds = MAX_SEEDS } = {}) {
+function collectPreviouslyLinkedSeeds(sections, { isHomeProject, cfg, maxSeeds = MAX_SEEDS } = {}) {
   const home = [];
   const partners = [];
   const seen = new Set();
@@ -224,7 +224,7 @@ function collectPreviouslyLinkedSeeds(sections, { isEraHomeProject, cfg, maxSeed
         forceHome === true ||
         forceHome === false
           ? forceHome
-          : isHomeKey(iss.key, isEraHomeProject, cfg);
+          : isHomeKey(iss.key, isHomeProject, cfg);
       push(iss.key, homeish);
     });
   };
@@ -313,14 +313,14 @@ async function fetchPreviouslyLinked({
   issueIndexByKey,
   jiraBaseUrl,
   ecDate,
-  isEraHomeProject,
+  isHomeProject,
   cfg,
   maxSeeds = MAX_SEEDS,
 } = {}) {
   const empty = { count: 0, jql: null, jiraUrl: null, pairs: [], seedCount: 0 };
   if (!token) return empty;
 
-  const seeds = collectPreviouslyLinkedSeeds(sections, { isEraHomeProject, cfg, maxSeeds });
+  const seeds = collectPreviouslyLinkedSeeds(sections, { isHomeProject, cfg, maxSeeds });
   if (!seeds.length) return { ...empty, seedCount: 0 };
 
   const livePairs = buildLiveDependencyPairSet([

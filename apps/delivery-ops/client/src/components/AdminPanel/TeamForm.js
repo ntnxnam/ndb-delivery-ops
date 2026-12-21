@@ -743,7 +743,7 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
             <div style={{ marginBottom: '12px' }}>
               <label style={fieldLabel}>Home Projects</label>
               <ChipInput value={homeProjects} onChange={setHomeProjects} placeholder="Add home project and press Enter (e.g. ERA)" suggestions={[]} />
-              <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>JIRA projects considered home for dependency view (NDB: NDB, ERA, FEAT). Served via ProductService.getHomeProjects; used by isNdbHomeIssue/HOME_PROJECTS. Saved as teams[].homeProjects.</p>
+              <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>JIRA projects considered home for dependency view (NDB: NDB, ERA, FEAT). Served via ProductService.getHomeProjects; used by isHomeIssue/isHomeProject. Saved as teams[].homeProjects.</p>
             </div>
             <div style={{ marginBottom: '12px', border: '1px solid #e5e7eb', borderRadius: '6px', padding: '10px', background: 'white' }}>
               <label style={fieldLabel}>Companion Disciplines (retro readiness)</label>

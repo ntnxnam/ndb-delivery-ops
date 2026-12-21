@@ -15,6 +15,9 @@ function load() {
       const content = fs.readFileSync(dbPath, 'utf8');
       const data = JSON.parse(content);
       return Array.isArray(data) ? data : [];
+    } else {
+      // Auto-create missing file with empty defaults
+      try { fs.writeFileSync(dbPath, JSON.stringify([], null, 2), 'utf8'); } catch (_) {}
     }
   } catch (error) {
     console.error('[ScheduledEmailsDB] Error loading:', error);

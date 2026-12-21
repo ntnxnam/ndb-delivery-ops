@@ -773,6 +773,11 @@ export default function DependencySwimlanes({
           {legendNode}
         </p>
       </header>
+      {!homeProjects.length ? (
+        <div className="dv-banner dv-banner--warning" role="note" style={{ marginBottom: '0.75rem' }}>
+          Home projects not configured — set them in Admin
+        </div>
+      ) : null}
 
       {showIWait ? (
         <div className="dv-edge-section">

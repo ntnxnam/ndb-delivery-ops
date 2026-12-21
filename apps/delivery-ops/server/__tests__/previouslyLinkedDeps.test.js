@@ -82,7 +82,7 @@ describe('previouslyLinkedDeps', () => {
         partnershipBlockedBy: { issues: [{ key: 'ENG-300' }] },
       },
       {
-        isEraHomeProject: (pk) => pk === 'ERA',
+        isHomeProject: (pk) => pk === 'ERA',
         cfg: {},
         maxSeeds: 10,
       }

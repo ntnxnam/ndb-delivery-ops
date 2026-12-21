@@ -909,7 +909,7 @@ function projectKeyList(arr) {
 }
 
 /** Per-product home check via cfg.homeProjects (from teamBoardConfig teams[].homeProjects). No hardcoded NDB literals. */
-function isEraHomeProject(projectKey, cfg) {
+function isHomeProject(projectKey, cfg) {
   const pk = String(projectKey || '').trim().toUpperCase();
   if (!pk) return false;
   if (Array.isArray(cfg?.homeProjects) && cfg.homeProjects.length) {
@@ -932,7 +932,7 @@ function spanFromProjectKey(projectKey, cfg) {
   if (globalKeys.includes(pk)) {
     return spanInfoFromRow(spanRow(cfg, 'global_ew'), 'inferred_project');
   }
-  if (isEraHomeProject(pk, cfg)) {
+  if (isHomeProject(pk, cfg)) {
     return spanInfoFromRow(spanRow(cfg, 'ndb_ew'), 'inferred_project');
   }
   // ENG, NCN, and anything other than ERA/NDB home → Nutanix EW
@@ -994,10 +994,10 @@ function epicClusterImpliesNutanix(epicKey, clusters, cfg) {
   const projects = clusters.get(String(epicKey));
   if (!projects || !projects.size) {
     const pk = issueKeyToProject(epicKey);
-    return pk ? !isEraHomeProject(pk, cfg) : false;
+    return pk ? !isHomeProject(pk, cfg) : false;
   }
   for (const pk of projects) {
-    if (!isEraHomeProject(pk, cfg)) return true;
+    if (!isHomeProject(pk, cfg)) return true;
   }
   return false;
 }
@@ -1079,7 +1079,7 @@ function enrichSpansFromLinksAndProjects(sections, cfg) {
       // Hard rule: ticket lives in ERA/FEAT/NDB* → Peer NDB. Sibling ENG blockers
       // on the same FEAT must not recolor this ticket as Nutanix EW.
       const ownProject = String(iss.project || issueKeyToProject(iss.key) || '').toUpperCase();
-      if (isEraHomeProject(ownProject, cfg)) {
+      if (isHomeProject(ownProject, cfg)) {
         const home = ndbSpan();
         iss.spanInfo = home;
         iss.span = home.id;
@@ -1109,7 +1109,7 @@ function enrichSpansFromLinksAndProjects(sections, cfg) {
           return;
         }
         // Non-home ticket linked only to ENG/NCN with no labels → nutanix hint
-        if (linkProject && !isEraHomeProject(linkProject, cfg)) {
+        if (linkProject && !isHomeProject(linkProject, cfg)) {
           best = widerSpanInfo(best, nutanixSpan());
           inferSource = inferSource || 'inferred_link_project';
         }
@@ -1130,7 +1130,7 @@ function enrichSpansFromLinksAndProjects(sections, cfg) {
       [iss.parentKey, iss.epicKey, iss.parentLinkKey].filter(Boolean).forEach((refKey) => {
         const refProject = issueKeyToProject(refKey);
         // Parent in ERA/FEAT does not force nutanix; parent in ENG does.
-        if (refProject && !isEraHomeProject(refProject, cfg)) {
+        if (refProject && !isHomeProject(refProject, cfg)) {
           best = widerSpanInfo(best, nutanixSpan());
           inferSource = inferSource || 'inferred_parent_project';
           return;
@@ -1340,7 +1340,7 @@ async function fetchChainContext(token, blockedBySection, blocksSection, cfg, ji
       if (!isDependencyLink(link) || have.has(link.key)) return;
       const t = linkText(link);
       const pk = issueKeyToProject(link.key) || String(link.project || '').toUpperCase();
-      const home = isEraHomeProject(pk, cfg);
+      const home = isHomeProject(pk, cfg);
       const outwardBlocks =
         link.direction === 'outward' && t.includes('blocks') && !t.includes('blocked by');
       const inwardBlockedBy =
@@ -1844,7 +1844,7 @@ async function getOverview({ token, teamId, release } = {}) {
       issueIndexByKey,
       jiraBaseUrl,
       ecDate: releaseCtx.ecDate,
-      isEraHomeProject,
+      isHomeProject,
       cfg,
     });
   } catch (err) {

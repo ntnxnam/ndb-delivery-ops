@@ -21,6 +21,7 @@ function ensureDataDir() {
 function readSnapshots() {
   ensureDataDir();
   if (!fs.existsSync(SNAPSHOTS_FILE)) {
+    try { fs.writeFileSync(SNAPSHOTS_FILE, JSON.stringify([], null, 2), 'utf8'); } catch (_) {}
     return [];
   }
   try {

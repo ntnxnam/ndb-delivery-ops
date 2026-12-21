@@ -14,6 +14,12 @@ function load() {
       const raw = fs.readFileSync(dbPath, 'utf8');
       const data = JSON.parse(raw);
       if (data && typeof data === 'object') return data;
+    } else {
+      // Auto-create missing file with empty defaults
+      const defaults = { manuals: {}, highlights: {} };
+      ensureDir();
+      try { fs.writeFileSync(dbPath, JSON.stringify(defaults, null, 2), 'utf8'); } catch (_) {}
+      return defaults;
     }
   } catch (e) {
     console.warn('[qualityLoopStore] load failed:', e.message);

@@ -143,10 +143,10 @@ function jiraUrlForJql(baseUrl, jql) {
   return `${String(baseUrl).replace(/\/+$/, '')}/issues/?jql=${encodeURIComponent(jql)}`;
 }
 
-function countByEwScope(issues, { excludeNdbHome = false, homeProjects = [] } = {}) {
+function countByEwScope(issues, { excludeHome = false, homeProjects = [] } = {}) {
   const counts = { outside: 0, ndb_peer: 0, fyi: 0 };
   (issues || []).forEach((iss) => {
-    if (excludeNdbHome && isNdbHomeIssue(iss, homeProjects)) return;
+    if (excludeHome && isHomeIssue(iss, homeProjects)) return;
     const id = issueTypeId(iss);
     if (id === 'global_ew' || id === 'nutanix_ew') counts.outside += 1;
     else if (id === 'ndb_ew') counts.ndb_peer += 1;
@@ -156,7 +156,7 @@ function countByEwScope(issues, { excludeNdbHome = false, homeProjects = [] } = 
 }
 
 /** Per-product home check via ProductService.getHomeProjects — no hardcoded NDB literals. */
-function isNdbHomeIssue(iss, homeProjects = []) {
+function isHomeIssue(iss, homeProjects = []) {
   const pk = String(iss?.project || String(iss?.key || '').split('-')[0] || '').toUpperCase();
   if (!pk || !Array.isArray(homeProjects) || !homeProjects.length) return false;
   const set = new Set(homeProjects.map((s) => String(s).trim().toUpperCase()).filter(Boolean));
@@ -238,7 +238,7 @@ export default function DependencyViewPage() {
   /** They wait EW scope: never list home tickets (those are We-wait / Peer NDB). */
   const theyWaitByEw = useMemo(() => {
     const scoped = filterByEwScope(theyWaitAll, ewScope, EW_SCOPES_THEY);
-    return scoped.filter((t) => !isNdbHomeIssue(t, homeProjects));
+    return scoped.filter((t) => !isHomeIssue(t, homeProjects));
   }, [theyWaitAll, ewScope, homeProjects]);
 
   /** EW + component — used inside We wait / They wait panels. */
@@ -390,7 +390,7 @@ export default function DependencyViewPage() {
   const companions = sections.companions || [];
 
   const theyWaitOutsideCount = useMemo(
-    () => theyWaitAll.filter((t) => !isNdbHomeIssue(t, homeProjects)).length,
+    () => theyWaitAll.filter((t) => !isHomeIssue(t, homeProjects)).length,
     [theyWaitAll, homeProjects]
   );
 
@@ -442,7 +442,7 @@ export default function DependencyViewPage() {
   const ewScopeCounts = useMemo(() => {
     // They wait: Outside + FYI only; never surface a Peer NDB “1” from home tickets
     if (showTheyWait) {
-      const c = countByEwScope(theyWaitAll, { excludeNdbHome: true, homeProjects });
+      const c = countByEwScope(theyWaitAll, { excludeHome: true, homeProjects });
       return { outside: c.outside, fyi: c.fyi };
     }
     return countByEwScope(iWaitAll, { homeProjects });
@@ -494,6 +494,11 @@ export default function DependencyViewPage() {
       {error ? <div className="dv-error">{error}</div> : null}
       {fetching && data ? (
         <div className="dv-banner">Fetching {selectedRelease} — view updates when ready.</div>
+      ) : null}
+      {!homeProjects.length ? (
+        <div className="dv-banner dv-banner--warning" role="note">
+          Home projects not configured — set them in Admin
+        </div>
       ) : null}
 
       {train.train || train.status ? (

@@ -21,6 +21,9 @@ class SimpleDB {
       if (fs.existsSync(this.filePath)) {
         const content = fs.readFileSync(this.filePath, 'utf8');
         return JSON.parse(content);
+      } else {
+        // Auto-create missing file with empty defaults
+        try { fs.writeFileSync(this.filePath, JSON.stringify([], null, 2), 'utf8'); } catch (_) {}
       }
     } catch (error) {
       console.error('[EmailHistoryDB] Error loading database:', error);

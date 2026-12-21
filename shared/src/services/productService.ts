@@ -364,16 +364,12 @@ export class ProductService {
 
   /**
    * Home JIRA projects for dependency-view ownership — e.g. NDB ["NDB","ERA","FEAT"].
-   * Throws if not configured — no fallback to NDB literals.
+   * Returns [] when not configured — never throws, never falls back to NDB literals.
+   * Caller should show "Home projects not configured — set them in Admin" when empty.
    */
   getHomeProjects(productId: string): string[] {
     const p = this.getProduct(productId);
-    if (!Array.isArray(p.homeProjects) || p.homeProjects.length === 0) {
-      throw new Error(
-        `ProductService: product '${productId}' has no homeProjects configured. ` +
-          `Add teams[].homeProjects in teamBoardConfig.json.`
-      );
-    }
+    if (!Array.isArray(p.homeProjects) || p.homeProjects.length === 0) return [];
     return p.homeProjects.map((v) => String(v).trim().toUpperCase()).filter(Boolean);
   }
 
