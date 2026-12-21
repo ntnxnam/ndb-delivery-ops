@@ -115,16 +115,23 @@ function diffTeamBoard(repoCfg, serverCfg) {
   const repoTeams = new Map((repoCfg.teams || []).map(t => [t.id, t]));
   const serverTeams = new Map((serverCfg.teams || []).map(t => [t.id, t]));
   const lines = [];
+  const warnLines = [];
   let addedKeysCount = 0;
   let newTeamsCount = 0;
 
-  // Top-level keys
+  // Top-level keys — server wins, but warn if repo changed an existing key (will be dropped)
   const topRepoKeys = Object.keys(repoCfg).filter(k => k !== 'teams');
   const topServerKeys = new Set(Object.keys(serverCfg).filter(k => k !== 'teams'));
   const topMissing = topRepoKeys.filter(k => !topServerKeys.has(k));
   if (topMissing.length) {
     lines.push(`Top-level keys only in repo (will be added): ${topMissing.join(', ')}`);
     for (const k of topMissing) lines.push(`  + ${k}: ${JSON.stringify(repoCfg[k]).slice(0, 200)}`);
+  }
+  const topShared = topRepoKeys.filter(k => topServerKeys.has(k));
+  for (const k of topShared) {
+    if (!deepEqual(repoCfg[k], serverCfg[k])) {
+      warnLines.push(`WARN: top-level "${k}" changed in repo but server wins — will be DROPPED; set via Admin UI if needed: value=${JSON.stringify(repoCfg[k]).slice(0, 160)} (server=${JSON.stringify(serverCfg[k]).slice(0, 100)})`);
+    }
   }
 
   // Per team
@@ -149,15 +156,11 @@ function diffTeamBoard(repoCfg, serverCfg) {
     if (serverOnlyKeys.length) {
       lines.push(`  (server-only keys kept: ${serverOnlyKeys.join(', ')})`);
     }
-    // Detect differing values for shared keys
+    // Detect differing values for shared keys — server wins, WARN for every changed existing key
     const sharedKeys = Object.keys(repoTeam).filter(k => k in serverTeam);
     for (const k of sharedKeys) {
       if (!deepEqual(repoTeam[k], serverTeam[k])) {
-        // server wins, but report difference
-        // Only verbose for the 4 per-product keys
-        if (['releaseProjects', 'gapProjectPrefixes', 'suggestedComponents', 'dedicatedComponents'].includes(k)) {
-          lines.push(`  ~ ${k}: server differs from repo (server wins) — repo=${JSON.stringify(repoTeam[k]).slice(0, 120)} server=${JSON.stringify(serverTeam[k]).slice(0, 120)}`);
-        }
+        warnLines.push(`WARN: team "${id}" key "${k}" changed in repo but server wins — will be DROPPED; set via Admin UI: ${id} ${k} = ${JSON.stringify(repoTeam[k]).slice(0, 300)}`);
       }
     }
   }
@@ -169,8 +172,15 @@ function diffTeamBoard(repoCfg, serverCfg) {
     }
   }
 
+  // Prepend WARNs so dry-run is obvious
+  if (warnLines.length) {
+    lines.unshift('--- WARN: server-wins drops (existing-key changes not applied) — see post-migration checklist ---');
+    lines.splice(1, 0, ...warnLines);
+    lines.splice(1 + warnLines.length, 0, '--- end WARN ---');
+  }
+
   if (lines.length === 0) lines.push('No diff — server already contains all repo keys.');
-  return { lines, addedKeysCount, newTeamsCount, topMissingCount: topMissing.length };
+  return { lines, addedKeysCount, newTeamsCount, topMissingCount: topMissing.length, warnCount: warnLines.length };
 }
 
 function mergeTeamBoard(repoCfg, serverCfg) {

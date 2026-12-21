@@ -259,6 +259,31 @@ Confirm future deploys are safe: external files are outside `SERVER_PATH` so `rs
 
 ---
 
+## 5b. Post-migration checklist — existing-key changes dropped by server-wins (f30fe57..HEAD)
+
+`scripts/migrate-team-config.js` is server-wins: it only adds keys missing on the server, never overwrites an existing key. Any repo-side edit to a key that already existed in the server's `teamBoardConfig.json` at `f30fe57` will be **dropped**. The dry-run now prints these as `WARN` lines — apply them manually via Admin UI after migration.
+
+`git diff f30fe57..HEAD -- apps/delivery-ops/server/config/teamBoardConfig.json` (per-team, only keys that already existed):
+
+| team | key | old → new | action |
+|------|-----|-----------|--------|
+| ndb | companionDisciplines | 5 entries → 6 entries (added `OSS` `OSS / Third-party` `GA`) | set via Admin UI: `ndb companionDisciplines = [...existing 5, {"projectKey":"OSS","label":"OSS / Third-party","hardGate":"GA"}]` |
+| _top | _description | unicode dash normalisation (`—`, `…`) | no action (cosmetic) |
+
+All other per-team changes in `f30fe57..HEAD` are **new keys** (`releaseProjects`, `gapProjectPrefixes`, `suggestedComponents`, `dedicatedComponents` for `ndb`, `prism-infra`, `ncn`, `cerebro-dr`) — those **will be added** by the migration (no manual step).
+
+Verify after migration:
+
+```bash
+# On prod, after --apply, dry-run should WARN about the dropped key if server still at f30fe57:
+node /tmp/migrate-team-config.js --repo /tmp/repo-teamBoardConfig.json --server /opt/ndb-delivery-ops-config/teamBoardConfig.json
+# expect: WARN: team "ndb" key "companionDisciplines" changed ... will be DROPPED
+
+# After manual Admin UI edit (add OSS), re-run dry-run — WARN should disappear.
+```
+
+---
+
 ## 6. Rollback
 
 If anything is wrong after deploy/restart, rollback **code and env together** (they must stay in sync):

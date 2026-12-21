@@ -61,11 +61,6 @@
   },
   {
     "file": "apps/delivery-ops/client/src/components/DependencyViewPage/DependencySwimlanes.js",
-    "pattern": "\\bERA\\b",
-    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
-  },
-  {
-    "file": "apps/delivery-ops/client/src/components/DependencyViewPage/DependencySwimlanes.js",
     "pattern": "\\bNDB\\b",
     "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
   },
@@ -141,16 +136,6 @@
   },
   {
     "file": "apps/delivery-ops/client/src/components/KPIPage.js",
-    "pattern": "nutanix\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
-  },
-  {
-    "file": "apps/delivery-ops/client/src/components/KpiPulse/ProductImpactCard.js",
-    "pattern": "nutanix\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
-  },
-  {
-    "file": "apps/delivery-ops/client/src/components/KpiPulse/pulseLink.js",
     "pattern": "nutanix\\.com",
     "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
   },
@@ -381,11 +366,6 @@
   },
   {
     "file": "apps/delivery-ops/client/src/release/ChatbotPage.js",
-    "pattern": "\\bNDB\\b",
-    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
-  },
-  {
-    "file": "apps/delivery-ops/client/src/release/ChatbotPage.js",
     "pattern": "nutanix\\.com",
     "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
   },
@@ -445,11 +425,6 @@
     "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
   },
   {
-    "file": "apps/delivery-ops/client/src/utils/jiraConfig.js",
-    "pattern": "nutanix\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
-  },
-  {
     "file": "apps/delivery-ops/client/src/utils/jqlAutocompleteLogic.js",
     "pattern": "\\bERA\\b",
     "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
@@ -462,31 +437,6 @@
   {
     "file": "apps/delivery-ops/client/src/utils/jqlTemplates.js",
     "pattern": "\\bEra\\b",
-    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
-  },
-  {
-    "file": "apps/delivery-ops/client/src/utils/jqlTemplates.js",
-    "pattern": "\\bERA\\b",
-    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
-  },
-  {
-    "file": "apps/delivery-ops/client/src/utils/tcmsConfig.js",
-    "pattern": "[a-z0-9-]+\\\\.(corp|eng|dev)\\\\.nutanix\\\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
-  },
-  {
-    "file": "apps/delivery-ops/client/src/utils/tcmsConfig.js",
-    "pattern": "\\bNDB\\b",
-    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
-  },
-  {
-    "file": "apps/delivery-ops/client/src/utils/tcmsConfig.js",
-    "pattern": "nutanix\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
-  },
-  {
-    "file": "apps/delivery-ops/server/JIRA-fields-history-for-project-dates.json",
-    "pattern": "\\bERA\\b",
     "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
   },
   {
@@ -503,11 +453,6 @@
     "file": "apps/delivery-ops/server/routes/auth.js",
     "pattern": "nutanix\\.com",
     "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
-  },
-  {
-    "file": "apps/delivery-ops/server/routes/config.js",
-    "pattern": "\\bERA\\b",
-    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
   },
   {
     "file": "apps/delivery-ops/server/routes/config.js",
@@ -555,44 +500,14 @@
     "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
   },
   {
-    "file": "apps/delivery-ops/server/routes/jira/cfdcfi.js",
-    "pattern": "nutanix\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
-  },
-  {
     "file": "apps/delivery-ops/server/routes/jira/diagnostic.js",
     "pattern": "\\bERA\\b",
     "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
   },
   {
-    "file": "apps/delivery-ops/server/routes/jira/kpi.js",
-    "pattern": "nutanix\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
-  },
-  {
     "file": "apps/delivery-ops/server/routes/jira/misc.js",
     "pattern": "\\bNDB\\b",
     "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
-  },
-  {
-    "file": "apps/delivery-ops/server/routes/jira/oncalls.js",
-    "pattern": "nutanix\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
-  },
-  {
-    "file": "apps/delivery-ops/server/routes/myWork.js",
-    "pattern": "\\bERA\\b",
-    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
-  },
-  {
-    "file": "apps/delivery-ops/server/routes/myWork.js",
-    "pattern": "customfield_\\\\d+",
-    "reason": "grandfathered customfield \u2014 pending jiraFieldsConfig migration (warn-only in check-product-agnostic)"
-  },
-  {
-    "file": "apps/delivery-ops/server/routes/myWork.js",
-    "pattern": "nutanix\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
   },
   {
     "file": "apps/delivery-ops/server/routes/orgChain.js",
@@ -610,34 +525,9 @@
     "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
   },
   {
-    "file": "apps/delivery-ops/server/services/cfdcfiConfigResolve.js",
-    "pattern": "nutanix\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
-  },
-  {
-    "file": "apps/delivery-ops/server/services/cfdcfiService.js",
-    "pattern": "nutanix\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
-  },
-  {
-    "file": "apps/delivery-ops/server/services/componentReportService.js",
-    "pattern": "\\bERA\\b",
-    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
-  },
-  {
-    "file": "apps/delivery-ops/server/services/deferredInsightsService.js",
-    "pattern": "\\bERA\\b",
-    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
-  },
-  {
     "file": "apps/delivery-ops/server/services/deferredInsightsService.js",
     "pattern": "\\bNDB\\b",
     "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
-  },
-  {
-    "file": "apps/delivery-ops/server/services/deferredInsightsService.js",
-    "pattern": "nutanix\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
   },
   {
     "file": "apps/delivery-ops/server/services/dependencyViewService.js",
@@ -648,11 +538,6 @@
     "file": "apps/delivery-ops/server/services/dependencyViewService.js",
     "pattern": "\\bNDB\\b",
     "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
-  },
-  {
-    "file": "apps/delivery-ops/server/services/dependencyViewService.js",
-    "pattern": "nutanix\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
   },
   {
     "file": "apps/delivery-ops/server/services/emailScheduler.js",
@@ -662,11 +547,6 @@
   {
     "file": "apps/delivery-ops/server/services/emailScheduler.js",
     "pattern": "nutanix\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
-  },
-  {
-    "file": "apps/delivery-ops/server/services/emailService.js",
-    "pattern": "[a-z0-9-]+\\\\.(corp|eng|dev)\\\\.nutanix\\\\.com",
     "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
   },
   {
@@ -678,11 +558,6 @@
     "file": "apps/delivery-ops/server/services/genericReminderEmailService.js",
     "pattern": "\\bNDB\\b",
     "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
-  },
-  {
-    "file": "apps/delivery-ops/server/services/myWorkJqlService.js",
-    "pattern": "customfield_\\\\d+",
-    "reason": "grandfathered customfield \u2014 pending jiraFieldsConfig migration (warn-only in check-product-agnostic)"
   },
   {
     "file": "apps/delivery-ops/server/services/naiService.js",
@@ -698,21 +573,6 @@
     "file": "apps/delivery-ops/server/services/oncallConfigResolve.js",
     "pattern": "\\bEra\\b",
     "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
-  },
-  {
-    "file": "apps/delivery-ops/server/services/oncallConfigResolve.js",
-    "pattern": "\\bERA\\b",
-    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
-  },
-  {
-    "file": "apps/delivery-ops/server/services/oncallConfigResolve.js",
-    "pattern": "\\bNDB\\b",
-    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
-  },
-  {
-    "file": "apps/delivery-ops/server/services/oncallConfigResolve.js",
-    "pattern": "nutanix\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
   },
   {
     "file": "apps/delivery-ops/server/services/oncallGapService.js",
@@ -731,36 +591,11 @@
   },
   {
     "file": "apps/delivery-ops/server/services/outstandingWorkbenchService.js",
-    "pattern": "[a-z0-9-]+\\\\.(corp|eng|dev)\\\\.nutanix\\\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
-  },
-  {
-    "file": "apps/delivery-ops/server/services/outstandingWorkbenchService.js",
-    "pattern": "\\bERA\\b",
-    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
-  },
-  {
-    "file": "apps/delivery-ops/server/services/outstandingWorkbenchService.js",
     "pattern": "\\bNDB\\b",
     "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
   },
   {
     "file": "apps/delivery-ops/server/services/outstandingWorkbenchService.js",
-    "pattern": "nutanix\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
-  },
-  {
-    "file": "apps/delivery-ops/server/services/pastReleasesService.js",
-    "pattern": "\\bERA\\b",
-    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
-  },
-  {
-    "file": "apps/delivery-ops/server/services/pastReleasesService.js",
-    "pattern": "nutanix\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
-  },
-  {
-    "file": "apps/delivery-ops/server/services/qualityLoopShared.js",
     "pattern": "nutanix\\.com",
     "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
   },
@@ -775,26 +610,11 @@
     "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
   },
   {
-    "file": "apps/delivery-ops/server/services/releaseOutstandingDeferralService.js",
-    "pattern": "\\bERA\\b",
-    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
-  },
-  {
-    "file": "apps/delivery-ops/server/services/releaseOutstandingDeferralService.js",
-    "pattern": "nutanix\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
-  },
-  {
     "file": "apps/delivery-ops/server/services/releaseSetupService.js",
     "pattern": "\\bNDB\\b",
     "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
   },
   {
-    "file": "apps/delivery-ops/server/services/statusEmailHtmlService.js",
-    "pattern": "nutanix\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
-  },
-  {
     "file": "apps/delivery-ops/server/services/statusEmailSendService.js",
     "pattern": "\\bNDB\\b",
     "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
@@ -806,48 +626,13 @@
   },
   {
     "file": "apps/delivery-ops/server/services/systemTestScaleService.js",
-    "pattern": "\\bERA\\b",
-    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
-  },
-  {
-    "file": "apps/delivery-ops/server/services/systemTestScaleService.js",
     "pattern": "\\bNDB\\b",
     "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
-  },
-  {
-    "file": "apps/delivery-ops/server/services/tcmsService.js",
-    "pattern": "[a-z0-9-]+\\\\.(corp|eng|dev)\\\\.nutanix\\\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
-  },
-  {
-    "file": "apps/delivery-ops/server/services/tcmsService.js",
-    "pattern": "\\bNDB\\b",
-    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
-  },
-  {
-    "file": "apps/delivery-ops/server/services/tcmsService.js",
-    "pattern": "nutanix\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
   },
   {
     "file": "apps/delivery-ops/server/services/teamAdminService.js",
     "pattern": "\\bEra\\b",
     "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
-  },
-  {
-    "file": "apps/delivery-ops/server/services/teamAdminService.js",
-    "pattern": "\\bERA\\b",
-    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
-  },
-  {
-    "file": "apps/delivery-ops/server/services/teamOverallReportService.js",
-    "pattern": "nutanix\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
-  },
-  {
-    "file": "apps/delivery-ops/server/services/tpmOverallService.js",
-    "pattern": "nutanix\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
   },
   {
     "file": "apps/delivery-ops/server/services/userService.js",
@@ -860,32 +645,7 @@
     "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
   },
   {
-    "file": "apps/delivery-ops/server/test-smtp.js",
-    "pattern": "[a-z0-9-]+\\\\.(corp|eng|dev)\\\\.nutanix\\\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
-  },
-  {
-    "file": "apps/delivery-ops/server/test-smtp.js",
-    "pattern": "nutanix\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
-  },
-  {
-    "file": "apps/delivery-ops/server/utils/emailFormatter.js",
-    "pattern": "nutanix\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
-  },
-  {
     "file": "apps/delivery-ops/server/utils/errorMessages.js",
-    "pattern": "[a-z0-9-]+\\\\.(corp|eng|dev)\\\\.nutanix\\\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
-  },
-  {
-    "file": "apps/delivery-ops/server/utils/errorMessages.js",
-    "pattern": "nutanix\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
-  },
-  {
-    "file": "apps/delivery-ops/server/utils/ganttChartEmailGenerator.js",
     "pattern": "nutanix\\.com",
     "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
   },
@@ -900,11 +660,6 @@
     "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
   },
   {
-    "file": "apps/delivery-ops/server/utils/jqlTemplates.js",
-    "pattern": "\\bERA\\b",
-    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
-  },
-  {
     "file": "apps/delivery-ops/server/utils/leadershipTree.js",
     "pattern": "nutanix\\.com",
     "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
@@ -915,37 +670,12 @@
     "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
   },
   {
-    "file": "apps/delivery-ops/server/utils/previouslyLinkedDeps.js",
-    "pattern": "\\bERA\\b",
-    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
-  },
-  {
-    "file": "apps/delivery-ops/server/utils/previouslyLinkedDeps.js",
-    "pattern": "\\bNDB\\b",
-    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
-  },
-  {
-    "file": "apps/delivery-ops/server/utils/previouslyLinkedDeps.js",
-    "pattern": "nutanix\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
-  },
-  {
-    "file": "apps/delivery-ops/server/utils/qualityLoopPeriod.js",
-    "pattern": "\\bERA\\b",
-    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
-  },
-  {
     "file": "apps/delivery-ops/server/utils/scheduledEmailsDB.js",
     "pattern": "\\bNDB\\b",
     "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
   },
   {
     "file": "apps/delivery-ops/server/utils/sosEmailRecipients.js",
-    "pattern": "nutanix\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
-  },
-  {
-    "file": "apps/delivery-ops/server/utils/sprintGanttEmail.js",
     "pattern": "nutanix\\.com",
     "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
   },
@@ -1031,22 +761,12 @@
   },
   {
     "file": "shared/src/connectors/aiConnector.ts",
-    "pattern": "[a-z0-9-]+\\\\.(corp|eng|dev)\\\\.nutanix\\\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
-  },
-  {
-    "file": "shared/src/connectors/aiConnector.ts",
     "pattern": "nutanix\\.com",
     "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
   },
   {
     "file": "shared/src/connectors/auth.ts",
     "pattern": "nutanix\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
-  },
-  {
-    "file": "shared/src/connectors/env.ts",
-    "pattern": "[a-z0-9-]+\\\\.(corp|eng|dev)\\\\.nutanix\\\\.com",
     "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
   },
   {
@@ -1081,11 +801,6 @@
   },
   {
     "file": "shared/src/services/diodosWatchService.ts",
-    "pattern": "[a-z0-9-]+\\\\.(corp|eng|dev)\\\\.nutanix\\\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
-  },
-  {
-    "file": "shared/src/services/diodosWatchService.ts",
     "pattern": "nutanix\\.com",
     "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
   },
@@ -1112,11 +827,6 @@
   {
     "file": "shared/src/services/oncallJqlService.ts",
     "pattern": "\\bEra\\b",
-    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
-  },
-  {
-    "file": "shared/src/services/oncallJqlService.ts",
-    "pattern": "\\bERA\\b",
     "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
   },
   {
@@ -1182,11 +892,6 @@
   {
     "file": "shared/src/services/teamBaseJqlService.ts",
     "pattern": "\\bEra\\b",
-    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
-  },
-  {
-    "file": "shared/src/services/teamBaseJqlService.ts",
-    "pattern": "\\bERA\\b",
     "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
   },
   {
