@@ -7,6 +7,7 @@ import { useSelectedRelease } from '../../contexts/SelectedReleaseContext';
 import { useTeam } from '../../contexts/TeamContext';
 import { syncReleasesToConfig } from '../../release/services/releaseBriefService';
 import { TeamSelector } from './TeamSelector';
+import TeamJqlPopup from '../../components/AdminPanel/TeamJqlPopup';
 
 export const Header = () => {
   const { user, testConnectionAndRefreshPermissions } = useAuth();
@@ -15,6 +16,7 @@ export const Header = () => {
   const { success: showSuccess, error: showError } = useNotifications();
   const [testingConnection, setTestingConnection] = useState(false);
   const [connectionStatus, setConnectionStatus] = useState(null);
+  const [teamConfigOpen, setTeamConfigOpen] = useState(false);
 
   // Test JIRA connection — on success, also re-fetches versions and re-picks
   // the default release using the GA-date logic (clears stale localStorage).
@@ -84,6 +86,7 @@ export const Header = () => {
           )}
 
           <div className="header-actions">
+            <button type="button" onClick={() => setTeamConfigOpen(true)} style={{ background: '#fff', color: '#343a40', border: '1px solid #dee2e6', padding: '6px 10px', borderRadius: '4px', cursor: 'pointer', fontSize: '12px', fontWeight: 600 }} title="Team Config — Text + JQL per team">⚙ Team Config</button>
             <a href="/docs/" target="_blank" rel="noopener noreferrer" className="docs-link" title="Open Lighthouse documentation"><BookOpen size={14} strokeWidth={2} aria-hidden="true" /> Lighthouse Documentation</a>
             <button
               type="button"
@@ -338,6 +341,7 @@ export const Header = () => {
           }
         }
       `}</style>
+      {teamConfigOpen && <TeamJqlPopup open={teamConfigOpen} onClose={() => setTeamConfigOpen(false)} />}
     </header>
   );
 };
