@@ -1,6 +1,5 @@
-# Handoff — 2026-12-18 @P1+P2+D4 done (no push)
-State now: main @9168a04 P1(1718889)+P2(98568bc)+D4(b2a9628)+queue tick ahead origin (no push/deploy) — 10 configs env-pathed+deploy-guarded, reports/ai-audit/docs decluttered; check:compile PASS, shared 45 pass, ndb 7/49 baseline.
-Next: A10 homeProjects via productService.getHomeProjects → A11→A13→B→D→C→S→G→BOW→R (BLOCKED). P1 unblocks prod migration.
+# Handoff — 2026-12-21 @A10 fix 79faeb7 (no push)
+State now: main @79faeb7 A10 getHomeProjects []+banner + isHome* renames + data auto-create — productService.getHomeProjects returns [] never throw, DependencyView banner "Home projects not configured — set them in Admin" when empty, isEraHomeProject→isHomeProject / isNdbHomeIssue→isHomeIssue, server/data/*.json auto-create with defaults; check:compile PASS, shared 45 pass, ndb 7/49 baseline. Audit: optional getters return [] (homeProjects, gapPrefixes, suggested/dedicatedComponents, activeVersionNames), required getters throw (getProduct, getSprintCalendar, getReleaseProjects/*). Next: A11 team.projectKey||'ERA' → productService.getDefaultReleaseProject in 7 sites (componentReport, outstandingWorkbench, deferredInsights, pastReleases, qualityLoopPeriod, myWork, systemTestScale) → A12→A13→B→D→C→S→G→BOW→R (BLOCKED). P1 unblocks prod migration.
 Files that matter:
 - apps/delivery-ops/server/utils/teamConfig.js + 11 services wired (release* + tpmSchedules + dependencyView) + both deploy scripts (zip/rsync/backup)
 - docs/runbooks/team-config-migration.md + scripts/migrate-team-config.js + server/.env.example (10 env vars)
