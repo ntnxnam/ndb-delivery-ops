@@ -404,6 +404,15 @@ export type {
 } from './agentPack/index.js';
 
 export { versionBelongsToProduct } from './utils/versionPattern.js';
+export {
+  getQuarterRange,
+  quarterContaining,
+  lastNQuartersWindow,
+  weekBucketsInRange,
+  toIsoDate,
+  mondayOf,
+} from './utils/nutanixQuarters.js';
+export type { QuarterRange, QuarterInfo, QuarterWithLabel, QuartersWindow, WeekBucket } from './utils/nutanixQuarters.js';
 
 export {
   wrapTeamScope,

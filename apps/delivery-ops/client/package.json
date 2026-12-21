@@ -15,7 +15,8 @@
     "react-quill": "^2.0.0",
     "react-router-dom": "^7.12.0",
     "react-scripts": "5.0.1",
-    "recharts": "^3.7.0"
+    "recharts": "^3.7.0",
+    "@portfolio-delivery-ops/shared": "*"
   },
   "scripts": {
     "start": "PORT=8899 BROWSER=none react-scripts start",
