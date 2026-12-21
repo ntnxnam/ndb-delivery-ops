@@ -1,5 +1,5 @@
-# Handoff — 2026-12-21 @C7 C7 done (no push)
-State now: main @C7 — C7 DependencyViewPage 1001→PageParts 9×≤286 (max286) + DependencySwimlanes 862→11×≤259 (max259) via 2 shims 1 line; C3 11×≤273, C4 8×≤297, C5 9×≤272, C6 11×≤100 all done. Hardcoding 190 (MAX 190), check:compile PASS, shared 45 pass, ndb 7/49 baseline (7 suites/49 tests). ~143 ahead. SEC-1 hardening 2a40847 complete, 0929f09 checkpoint passed 2026-12-21T12:54Z.
-Next: C8 ReleaseConfigPage 949 →13×≤251 barrel → C9 ReleaseOutstandingWorkPage 932→11×≤261 → C10 KPIPage 843→7×≤249 → commit per item, update these docs each, never push/deploy. Then S1-S4, G1-G2, BOW. R BLOCKED until prod migrated. PARKED-1/2 stay parked.
+# Handoff — 2026-12-21 @C8 C8 done (no push)
+State now: main @eb036c0+C8 — C7 20×≤286 (eb036c0) + C8 ReleaseConfigPage 949→13×≤251 (max251) via 12-line shim; C3 11×≤273, C4 8×≤297, C5 9×≤272, C6 11×≤100 all done. Hardcoding 190 (MAX 190), check:compile PASS, shared 45 pass, ndb 7/49 baseline (7 suites/49 tests). ~144 ahead. SEC-1 hardening 2a40847 complete, 0929f09 checkpoint passed 2026-12-21T12:54Z.
+Next: C9 ReleaseOutstandingWorkPage 932→11×≤261 barrel → C10 KPIPage 843→7×≤249 → commit per item, update these docs each, never push/deploy. Then S1-S4, G1-G2, BOW. R BLOCKED until prod migrated. PARKED-1/2 stay parked.
 C-group LOCALHOST TEST CHECKPOINT (batch at C10): 1) http://localhost:8899 loads no console errors, 2) AI exec summary/release/SosTier still generate, 3) check:compile PASS, 4) grep require.*naiService/dependencyViewService/releaseOutstandingDeferralService still resolves.
 Files that matter: docs/refactor-queue.md, docs/handoff.md, docs/morning-checkpoints.md, apps/delivery-ops/client/src/components/DependencyViewPage/*
