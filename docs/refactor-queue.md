@@ -99,6 +99,10 @@
 - [ ] A29 | teamConfigurations.json product-specific (2 hits) → archive or per-team `teams[].narrative:{teamName, productArea, qualityThresholds}`; lowest impact
 - [ ] R | BLOCKED until "prod migrated": empty repo's teamBoardConfig.json to skeleton + example file, add guard that fails if team data comes back (check-team-config or new guard)
 
+## PARKED — resume only on checklist FAIL or explicit user go-ahead
+- PARKED-1 | Deduplicate `GET /api/config/public` — 3 fetches on feature-dashboard (StrictMode double-mount + PublicConfigContext vs jiraConfig.js); collapse to single load-once via shared hook/cache, keep banner-on-fail contract — observed 2026-12-21 HAR, deferred per pause
+- PARKED-2 | Component Report logical issues — investigate post-pause (timeouts 30s deemed acceptable; logical correctness pending separate triage) — deferred per user "Do it later?"
+
 ## Log
 - 2026-12-18 A6: 9cc3284 authService email domain → organizationConfig (client DEFAULT_EMAIL_SUFFIX + server organizationConfig.json/utils, 6 files, 59+/5-), check:compile PASS, shared PASS, ndb 7/49 == baseline
 - 2026-12-18 A7: 1f23f97 ERA gap prefix → oncallConfig gapProjectPrefixes (top [NDB,NDB-] + ndb team [NDB,NDB-,ERA], 4 files, 8+/5-), check:compile PASS, shared PASS, ndb 7/49 == baseline
@@ -131,3 +135,6 @@
 - 2026-12-21 A11: fallback team.projectKey||'ERA' → getDefaultReleaseProject(productId) — 8 services (componentReport/outstandingWorkbench/deferredInsights/pastReleases/qualityLoopPeriod/myWork/systemTestScale/releaseOutstandingDeferral) + TeamForm REQUIRED prefill + TEAM_CONFIG_MISSING 4xx + banner; check:compile PASS, shared 45 pass, ndb 7/49 baseline (09dc3fe)
 - 2026-12-21 A12-A13: jqlAutocompleteLogic FIELD_VALUES.project already per-team + config.js getReleaseProjects(pid) + outstandingWorkbench companionDisciplines/featureProjectKey via releaseProjectsConfig (ndb OSS added) — 4 files; shared 45 pass, ndb 7/49 baseline, check:compile PASS, hardcoding 240 allowlisted
 - 2026-12-21 2f5efb3 A12-A13 centralize Jira baseUrl/customfield/TCMS/external URL via config: getJiraBaseUrl single source, 24 server files + client jiraConfig/pulseLink, tcmsConfig/externalUrls hide when missing; check:compile PASS, shared 45 pass, ndb 7/49 baseline
+- 2026-12-21 839b633 global-config classification: 31 files org-wide vs product-specific/mixed/runtime, GLOBAL_EXEMPT_FILES 13 + GLOBAL_PENDING_FILES 15 (A15-A29) guard restores check:compile PASS (181 allowlisted + 109 exempt + 212 pending)
+- 2026-12-21 bfb6447 process: LOCALHOST TEST CHECKPOINT rule added to AGENTS.md + docs/refactor-queue.md FINISH LINE
+- 2026-12-21 3d8c217 Fix Jira base URL runtime + client compile + hardcoding gate: DEFAULT_JIRA_BASE_URL imports→explicit param (4 utils), inject JIRA_BASE_URL from server/config/*.json into process.env at startup, check-hardcoding exempt+pending guard, remove stray server/JIRA-fields-history-for-project-dates.json — check:compile PASS (181+109+212), 2026-12-21T11:49Z HAR http://localhost:8899/feature-dashboard verifies GET /api/config/public 200 + feature/dashboard 200 + release-versions 200; checkpoint passed 2026-12-21T11:5xZ — PAUSED per user (no new work unless checklist FAIL)
