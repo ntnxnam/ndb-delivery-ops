@@ -32,9 +32,6 @@ function handleFromReq(req) {
   if (req.username) return String(req.username).trim().toLowerCase();
   if (req.jiraUser && (req.jiraUser.emailAddress || req.jiraUser.email)) return String(req.jiraUser.emailAddress || req.jiraUser.email).split('@')[0].trim().toLowerCase();
   if (req.jiraUser && req.jiraUser.name) return String(req.jiraUser.name).trim().toLowerCase();
-  if (req.query.handle) return String(req.query.handle).trim().toLowerCase();
-  if (req.query.username) return String(req.query.username).trim().toLowerCase();
-  if (req.body?.handle) return String(req.body.handle).trim().toLowerCase();
   return 'namratha.singh';
 }
 
