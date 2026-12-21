@@ -70,12 +70,12 @@ export default function CapacityPlanningPage() {
   }, [selectedTeamId, fyHalf]);
 
   useEffect(() => {
-    if (selectedTeamId) fetchPlans();
-  }, [selectedTeamId, fetchPlans]);
+    if (flagEnabled === true && selectedTeamId) fetchPlans();
+  }, [selectedTeamId, fetchPlans, flagEnabled]);
 
   useEffect(() => {
-    if (selectedTeamId && fyHalf) fetchPlan();
-  }, [selectedTeamId, fyHalf, fetchPlan]);
+    if (flagEnabled === true && selectedTeamId && fyHalf) fetchPlan();
+  }, [selectedTeamId, fyHalf, fetchPlan, flagEnabled]);
 
   const handleSaveRoster = async (roster) => {
     if (!selectedTeamId || !fyHalf) return;

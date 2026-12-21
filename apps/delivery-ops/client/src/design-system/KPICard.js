@@ -40,6 +40,7 @@ export function KPICard({
   title,
   className = '',
   children,
+  ...rest
 }) {
   const ArrowGlyph = deltaTrend === 'up'
     ? '▲'
@@ -76,13 +77,13 @@ export function KPICard({
 
   if (href) {
     return (
-      <Card clickable className={className} as="a" href={href} target="_blank" rel="noopener noreferrer" title={title}>
+      <Card clickable className={className} as="a" href={href} target="_blank" rel="noopener noreferrer" title={title} {...rest}>
         {body}
       </Card>
     );
   }
   return (
-    <Card className={className} title={title}>
+    <Card className={className} title={title} {...rest}>
       {body}
     </Card>
   );
