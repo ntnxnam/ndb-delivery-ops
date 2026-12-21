@@ -5,7 +5,7 @@ import { CARD_STYLES, LIST_PAGE_SIZE } from './constants';
 
 export { CARD_STYLES } from './constants';
 
-function KPIWidgetCard({ kpi, data, onRefresh, isRefreshing }) {
+export function KPIWidgetCard({ kpi, data, onRefresh, isRefreshing }) {
   const { jiraBaseUrl: publicJiraBaseUrl } = usePublicConfig();
   const isSuperImportant = kpi.isSuperImportant === true;
   const displayType = kpi.displayType === 'list' ? 'list' : 'count';
