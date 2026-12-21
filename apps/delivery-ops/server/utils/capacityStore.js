@@ -212,6 +212,74 @@ function isJiraCacheFresh(cache, ttlMs = 15 * 60 * 1000) {
   return Date.now() - at < ttlMs;
 }
 
+// ── SubTeams helpers — derive roster from subTeams counts ─────────────────
+function deriveRosterFromSubTeams(subTeams, capacityRoles) {
+  if (!Array.isArray(subTeams) || subTeams.length === 0) return [];
+  const roster = [];
+  for (const st of subTeams) {
+    if (!st || typeof st !== 'object' || !st.id) continue;
+    const sid = String(st.id).trim();
+    const sname = String(st.name || sid).trim();
+    const counts = st.counts && typeof st.counts === 'object' ? st.counts : {};
+    for (const role of ['SWE', 'TL', 'QA']) {
+      const raw = counts[role] ?? counts[role.toLowerCase()] ?? 0;
+      const n = Number(raw);
+      if (!Number.isFinite(n) || n <= 0) continue;
+      roster.push({
+        id: `${sid}-${role.toLowerCase()}`,
+        role,
+        allocationPct: Math.round(n * 100),
+        displayName: `${sname} ${role} x${n}`,
+        subTeamId: sid,
+        count: n,
+      });
+    }
+  }
+  return roster;
+}
+
+function getSubTeamsForCapacity(teamId) {
+  try {
+    const teamConfig = require('./teamConfig');
+    const team = teamConfig.getTeamById(teamId);
+    if (!team) return [];
+    const st = team.subTeams || team.sub_teams || [];
+    return Array.isArray(st) ? st : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function getEffectiveCapacity(teamId) {
+  try {
+    const teamConfig = require('./teamConfig');
+    const capacity = teamConfig.getCapacityConfig(teamId);
+    const subTeams = getSubTeamsForCapacity(teamId);
+    let derivedRoster = [];
+    let halfCapacity = null;
+    if (subTeams && subTeams.length) {
+      derivedRoster = deriveRosterFromSubTeams(subTeams, capacity.roles);
+      const rolePctMap = {};
+      for (const r of capacity.roles || []) rolePctMap[r.key] = r.pct;
+      let total = 0;
+      for (const entry of derivedRoster) {
+        const pct = rolePctMap[entry.role] ?? (entry.role === 'SWE' ? 0.8 : entry.role === 'TL' ? 0.4 : 0.8);
+        const allocFrac = (entry.allocationPct || 100) / 100;
+        total += pct * allocFrac;
+      }
+      halfCapacity = Math.round(total * 65 * 10) / 10;
+    }
+    return { ...capacity, subTeams, derivedRoster, halfCapacity };
+  } catch (_) {
+    try {
+      const teamConfig = require('./teamConfig');
+      return teamConfig.getCapacityConfig(teamId);
+    } catch {
+      return null;
+    }
+  }
+}
+
 // For tests: clear dir
 function _clearTeam(teamId) {
   const dir = teamDir(teamId);
@@ -238,5 +306,8 @@ module.exports = {
   getJiraCache,
   setJiraCache,
   isJiraCacheFresh,
+  deriveRosterFromSubTeams,
+  getSubTeamsForCapacity,
+  getEffectiveCapacity,
   _clearTeam,
 };

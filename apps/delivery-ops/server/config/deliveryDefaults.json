@@ -1,0 +1,39 @@
+{
+  "_description": "Global delivery defaults — single source for companions (release, disciplines, componentProjects) and capacity (gates, tshirt, roles, fyStartMonth, reservePct). Per-team empty value means inherited from here. Product-agnostic; not team-specific.",
+  "companions": {
+    "release": ["FEAT", "SDL", "LBDR", "TECHPUBS", "LEG", "SR"],
+    "disciplines": [
+      { "projectKey": "TECHPUBS", "label": "TechPubs / Docs", "hardGate": "GA" },
+      { "projectKey": "SDL", "label": "Security (SDL)", "hardGate": "GA" },
+      { "projectKey": "LEG", "label": "Legal", "hardGate": "GA" },
+      { "projectKey": "SR", "label": "Security Review", "hardGate": "GA" },
+      { "projectKey": "NDBQUAL", "label": "NDB Quality", "hardGate": "GA" },
+      { "projectKey": "OSS", "label": "OSS / Third-party", "hardGate": "GA" },
+      { "projectKey": "LBDR", "label": "Third Party Compliance", "hardGate": "GA" }
+    ],
+    "componentProjects": ["ENG", "ONCALL", "TH", "SDL", "TECHPUBS", "SR", "LEG", "ACP", "LBDR", "PAT"]
+  },
+  "capacity": {
+    "gates": [
+      { "key": "allocationStart", "label": "EC" },
+      { "key": "commitGate", "label": "CG" },
+      { "key": "codeComplete", "label": "CC" },
+      { "key": "ship", "label": "PG" }
+    ],
+    "tshirt": [
+      { "size": "XS", "minWeeks": 0, "maxWeeks": 1 },
+      { "size": "S", "minWeeks": 1, "maxWeeks": 3 },
+      { "size": "M", "minWeeks": 3, "maxWeeks": 5 },
+      { "size": "L", "minWeeks": 5, "maxWeeks": 8 },
+      { "size": "XL", "minWeeks": 8, "maxWeeks": 13 },
+      { "size": "XXL", "minWeeks": 13, "maxWeeks": 26 },
+      { "size": "XXXL", "minWeeks": 26, "maxWeeks": 52 }
+    ],
+    "roles": [
+      { "key": "SWE", "label": "SWE", "pct": 0.8, "kind": "dev" },
+      { "key": "TL", "label": "TL", "pct": 0.4, "kind": "dev" }
+    ],
+    "fyStartMonth": 8,
+    "reservePct": 20
+  }
+}

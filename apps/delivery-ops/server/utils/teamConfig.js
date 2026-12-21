@@ -26,10 +26,12 @@ const DEPENDENCY_VIEW_CONFIG_PATH = process.env.DEPENDENCY_VIEW_CONFIG_PATH || p
 const SCHEDULES_CONFIG_PATH = process.env.SCHEDULES_CONFIG_PATH || path.join(__dirname, '..', 'config', 'schedules.json');
 const JIRA_FIELDS_HISTORY_SOS_PATH = process.env.JIRA_FIELDS_HISTORY_SOS_PATH || path.join(__dirname, '..', 'JIRA-fields-history-for-sos.json');
 const TEAM_JQL_CONFIG_PATH = process.env.TEAM_JQL_CONFIG_PATH || path.join(__dirname, '..', 'config', 'teamJqlConfigs.json');
+const DELIVERY_DEFAULTS_PATH = process.env.DELIVERY_DEFAULTS_PATH || path.join(__dirname, '..', 'config', 'deliveryDefaults.json');
 
 const EMPTY_BOARD_CONFIG = { teams: [], defaultTeamId: null };
 
 let boardCache = { config: null, mtimeMs: -1 };
+let deliveryCache = { config: null, mtimeMs: -1 };
 
 /**
  * Normalize a teamId for consistent lookup: trim + lowercase.
@@ -299,6 +301,64 @@ function getComponentOwnerForComponent(teamId, componentName) {
   return null;
 }
 
+// ── Delivery defaults — global companions + capacity (single source) ────────
+function bustDeliveryRequireCache() {
+  try { delete require.cache[require.resolve(DELIVERY_DEFAULTS_PATH)]; } catch (_) {}
+}
+
+function loadDeliveryDefaults() {
+  try {
+    let stat;
+    try {
+      stat = fs.statSync(DELIVERY_DEFAULTS_PATH);
+      if (!stat || typeof stat.mtimeMs !== 'number') throw new Error('invalid stat');
+    } catch {
+      stat = { mtimeMs: -1 };
+    }
+    if (deliveryCache.config && stat.mtimeMs !== -1 && deliveryCache.mtimeMs === stat.mtimeMs) {
+      return deliveryCache.config;
+    }
+    bustDeliveryRequireCache();
+    const parsed = require(DELIVERY_DEFAULTS_PATH) || {};
+    deliveryCache = { config: parsed, mtimeMs: stat.mtimeMs };
+    return parsed;
+  } catch (e) {
+    console.warn('deliveryDefaults load failed:', e.message);
+    if (deliveryCache.config) return deliveryCache.config;
+    // fallback to direct file read when require cache or stat is mocked
+    try {
+      const raw = fs.readFileSync(DELIVERY_DEFAULTS_PATH, 'utf8');
+      const parsed = raw && raw.trim() ? JSON.parse(raw) : {};
+      deliveryCache = { config: parsed, mtimeMs: -1 };
+      return parsed;
+    } catch {}
+    return { companions: {}, capacity: {} };
+  }
+}
+
+function invalidateDeliveryCache() {
+  deliveryCache = { config: null, mtimeMs: -1 };
+  bustDeliveryRequireCache();
+}
+
+function getStandardCompanions() {
+  const cfg = loadDeliveryDefaults();
+  const arr = cfg && cfg.companions && Array.isArray(cfg.companions.release) ? cfg.companions.release : [];
+  return [...arr];
+}
+
+function getStandardDisciplines() {
+  const cfg = loadDeliveryDefaults();
+  const arr = cfg && cfg.companions && Array.isArray(cfg.companions.disciplines) ? cfg.companions.disciplines : [];
+  return JSON.parse(JSON.stringify(arr));
+}
+
+function getStandardComponentProjects() {
+  const cfg = loadDeliveryDefaults();
+  const arr = cfg && cfg.companions && Array.isArray(cfg.companions.componentProjects) ? cfg.companions.componentProjects : [];
+  return [...arr];
+}
+
 // ── Capacity Planning config (§6) ───────────────────────────────────────────
 // teamBoardConfig.capacity — optional per-team, edited in TeamForm, read via
 // teamConfig loader. Missing fields → defaults or [], never throw, never
@@ -375,8 +435,20 @@ function normalizeCapacityConfig(raw) {
 
 function getCapacityConfig(teamId) {
   // Public loader — never throw, missing → defaults, per §6
+  // Merged with deliveryDefaults as fallback: per-team overrides global.
   const raw = getCapacityConfigRaw(teamId);
-  if (!raw) return cloneDefaultCapacity();
+  const delivery = loadDeliveryDefaults();
+  const globalCap = delivery && delivery.capacity && typeof delivery.capacity === 'object' ? delivery.capacity : null;
+  if (!raw) {
+    if (globalCap && Object.keys(globalCap).length) {
+      return normalizeCapacityConfig(globalCap);
+    }
+    return cloneDefaultCapacity();
+  }
+  if (globalCap && Object.keys(globalCap).length) {
+    const merged = { ...globalCap, ...raw };
+    return normalizeCapacityConfig(merged);
+  }
   return normalizeCapacityConfig(raw);
 }
 
@@ -386,7 +458,7 @@ function getDefaultCapacityConfig() {
 
 // ── Team JQL Configs — separate per-team store (popup) ──────────────────────
 // Shape: { teams: { [teamId]: Array<{id,label,jql,createdAt,updatedAt,createdBy}> } }
-// Product-agnostic, env-aware path, never falls back to NDB, honor TEAM_JQL_CONFIG_PATH.
+// Product-agnostic, env-aware path, never falls back, honor TEAM_JQL_CONFIG_PATH.
 let jqlCache = { config: null, mtimeMs: -1 };
 function bustJqlRequireCache() {
   try { delete require.cache[require.resolve(TEAM_JQL_CONFIG_PATH)]; } catch (_) {}
@@ -446,6 +518,7 @@ module.exports = {
   SCHEDULES_CONFIG_PATH,
   JIRA_FIELDS_HISTORY_SOS_PATH,
   TEAM_JQL_CONFIG_PATH,
+  DELIVERY_DEFAULTS_PATH,
   normalizeTeamId,
   normalizeTeamsList,
   findTeamInList,
@@ -463,6 +536,11 @@ module.exports = {
   getTeamLeadership,
   getComponentOwnership,
   getComponentOwnerForComponent,
+  loadDeliveryDefaults,
+  invalidateDeliveryCache,
+  getStandardCompanions,
+  getStandardDisciplines,
+  getStandardComponentProjects,
   DEFAULT_CAPACITY_CONFIG,
   getCapacityConfig,
   getCapacityConfigRaw,
