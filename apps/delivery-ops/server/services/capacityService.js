@@ -6,7 +6,7 @@
 
 const path = require('path');
 const capacityStore = require('../utils/capacityStore');
-const { getTeamById, getCapacityConfig: getTeamCapacity, getDefaultCapacityConfig: getTeamDefault } = require('../utils/teamConfig');
+const teamConfig = require('../utils/teamConfig');
 
 // Domain lib is ESM; we load via require-compat dynamic import fallback
 // Since shared/src/domain/capacity is pure ESM, we import synchronously via fs path? Use lazy load.
@@ -39,7 +39,7 @@ function isFlagEnabled() {
 }
 
 function getCapacityConfig(teamId) {
-  const team = getTeamById(teamId);
+  const team = teamConfig.getTeamById(teamId);
   if (!team) return null;
   const cap = team.capacity || (team.teamBoardConfig && team.teamBoardConfig.capacity) || null;
   return cap;
@@ -60,12 +60,12 @@ function isEnabledOrBypass(teamId) {
 }
 
 function getDefaultCapacityConfig() {
-  return getTeamDefault();
+  return teamConfig.getDefaultCapacityConfig();
 }
 
 function resolveCapacityConfig(teamId) {
   // Delegate to teamConfig loader — missing → defaults, never throw (§6)
-  return getTeamCapacity(teamId);
+  return teamConfig.getCapacityConfig(teamId);
 }
 
 function fyHalfToRange(fyHalf, fyStartMonth) {
