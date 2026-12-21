@@ -20,7 +20,7 @@ function enforceScheduleSendAuth(req, res) {
 function register(router) {
   router.get('/schedules', emailLimiter, validateJiraTokenMiddleware, async (req, res) => {
     try {
-      const username = req.username || req.headers['x-username'] || req.headers['x-user-email'] || '';
+      const username = req.username || getUsernameFromRequest(req) || '';
       const schedules = await listSchedules({ createdBy: username });
       return res.json({ success: true, schedules });
     } catch (err) {
@@ -32,7 +32,7 @@ function register(router) {
   router.post('/schedules', emailLimiter, validateJiraTokenMiddleware, async (req, res) => {
     try {
       if (!enforceScheduleSendAuth(req, res)) return;
-      const username = req.username || req.headers['x-username'] || req.headers['x-user-email'] || 'unknown';
+      const username = req.username || getUsernameFromRequest(req) || 'unknown';
       const { name, jql, selectedFieldIds, toRecipients, includeProjectTeam, selectedCCRecipients, subject, notes, schedule, enabled } = req.body;
       if (!jql || typeof jql !== 'string' || !jql.trim()) {
         return res.status(400).json({ success: false, error: 'jql is required' });
@@ -60,7 +60,7 @@ function register(router) {
   router.put('/schedules/:id', emailLimiter, validateJiraTokenMiddleware, async (req, res) => {
     try {
       if (!enforceScheduleSendAuth(req, res)) return;
-      const username = (req.username || req.headers['x-username'] || req.headers['x-user-email'] || '').trim().toLowerCase().replace(/@nutanix\.com$/i, '');
+      const username = (req.username || getUsernameFromRequest(req) || '').trim().toLowerCase().replace(/@nutanix\.com$/i, '');
       const schedule = await getScheduleById(req.params.id);
       if (!schedule) return res.status(404).json({ success: false, error: 'Schedule not found' });
       const owner = (schedule.createdBy || '').trim().toLowerCase().replace(/@nutanix\.com$/i, '');
@@ -78,7 +78,7 @@ function register(router) {
   router.delete('/schedules/:id', emailLimiter, validateJiraTokenMiddleware, async (req, res) => {
     try {
       if (!enforceScheduleSendAuth(req, res)) return;
-      const username = (req.username || req.headers['x-username'] || req.headers['x-user-email'] || '').trim().toLowerCase().replace(/@nutanix\.com$/i, '');
+      const username = (req.username || getUsernameFromRequest(req) || '').trim().toLowerCase().replace(/@nutanix\.com$/i, '');
       const schedule = await getScheduleById(req.params.id);
       if (!schedule) return res.status(404).json({ success: false, error: 'Schedule not found' });
       const owner = (schedule.createdBy || '').trim().toLowerCase().replace(/@nutanix\.com$/i, '');

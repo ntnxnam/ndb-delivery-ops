@@ -23,7 +23,8 @@ function clientSafeSendError(error) {
 }
 
 module.exports = async function sendEmailHandler(req, res) {
-  const username = req.username || req.body?.username || req.headers['x-username'] || 'unknown';
+  // Identity MUST come from validated token only — never trust x-username/body for audit
+  const username = req.username || (req.jiraUser && (req.jiraUser.emailAddress || req.jiraUser.email) ? String(req.jiraUser.emailAddress || req.jiraUser.email).split('@')[0] : null) || 'unknown';
 
   if (!req.jiraUser || (!req.jiraUser.emailAddress && !req.jiraUser.email)) {
     return res.status(400).json({

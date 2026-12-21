@@ -6,10 +6,20 @@
 const { checkFeatureAccess } = require('../services/authService');
 
 /**
- * Get username from request (prefer validated req.username, then body/headers).
+ * Get username from request — MUST come only from validated Jira token.
+ * req.username and req.jiraUser are set by validateJiraTokenMiddleware after
+ * calling GET /rest/api/2/myself (cached). Never trust client-supplied
+ * x-username / body.username for authz — that's a forgery vector.
  */
 function getUsernameFromRequest(req) {
-  return req.username || req.body?.username || req.body?.userEmail || req.headers['x-user-email'] || req.headers['x-username'];
+  if (req.username) return req.username;
+  // Fallback only from validated jiraUser (email→username), never from headers/body
+  if (req.jiraUser) {
+    const email = req.jiraUser.emailAddress || req.jiraUser.email || '';
+    if (email) return String(email).trim().toLowerCase().split('@')[0];
+    if (req.jiraUser.name) return String(req.jiraUser.name).trim().toLowerCase().split('@')[0];
+  }
+  return null;
 }
 
 function getTeamIdFromRequest(req) {
