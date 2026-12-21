@@ -9,7 +9,7 @@ const { loadTeamBoardConfig } = require('./teamConfig');
 
 function _requireProductId(productId) {
   if (!productId || !String(productId).trim()) {
-    throw new Error('releaseProjectsConfig: productId is required — pass active productId, never fallback to ERA');
+    throw new Error('releaseProjectsConfig: productId is required — pass active productId, never use default project');
   }
   return String(productId).trim();
 }
@@ -36,7 +36,7 @@ function getReleaseProjectsSync(productId) {
 
 function getReleaseProjects(productId) {
   if (!productId) {
-    throw new Error('getReleaseProjects(productId) is required — global fallback removed (was ERA)');
+    throw new Error('getReleaseProjects(productId) is required — global fallback removed');
   }
   return getReleaseProjectsSync(productId);
 }

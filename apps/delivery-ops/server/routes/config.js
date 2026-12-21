@@ -774,11 +774,50 @@ async function updateJiraVersionReleaseDate(versionId, releaseDate) {
 }
 
 /**
- * Fire-and-forget: update JIRA FEAT + ERA project versions when GA date changes.
+ * Resolve productId for a version string via releasePrefix/releaseRegex matching.
+ * No default fallback — returns null when no prefix matches so caller can warn.
+ */
+function resolveProductIdForVersion(version) {
+  const v = String(version || '').trim();
+  if (!v) return null;
+  try {
+    const cfg = loadTeamBoardConfig();
+    const lower = v.toLowerCase();
+    for (const t of cfg.teams || []) {
+      const prefixes = t.releasePrefixes || (t.releasePrefix ? [t.releasePrefix] : []);
+      if (prefixes.some((p) => lower.startsWith(String(p).toLowerCase()))) return t.id;
+      if (Array.isArray(t.releaseRegexes)) {
+        for (const re of t.releaseRegexes) {
+          try { if (new RegExp(re, 'i').test(v)) return t.id; } catch {}
+        }
+      }
+    }
+    return null;
+  } catch { return null; }
+}
+
+function getProjectsForVersion(version, explicitProductId) {
+  const pid = explicitProductId || resolveProductIdForVersion(version);
+  if (pid) {
+    try {
+      const { getReleaseProjects } = require('../utils/releaseProjectsConfig');
+      return getReleaseProjects(pid);
+    } catch (e) {
+      console.warn(`[config] getProjectsForVersion: ${e.message} — skipping JIRA version sync`);
+      return [];
+    }
+  }
+  console.warn(`[config] getProjectsForVersion: no team for version "${version}" — skipping JIRA version sync (TEAM_CONFIG_MISSING)`);
+  return [];
+}
+
+/**
+ * Fire-and-forget: update JIRA project versions when GA date changes.
+ * Per-product via releaseProjectsForTeam — no hardcoded FEAT/ERA list.
  * Does not block the API response.
  */
-async function triggerGaJiraUpdate(version, newGaDate) {
-  const projects = ['FEAT', 'ERA'];
+async function triggerGaJiraUpdate(version, newGaDate, explicitProductId) {
+  const projects = getProjectsForVersion(version, explicitProductId);
   for (const proj of projects) {
     const versionId = await findJiraVersionId(proj, version);
     if (versionId) {
@@ -828,7 +867,7 @@ async function sendGaChangedEmail({ version, oldGaDate, newGaDate, reason, chang
     </tr>
   </table>
   <p style="color:#6c757d;font-size:12px">
-    JIRA version release dates in FEAT and ERA projects have been updated automatically.
+    JIRA version release dates in the team's release projects have been updated automatically.
   </p>
 </div>`;
 

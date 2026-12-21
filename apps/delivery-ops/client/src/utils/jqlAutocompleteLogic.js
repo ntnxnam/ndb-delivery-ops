@@ -108,12 +108,52 @@ export function getScriptRunnerFunctions(opts = {}) {
 // productId, without reintroducing hardcoded NDB literals.
 export const SCRIPTRUNNER_FUNCTIONS = buildScriptRunnerExamples();
 
+/**
+ * Per-product project registry — derive project autocomplete values from the
+ * selected product's team entry. Reads the already-fetched team config.
+ * Returns [] when no team config is available — caller shows warning.
+ *
+ * @param {object} opts
+ * @param {object} [opts.selectedTeam] - team entry from teamBoardConfig.json (preferred)
+ * @param {object} [opts.team] - alias for selectedTeam
+ * @param {object} [opts.releaseProjects] - direct { primary, companions } shape
+ * @param {string} [opts.featureProjectKey] - dedicated feature tracking project
+ * @returns {string[]} deduped uppercased project keys for FIELD_VALUES.project
+ */
+export function getProjectValues({ selectedTeam, team, releaseProjects, featureProjectKey } = {}) {
+  const t = selectedTeam || team || null;
+  const rp = releaseProjects || t?.releaseProjects || null;
+  const feat = featureProjectKey || t?.featureProjectKey || null;
+  if (!rp || !rp.primary) {
+    console.warn('[jqlAutocomplete] getProjectValues: no releaseProjects.primary — configure team in Admin');
+    return [];
+  }
+  const primary = String(rp.primary).trim().toUpperCase();
+  const companions = Array.isArray(rp.companions)
+    ? rp.companions.map((c) => String(c).trim().toUpperCase()).filter(Boolean)
+    : [];
+  const extras = [];
+  if (feat) extras.push(String(feat).trim().toUpperCase());
+  if (Array.isArray(t?.homeProjects)) extras.push(...t.homeProjects.map((k) => String(k).trim().toUpperCase()));
+  if (Array.isArray(t?.companionComponentProjects)) extras.push(...t.companionComponentProjects.map((k) => String(k).trim().toUpperCase()));
+  const seen = new Set();
+  const out = [];
+  for (const k of [primary, ...companions, ...extras]) {
+    const u = String(k || '').trim().toUpperCase();
+    if (!u || seen.has(u)) continue;
+    seen.add(u);
+    out.push(u);
+  }
+  if (!out.length) console.warn('[jqlAutocomplete] getProjectValues: empty after dedupe — check team config');
+  return out;
+}
+
 export const FIELD_VALUES = {
   status: ['Open', 'In Progress', 'In Review', 'Resolved', 'Closed', 'To Do', 'Done', 'Blocked', 'Backlog', 'Cancelled'],
   statusCategory: ['To Do', 'In Progress', 'Done'],
   priority: ['P0 - Blocker', 'P1 - Critical', 'P2 - Major', 'P3 - Minor', 'P4 - Trivial', 'P0', 'P1', 'P2', 'P3', 'P4'],
   issuetype: ['Bug', 'Task', 'Epic', 'Feature', 'Initiative', 'Capability', 'X-FEAT', 'Improvement', 'Story', 'Sub-task', 'Test', 'Spike', 'Blog', 'PoC', 'Unit Test'],
-  project: ['ERA', 'FEAT', 'TECHPUBS', 'NCM', 'FM', 'CONM', 'ENG', 'NCN'],
+  project: [],
   resolution: ['Unresolved', 'Done', 'Fixed', "Won't Fix", 'Duplicate', 'Incomplete', 'Done - Verified'],
   labels: PLACEHOLDER_LABELS,
   RiskIndicator: ['Green - On Track', 'Yellow - At Risk', 'Red - Off Track'],

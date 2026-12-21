@@ -152,6 +152,13 @@ for (const dir of SCAN_DIRS) scanDir(dir, hits);
 // Filter allowlisted hits
 const remaining = hits.filter(h => !isAllowlisted(h, allowlist));
 
+// Guard: allowlist may only shrink — never grow to excuse new code
+const MAX_ALLOWLIST = 240;
+if (allowlist.length > MAX_ALLOWLIST) {
+  console.error(`check-hardcoding: FAIL — allowlist grew from ${MAX_ALLOWLIST} to ${allowlist.length} — remove entries, do not add to make tests pass (fix fixtures instead)`);
+  process.exit(1);
+}
+
 // Report allowlist health: entries without reason or that match nothing
 if (allowlist.length > 0) {
   for (const entry of allowlist) {

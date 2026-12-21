@@ -31,6 +31,7 @@
 - 5 connectors only (`jira`/`confluence`/`github`/`slack`/`email`) in `shared/connectors`; no parallel impls.
 - No secrets in code/logs (PATs, .env, API keys); never open/print them.
 - No localhost/fallback ports (React 8899, Express 8001 fixed).
+- Never add product fallbacks or allowlist entries to make tests pass; fix fixtures instead.
 - Citation-first + persona-aware output (`audience:` declared).
 - Workflows for recurring artefacts, agents for ad-hoc questions.
 - Never delete: move to `_archive/<original path>`.

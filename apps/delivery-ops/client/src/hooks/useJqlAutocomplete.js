@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
-import { JQL_FIELDS, JQL_OPERATORS, JQL_LOGICAL, JQL_FUNCTIONS, SCRIPTRUNNER_FUNCTIONS, FIELD_VALUES, getLabelValues, getScriptRunnerFunctions, detectContext, filterPrefix } from '../utils/jqlAutocompleteLogic';
+import { JQL_FIELDS, JQL_OPERATORS, JQL_LOGICAL, JQL_FUNCTIONS, SCRIPTRUNNER_FUNCTIONS, FIELD_VALUES, getProjectValues, getLabelValues, getScriptRunnerFunctions, detectContext, filterPrefix } from '../utils/jqlAutocompleteLogic';
 
-export function useJqlAutocomplete({ labelPrefix, release, baseFilter } = {}) {
+export function useJqlAutocomplete({ labelPrefix, release, baseFilter, selectedTeam, team, releaseProjects, featureProjectKey } = {}) {
   const [suggestions, setSuggestions] = useState([]);
   const [ghost, setGhost] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
@@ -16,6 +16,10 @@ export function useJqlAutocomplete({ labelPrefix, release, baseFilter } = {}) {
     if (ctx.kind === 'value') {
       // labels: derive from product context when available (D1), else placeholder fallback
       let fieldVals = FIELD_VALUES[ctx.field] || FIELD_VALUES[ctx.field.toLowerCase?.()] || [];
+      if (ctx.field === 'project' || ctx.field === 'projectkey') {
+        const dynamicProjects = getProjectValues({ selectedTeam, team, releaseProjects, featureProjectKey });
+        if (dynamicProjects.length) fieldVals = dynamicProjects;
+      }
       if (ctx.field === 'labels' || ctx.field === 'label') {
         const dynamic = getLabelValues({ labelPrefix, release });
         if (dynamic.length) fieldVals = dynamic;
@@ -59,7 +63,7 @@ export function useJqlAutocomplete({ labelPrefix, release, baseFilter } = {}) {
     }
     setSuggestions([]);
     setGhost('');
-  }, [labelPrefix, release, baseFilter]);
+  }, [labelPrefix, release, baseFilter, selectedTeam, team, releaseProjects, featureProjectKey]);
 
   const accept = useCallback((text, caret, idx = activeIndex) => {
     const item = suggestions[idx];
