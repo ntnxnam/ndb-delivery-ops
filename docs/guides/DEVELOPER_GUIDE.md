@@ -303,7 +303,7 @@ Two parallel surfaces over the same services. **Routes are thin: validate → ca
 | `admin.js`, `config.js`, `statusSnapshots.js`, … | `/api/admin/*`, `/api/config/*` | admin, team registry, status snapshots |
 | `index.js` mounting | `/*` static + `/docs` + `/bin-packing` | `docsRoot` serves `docs/` at `/docs/`; bin-packing mount per D37 |
 
-**Docs + proxy:** `server/index.js` mounts `docs/` at `/docs/` and `/Documentation` (both proxied in dev via `client/src/setupProxy.js` → `http://localhost:8001`). Pages should link with **relative** `/docs/guides/DEVELOPER_GUIDE.html` — never `http://localhost:8001` (violates [no-localhost.mdc](../../agent-pack/loom/rules/no-localhost.mdc)).
+**Docs + proxy:** `server/index.js` mounts `docs/` at `/docs/` and `/Documentation` (both proxied in dev via `client/src/setupProxy.js` → `http://localhost:8001`). Pages should link with **relative** `/docs/guides/DEVELOPER_GUIDE.html` — never `http://localhost:8001` (violates [no-localhost.mdc](../../agent-pack/shared/rules/no-localhost.mdc)).
 
 **Auth:** `Authorization: Bearer <jiraPat>` (Data Center PAT) — all JIRA proxy routes. Username from header `X-Username`/`X-User-Email` or token validation (`/rest/api/2/myself`). Role checks are action-level per [D26](../../DECISIONS.md#d26--action-level-authorization), not tab visibility.
 
@@ -471,7 +471,7 @@ Rules: use relative `/docs/guides/DEVELOPER_GUIDE.html` links in app code — ne
 | `ENABLE_SELF_LEARNING_AGENT` + flags | `false` | Self-learning feature flags |
 | `JIRA_PAT` (shared `loadEnv`) | — | Same as above — `shared/src/connectors/env.ts` canonical |
 
-**Client env** (`apps/delivery-ops/client/.env` — optional): `REACT_APP_API_URL` (empty = same origin), `REACT_APP_BACKEND_PORT` (for bin-packing URL helper — `getBinPackingUrl()`). No hardcoded `localhost` in client code ([no-localhost.mdc](../../agent-pack/loom/rules/no-localhost.mdc)).
+**Client env** (`apps/delivery-ops/client/.env` — optional): `REACT_APP_API_URL` (empty = same origin), `REACT_APP_BACKEND_PORT` (for bin-packing URL helper — `getBinPackingUrl()`). No hardcoded `localhost` in client code ([no-localhost.mdc](../../agent-pack/shared/rules/no-localhost.mdc)).
 
 ### Key file map — where to look up a behaviour
 
@@ -502,7 +502,7 @@ Rules: use relative `/docs/guides/DEVELOPER_GUIDE.html` links in app code — ne
 | `docs-verify.sh` FAIL | Missing hub / guides or broken links | Must have `docs/index.html` + `docs/README.md` + `docs/guides/USER_GUIDE.md` + `docs/guides/ADMIN_GUIDE.md`; run `node scripts/docs-build.js` first; fix any `[label](*.md)` basename not under `docs/`. |
 | `No hardcoded localhost` CI fail | `localhost`/`127.0.0.1` in `client/src` or `server/` app code | Remove — use relative `/api/...` or `process.env.REACT_APP_*` + `setupProxy.js`. Only `client/package.json` proxy, nginx, and `__tests__` may mention localhost. |
 | Stale `ndb-status-update-sender` path | Doc/code still references old pre-monorepo layout | Grep `ndb-status-update-sender`; replace with `apps/delivery-ops/client|server` + `shared/` + `agent-pack/loom/`. |
-| Bin-packing blank in dev | Wrong URL helper | `getBinPackingUrl()` must use `window.location.hostname` + `REACT_APP_BACKEND_PORT || 8001` — no hardcoded `localhost` per [no-localhost.mdc](../../agent-pack/loom/rules/no-localhost.mdc). |
+| Bin-packing blank in dev | Wrong URL helper | `getBinPackingUrl()` must use `window.location.hostname` + `REACT_APP_BACKEND_PORT || 8001` — no hardcoded `localhost` per [no-localhost.mdc](../../agent-pack/shared/rules/no-localhost.mdc). |
 | Release Payload numbers look wrong | Confusing Engineering vs Release Payload | Engineering = `project = ERA AND (6 buckets)` (legacy `buildEngineeringPayloadJql`); Release = no project filter across ERA+FEAT+TECHPUBS (`buildReleasePayloadJql`) — [D36](../../DECISIONS.md#d36--payload-splits-into-engineering-payload-and-release-payload). Trust `fixVersion`; no pollution guard. |
 
 ---
@@ -514,8 +514,8 @@ Recovered + new rules — every change is checked against these by `npm run chec
 | File | Purpose | Applies to |
 |---|---|---|
 | `agent-pack/loom/rules/weave.mdc` | Primary pipeline — Dev → Impact Scout → Compile Gate → Review → QA → UX → PM → Exec → JIRA → Fix → Doc → Final Acceptance → API Data Gate → Merge | every non-trivial change |
-| `agent-pack/loom/rules/no-localhost.mdc` | No hardcoded `localhost`/`127.0.0.1` in prod code | `client/src`, `server/` |
-| `agent-pack/loom/rules/no-hardcoding.mdc` | No hardcoded product strings (D1) — use `productService` | all code |
+| `agent-pack/shared/rules/no-localhost.mdc` | No hardcoded `localhost`/`127.0.0.1` in prod code | `client/src`, `server/` |
+| `agent-pack/shared/rules/no-hardcoding.mdc` | No hardcoded product strings (D1) — use `productService` | all code |
 | `agent-pack/loom/rules/minimal-architecture.mdc` | Components render, hooks fetch, services transform; file size limits | all layers |
 | `agent-pack/loom/rules/one-shot.mdc` | Loom never asks twice, never leaves open loop | loom |
 | `agent-pack/loom/rules/api-docs-required.mdc` | Every new route needs `docs/api/<resource>.md` | API |

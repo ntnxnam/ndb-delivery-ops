@@ -4,13 +4,13 @@ audience: portfolio_mgr
 
 # CSV Converter Guide — Bin-Packing Canonical Import
 
-> **audience: portfolio_mgr** — This guide is for Portfolio Managers converting project spreadsheets into the bin-packing Gantt. Every claim cites its source [source: agent-pack/rules/citation-first-output.mdc].
+> **audience: portfolio_mgr** — This guide is for Portfolio Managers converting project spreadsheets into the bin-packing Gantt. Every claim cites its source [source: agent-pack/lighthouse/rules/citation-first-output.mdc].
 
 ## What It Does
 
 The CSV Converter transforms **any common spreadsheet or export format** into the **canonical 26-column bin-packing CSV** (Sheet1 header [source: apps/bin-packing/data/sheet1.csv]) that the Bin-Packing app's Upload CSV tab understands [source: apps/bin-packing/js/upload.js:162]. It normalizes messy headers via the product alias map [source: shared/src/services/productColumnAliases.ts:144], validates mandatory columns before scheduling, and reports warnings instead of silently dropping data [source: shared/src/services/productColumnAliases.ts:118].
 
-The converter is **product-agnostic** per D1 [source: agent-pack/rules/product-agnostic.mdc]: NDB is the default tenant; DataLens and future products resolve through `PRODUCT_COLUMN_ALIASES` [source: shared/src/services/productColumnAliases.ts:107].
+The converter is **product-agnostic** per D1 [source: agent-pack/shared/rules/product-agnostic.mdc]: NDB is the default tenant; DataLens and future products resolve through `PRODUCT_COLUMN_ALIASES` [source: shared/src/services/productColumnAliases.ts:107].
 
 ## Supported Inputs
 
@@ -116,7 +116,7 @@ Examples by tenant [source: shared/src/services/productColumnAliases.ts:107]:
 | `sizing (refer sheet 2 for guidance)` | `Sizing`, `Size` | — |
 | `Dependency Numbers (Comma Separated List)` | `Dependencies`, `Depends On` | — |
 
-Configure per-product aliases in `PRODUCT_COLUMN_ALIASES` [source: shared/src/services/productColumnAliases.ts:107] — never hardcode product strings outside the alias map [source: agent-pack/rules/product-agnostic.mdc].
+Configure per-product aliases in `PRODUCT_COLUMN_ALIASES` [source: shared/src/services/productColumnAliases.ts:107] — never hardcode product strings outside the alias map [source: agent-pack/shared/rules/product-agnostic.mdc].
 
 ## How to Use
 

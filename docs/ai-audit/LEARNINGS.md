@@ -167,7 +167,7 @@ Audited **590 sessions** in `opencode.db` (523 in `ndb-delivery-ops` + 67 in wor
 - **Mistake:** `Header.js:70` linked to `http://localhost:8001/Documentation/` (added as symptom fix when React Router fell back to `/` for `/Documentation` before `setupProxy.js` existed). Broke in prod (no `localhost`), broke on shared hosts (port `8899` canonical, `8888` stale). Similar in `getBinPackingUrl()` hardcoding `localhost:6001` (later `8001`) and 118 `localhost` hits in codebase.
 - **Correction:** `Header.js:70` → relative `/docs/`; `Sidebar.js:getBinPackingUrl()` → `window.location.hostname` + `REACT_APP_BACKEND_PORT || 8001` dynamic (D37); `setupProxy.js:3` proxies `/docs` → `8001` in dev; `no-localhost.mdc` rule added with CI grep. Fixed ports per `AGENTS.md:22`: React `8899`, Express `8001`, no fallback/auto-detect.
 - **Prevention:** `check-no-localhost.sh` CI fails on `http://localhost` in `client/src/` and `apps/` (allowlist: `server/.env.example`, docs comments); `no-localhost.mdc` `alwaysApply:true` reminds builder; code review checklist includes "no hardcoded localhost".
-- **Source:** `agent-pack/rules/no-localhost.mdc`, sessions `ses_e0d149f1` "Adapting to Claude Code changes", `ses_e08b886c` "Production deployment mock drill", `apps/delivery-ops/client/src/setupProxy.js`.
+- **Source:** `agent-pack/shared/rules/no-localhost.mdc`, sessions `ses_e0d149f1` "Adapting to Claude Code changes", `ses_e08b886c` "Production deployment mock drill", `apps/delivery-ops/client/src/setupProxy.js`.
 
 ## 2026-11-21 — data — release-quality `last_release_qi` hardcoded `95` + FY27 `qi=null`
 

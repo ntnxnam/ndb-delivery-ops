@@ -1,2 +1,1 @@
-Moved. Canonical rules: agent-pack/rules/ in the primary checkout
-(~/NDB-Ops-Tools/ndb-delivery-ops). Do not put always-on .mdc files here.
+Canonical product rules: this folder (`agent-pack/lighthouse/rules/`). Shared invariants: `agent-pack/shared/rules/`. Builder pipeline: `agent-pack/loom/rules/`. Generated host adapters: `.cursor/rules/` via `scripts/sync-agent-rules.mjs`.
