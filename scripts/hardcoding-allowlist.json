@@ -530,16 +530,6 @@
     "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
   },
   {
-    "file": "apps/delivery-ops/server/services/dependencyViewService.js",
-    "pattern": "\\bERA\\b",
-    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
-  },
-  {
-    "file": "apps/delivery-ops/server/services/dependencyViewService.js",
-    "pattern": "\\bNDB\\b",
-    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
-  },
-  {
     "file": "apps/delivery-ops/server/services/emailScheduler.js",
     "pattern": "\\bNDB\\b",
     "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
@@ -568,6 +558,16 @@
     "file": "apps/delivery-ops/server/services/nai",
     "pattern": "\\bNDB\\b",
     "reason": "grandfathered product literal — example bucket naming in AI prompts (not config); covers all nai sub-modules after split"
+  },
+  {
+    "file": "apps/delivery-ops/server/services/dependencyView",
+    "pattern": "\\bERA\\b",
+    "reason": "grandfathered product literal — NDB/ERA home project checks in dependency view (config-driven via teamBoardConfig); covers split from dependencyViewService.js"
+  },
+  {
+    "file": "apps/delivery-ops/server/services/dependencyView",
+    "pattern": "\\bNDB\\b",
+    "reason": "grandfathered product literal — NDB wishlist/train labels in dependency view (config-driven); covers split from dependencyViewService.js"
   },
   {
     "file": "apps/delivery-ops/server/services/oncallConfigResolve.js",
