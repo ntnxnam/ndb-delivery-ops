@@ -1,10 +1,10 @@
 # Weave: Team Admin Simplify — Loom Plan
 
-**Status:** discovery → awaiting-sign-off
-**Run:** `/weave team-admin-simplify resume — worktree at ../ndb-delivery-ops-team-admin-simplify continues from 0`
-**Base:** `origin/main → ../ndb-delivery-ops-team-admin-simplify`
+**Status:** locked → Stage 0 done → Stage 1 Dev (lean: 1 weave, 3 milestones, combined Review+QA)
+**Run:** `/weave team-admin-simplify resume — worktree at ../ndb-delivery-ops-team-admin-simplify continues from 1`
+**Base:** `e12d640 (main) → ../ndb-delivery-ops-team-admin-simplify`
 **Slug:** `team-admin-simplify`
-**Branch:** `weave/team-admin-simplify`
+**Branch:** `weave/team-admin-simplify @ 5611bfc`
 **Owner:** sponsor via Loom
 
 ## GOAL
@@ -70,6 +70,14 @@ review-lead: Adversarial diff — hardcoding, JQL, architecture
 
 ## HANDOFF
 PM intent: 37-field TeamForm overkill — gates/roles/companions standard, leaders entered 3x, no sub-team SWE/TL counts. Weave makes Add Team 5-field core, one leadership table, standard companions + global gates, subTeams with counts linked to Capacity. Guardrails: JQL unchanged, no hardcoding. Next: sponsor approve GOAL → Stage 0 worktree → Stage 1 Dev.
+
+### Stage 0 — 2026-12-22
+- GOAL locked: sponsor `Ok go ahead` (lean 1 weave, not 3×)
+- Worktree `weave/team-admin-simplify` created at `../ndb-delivery-ops-team-admin-simplify` (detached e12d640 → branch 5611bfc)
+- Baseline commit: auth fix `admin.js/teamOrg.js` (validateJiraTokenMiddleware first) + Goal KPI Card + `team-simplify-agent.md`
+- `check:hardcoding PASS`, `check:team-config PASS`, `server canary PASS`; `shared typecheck` pre-existing `tsc not found / node:fs` — not from this weave, waived for Stage 0 (server-only gate)
+- `guardrail.isolation MET` — `git worktree list` shows weave/team-admin-simplify
+- Next: Stage 1 Dev Milestones A/B/C via `team-simplify-agent` (lean, combined Review+QA)
 
 ## EVALS + GUARDRAIL CHECKS (automated)
 | Eval ID | Stage | What | Command / Evidence | Pass |
