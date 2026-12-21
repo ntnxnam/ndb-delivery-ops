@@ -40,7 +40,7 @@ const SCAN_DIRS = [
 
 // Global configs to also scan (except team/runtime data files)
 const GLOBAL_CONFIG_DIR = path.join(REPO_ROOT, 'apps/delivery-ops/server/config');
-const GLOBAL_CONFIG_EXCLUDE_FILES = new Set(['teamBoardConfig.json', 'kpiConfig.json', 'allowedUsers.json']);
+const GLOBAL_CONFIG_EXCLUDE_FILES = new Set(['teamBoardConfig.json', 'kpiConfig.json', 'allowedUsers.json', 'teamJqlConfigs.json']);
 const GLOBAL_CONFIG_EXCLUDE_CONTAINS = ['/data/'];
 
 // --- Global config classification (docs/audits/global-config-classification.md) ---

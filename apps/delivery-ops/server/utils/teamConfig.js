@@ -25,6 +25,7 @@ const RELEASE_VERSIONS_CC_CONFIG_PATH = process.env.RELEASE_VERSIONS_CC_CONFIG_P
 const DEPENDENCY_VIEW_CONFIG_PATH = process.env.DEPENDENCY_VIEW_CONFIG_PATH || path.join(__dirname, '..', 'config', 'dependencyViewConfig.json');
 const SCHEDULES_CONFIG_PATH = process.env.SCHEDULES_CONFIG_PATH || path.join(__dirname, '..', 'config', 'schedules.json');
 const JIRA_FIELDS_HISTORY_SOS_PATH = process.env.JIRA_FIELDS_HISTORY_SOS_PATH || path.join(__dirname, '..', 'JIRA-fields-history-for-sos.json');
+const TEAM_JQL_CONFIG_PATH = process.env.TEAM_JQL_CONFIG_PATH || path.join(__dirname, '..', 'config', 'teamJqlConfigs.json');
 
 const EMPTY_BOARD_CONFIG = { teams: [], defaultTeamId: null };
 
@@ -383,6 +384,57 @@ function getDefaultCapacityConfig() {
   return cloneDefaultCapacity();
 }
 
+// ── Team JQL Configs — separate per-team store (popup) ──────────────────────
+// Shape: { teams: { [teamId]: Array<{id,label,jql,createdAt,updatedAt,createdBy}> } }
+// Product-agnostic, env-aware path, never falls back to NDB, honor TEAM_JQL_CONFIG_PATH.
+let jqlCache = { config: null, mtimeMs: -1 };
+function bustJqlRequireCache() {
+  try { delete require.cache[require.resolve(TEAM_JQL_CONFIG_PATH)]; } catch (_) {}
+}
+function loadTeamJqlConfigs() {
+  try {
+    let stat;
+    try { stat = fs.statSync(TEAM_JQL_CONFIG_PATH); if (!stat || typeof stat.mtimeMs !== 'number') throw new Error('invalid stat'); } catch { stat = { mtimeMs: -1 }; }
+    if (jqlCache.config && stat.mtimeMs !== -1 && jqlCache.mtimeMs === stat.mtimeMs) return jqlCache.config;
+    bustJqlRequireCache();
+    const parsed = require(TEAM_JQL_CONFIG_PATH) || {};
+    const teams = parsed.teams && typeof parsed.teams === 'object' ? parsed.teams : {};
+    // normalize keys lowercase
+    const normTeams = {};
+    for (const [k, v] of Object.entries(teams)) {
+      const nk = normalizeTeamId(k) || String(k).trim();
+      if (!nk) continue;
+      normTeams[nk] = Array.isArray(v) ? v : [];
+    }
+    const config = { teams: normTeams };
+    jqlCache = { config, mtimeMs: stat.mtimeMs };
+    return config;
+  } catch (e) {
+    console.warn('teamJqlConfigs load failed:', e.message);
+    return jqlCache.config || { teams: {} };
+  }
+}
+function invalidateTeamJqlCache() { jqlCache = { config: null, mtimeMs: -1 }; bustJqlRequireCache(); }
+function saveTeamJqlConfigs(config) {
+  const teams = config && config.teams && typeof config.teams === 'object' ? config.teams : {};
+  const normTeams = {};
+  for (const [k, v] of Object.entries(teams)) {
+    const nk = normalizeTeamId(k) || String(k).trim().toLowerCase();
+    if (!nk) continue;
+    normTeams[nk] = Array.isArray(v) ? v : [];
+  }
+  const toWrite = { teams: normTeams };
+  fs.writeFileSync(TEAM_JQL_CONFIG_PATH, JSON.stringify(toWrite, null, 2), 'utf8');
+  invalidateTeamJqlCache();
+  return loadTeamJqlConfigs();
+}
+function getTeamJqlConfigs(teamId) {
+  const nid = normalizeTeamId(teamId);
+  if (!nid) return [];
+  const cfg = loadTeamJqlConfigs();
+  return Array.isArray(cfg.teams[nid]) ? cfg.teams[nid] : [];
+}
+
 module.exports = {
   TEAM_CONFIG_PATH,
   KPI_CONFIG_PATH,
@@ -393,6 +445,7 @@ module.exports = {
   DEPENDENCY_VIEW_CONFIG_PATH,
   SCHEDULES_CONFIG_PATH,
   JIRA_FIELDS_HISTORY_SOS_PATH,
+  TEAM_JQL_CONFIG_PATH,
   normalizeTeamId,
   normalizeTeamsList,
   findTeamInList,
@@ -415,4 +468,8 @@ module.exports = {
   getCapacityConfigRaw,
   getDefaultCapacityConfig,
   normalizeCapacityConfig,
+  loadTeamJqlConfigs,
+  saveTeamJqlConfigs,
+  getTeamJqlConfigs,
+  invalidateTeamJqlCache,
 };

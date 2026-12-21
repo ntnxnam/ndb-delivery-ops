@@ -150,6 +150,7 @@ const featureRoutes = require('./routes/feature');
 const teamOverallReportRoutes = require('./routes/teamOverallReport');
 const binPackingConvertRoutes = require('./routes/binPackingConvert');
 const teamOrgRoutes = require('./routes/teamOrg');
+const teamJqlConfigRoutes = require('./routes/teamJqlConfig');
 
 // CORS preflight: ensure OPTIONS for all /api paths always succeeds.
 // Use RegExp to avoid path-to-regexp wildcard parsing issues.
@@ -171,6 +172,7 @@ app.use('/api/email', emailRoutes); // Email routes at /api/email/*
 app.use('/api/status-snapshots', statusSnapshotsRoutes); // Snapshots & trends
 app.use('/api/admin', adminRoutes); // Admin team management routes
 app.use('/api', teamOrgRoutes); // Team org + teams-overview (mounted under /api/*)
+app.use('/api/team-jql', teamJqlConfigRoutes); // Team JQL popup — separate per-team config
 app.use('/api/date-mover', dateMoverRoutes); // D30: gate-date moves w/ Confluence audit
 app.use('/api/release-dataset', releaseDatasetRoutes); // Phase 3: shared releaseDataset surface
 app.use('/api/release-dataset', releaseSyncRoutes);   // Sync lifecycle: /sync-status, /sync, /bundle

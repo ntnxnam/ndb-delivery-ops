@@ -53,6 +53,7 @@
 | `tcmsConfig.json` | org-wide | 5 | `baseUrl:tcms.eng.nutanix.com` + endpoints org-wide; `NDB-2.12` in `fieldMapping`/`sourcePattern` is illustrative example, not per-product | **exempt** |
 | `tcmsQiFallback.json` | product-specific | 20 | All keys `NDB-2.9.0.6..NDB-3.1` with QI values — NDB historical data | **pending A28** |
 | `teamBoardConfig.json` | per-team | 0 | Canonical per-team registry (all teams), D43 | scan excluded |
+| `teamJqlConfigs.json` | runtime | 0 | Per-team Text+JQL popup store `{teams:{[teamId]:[{id,label,jql}]}}` via `TEAM_JQL_CONFIG_PATH` env — separate config | scan excluded (runtime, like `teamBoardConfig`) |
 | `teamConfigurations.json` | product-specific | 2 | Legacy narrative configs keyed by `NDB/AOS/Files/Objects` product names | **pending A29** |
 | `teamOrgConfig.json` | org-wide | 0 | Empty `orgs:[]` placeholder, generic | exempt (zero hits) |
 
