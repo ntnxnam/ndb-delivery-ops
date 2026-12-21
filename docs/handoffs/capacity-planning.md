@@ -38,4 +38,8 @@ server/__tests__/services/teamOverallReportService.test.js
 server/__tests__/skills/skill-contract.test.js
 server/__tests__/utils/teamScope.test.js
 
+Local testing: TEAM_BOARD_CONFIG_PATH=apps/delivery-ops/server/data/teamBoardConfig.local.json (gitignored via apps/delivery-ops/.gitignore:49) — copy from config/teamBoardConfig.json; Admin saves land in worktree's data copy only, tracked config stays clean.
+
+Open question for merge prep: teamBoardConfig.json is git-tracked but Admin writes to it at runtime (saveTeamBoardConfig → TEAM_CONFIG_PATH). Needs decision: move to data dir / env override / DB before merge — otherwise JQL/product config risks commit.
+
 User orients next increment via this handoff. No push until told.
