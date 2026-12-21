@@ -20,7 +20,7 @@ export * from './capacity.js';
 export * from './effort.js';
 export * from './commit.js';
 export * from './schedule.js';
-export * from './fySplit.js';
+export * from './fyHalf.js';
 
 // Convenience re-exports with explicit names for consumer clarity
 export { workDays, workDaysWithBreakdown, isWorkingDay, listWorkingDays } from './workDays.js';
@@ -37,4 +37,5 @@ export {
 export { effortDaysForItem, qaEffortDays, normalizeTshirt, DEFAULT_TSHIRT } from './effort.js';
 export { determineCommitStatuses, COMMIT_STATUS, summarizeCommit } from './commit.js';
 export { computeProjectedFinishes, computeQaSchedule, buildWorkingDayCapacityMap } from './schedule.js';
-export { computeFySplitForItem, computeFySplits, fyHalfForDate } from './fySplit.js';
+export { computeFySplitForItem, computeFySplits } from './fySplit.js';
+export { fyHalfForDate, fyHalfRange, listFyHalves } from './fyHalf.js';

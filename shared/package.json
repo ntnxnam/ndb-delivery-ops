@@ -24,6 +24,7 @@
     "./capacity/effort": "./src/domain/capacity/effort.js",
     "./capacity/commit": "./src/domain/capacity/commit.js",
     "./capacity/schedule": "./src/domain/capacity/schedule.js",
+    "./capacity/fyHalf": "./src/domain/capacity/fyHalf.js",
     "./capacity/fySplit": "./src/domain/capacity/fySplit.js",
     "./dist/services/oncallJqlService.js": "./dist/services/oncallJqlService.js",
     "./dist/services/cfdcfiJqlService.js": "./dist/services/cfdcfiJqlService.js",

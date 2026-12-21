@@ -4,6 +4,7 @@ import { TeamRequiredGate } from '../../layout/components/TeamRequiredGate';
 import { SectionPanel } from '../../design-system';
 import { useCapacityFlag } from '../../hooks/useCapacityFlag';
 import * as capacityApi from '../../services/capacityService';
+import { fyHalfForDate, listFyHalves } from '@portfolio-delivery-ops/shared/capacity/fyHalf';
 import { EmptyState, FlagOffBanner } from './EmptyState';
 import { OverviewTab } from './OverviewTab';
 import { RosterTab } from './RosterTab';
@@ -17,7 +18,7 @@ export default function CapacityPlanningPage() {
   const fyStartMonth = selectedTeam?.capacity?.fyStartMonth ?? selectedTeam?.teamBoardConfig?.capacity?.fyStartMonth ?? 8;
 
   const { enabled: flagEnabled, loading: flagLoading } = useCapacityFlag();
-  const [fyHalf, setFyHalf] = useState(() => capacityApi.fyHalfForDate(new Date(), fyStartMonth) || 'FY27-H1');
+  const [fyHalf, setFyHalf] = useState(() => fyHalfForDate(new Date(), fyStartMonth) || 'FY27-H1');
   const [tab, setTab] = useState('Overview');
   const [plansList, setPlansList] = useState([]);
   const [planData, setPlanData] = useState(null);
@@ -27,7 +28,7 @@ export default function CapacityPlanningPage() {
 
   // Keep fyHalf in sync when fyStartMonth changes (team switch)
   useEffect(() => {
-    const cur = capacityApi.fyHalfForDate(new Date(), fyStartMonth);
+    const cur = fyHalfForDate(new Date(), fyStartMonth);
     if (cur) setFyHalf(cur);
   }, [fyStartMonth]);
 
@@ -126,7 +127,7 @@ export default function CapacityPlanningPage() {
     return <TeamRequiredGate selectorId="capacity-team-select" description="Capacity planning is per team and FY half. Pick a team to view its plan." />;
   }
 
-  const fyOptions = capacityApi.listFyHalves(fyStartMonth, 6);
+  const fyOptions = listFyHalves(fyStartMonth, 6);
 
   const derived = planData?.derived || null;
   const plan = planData?.plan || null;
