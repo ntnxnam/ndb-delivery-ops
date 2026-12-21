@@ -58,7 +58,7 @@
 - [x] T19 | server/routes/releaseSync.js:29 teamBoardConfig.json reference → via teamConfig.loadTeamBoardConfig — done (TEAM_CONFIG_PATH; this commit)
 - [x] T-GUARD | extend check:hardcoding (or add check:team-config) to fail on any direct teamBoardConfig.json read outside teamConfig.js/productService (no require('../config/teamBoardConfig.json'), no PRODUCT_CONFIG_PATH/loadJson of that file). Wire into check:compile (scripts/loom/checks/check-compile.sh). — done (scripts/check-team-config.js wired into check:compile; this commit)
 
-- [ ] B1 | nutanixQuarters.js client + server → one shared copy
+- [x] B1 | nutanixQuarters.js client + server → one shared copy — done (canonical shared/src/utils/nutanixQuarters.ts + .cjs shim, ESM+CJS, shims both sides, a01925c; shared 45 pass, ndb 7/49 baseline, check:compile PASS)
 - [ ] B2 | three email HTML renderers → report the overlap only (no merge)
 - [ ] B3 | JQL builders + auth role constants → report the overlap only
 - [ ] D1 | archive agent-pack/harness/opencode.json if it's referenced only in comments or docs
