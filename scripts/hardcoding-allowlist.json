@@ -560,14 +560,14 @@
     "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
   },
   {
-    "file": "apps/delivery-ops/server/services/naiService.js",
+    "file": "apps/delivery-ops/server/services/nai",
     "pattern": "\\bERA\\b",
-    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
+    "reason": "grandfathered product literal — example ticket keys in AI prompts (not config); covers all nai sub-modules after split from naiService.js"
   },
   {
-    "file": "apps/delivery-ops/server/services/naiService.js",
+    "file": "apps/delivery-ops/server/services/nai",
     "pattern": "\\bNDB\\b",
-    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
+    "reason": "grandfathered product literal — example bucket naming in AI prompts (not config); covers all nai sub-modules after split"
   },
   {
     "file": "apps/delivery-ops/server/services/oncallConfigResolve.js",
