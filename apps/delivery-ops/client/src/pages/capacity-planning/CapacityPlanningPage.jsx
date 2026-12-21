@@ -168,6 +168,8 @@ export default function CapacityPlanningPage() {
   const derived = planData?.derived || null;
   const plan = planData?.plan || null;
   const isEmpty = !loading && !planData;
+  // Allow tab nav even when empty — EmptyState buttons setTab needs visible tablist
+  const showTabs = !loading;
 
   return (
     <div className="ds-scope ds-page" data-testid="capacity-planning-page" style={{ padding: '1rem' }}>
@@ -175,7 +177,10 @@ export default function CapacityPlanningPage() {
         <div>
           <h2 style={{ margin: 0 }}>Capacity Planning</h2>
           <p style={{ margin: '0.25rem 0 0 0', color: 'var(--muted)', fontSize: '0.9rem' }}>
-            Team <strong>{selectedTeam?.name || selectedTeamId}</strong> · FY start month {fyStartMonth} · {derived?.half ? `${derived.half.start} → ${derived.half.end}` : ''}
+            Team <strong>{selectedTeam?.name || selectedTeamId}</strong> · FY start month {fyStartMonth} · {derived?.half ? `${derived.half.start} → ${derived.half.end}` : fyHalf}
+            <span style={{ marginLeft: '0.5rem', fontSize: '0.8rem', color: 'var(--muted)' }}>
+              (change team via top-bar Team selector; FY month from Admin → Team Management → {selectedTeamId || 'team'} → Capacity)
+            </span>
           </p>
         </div>
         <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap' }}>
@@ -189,7 +194,7 @@ export default function CapacityPlanningPage() {
           </label>
           {plan && !manualOnly && (
             <div style={{ display: 'flex', gap: '0.35rem', alignItems: 'center' }}>
-              <button type="button" onClick={handleSync} disabled={syncing} data-testid="sync-button" style={{ padding: '0.35rem 0.75rem', borderRadius: 6, border: '1px solid var(--accent)', background: 'var(--accent)', color: '#fff', cursor: syncing ? 'wait' : 'pointer', fontSize: '0.85rem' }}>
+              <button type="button" onClick={handleSync} disabled={syncing} data-testid="sync-button" style={{ padding: '0.35rem 0.75rem', borderRadius: 6, border: '1px solid var(--accent)', background: syncing ? 'var(--border)' : 'var(--accent)', color: '#fff', cursor: syncing ? 'wait' : 'pointer', fontSize: '0.85rem' }}>
                 {syncing ? 'Syncing…' : 'Sync from Jira'}
               </button>
               <label style={{ fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.2rem' }}>
@@ -203,10 +208,12 @@ export default function CapacityPlanningPage() {
           {syncedAt && !manualOnly && (
             <span data-testid="synced-at" style={{ fontSize: '0.8rem', color: 'var(--muted)' }}>Synced {new Date(syncedAt).toLocaleString()}</span>
           )}
-          {plan && (
+          {plan ? (
             <a href={capacityApi.exportCsvUrl(selectedTeamId, fyHalf)} target="_blank" rel="noopener noreferrer" data-testid="export-csv" style={{ padding: '0.35rem 0.75rem', border: '1px solid var(--border)', borderRadius: 6, textDecoration: 'none', color: 'var(--text)', background: 'var(--surface-raised)', fontSize: '0.85rem' }}>
               Export CSV
             </a>
+          ) : (
+            <span data-testid="export-csv-disabled" title="Create a plan first (add roster/releases)" style={{ padding: '0.35rem 0.75rem', border: '1px solid var(--border)', borderRadius: 6, color: 'var(--muted)', background: 'var(--surface)', fontSize: '0.85rem', cursor: 'not-allowed', opacity: 0.6 }}>Export CSV</span>
           )}
         </div>
       </div>
@@ -247,11 +254,9 @@ export default function CapacityPlanningPage() {
 
       {loading ? (
         <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--muted)' }}>Loading plan…</div>
-      ) : isEmpty ? (
-        <EmptyState teamId={selectedTeamId} fyHalf={fyHalf} onCreateRoster={() => setTab('Roster')} onCreateRelease={() => setTab('Releases')} reason={plansList.length === 0 ? 'No saved plans for this team yet. Start with a roster.' : 'No plan for this FY half yet.'} />
       ) : (
         <>
-          <div role="tablist" aria-label="Capacity planning tabs" style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem', borderBottom: '1px solid var(--border)' }}>
+          <div role="tablist" aria-label="Capacity planning tabs" style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem', borderBottom: '1px solid var(--border)', opacity: showTabs ? 1 : 0.5, pointerEvents: showTabs ? 'auto' : 'none' }}>
             {TABS.map((t) => (
               <button
                 key={t}
@@ -274,13 +279,33 @@ export default function CapacityPlanningPage() {
             ))}
           </div>
 
-          <SectionPanel>
-            {tab === 'Overview' && <OverviewTab plan={plan} derived={derived} />}
-            {tab === 'Roster' && <RosterTab roster={plan?.roster || []} releases={derived?.releasesDerived || []} onSave={handleSaveRoster} saving={saving} />}
-            {tab === 'Releases' && <ReleasesTab releases={plan?.releases || []} derived={derived} onSave={handleSaveReleases} saving={saving} />}
-            {tab === 'Backlog' && <BacklogTab plan={plan} derived={derived} onSave={async (items) => { setSaving(true); try { await capacityApi.saveItems(selectedTeamId, fyHalf, items); await fetchPlan(); } catch (e) { setError(e.message); throw e; } finally { setSaving(false); } }} saving={saving} />}
-            {tab === 'Timeline' && <TimelineTab plan={plan} derived={derived} />}
-          </SectionPanel>
+          {isEmpty ? (
+            <>
+              <EmptyState teamId={selectedTeamId} fyHalf={fyHalf} onCreateRoster={() => setTab('Roster')} onCreateRelease={() => setTab('Releases')} reason={plansList.length === 0 ? 'No saved plans for this team yet. Start with a roster.' : 'No plan for this FY half yet.'} />
+              <div style={{ display: 'none' }}>
+                {/* Keep tab panels mounted so setTab works even when empty — hidden */}
+                <div data-testid="capacity-tab-panels-hidden" />
+              </div>
+              {/* Render active tab even when empty so roster/releases forms are reachable */}
+              <div style={{ marginTop: '1rem' }}>
+                <SectionPanel>
+                  {tab === 'Roster' && <RosterTab roster={[]} releases={[]} onSave={handleSaveRoster} saving={saving} />}
+                  {tab === 'Releases' && <ReleasesTab releases={[]} derived={null} onSave={handleSaveReleases} saving={saving} />}
+                  {tab === 'Overview' && <div style={{ padding: '1rem', color: 'var(--muted)', fontSize: '0.9rem' }}>Overview will appear after you add a roster and a release. Use the buttons above or the Roster/Releases tabs.</div>}
+                  {tab === 'Backlog' && <div style={{ padding: '1rem', color: 'var(--muted)', fontSize: '0.9rem' }}>Backlog is empty — add items via Jira sync (set demandJql in Admin) or manual add after creating roster/releases.</div>}
+                  {tab === 'Timeline' && <div style={{ padding: '1rem', color: 'var(--muted)', fontSize: '0.9rem' }}>Timeline needs a plan with roster + releases.</div>}
+                </SectionPanel>
+              </div>
+            </>
+          ) : (
+            <SectionPanel>
+              {tab === 'Overview' && <OverviewTab plan={plan} derived={derived} />}
+              {tab === 'Roster' && <RosterTab roster={plan?.roster || []} releases={derived?.releasesDerived || []} onSave={handleSaveRoster} saving={saving} />}
+              {tab === 'Releases' && <ReleasesTab releases={plan?.releases || []} derived={derived} onSave={handleSaveReleases} saving={saving} />}
+              {tab === 'Backlog' && <BacklogTab plan={plan} derived={derived} onSave={async (items) => { setSaving(true); try { await capacityApi.saveItems(selectedTeamId, fyHalf, items); await fetchPlan(); } catch (e) { setError(e.message); throw e; } finally { setSaving(false); } }} saving={saving} />}
+              {tab === 'Timeline' && <TimelineTab plan={plan} derived={derived} />}
+            </SectionPanel>
+          )}
         </>
       )}
     </div>
