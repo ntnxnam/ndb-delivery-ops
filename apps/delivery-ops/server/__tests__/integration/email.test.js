@@ -85,7 +85,7 @@ describe('Email API Integration Tests', () => {
       expect(response.body).toHaveProperty('messageId', '<integration-test-id>');
       expect(mockSendMail).toHaveBeenCalledWith(expect.objectContaining({
         from: 'smtp.ndb.team@nutanix.com',
-        replyTo: 'test@nutanix.com',
+        replyTo: 'namratha.singh@nutanix.com',
         subject: expect.stringContaining('NDB Consolidated Status Summary')
       }));
     });
@@ -155,7 +155,7 @@ describe('Email API Integration Tests', () => {
       expect(response.body).toHaveProperty('success', true);
       expect(mockSendMail).toHaveBeenCalledWith(expect.objectContaining({
         from: 'smtp.ndb.team@nutanix.com',
-        replyTo: 'test@nutanix.com'
+        replyTo: 'namratha.singh@nutanix.com'
       }));
     });
 

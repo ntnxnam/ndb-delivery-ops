@@ -19,6 +19,8 @@ jest.mock('../../services/userService', () => ({
 jest.mock('../../middleware/auth/jira', () => ({
   validateJiraTokenMiddleware: (req, _res, next) => {
     req.jiraToken = 'test-token';
+    req.username = req.headers['x-username'] || req.body?.username || req.query?.username || 'test.admin';
+    req.jiraUser = { emailAddress: `${req.username}@nutanix.com` };
     next();
   },
 }));

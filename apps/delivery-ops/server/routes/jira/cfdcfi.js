@@ -32,7 +32,7 @@ async function getSharedCfdcfiBuilder() {
 void getSharedCfdcfiBuilder;
 
 function requireKpiView(req, res) {
-  const username = req.username || req.headers['x-username'] || '';
+  const username = req.username || '';
   const { authorized } = checkKpiViewAuthorization(username);
   if (!authorized) {
     res.status(403).json({ error: 'Access denied. KPI view authorization required.' });

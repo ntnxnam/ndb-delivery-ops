@@ -115,6 +115,43 @@ describe('Admin routes', () => {
       await request(app).get('/api/admin/teams').expect(403);
       await request(app).post('/api/admin/inspect-base-filter').send({ baseFilter: 'x' }).expect(403);
     });
+    it('forged x-username header does NOT escalate on PUT /api/admin/teams/:teamId → 403', async () => {
+      // Simulate token for bharath (non-admin) + forged header for admin — must still be 403
+      // Validate that checkFeatureAccess is called with validated identity (bharath), not forged header
+      const origImpl = require('../../middleware/auth/jira').validateJiraTokenMiddleware;
+      // Override app's admin route middleware for this test by injecting validated user via header fallback replacement
+      // Instead, mock checkFeatureAccess to inspect username arg
+      checkFeatureAccess.mockImplementation((username) => {
+        if (String(username).toLowerCase() === 'bharath') return { authorized: false, error: 'Team admin access required' };
+        return { authorized: true };
+      });
+      // Build a temp app that sets validated user from Bearer token, ignoring x-username
+      const express2 = require('express');
+      const app2 = express2();
+      app2.use(express2.json());
+      app2.use((req, _res, next) => {
+        const auth = req.headers.authorization || '';
+        if (auth.includes('bharath-token')) { req.username = 'bharath'; req.jiraUser = { emailAddress: 'bharath@nutanix.com' }; }
+        else if (auth.includes('admin-token')) { req.username = 'namratha.singh'; req.jiraUser = { emailAddress: 'namratha.singh@nutanix.com' }; }
+        next();
+      });
+      app2.use('/api/admin', adminRoutes);
+      await request(app2)
+        .put('/api/admin/teams/ndb')
+        .set({ Authorization: 'Bearer bharath-token', 'x-username': 'namratha.singh' })
+        .send({ name: 'Hacked' })
+        .expect(403);
+      expect(checkFeatureAccess).toHaveBeenCalled();
+      const calledUser = checkFeatureAccess.mock.calls[0] && checkFeatureAccess.mock.calls[0][0];
+      expect(String(calledUser).toLowerCase()).toBe('bharath');
+      // Admin token succeeds
+      checkFeatureAccess.mockReturnValue({ authorized: true });
+      await request(app2)
+        .put('/api/admin/teams/ndb')
+        .set({ Authorization: 'Bearer admin-token' })
+        .send({ name: 'NDB Renamed Again' })
+        .expect(200);
+    });
   });
 
   describe('GET /teams', () => {

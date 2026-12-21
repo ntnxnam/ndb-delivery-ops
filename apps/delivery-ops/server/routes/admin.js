@@ -60,10 +60,16 @@ function collectBlacklistedTeams(teams) {
 }
 
 /**
- * Require super admin authorization for all admin endpoints
+ * Require super admin authorization for all admin endpoints — validated identity only
  */
+function getValidatedUsername(req) {
+  if (req.username) return String(req.username).trim().toLowerCase();
+  if (req.jiraUser && (req.jiraUser.emailAddress || req.jiraUser.email)) return String(req.jiraUser.emailAddress || req.jiraUser.email).split('@')[0].trim().toLowerCase();
+  if (req.jiraUser && req.jiraUser.name) return String(req.jiraUser.name).trim().toLowerCase();
+  return '';
+}
 function requireTeamAdmin(req, res, next) {
-  const username = req.username || req.headers['x-username'] || '';
+  const username = getValidatedUsername(req);
   const teamId = req.params.teamId || (req.body || {}).teamId || req.query.teamId || req.query.productId || '';
   const { authorized, error } = checkFeatureAccess(username, 'teamAdmin', { teamId });
   if (!authorized) return res.status(403).json({ success: false, error: 'Team admin access required', message: error });
@@ -71,7 +77,7 @@ function requireTeamAdmin(req, res, next) {
 }
 
 function requireSuperAdmin(req, res, next) {
-  const username = req.username || req.headers['x-username'] || '';
+  const username = getValidatedUsername(req);
   const { authorized, error } = checkFeatureAccess(username, 'config');
 
   if (!authorized) {

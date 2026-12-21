@@ -109,7 +109,7 @@ router.post('/chat', validateJiraTokenMiddleware, requireAiAccess, async (req, r
         question: String(message).trim(),
         history,
         audience,
-        userId: req.username || req.body?.username,
+        userId: req.username || '',
         sessionId: sessionId || undefined,
       });
       // Provenance (best-effort) — reuse agent runtime stores; fallback to UUID if unavailable
@@ -119,7 +119,7 @@ router.post('/chat', validateJiraTokenMiddleware, requireAiAccess, async (req, r
         const s = await getShared();
         const stores = await getStores();
         const rec = s.provenanceFromTurn({
-          session: { productId: productId || 'ndb', audience: audience || 'tpm', userId: req.username || req.body?.username, sessionId: result.manifest.datasetId || sessionId },
+          session: { productId: productId || 'ndb', audience: audience || 'tpm', userId: req.username || '', sessionId: result.manifest.datasetId || sessionId },
           trace: [{ tool: 'loadDiggingCache', toolClass: 'read', ok: true, detail: `tickets=${result.manifest.ticketCount} compacted=${result.compacted.length}` }],
           reply: result.reply,
           dataScopes: [result.manifest.jql],
@@ -157,7 +157,7 @@ router.post('/chat', validateJiraTokenMiddleware, requireAiAccess, async (req, r
       productId,
       audience,
       sessionId,
-      userId: req.username || req.body?.username,
+      userId: req.username || '',
       jiraToken,
       availableReleases,
       knownTeams,

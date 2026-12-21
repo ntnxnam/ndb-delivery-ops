@@ -162,7 +162,7 @@ router.post('/rename-release-cascade', validateJiraTokenMiddleware, requireAuth(
       return res.status(400).json({ success: false, error: 'oldVersion and newVersion must differ' });
     }
     const { renameReleaseCascade } = require('../../services/jiraFilterService');
-    const actor = req.username || req.headers['x-username'] || 'unknown';
+    const actor = req.username || 'unknown';
     const result = await renameReleaseCascade(req.jiraToken, {
       oldVersion, newVersion, excludeVersion, projects, productId: productId || teamId, teamId, dryRun: !!dryRun, actor,
     });
@@ -198,7 +198,7 @@ router.post('/cleanup-duplicate-prefix-filters', validateJiraTokenMiddleware, re
       return res.status(400).json({ success: false, error: 'versions[] is required' });
     }
     const { cleanupDuplicatePrefixFilters } = require('../../services/jiraFilterService');
-    const actor = req.username || req.headers['x-username'] || 'unknown';
+    const actor = req.username || 'unknown';
     const result = await cleanupDuplicatePrefixFilters(req.jiraToken, {
       versions, dryRun: !!dryRun, actor,
     });
@@ -220,7 +220,7 @@ router.post('/cleanup-duplicate-prefix-filters', validateJiraTokenMiddleware, re
  */
 router.post('/create-jch-ticket', validateJiraTokenMiddleware, requireAuth('releaseSetup'), async (req, res) => {
   try {
-    const actor = req.username || req.headers['x-username'] || 'unknown';
+    const actor = req.username || 'unknown';
     const result = await releaseSetupService.createJchTicket(req.jiraToken, req.body || {});
     const logger = require('../../utils/logger');
     logger.audit.action(actor, 'create-jch-ticket', `${req.body?.projectKey}:${req.body?.versionName}`, { key: result.key });
@@ -254,7 +254,7 @@ router.post('/check-companion-tickets', validateJiraTokenMiddleware, requireAuth
 
 router.post('/create-companion-tickets', validateJiraTokenMiddleware, requireAuth('releaseSetup'), async (req, res) => {
   try {
-    const actor = req.username || req.headers['x-username'] || 'unknown';
+    const actor = req.username || 'unknown';
     const companionTicketService = require('../../services/companionTicketService');
     const result = await companionTicketService.createCompanionTickets(req.jiraToken, req.body || {});
     const logger = require('../../utils/logger');
