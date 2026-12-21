@@ -123,6 +123,10 @@ function mapIssueToWorkItem(issue, idx, ctx) {
     }
   }
 
+  // Store status/type for actuals §5.8 (display-only)
+  const jiraStatus = typeof f.status?.name === 'string' ? f.status.name : (typeof f.status === 'string' ? f.status : null);
+  const jiraIssueType = typeof f.issuetype?.name === 'string' ? f.issuetype.name : (typeof f.issuetype === 'string' ? f.issuetype : null);
+
   const item = {
     id: jiraKey,
     source: 'jira',
@@ -135,12 +139,73 @@ function mapIssueToWorkItem(issue, idx, ctx) {
     bufferPct: 0,
     workstream,
     qaEffortDays,
+    jiraStatus,
+    jiraIssueType,
   };
   // clean undefined
   if (workstream == null) delete item.workstream;
   if (qaEffortDays == null) delete item.qaEffortDays;
+  if (!jiraStatus) delete item.jiraStatus;
+  if (!jiraIssueType) delete item.jiraIssueType;
 
   return item;
+}
+
+async function buildChildMap(parentKeys, fields, jira, opts = {}) {
+  if (!Array.isArray(parentKeys) || !parentKeys.length) return {};
+  const parentLinkField = fields && typeof fields.parentLink === 'string' ? String(fields.parentLink).trim() : '';
+  if (!parentLinkField) return {};
+  // JQL: parent in (KEY-1, KEY-2 ...) or custom parentLink field — no hardcoded ids, uses capacity.fields.parentLink
+  const fieldName = parentLinkField;
+  // Chunk to avoid JQL length: 50 keys per query
+  const chunkSize = 50;
+  const map = {};
+  for (let i = 0; i < parentKeys.length; i += chunkSize) {
+    const chunk = parentKeys.slice(i, i + chunkSize);
+    const jql = `${fieldName} in (${chunk.join(', ')})`;
+    const fieldsParam = 'key,parent,status,issuetype';
+    let issues = [];
+    if (typeof jira.searchAll === 'function') {
+      issues = await jira.searchAll(jql, fieldsParam, { pageSize: 100, perPageDelayMs: 0 });
+    } else if (typeof jira.get === 'function') {
+      const { searchPages } = require('../utils/jiraClient');
+      issues = await searchPages(null, jql, fieldsParam, { pageSize: 100, maxTotal: Infinity });
+    }
+    for (const issue of issues) {
+      const f = issue.fields || {};
+      // parent key may be in f.parent.key or f[parentLinkField]
+      let pk = null;
+      if (f.parent && typeof f.parent.key === 'string') pk = f.parent.key;
+      else if (parentLinkField && f[parentLinkField]) {
+        const v = f[parentLinkField];
+        if (typeof v === 'string') pk = v;
+        else if (v && typeof v.key === 'string') pk = v.key;
+        else if (Array.isArray(v) && v[0]?.key) pk = v[0].key;
+      }
+      if (!pk) continue;
+      if (!map[pk]) map[pk] = [];
+      const status = typeof f.status?.name === 'string' ? f.status.name : (typeof f.status === 'string' ? f.status : '');
+      const issueType = typeof f.issuetype?.name === 'string' ? f.issuetype.name : (typeof f.issuetype === 'string' ? f.issuetype : '');
+      map[pk].push({ status, issueType, key: issue.key });
+    }
+  }
+  return map;
+}
+
+async function fetchKtloCount({ ktloJql }, jiraToken, opts = {}) {
+  const jql = ktloJql && String(ktloJql).trim();
+  if (!jql) return 0;
+  const getJiraFn = opts.getJira || getJira;
+  const jira = await getJiraFn(jiraToken);
+  const fieldsParam = 'key,status,resolutiondate,updated';
+  let issues = [];
+  if (typeof jira.searchAll === 'function') {
+    issues = await jira.searchAll(jql, fieldsParam, { pageSize: 100, perPageDelayMs: 0 });
+  } else {
+    const { searchPages } = require('../utils/jiraClient');
+    issues = await searchPages(jiraToken, jql, fieldsParam, { pageSize: 100, maxTotal: Infinity });
+  }
+  return Array.isArray(issues) ? issues.length : 0;
 }
 
 async function fetchDemandIssues({ demandJql, fields, tshirt, releases }, jiraToken, opts = {}) {
@@ -179,6 +244,8 @@ async function fetchDemandIssues({ demandJql, fields, tshirt, releases }, jiraTo
 
 module.exports = {
   fetchDemandIssues,
+  buildChildMap,
+  fetchKtloCount,
   mapIssueToWorkItem,
   normalizeSizeRaw,
   extractFieldValue,

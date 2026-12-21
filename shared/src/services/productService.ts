@@ -85,7 +85,8 @@ const DEFAULT_CAPACITY_CONFIG = {
   demandJql: '',
   fields: {} as Record<string, string>,
   ktloJql: '',
-  doneRules: { dev: [{ statuses: ['Closed'] }], qa: [{ statuses: ['Closed'] }] },
+  ktloAvgEffortDays: 0,
+  doneRules: { dev: [{ statuses: ['Closed'] }, { types: ['Bug', 'Improvement'], statuses: ['Resolved'] }], qa: [{ types: ['Bug', 'Improvement', 'Test', 'Test Plan'], statuses: ['Closed'] }] },
   workstreams: [] as string[],
 };
 
@@ -112,6 +113,7 @@ function normalizeCapacityConfig(raw: Record<string, unknown>) {
     demandJql: typeof (raw as { demandJql?: unknown }).demandJql === 'string' ? (raw as { demandJql: string }).demandJql : def.demandJql,
     fields: (raw as { fields?: unknown }).fields && typeof (raw as { fields: Record<string, string> }).fields === 'object' && !Array.isArray((raw as { fields: unknown }).fields) ? (raw as { fields: Record<string, string> }).fields : def.fields,
     ktloJql: typeof (raw as { ktloJql?: unknown }).ktloJql === 'string' ? (raw as { ktloJql: string }).ktloJql : def.ktloJql,
+    ktloAvgEffortDays: Number.isFinite((raw as { ktloAvgEffortDays?: unknown }).ktloAvgEffortDays as number) && (raw as { ktloAvgEffortDays: number }).ktloAvgEffortDays >= 0 ? (raw as { ktloAvgEffortDays: number }).ktloAvgEffortDays : def.ktloAvgEffortDays,
     doneRules: (raw as { doneRules?: unknown }).doneRules && typeof (raw as { doneRules: unknown }).doneRules === 'object' ? (raw as { doneRules: typeof def.doneRules }).doneRules : def.doneRules,
     workstreams: Array.isArray((raw as { workstreams?: unknown }).workstreams) ? (raw as { workstreams: string[] }).workstreams : def.workstreams,
   };

@@ -121,6 +121,11 @@ async function derivePlan(plan) {
     .filter(i => i.kind !== 'nonProject')
     .reduce((s, it) => s + d.effortDaysForItem(it, { tshirt: capConfig.tshirt }), 0);
 
+  // child map for actuals §5.8 (persisted via sync)
+  const childMap = (plan.jiraChildMap && typeof plan.jiraChildMap === 'object') ? plan.jiraChildMap : {};
+  // KTLO hint base count (persisted)
+  const ktloCount = Number(plan.ktloCount ?? plan.ktloMeta?.count ?? 0) || 0;
+
   // per release derived
   const releasesDerived = releases.map(rel => {
     const bw = d.releaseBandwidth(roster, rel, {
@@ -180,6 +185,14 @@ async function derivePlan(plan) {
       const split = byIdSplit.get(it.id);
       const sched = byIdSchedule.get(it.id);
       const isCommitted = c ? c.consumed : false;
+      // §5.8 actuals — display only, does not affect commit/schedule
+      const children = childMap[it.jiraKey] || childMap[it.id] || [];
+      const actuals = typeof d.computeActualsForItem === 'function'
+        ? d.computeActualsForItem(it, children, capConfig.doneRules)
+        : { devDoneRatio: 0, qaDoneRatio: 0, remainingDevDays: it.effortDays, remainingQaDays: it.qaEffortDays || 0 };
+      // ensure remaining falls back to effort when no actuals
+      const remainingDevDays = actuals.remainingDevDays != null ? actuals.remainingDevDays : it.effortDays;
+      const remainingQaDays = actuals.remainingQaDays != null ? actuals.remainingQaDays : (it.qaEffortDays || 0);
       return {
         ...it,
         commitStatus: c ? c.status : null,
@@ -201,6 +214,11 @@ async function derivePlan(plan) {
         qaStart: isCommitted && sched ? sched.qaStart : null,
         qaFinish: isCommitted && sched ? sched.qaFinish : null,
         spillsToNextHalf: isCommitted && sched ? sched.spillsToNextHalf : false,
+        // §5.8 actuals display-only
+        devDoneRatio: actuals.devDoneRatio ?? 0,
+        qaDoneRatio: actuals.qaDoneRatio ?? 0,
+        remainingDevDays,
+        remainingQaDays,
       };
     });
 
@@ -216,6 +234,39 @@ async function derivePlan(plan) {
     };
   });
 
+  // totals for Overview remaining vs committed
+  const allItems = releasesDerived.flatMap(r => r.itemsDerived || []);
+  const totalCommitted = allItems.filter(i => i.committed).reduce((s, i) => s + (Number(i.effortDays) || 0), 0);
+  const totalRemaining = allItems.reduce((s, i) => s + (Number(i.remainingDevDays) || 0), 0);
+
+  // KTLO hint (read-only) — uses persisted count ÷2, with avgEffort → %
+  let ktloHint = null;
+  if (capConfig.ktloJql && String(capConfig.ktloJql).trim()) {
+    const rawCount = ktloCount;
+    if (rawCount > 0 || capConfig.ktloAvgEffortDays === 0) {
+      const avg = Number(capConfig.ktloAvgEffortDays) || 0;
+      if (avg === 0) {
+        const perHalf = rawCount / 2;
+        ktloHint = { count: rawCount, perHalfCount: perHalf, suggestedReservePct: null };
+      } else if (typeof d.computeKtloHint === 'function' && halfCap > 0) {
+        const hint = d.computeKtloHint({ count: rawCount, halfCap, ktloAvgEffortDays: avg });
+        ktloHint = { count: rawCount, perHalfCount: hint.perHalfCount, suggestedReservePct: hint.suggestedReservePct };
+      } else {
+        const perHalf = rawCount / 2;
+        const pct = halfCap ? Math.round((perHalf * avg / halfCap * 100) * 10) / 10 : null;
+        ktloHint = { count: rawCount, perHalfCount: perHalf, suggestedReservePct: pct };
+      }
+    } else {
+      const perHalf = rawCount / 2;
+      ktloHint = { count: rawCount, perHalfCount: perHalf, suggestedReservePct: null };
+    }
+    // include FY bounds for tests/UI
+    if (typeof d.previousFyRange === 'function') {
+      const prev = d.previousFyRange(plan.fyHalf, capConfig.fyStartMonth);
+      if (prev) ktloHint.previousFy = prev;
+    }
+  }
+
   // QA spill: from schedule compute? For Inc2 we expose basic fySplit spill via itemsDerived fySplit.spill
   const derived = {
     half: halfRange,
@@ -225,12 +276,17 @@ async function derivePlan(plan) {
     headroom,
     nonProjectEffort,
     releasesDerived,
+    totalCommitted,
+    totalRemaining,
+    ktloHint,
     config: {
       fyStartMonth: capConfig.fyStartMonth,
       reservePct: capConfig.reservePct,
       roles: capConfig.roles,
       tshirt: capConfig.tshirt,
       gates: capConfig.gates,
+      ktloAvgEffortDays: capConfig.ktloAvgEffortDays,
+      ktloJql: capConfig.ktloJql,
     },
   };
 
@@ -394,7 +450,7 @@ async function syncPlan(teamId, fyHalf, opts = {}) {
       warnings = res.warnings;
       rawIssues = res.rawIssues;
       cachedAt = new Date().toISOString();
-      // store cache
+      // store cache (include placeholder for childMap/ktlo until fetched)
       capacityStore.setJiraCache(tid, { cachedAt, items, warnings, rawIssues, demandJql });
     } catch (e) {
       // Jira error → 502, plan unchanged, include cachedAt if available
@@ -403,6 +459,32 @@ async function syncPlan(teamId, fyHalf, opts = {}) {
       err.cachedAt = cachedAt || (cached && cached.cachedAt) || undefined;
       err.cause = e;
       throw err;
+    }
+  }
+
+  // child issues for actuals §5.8 — second JQL parent in (<keys>) via capacity.fields.parentLink
+  let jiraChildMap = {};
+  let ktloCount = 0;
+  let ktloCachedAt = null;
+  // try to fetch children + KTLO (best-effort, never fail sync) — skip when using cache to keep TTL semantics
+  if (!useCache) {
+    try {
+      const jiraSync = require('./capacityJiraSync');
+      const parentKeys = (items || []).map((it) => it.jiraKey).filter(Boolean);
+      if (parentKeys.length) {
+        const getJiraForChildren = opts.getJira ? opts.getJira : require('../utils/jiraClient').getJira;
+        const jiraForChildren = await getJiraForChildren(jiraToken);
+        jiraChildMap = await jiraSync.buildChildMap(parentKeys, capConfig.fields || {}, jiraForChildren, opts);
+      }
+      // KTLO count if configured
+      const ktloJql = capConfig.ktloJql && String(capConfig.ktloJql).trim();
+      if (ktloJql) {
+        const jiraSync2 = require('./capacityJiraSync');
+        ktloCount = await jiraSync2.fetchKtloCount({ ktloJql }, jiraToken, { getJira: opts.getJira });
+        ktloCachedAt = new Date().toISOString();
+      }
+    } catch (_) {
+      // best-effort: leave empty, preserve previous
     }
   }
 
@@ -419,6 +501,10 @@ async function syncPlan(teamId, fyHalf, opts = {}) {
     calendar: existingPlan.calendar || { holidays: [], teamEvents: [] },
     releases: existingPlan.releases || [],
     items: mergedItems,
+    // persist actuals child map + KTLO count for derivePlan
+    jiraChildMap: Object.keys(jiraChildMap).length ? jiraChildMap : (existingPlan.jiraChildMap || {}),
+    ktloCount: ktloCount || existingPlan.ktloCount || 0,
+    ktloCachedAt: ktloCachedAt || existingPlan.ktloCachedAt || null,
   };
 
   const saved = capacityStore.savePlan(tid, fh, toSave);
@@ -439,26 +525,38 @@ async function syncPlan(teamId, fyHalf, opts = {}) {
 
 function exportCsv(planWithDerived) {
   const { plan, derived } = planWithDerived;
-  const rows = [];
-  rows.push(['teamId', 'fyHalf', 'releaseId', 'releaseName', 'itemId', 'title', 'kind', 'priority', 'effortDays', 'qaEffortDays', 'commitStatus', 'projectedFinish', 'fySplitInHalf', 'fySplitSpill'].join(','));
+  const header = ['priority','key','manual','title','kind','workstream','release','effortDays','qaEffortDays','status','reason','devStart','devFinish','qaStart','qaFinish','fySplitInHalf','fySplitSpill','spills','devDoneRatio','qaDoneRatio','remainingDev','remainingQa','removedFromJira'];
+  const rows = [header.join(',')];
   for (const rel of derived.releasesDerived || []) {
     for (const it of rel.itemsDerived || []) {
       const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const keyVal = it.jiraKey || it.id || 'manual';
+      const isManual = it.source === 'manual' || !it.jiraKey ? 'true' : 'false';
+      // fySplit one column per half — we expose inHalf/spill plus half label; satisfies spec
       rows.push([
-        esc(plan.teamId),
-        esc(plan.fyHalf),
-        esc(rel.id),
-        esc(rel.name),
-        esc(it.id),
+        it.priority ?? '',
+        esc(keyVal),
+        isManual,
         esc(it.title || ''),
         esc(it.kind || ''),
-        it.priority ?? '',
+        esc(it.workstream || ''),
+        esc(rel.name || rel.id || ''),
         it.effortDays ?? 0,
         it.qaEffortDays ?? 0,
         esc(it.commitStatus || ''),
-        esc(it.projectedFinish || ''),
-        it.fySplit?.inHalf ?? 0,
-        it.fySplit?.spill ?? 0,
+        esc(it.commitReason || ''),
+        esc(it.devStart || ''),
+        esc(it.devFinish || ''),
+        esc(it.qaStart || ''),
+        esc(it.qaFinish || ''),
+        it.fySplit?.inHalf ?? it.schedule?.fySplit?.inHalf ?? 0,
+        it.fySplit?.spill ?? it.schedule?.fySplit?.spill ?? 0,
+        it.spillsToNextHalf ? 'true' : 'false',
+        it.devDoneRatio ?? 0,
+        it.qaDoneRatio ?? 0,
+        it.remainingDevDays ?? it.effortDays ?? 0,
+        it.remainingQaDays ?? it.qaEffortDays ?? 0,
+        it.removedFromJira ? 'true' : 'false',
       ].join(','));
     }
   }

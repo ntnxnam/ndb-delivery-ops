@@ -21,9 +21,8 @@ export * from './effort.js';
 export * from './commit.js';
 export * from './schedule.js';
 export * from './fyHalf.js';
-
-// Convenience re-exports with explicit names for consumer clarity
-export { workDays, workDaysWithBreakdown, isWorkingDay, listWorkingDays } from './workDays.js';
+export * from './actuals.js';
+export * from './ktlo.js';
 export {
   memberCapacity,
   teamBandwidth,

@@ -333,7 +333,8 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
     demandJql: '',
     fields: {},
     ktloJql: '',
-    doneRules: { dev: [{ statuses: ['Closed'] }], qa: [{ statuses: ['Closed'] }] },
+    ktloAvgEffortDays: 0,
+    doneRules: { dev: [{ statuses: ['Closed'] }, { types: ['Bug', 'Improvement'], statuses: ['Resolved'] }], qa: [{ types: ['Bug', 'Improvement', 'Test', 'Test Plan'], statuses: ['Closed'] }] },
     workstreams: [],
   };
   const [capacityEnabled, setCapacityEnabled] = useState(() => Boolean(initialTeam?.capacity?.enabled));
@@ -363,6 +364,7 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
     return f && typeof f === 'object' && !Array.isArray(f) ? { size: String(f.size||''), priority: String(f.priority||''), workstream: String(f.workstream||''), qaEffort: String(f.qaEffort||f.qaEffortDays||'') } : { size: '', priority: '', workstream: '', qaEffort: '' };
   });
   const [capacityKtloJql, setCapacityKtloJql] = useState(() => String(initialTeam?.capacity?.ktloJql || ''));
+  const [capacityKtloAvgEffortDays, setCapacityKtloAvgEffortDays] = useState(() => Number.isFinite(initialTeam?.capacity?.ktloAvgEffortDays) ? Number(initialTeam.capacity.ktloAvgEffortDays) : 0);
   const [capacityWorkstreams, setCapacityWorkstreams] = useState(() => {
     const w = initialTeam?.capacity?.workstreams;
     return Array.isArray(w) ? w.map((v)=>String(v).trim()).filter(Boolean) : [];
@@ -524,6 +526,7 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
     setCapacityDemandJql(String(cap.demandJql||''));
     setCapacityFields(cap.fields && typeof cap.fields==='object' && !Array.isArray(cap.fields) ? { size: String(cap.fields.size||''), priority: String(cap.fields.priority||''), workstream: String(cap.fields.workstream||''), qaEffort: String(cap.fields.qaEffort||cap.fields.qaEffortDays||'') } : { size: '', priority: '', workstream: '', qaEffort: '' });
     setCapacityKtloJql(String(cap.ktloJql||''));
+    setCapacityKtloAvgEffortDays(Number.isFinite(cap.ktloAvgEffortDays) ? Number(cap.ktloAvgEffortDays) : 0);
     setCapacityWorkstreams(Array.isArray(cap.workstreams) ? cap.workstreams.map((v)=>String(v).trim()).filter(Boolean) : []);
     setCapacityAdvancedOpen(Boolean(initialTeam?.capacity));
   }, [initialTeam?.id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -627,6 +630,7 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
           demandJql: String(capacityDemandJql||'').trim(),
           fields: Object.keys(fields).length ? fields : {},
           ktloJql: String(capacityKtloJql||'').trim(),
+          ktloAvgEffortDays: Number.isFinite(Number(capacityKtloAvgEffortDays)) ? Number(capacityKtloAvgEffortDays) : 0,
           workstreams: dedupeTrim(capacityWorkstreams || []),
         };
       })(),
@@ -907,6 +911,11 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
               <label htmlFor="capacity-ktlo" style={fieldLabel}>KTLO JQL (optional) — teamBoardConfig.capacity.ktloJql</label>
               <textarea id="capacity-ktlo" rows={2} style={{ ...input, fontFamily: 'monospace', fontSize: '12px' }} value={capacityKtloJql} onChange={(e)=>setCapacityKtloJql(e.target.value)} placeholder='labels = ktlo AND fixVersion = "Release A"' />
               <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>Used for suggested reserve % hint (Inc 7, read-only).</p>
+            </div>
+            <div style={{ marginBottom: '12px' }}>
+              <label htmlFor="capacity-ktlo-avg" style={fieldLabel}>KTLO avg effort days (optional) — teamBoardConfig.capacity.ktloAvgEffortDays</label>
+              <input id="capacity-ktlo-avg" type="number" min={0} step={0.5} style={input} value={capacityKtloAvgEffortDays} onChange={(e)=>setCapacityKtloAvgEffortDays(Number(e.target.value))} placeholder="0 (= show count only)" />
+              <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>If &gt;0: suggestedReservePct = count × avg / halfCap ×100. If 0 → show count only, no %.</p>
             </div>
             <div style={{ marginBottom: '12px' }}>
               <label style={fieldLabel}>Workstreams (optional) — teamBoardConfig.capacity.workstreams</label>

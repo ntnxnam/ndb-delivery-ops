@@ -10,9 +10,16 @@ export function OverviewTab({ plan, derived }) {
   const half = derived.half || {};
   const releases = derived.releasesDerived || [];
 
+  const totalRemaining = derived.totalRemaining ?? 0;
+  const totalCommitted = derived.totalCommitted ?? (derived.releasesDerived || []).reduce((s, r) => s + (r.committedEffort || 0), 0);
+
   return (
     <div data-testid="capacity-overview-tab" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
       <KpiTiles derived={derived} plan={plan} />
+      <div data-testid="overview-remaining" style={{ padding: '0.75rem 1rem', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 6, fontSize: '0.9rem' }}>
+        Total remaining <strong>{Number(totalRemaining).toFixed(1)}d</strong> vs committed <strong>{Number(totalCommitted).toFixed(1)}d</strong>
+        <span style={{ color: 'var(--muted)', marginLeft: '0.5rem', fontSize: '0.8rem' }}>(remaining = Σ effort × (1 − devDoneRatio), display-only §5.8)</span>
+      </div>
 
       <SectionPanel title="Capacity vs committed per release" caption="Derived from §5.3–5.6; every number shows its formula in a tooltip.">
         <StackedBar derived={derived} />

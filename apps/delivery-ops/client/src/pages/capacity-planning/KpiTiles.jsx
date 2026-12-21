@@ -27,6 +27,13 @@ export function KpiTiles({ derived, plan }) {
 
   const halfLabel = plan?.fyHalf || derived.half?.label || 'half';
   const reservePct = derived.config?.reservePct ?? 20;
+  const ktloHint = derived.ktloHint || null;
+  const ktloCaption = (() => {
+    if (!ktloHint || !derived.config?.ktloJql) return `${reservePct}% of half cap · reservePct from Admin`;
+    if (ktloHint.suggestedReservePct != null) return `suggested ${ktloHint.suggestedReservePct}% (${ktloHint.perHalfCount} KTLO/half)`;
+    return `${ktloHint.perHalfCount} KTLO items last FY (per half) — set avg effort for %`;
+  })();
+  const ktloTitle = ktloHint ? `suggestedReservePct = count×avg/halfCap×100 = ${ktloHint.perHalfCount}×${derived.config?.ktloAvgEffortDays ?? 0}/${fmt(derived.halfCapacity)} (read-only, previous FY ${ktloHint.previousFy?.start || ''}→${ktloHint.previousFy?.end || ''})` : `ktloReserve = halfCap × reservePct (${reservePct}%) (§5.4)`;
 
   const tiles = [
     {
@@ -41,8 +48,8 @@ export function KpiTiles({ derived, plan }) {
       label: 'KTLO reserve',
       value: fmt(derived.ktloReserve),
       unit: 'd',
-      caption: `${reservePct}% of half cap · reservePct from Admin`,
-      title: `ktloReserve = halfCap × reservePct (${reservePct}%) (§5.4)`,
+      caption: ktloCaption,
+      title: ktloTitle,
       testId: 'kpi-ktlo-reserve',
     },
     {

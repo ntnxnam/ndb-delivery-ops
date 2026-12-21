@@ -329,7 +329,8 @@ const DEFAULT_CAPACITY_CONFIG = {
   demandJql: '',
   fields: {},
   ktloJql: '',
-  doneRules: { dev: [{ statuses: ['Closed'] }], qa: [{ statuses: ['Closed'] }] },
+  ktloAvgEffortDays: 0,
+  doneRules: { dev: [{ statuses: ['Closed'] }, { types: ['Bug', 'Improvement'], statuses: ['Resolved'] }], qa: [{ types: ['Bug', 'Improvement', 'Test', 'Test Plan'], statuses: ['Closed'] }] },
   workstreams: [],
 };
 
@@ -365,6 +366,7 @@ function normalizeCapacityConfig(raw) {
     demandJql: typeof raw.demandJql === 'string' ? raw.demandJql : def.demandJql,
     fields: raw.fields && typeof raw.fields === 'object' && !Array.isArray(raw.fields) ? raw.fields : def.fields,
     ktloJql: typeof raw.ktloJql === 'string' ? raw.ktloJql : def.ktloJql,
+    ktloAvgEffortDays: Number.isFinite(raw.ktloAvgEffortDays) && raw.ktloAvgEffortDays >= 0 ? raw.ktloAvgEffortDays : def.ktloAvgEffortDays,
     doneRules: raw.doneRules && typeof raw.doneRules === 'object' ? raw.doneRules : def.doneRules,
     workstreams: Array.isArray(raw.workstreams) ? raw.workstreams : def.workstreams,
   };

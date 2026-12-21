@@ -363,6 +363,7 @@ export function BacklogTab({ plan, derived, onSave, saving }) {
                 <th style={{ textAlign: 'left', padding: '0.5rem', borderBottom: '1px solid var(--border)' }}>Status</th>
                 <th style={{ textAlign: 'left', padding: '0.5rem', borderBottom: '1px solid var(--border)' }}>Finish</th>
                 <th style={{ textAlign: 'right', padding: '0.5rem', borderBottom: '1px solid var(--border)' }}>FY split</th>
+                <th style={{ textAlign: 'right', padding: '0.5rem', borderBottom: '1px solid var(--border)' }} data-testid="backlog-progress-header">Progress</th>
                 <th style={{ padding: '0.5rem', borderBottom: '1px solid var(--border)' }}></th>
               </tr>
             </thead>
@@ -441,6 +442,10 @@ export function BacklogTab({ plan, derived, onSave, saving }) {
                           </span>
                         );
                       })()}
+                    </td>
+                    <td style={{ padding: '0.5rem', borderBottom: '1px solid var(--border-subtle, #f1f3f5)', textAlign: 'right', fontSize: '0.8rem' }} data-testid={`progress-${it.id}`} title={`devDone ${(it.devDoneRatio ?? 0)*100}% qaDone ${(it.qaDoneRatio ?? 0)*100}% remaining ${it.remainingDevDays ?? it.effortDays} dev / ${it.remainingQaDays ?? 0} QA`}>
+                      {it.devDoneRatio != null || it.qaDoneRatio != null ? `${Math.round((it.devDoneRatio ?? 0)*100)}% dev / ${Math.round((it.qaDoneRatio ?? 0)*100)}% QA` : '—'}
+                      {(it.remainingDevDays != null || it.remainingQaDays != null) && <span style={{ display: 'block', fontSize: '0.7rem', color: 'var(--muted)' }}>rem {Number(it.remainingDevDays ?? 0).toFixed(1)}d / {Number(it.remainingQaDays ?? 0).toFixed(1)} QA</span>}
                     </td>
                     <td style={{ padding: '0.5rem', borderBottom: '1px solid var(--border-subtle, #f1f3f5)', whiteSpace: 'nowrap' }}>
                       <button type="button" onClick={() => startEdit(it)} data-testid={`backlog-edit-${it.id}`} style={{ padding: '0.2rem 0.45rem', fontSize: '0.75rem', marginRight: '0.25rem' }}>Edit</button>

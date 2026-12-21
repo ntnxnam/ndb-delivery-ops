@@ -238,6 +238,7 @@ export interface CapacityConfig {
   demandJql?: string;
   fields?: Record<string, string>;
   ktloJql?: string;
+  ktloAvgEffortDays?: number;
   doneRules?: { dev?: Array<{ types?: string[]; statuses?: string[] }>; qa?: Array<{ types?: string[]; statuses?: string[] }> };
   workstreams?: string[];
 }
