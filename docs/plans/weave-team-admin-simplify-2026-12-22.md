@@ -11,7 +11,7 @@
 Simplify Add/Edit Team so a PM can create a team in <2 min with one leadership table, standard companions/gates, and sub-team SWE/TL counts linked to Capacity — without breaking JQL.
 
 ## SCOPE
-- `apps/delivery-ops/client/src/components/AdminPanel/TeamForm.js` — 37 inputs → ~8 core + collapsible Advanced
+- `apps/delivery-ops/client/src/components/AdminPanel/TeamForm.js` — 37 inputs → ~8 core + collapsible Advanced — **Project = Shared vs Custom + Custom Project Keys (csv `ERA, NDBECO`)**
 - `apps/delivery-ops/server/services/teamAdminService.js` + `shared/src/services/productService.ts` + `server/utils/teamConfig.js` — normalize global defaults for gates/tshirt/roles/companions
 - `apps/delivery-ops/server/config/teamBoardConfig.json` — new optional `subTeams[] {id,name,lead, counts:{SWE,TL,QA}}` + global `deliveryDefaults.json`
 - `apps/delivery-ops/client/src/components/AdminPanel/LeadershipTree.js` + `LeaderNodeForm.js` — single Leadership section (Leader|Role|OrgGroup|ReportsTo|Dotted)
@@ -32,7 +32,7 @@ Simplify Add/Edit Team so a PM can create a team in <2 min with one leadership t
 - `check:compile` + `check:api-data` never waivable; each touched API returns 200 + non-empty
 
 ## DONE WHEN (2–5 measurable)
-- [ ] Add Team: 5 required fields (Name, Project, Components, Board, Release Primary) create team in <60s → KPI: ux.add-team-speed / evidence: Loom checkpoint 1 video + `TeamForm.js` collapsed sections screenshot
+- [ ] Add Team: 5 required fields (Name, **Project = Shared vs Custom + Custom Project Keys `ERA, NDBECO`**, Components, Board, Release Primary) create team in <60s → KPI: ux.add-team-speed / evidence: Loom checkpoint 1 video + `TeamForm.js` collapsed sections screenshot
 - [ ] One Leadership table (Leader|Role|OrgGroup|ReportsTo|Dotted) generates identical JQL as before for NDB fixture → KPI: dev.leadership-once / evidence: `buildBaseJqlFromTeam` before/after fixture diff + `check:hardcoding` PASS
 - [ ] Companion teams show Standard (6/7) with +Add extra, no per-team re-entry of shared 10 → KPI: dev.companions-standard / evidence: `teamAdminService.js:normalizeCompanion*` + `teamBoardConfig.json` NDB diff shows empty companions (inherited)
 - [ ] Gates/tshirt/roles/fyStartMonth are global defaults, not per-team editable → KPI: dev.gates-global / evidence: new `server/config/deliveryDefaults.json` + TeamForm no per-team gates editor + `check:compile` PASS
