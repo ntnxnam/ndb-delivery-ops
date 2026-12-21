@@ -1,2 +1,2 @@
-export { default } from './KPIPage';
-export * from './KPIPage';
+export { default } from './KPIPage/index.js';
+export * from './KPIPage/index.js';
