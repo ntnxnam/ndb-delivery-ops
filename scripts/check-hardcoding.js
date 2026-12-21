@@ -43,6 +43,47 @@ const GLOBAL_CONFIG_DIR = path.join(REPO_ROOT, 'apps/delivery-ops/server/config'
 const GLOBAL_CONFIG_EXCLUDE_FILES = new Set(['teamBoardConfig.json', 'kpiConfig.json', 'allowedUsers.json']);
 const GLOBAL_CONFIG_EXCLUDE_CONTAINS = ['/data/'];
 
+// --- Global config classification (docs/audits/global-config-classification.md) ---
+// Org-wide = instance infra (Jira/Confluence/AI, corporate domain, customfield IDs) → file-level exempt, not counted in MAX_ALLOWLIST.
+// Product-specific / mixed → pending queue A15+ → move per-product parts to teamBoardConfig per classification doc.
+// Runtime → stays via env path (P1), not pending.
+const GLOBAL_EXEMPT_FILES = [
+  { file: 'apps/delivery-ops/server/config/aiConfig.json', reason: 'Org-wide AI gateway tokens.corp.nutanix.com — infra shared by all products' },
+  { file: 'apps/delivery-ops/server/config/confluenceConfig.json', reason: 'Org-wide Confluence baseUrl confluence.eng.nutanix.com — single instance' },
+  { file: 'apps/delivery-ops/server/config/jiraConfig.json', reason: 'Org-wide Jira baseUrl jira.nutanix.com — single instance' },
+  { file: 'apps/delivery-ops/server/config/organizationConfig.json', reason: 'Org-wide corporate email domain nutanix.com SoT' },
+  { file: 'apps/delivery-ops/server/config/jiraFieldsConfig.json', reason: 'Org-wide Jira customfield IDs — instance-wide, same for all products' },
+  { file: 'apps/delivery-ops/server/config/sosEmailConfig.json', reason: 'Org-wide empty SoS lists; @nutanix.com mention is domain comment, not product' },
+  { file: 'apps/delivery-ops/server/config/tcmsConfig.json', reason: 'Org-wide TCMS tool (tcms.eng.nutanix.com endpoints); NDB in docs is illustrative example' },
+  // Zero-hit org-wide/runtimes — exempt but already produce no hits (listed for completeness / new-file guard)
+  { file: 'apps/delivery-ops/server/config/aiAudit.config.json', reason: 'Org-wide audit index — repo structure, no product literals' },
+  { file: 'apps/delivery-ops/server/config/releaseOutstandingWorkConfig.json', reason: 'Org-wide generic mustFix hints, no product literals' },
+  { file: 'apps/delivery-ops/server/config/sprintPerformanceConfig.json', reason: 'Org-wide thresholds; per-product overrides in teams.* but zero hits currently' },
+  { file: 'apps/delivery-ops/server/config/teamOrgConfig.json', reason: 'Org-wide empty org placeholder' },
+  // Runtime-written — stay via env path, not repo canonical (P1)
+  { file: 'apps/delivery-ops/server/config/releaseReadinessState.json', reason: 'Runtime gate checklist (controls.met/trail) via RELEASE_STATE_PATH env — not pending' },
+  { file: 'apps/delivery-ops/server/config/schedules.json', reason: 'Runtime scheduler state via SCHEDULES_PATH env' },
+];
+
+// Pending: product-specific / mixed → queue item, baseline maxHits (2026-12-21: 321 hits = 107 exempt + 212 pending + 2 runtime). Ordered by user impact (highest first). Must only shrink.
+const GLOBAL_PENDING_FILES = {
+  'apps/delivery-ops/server/config/releaseVersionsEmailConfig.json': { queue: 'A15', maxHits: 29, reason: 'Mixed: customfields+sprintDates generic but NDB-x.y releaseGateDates product-specific → teams[].releaseGateDates' },
+  'apps/delivery-ops/server/config/releaseVersionsColumnsConfig.json': { queue: 'A16', maxHits: 40, reason: 'Mixed: customfields org-wide but NDB-x.y releaseBaseFilters product-specific → teams[].releaseBaseFilters' },
+  'apps/delivery-ops/server/config/dependencyViewConfig.json': { queue: 'A17', maxHits: 27, reason: 'Product-specific ERA/FEAT + NDB releases + ndb-* labels → teams[].dependencyView' },
+  'apps/delivery-ops/server/config/releaseVersionsCCConfig.json': { queue: 'A18', maxHits: 15, reason: 'Product-specific ndb-* CC + NDB-x.y versionDRIs → teams[].releaseEmailCC' },
+  'apps/delivery-ops/server/config/oncallConfig.json': { queue: 'A19', maxHits: 15, reason: 'Mixed: org-wide customfields/jiraBaseUrl but defaultTeamId+teams.ndb+reportDefaults product-specific → teams[].oncall' },
+  'apps/delivery-ops/server/config/cfdcfiConfig.json': { queue: 'A20', maxHits: 6, reason: 'Mixed: org-wide jiraBaseUrl+customfields but defaultTeamId/teams product-specific → teams[].cfdcfi' },
+  'apps/delivery-ops/server/config/qualityLoopConfig.json': { queue: 'A21', maxHits: 9, reason: 'Mixed: stage thresholds generic but products.ndb (ERA/NDB-) product-specific → teams[].qualityLoop' },
+  'apps/delivery-ops/server/config/systemTestScaleConfig.json': { queue: 'A22', maxHits: 19, reason: 'Product-specific ERA project + ndb-system-* labels + NDB releases → teams[].systemTest' },
+  'apps/delivery-ops/server/config/emailConfig.json': { queue: 'A23', maxHits: 5, reason: 'Product-specific ndb-* group emails + smtp.from → teams[].email' },
+  'apps/delivery-ops/server/config/emailSenderCCConfig.json': { queue: 'A24', maxHits: 14, reason: 'Mixed: customfields org-wide but defaultCC NDB leaders → teams[].emailSenderCC' },
+  'apps/delivery-ops/server/config/genericEmailerCCConfig.json': { queue: 'A25', maxHits: 4, reason: 'Mixed: customfields org-wide but defaultCC NDB leaders → teams[].genericEmailerCC' },
+  'apps/delivery-ops/server/config/ndbLeaderOrgConfig.json': { queue: 'A26', maxHits: 5, reason: 'Product-specific NDB leader org tree → teams[].leaderOrg' },
+  'apps/delivery-ops/server/config/tcmsQiFallback.json': { queue: 'A27', maxHits: 20, reason: 'Product-specific NDB-x.y QI values → teams[].tcmsQiFallback or drop (dev-only)' },
+  'apps/delivery-ops/server/config/companionTicketsConfig.json': { queue: 'A28', maxHits: 2, reason: 'Product-specific NDB sign-off templates → teams[].companionTemplates' },
+  'apps/delivery-ops/server/config/teamConfigurations.json': { queue: 'A29', maxHits: 2, reason: 'Product-specific legacy narrative keyed by NDB/AOS → archive or teams[].narrative' },
+};
+
 const ALLOWLIST_PATH = path.join(REPO_ROOT, 'scripts/hardcoding-allowlist.json');
 
 const SKIP_DIRS = new Set(['node_modules', 'build', 'dist', '__tests__', '__mocks__', '.git', 'data', 'logs', 'coverage', '.cache']);
@@ -185,8 +226,58 @@ const hits = [];
 for (const dir of SCAN_DIRS) scanDir(dir, hits);
 scanGlobalConfigs(GLOBAL_CONFIG_DIR, hits);
 
-// Filter allowlisted hits
-const remaining = hits.filter(h => !isAllowlisted(h, allowlist));
+// Partition hits: app (SCAN_DIRS) vs global (server/config)
+const GLOBAL_CONFIG_PREFIX = 'apps/delivery-ops/server/config/';
+const appHits = hits.filter(h => !h.file.startsWith(GLOBAL_CONFIG_PREFIX));
+const globalHits = hits.filter(h => h.file.startsWith(GLOBAL_CONFIG_PREFIX));
+
+// Global: exempt & pending handling (classification doc = SoT)
+const globalExemptSet = new Set(GLOBAL_EXEMPT_FILES.map(e => e.file));
+for (const e of GLOBAL_EXEMPT_FILES) {
+  if (!e.reason || !String(e.reason).trim()) {
+    console.error(`check-hardcoding: FAIL — global exempt entry missing reason: ${JSON.stringify(e)}`);
+    process.exit(1);
+  }
+}
+for (const [file, meta] of Object.entries(GLOBAL_PENDING_FILES)) {
+  if (!meta.queue || typeof meta.maxHits !== 'number' || !meta.reason) {
+    console.error(`check-hardcoding: FAIL — global pending entry malformed: ${file} ${JSON.stringify(meta)}`);
+    process.exit(1);
+  }
+}
+const globalExemptHits = globalHits.filter(h => globalExemptSet.has(h.file));
+const globalPendingHits = globalHits.filter(h => GLOBAL_PENDING_FILES[h.file]);
+const globalUnexpectedHits = globalHits.filter(h => !globalExemptSet.has(h.file) && !GLOBAL_PENDING_FILES[h.file]);
+
+// App allowlist filtering
+const appRemaining = appHits.filter(h => !isAllowlisted(h, allowlist));
+
+// Global pending guard: may only shrink (baseline = maxHits at classification time)
+const pendingCounts = {};
+globalPendingHits.forEach(h => { pendingCounts[h.file] = (pendingCounts[h.file] || 0) + 1; });
+let pendingGrew = false;
+for (const [file, meta] of Object.entries(GLOBAL_PENDING_FILES)) {
+  const cur = pendingCounts[file] || 0;
+  if (cur > meta.maxHits) {
+    console.error(`check-hardcoding: FAIL — pending grew for ${file} (queue ${meta.queue}): ${meta.maxHits} → ${cur} — ${meta.reason}`);
+    console.error(`  Fix: land queue ${meta.queue} (move per-product parts to teamBoardConfig + productService, missing → []/banner)`);
+    pendingGrew = true;
+  }
+}
+// New file / new hit outside exemption+pending
+if (globalUnexpectedHits.length > 0) {
+  console.error('check-hardcoding: FAIL — new hardcoding in server/config outside exemption/pending (see docs/audits/global-config-classification.md)\n');
+  const byFile = {};
+  globalUnexpectedHits.forEach(h => { byFile[h.file] = (byFile[h.file] || 0) + 1; });
+  globalUnexpectedHits.forEach(({ file, line, content, msg, pattern }) => {
+    console.error(`  ${file}:${line}  ${content}`);
+    console.error(`    → ${msg}  /${pattern}/\n`);
+  });
+  console.error(`New hits: ${globalUnexpectedHits.length} in ${Object.keys(byFile).length} files`);
+  console.error('Fix: classify in docs/audits/global-config-classification.md — org-wide → exempt (reason), product-specific/mixed → pending queue A15+ (per-team config), runtime → exempt with env path');
+  process.exit(1);
+}
+if (pendingGrew) process.exit(1);
 
 // Guard: allowlist may only shrink — never grow to excuse new code
 const MAX_ALLOWLIST = 181;
@@ -205,20 +296,38 @@ if (allowlist.length > 0) {
   }
 }
 
-if (remaining.length === 0) {
+if (appRemaining.length === 0) {
   const extra = allowlist.length ? ` (${allowlist.length} allowlisted)` : '';
-  console.log(`check-hardcoding: OK — no hardcoded product literals outside config${extra}`);
+  const exemptN = globalExemptHits.length;
+  const pendingN = globalPendingHits.length;
+  const pendingFiles = Object.keys(pendingCounts).length;
+  const suffix = [];
+  if (exemptN) suffix.push(`${exemptN} exempt org-wide/runtime`);
+  if (pendingN) suffix.push(`${pendingN} pending in ${pendingFiles} files (${Object.values(GLOBAL_PENDING_FILES).map(v=>v.queue).join(',')}) may only shrink`);
+  const suffixStr = suffix.length ? ` + ${suffix.join(' + ')}` : '';
+  console.log(`check-hardcoding: OK — no hardcoded product literals outside config${extra}${suffixStr}`);
+  if (pendingN) {
+    const byFile = {};
+    globalPendingHits.forEach(h => { byFile[h.file] = (byFile[h.file] || 0) + 1; });
+    console.log(`  Classification: docs/audits/global-config-classification.md (${Object.keys(GLOBAL_PENDING_FILES).length} pending, ${GLOBAL_EXEMPT_FILES.length} exempt)`);
+    // Compact pending summary
+    for (const [file, cnt] of Object.entries(byFile).sort((a,b)=>b[1]-a[1])) {
+      const meta = GLOBAL_PENDING_FILES[file];
+      console.log(`    ${file}: ${cnt}/${meta.maxHits} (${meta.queue})`);
+    }
+  }
   process.exit(0);
 }
 
 console.error('check-hardcoding: FAIL — product-specific values outside config/ (see AGENTS.md)\n');
 const byFile = {};
-remaining.forEach(h => { byFile[h.file] = (byFile[h.file] || 0) + 1; });
-remaining.forEach(({ file, line, content, msg, pattern }) => {
+appRemaining.forEach(h => { byFile[h.file] = (byFile[h.file] || 0) + 1; });
+appRemaining.forEach(({ file, line, content, msg, pattern }) => {
   console.error(`  ${file}:${line}  ${content}`);
   console.error(`    → ${msg}  /${pattern}/\n`);
 });
-console.error(`Total: ${remaining.length} hits in ${Object.keys(byFile).length} files`);
-console.error(`Allowlisted: ${hits.length - remaining.length} hits`);
+console.error(`Total: ${appRemaining.length} app hits in ${Object.keys(byFile).length} files`);
+console.error(`Allowlisted: ${appHits.length - appRemaining.length} hits`);
+console.error(`Global: ${globalExemptHits.length} exempt org-wide/runtime, ${globalPendingHits.length} pending (may only shrink) — see docs/audits/global-config-classification.md`);
 console.error('\nFix: move values to config/ (server/config, client/src/config, shared/**/config) or add allowlist entry with reason in scripts/hardcoding-allowlist.json');
 process.exit(1);

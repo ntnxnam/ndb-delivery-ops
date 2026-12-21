@@ -82,6 +82,21 @@
 - [ ] G2 | docs/guides/USER_GUIDE.md — product-agnostic usage, linked only from AGENTS.md "read when needed" table
 - [ ] BOW | /decide entries for: per-product config, runtime config storage outside repo, hardcoding/team-config guards; refresh AGENTS.md (≤80 lines), docs/decisions-active.md, docs/handoff.md; write final summary ≤30 lines to /Users/namratha.singh/Desktop/NutanixDeliveryOps/final-summary.txt
 - [ ] A14 | ndbLeaderOrgConfig.json per-product treatment — flagged (do not change now; leadership/org tree is NDB-specific, needs productService abstraction later)
+- [ ] A15 | releaseVersionsEmailConfig.json mixed (29 hits) → per-team `teams[].releaseGateDates` (each NDB-x.y with gates) via Admin UI date grid; `checkpointDates` (customfield IDs) stays global org-wide; read via productService missing→ banner no fallback
+- [ ] A16 | releaseVersionsColumnsConfig.json mixed (40 hits) → per-team `teams[].releaseColumns:{releaseBaseFilters, defaultReleaseVersion}` via Admin UI; `customfield_*` columns stay global
+- [ ] A17 | dependencyViewConfig.json product-specific (27 hits) → per-team `teams[].dependencyView:{ndbProjects, releases, alignedTrains, projectSpanHints}` via `productService.getHomeProjects()/getReleaseProjects()`, missing→ [] hide
+- [ ] A18 | releaseVersionsCCConfig.json product-specific (15 hits) → per-team `teams[].releaseEmailCC:{defaultCC, mustFixLeadershipCC, versionDRIs}` via Admin UI email CC editor; read via productService
+- [ ] A19 | oncallConfig.json mixed (15 hits) → per-team `teams[].oncall:{onCallProject, reportDefaults}` via Admin UI; `customfield_*` + `jiraBaseUrl` org-wide stays global
+- [ ] A20 | cfdcfiConfig.json mixed (6 hits) → per-team `teams[].cfdcfi:{teams.*}` via Admin UI; thresholds/`customfield_*`/`jiraBaseUrl` org-wide stays global
+- [ ] A21 | qualityLoopConfig.json mixed (9 hits) → per-team `teams[].qualityLoop:{products.*.jiraProjectsForVersions/releasePrefix/labelPrefix}` via productService; stages thresholds org-wide stays global
+- [ ] A22 | systemTestScaleConfig.json product-specific (19 hits) → per-team `teams[].systemTest:{releases, carryPairs, stPulse.labels, teamCode}` via productService
+- [ ] A23 | emailConfig.json product-specific (5 hits) → per-team `teams[].email:{defaultCC, defaultTo, smtp.from}` via Admin UI; `smtp.host` (`secure-mailrelay.corp.nutanix.com`) org-wide stays global
+- [ ] A24 | emailSenderCCConfig.json mixed (14 hits) → per-team `teams[].emailSenderCC:{defaultCC}` via Admin UI; `projectTeamFields` (`customfield_*`) org-wide stays global
+- [ ] A25 | genericEmailerCCConfig.json mixed (4 hits) → per-team `teams[].genericEmailerCC:{defaultCC, optionalCCRecipients}`; `projectTeamFields` org-wide stays global
+- [ ] A26 | ndbLeaderOrgConfig.json product-specific (5 hits) → per-team `teams[].leaderOrg:{root, rootChain, leaders}` via Admin UI org tree editor; banner when missing — *replaces A14 flag*
+- [ ] A27 | tcmsQiFallback.json product-specific (20 hits) → per-team `teams[].tcmsQiFallback:{NDB-x.y→QI}` or drop (dev-only offline fallback); hide when absent
+- [ ] A28 | companionTicketsConfig.json product-specific (2 hits) → per-team `teams[].companionTemplates[]` with `{{version}}` interpolation via Admin UI template editor
+- [ ] A29 | teamConfigurations.json product-specific (2 hits) → archive or per-team `teams[].narrative:{teamName, productArea, qualityThresholds}`; lowest impact
 - [ ] R | BLOCKED until "prod migrated": empty repo's teamBoardConfig.json to skeleton + example file, add guard that fails if team data comes back (check-team-config or new guard)
 
 ## Log
