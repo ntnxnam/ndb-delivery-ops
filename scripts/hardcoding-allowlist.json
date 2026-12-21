@@ -570,6 +570,56 @@
     "reason": "grandfathered product literal — NDB wishlist/train labels in dependency view (config-driven); covers split from dependencyViewService.js"
   },
   {
+    "file": "apps/delivery-ops/server/services/releaseOutstandingDeferral",
+    "pattern": "\\bNDB\\b",
+    "reason": "grandfathered product literal — example release names in deferral comments/versioning (config-driven via teamBoardConfig); covers split from releaseOutstandingDeferralService.js"
+  },
+  {
+    "file": "apps/delivery-ops/server/services/releaseOutstandingDeferral",
+    "pattern": "\\bERA\\b",
+    "reason": "grandfathered product literal — example release names in deferral (config-driven); covers split from releaseOutstandingDeferralService.js"
+  },
+  {
+    "file": "apps/delivery-ops/server/services/outstandingWorkbench",
+    "pattern": "\\bNDB\\b",
+    "reason": "grandfathered product literal — pending A9-A13 (per-product config); covers split from outstandingWorkbenchService.js"
+  },
+  {
+    "file": "apps/delivery-ops/server/services/outstandingWorkbench",
+    "pattern": "nutanix\\.com",
+    "reason": "grandfathered hostname/email — pending organizationConfig/jiraConfig centralization; covers split from outstandingWorkbenchService.js"
+  },
+  {
+    "file": "shared/src/services/releaseDataset",
+    "pattern": "customfield_\\\\d+",
+    "reason": "grandfathered customfield — jiraFieldsConfig migration; covers split from releaseDatasetService.ts"
+  },
+  {
+    "file": "shared/src/services/releaseDataset",
+    "pattern": "\\bNDB\\b",
+    "reason": "grandfathered product literal — example release names in fetch comments; covers split from releaseDatasetService.ts"
+  },
+  {
+    "file": "shared/src/services/releaseDataset",
+    "pattern": "\\bERA\\b",
+    "reason": "grandfathered product literal — ERA project example in release dataset; covers split from releaseDatasetService.ts"
+  },
+  {
+    "file": "apps/delivery-ops/client/src/components/ReleaseVersionTableCell",
+    "pattern": "\\bNDB\\b",
+    "reason": "grandfathered product literal — pending A9-A13 (per-product config); covers split from ReleaseVersionTableCell.js"
+  },
+  {
+    "file": "apps/delivery-ops/client/src/components/ReleaseVersionTableCell",
+    "pattern": "\\bERA\\b",
+    "reason": "grandfathered product literal — pending A9-A13; covers split from ReleaseVersionTableCell.js"
+  },
+  {
+    "file": "apps/delivery-ops/client/src/components/ReleaseVersionTableCell",
+    "pattern": "nutanix\\.com",
+    "reason": "grandfathered hostname/email — pending organizationConfig; covers split from ReleaseVersionTableCell.js"
+  },
+  {
     "file": "apps/delivery-ops/server/services/oncallConfigResolve.js",
     "pattern": "\\bEra\\b",
     "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
