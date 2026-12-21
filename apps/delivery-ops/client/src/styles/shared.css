@@ -1,5 +1,5 @@
 /* styles/shared.css — shared utilities consumed across pages.
- * All values via var(--*) — no hardcoded palette.
+ * All values via var(--*).
  */
 
 /* ── notset badge (imported by table cells & utils) ───────────────────── */

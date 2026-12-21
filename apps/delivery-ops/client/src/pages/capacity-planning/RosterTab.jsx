@@ -56,7 +56,7 @@ export function RosterTab({ roster, releases, onSave, saving }) {
       )}
 
       {local.length === 0 ? (
-        <p style={{ color: 'var(--muted)', fontSize: '0.9rem' }}>No members yet. Add at least one to calculate half capacity (§5.2).</p>
+        <p style={{ color: 'var(--muted)', fontSize: '0.9rem' }}>No members yet. Add one to calculate capacity.</p>
       ) : (
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.875rem' }}>
@@ -80,7 +80,7 @@ export function RosterTab({ roster, releases, onSave, saving }) {
                   <td style={{ padding: '0.5rem', borderBottom: '1px solid var(--border-subtle, #f1f3f5)', fontSize: '0.8rem', color: 'var(--muted)' }}>
                     {releases && releases.length
                       ? releases.map((r) => `${r.name}: ${r.bandwidth ? `${(r.bandwidth.devBW ?? 0).toFixed(1)}d dev` : '—'}`).join(' · ')
-                      : 'Add a release to see per-release bandwidth (§5.3)'}
+                      : 'Add a release to see bandwidth per release'}
                   </td>
                   <td style={{ padding: '0.5rem', borderBottom: '1px solid var(--border-subtle, #f1f3f5)' }}>
                     <button type="button" onClick={() => { setDraft({ ...m }); setEditingId(m.id); }} data-testid={`roster-edit-${m.id}`} style={{ padding: '0.2rem 0.5rem', fontSize: '0.8rem' }}>Edit</button>{' '}

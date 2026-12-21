@@ -124,7 +124,7 @@ export const AuthProvider = ({ children }) => {
     setError(null);
     
     try {
-      // Use the comprehensive login API that validates credentials and fetches permissions
+      // Validate credentials and fetch permissions via login API
       const loginResult = await authService.login(username, jiraToken);
       
       if (loginResult.success) {

@@ -18,10 +18,10 @@ export function OverviewTab({ plan, derived }) {
       <KpiTiles derived={derived} plan={plan} />
       <div data-testid="overview-remaining" style={{ padding: '0.75rem 1rem', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 6, fontSize: '0.9rem' }}>
         Total remaining <strong>{Number(totalRemaining).toFixed(1)}d</strong> vs committed <strong>{Number(totalCommitted).toFixed(1)}d</strong>
-        <span style={{ color: 'var(--muted)', marginLeft: '0.5rem', fontSize: '0.8rem' }}>(remaining = Σ effort × (1 − devDoneRatio), display-only §5.8)</span>
+        <span style={{ color: 'var(--muted)', marginLeft: '0.5rem', fontSize: '0.8rem' }} title="remaining = Σ effort × (1 − devDoneRatio)">remaining after done</span>
       </div>
 
-      <SectionPanel title="Capacity vs committed per release" caption="Derived from §5.3–5.6; every number shows its formula in a tooltip.">
+      <SectionPanel title="Capacity vs committed per release" caption="Capacity by release; hover for formula.">
         <StackedBar derived={derived} />
       </SectionPanel>
 
@@ -45,7 +45,7 @@ export function OverviewTab({ plan, derived }) {
             ))
           )}
           <div style={{ fontSize: '0.75rem', color: 'var(--muted)', marginTop: '0.25rem' }}>
-            Gates are per-release (§6 amended). Labels come from Admin config; dates are edited in the Releases tab.
+            Gate labels from team setup; dates are edited in Releases.
           </div>
         </div>
       </SectionPanel>

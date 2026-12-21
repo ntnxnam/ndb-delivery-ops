@@ -40,7 +40,7 @@ export function EmptyState({ teamId, fyHalf, onCreateRoster, onCreateRelease, re
         </button>
       </div>
       <p style={{ fontSize: '0.8rem', color: 'var(--muted)', marginTop: '1rem' }}>
-        Tip: Roster drives capacity (§5.2). Releases hold gate dates; capacity is measured from allocationStart to codeComplete.
+        Tip: Add people and gate dates to see capacity and commit status.
       </p>
     </div>
   );
@@ -54,7 +54,7 @@ export function FlagOffBanner() {
     >
       <h3 style={{ margin: '0 0 0.5rem 0', color: 'var(--warning-text, #856404)' }}>Capacity Planning is not enabled</h3>
       <p style={{ margin: 0, color: 'var(--warning-text, #856404)', fontSize: '0.9rem' }}>
-        Ask an admin to turn on <code>FEATURE_CAPACITY_PLANNING</code> and enable <code>capacity.enabled</code> for this team in Team Management.
+        Capacity Planning is off for this team. Ask an admin to enable it in Team Management.
       </p>
     </div>
   );

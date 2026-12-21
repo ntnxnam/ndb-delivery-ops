@@ -177,10 +177,7 @@ export default function CapacityPlanningPage() {
         <div>
           <h2 style={{ margin: 0 }}>Capacity Planning</h2>
           <p style={{ margin: '0.25rem 0 0 0', color: 'var(--muted)', fontSize: '0.9rem' }}>
-            Team <strong>{selectedTeam?.name || selectedTeamId}</strong> · FY start month {fyStartMonth} · {derived?.half ? `${derived.half.start} → ${derived.half.end}` : fyHalf}
-            <span style={{ marginLeft: '0.5rem', fontSize: '0.8rem', color: 'var(--muted)' }}>
-              (change team via top-bar Team selector; FY month from Admin → Team Management → {selectedTeamId || 'team'} → Capacity)
-            </span>
+            Team <strong>{selectedTeam?.name || selectedTeamId}</strong> · {derived?.half ? `${derived.half.start} → ${derived.half.end}` : fyHalf}
           </p>
         </div>
         <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap' }}>
@@ -203,7 +200,7 @@ export default function CapacityPlanningPage() {
             </div>
           )}
           {manualOnly && (
-            <span data-testid="manual-only-hint" style={{ fontSize: '0.8rem', color: 'var(--muted)', fontStyle: 'italic' }}>Manual only — set demandJql in Admin to enable Jira sync</span>
+            <span data-testid="manual-only-hint" style={{ fontSize: '0.8rem', color: 'var(--muted)', fontStyle: 'italic' }}>Jira sync not configured for this team</span>
           )}
           {syncedAt && !manualOnly && (
             <span data-testid="synced-at" style={{ fontSize: '0.8rem', color: 'var(--muted)' }}>Synced {new Date(syncedAt).toLocaleString()}</span>

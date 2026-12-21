@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { getApiBase } from '../shared/services/apiService';
 
-// No REACT_APP_JIRA_BASE_URL — resolved from server GET /api/config/public via getJiraBaseUrl().
-// No hardcoded host; client loads once at startup via PublicConfigContext.
+// JIRA base URL resolved from server GET /api/config/public via getJiraBaseUrl().
+// Client loads once at startup via PublicConfigContext.
 
 /** Cache for JIRA base URL (loaded once from public endpoint). */
 let jiraBaseUrlCache = null;

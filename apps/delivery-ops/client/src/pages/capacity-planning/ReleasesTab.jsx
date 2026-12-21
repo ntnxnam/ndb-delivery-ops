@@ -69,7 +69,7 @@ export function ReleasesTab({ releases, derived, onSave, saving }) {
       )}
 
       {local.length === 0 ? (
-        <p style={{ color: 'var(--muted)', fontSize: '0.9rem' }}>No releases in this FY half. Add one — gate dates live per release (§6 amended: Admin holds gate labels only; dates are per-release in this tab).</p>
+        <p style={{ color: 'var(--muted)', fontSize: '0.9rem' }}>No releases yet. Add one to set gate dates.</p>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
           {local.map((rel) => {

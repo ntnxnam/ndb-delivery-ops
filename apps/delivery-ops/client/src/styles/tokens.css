@@ -1,8 +1,7 @@
 /*
  * styles/tokens.css — canonical design tokens for portfolio-delivery-ops
  * ───────────────────────────────────────────────────────────────────────
- * Single source of truth. Every CSS file in the app references these
- * variables — no hardcoded hex lives outside this file.
+ * Single source of truth. Every CSS file references these tokens.
  *
  * Light is the default. Dark overrides live under html[data-theme="dark"]
  * (parked — inactive until THEMES_ROADMAP lands).
