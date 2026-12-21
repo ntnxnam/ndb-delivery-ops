@@ -101,6 +101,28 @@ router.put('/:teamId/plans/:fyHalf/items', express.json({ limit: '1mb' }), (req,
   }
 });
 
+// POST /api/capacity/:teamId/plans/:fyHalf/sync — pull Jira demand + merge
+router.post('/:teamId/plans/:fyHalf/sync', async (req, res) => {
+  const { teamId, fyHalf } = req.params;
+  const fh = capacityStore.sanitizeFyHalf(fyHalf);
+  if (!fh) return res.status(400).json({ error: 'Invalid fyHalf' });
+  const force = String(req.query.force || '').toLowerCase() === 'true';
+  const jiraToken = req.headers.authorization ? req.headers.authorization.replace(/^Bearer\s+/i, '').trim() : null;
+  try {
+    const result = await capacityService.syncPlan(teamId, fh, { jiraToken, force });
+    res.json(result);
+  } catch (e) {
+    const status = e.statusCode || (e.code === 'manual-only' ? 400 : 500);
+    if (status === 502 || e.statusCode === 502) {
+      return res.status(502).json({ error: e.message, cachedAt: e.cachedAt || null });
+    }
+    if (status === 400 && e.code === 'manual-only') {
+      return res.status(400).json({ error: 'manual-only' });
+    }
+    return res.status(status).json({ error: e.message });
+  }
+});
+
 // POST /api/capacity/:teamId/plans/:fyHalf/copy-from/:otherHalf
 router.post('/:teamId/plans/:fyHalf/copy-from/:otherHalf', (req, res) => {
   const { teamId, fyHalf, otherHalf } = req.params;

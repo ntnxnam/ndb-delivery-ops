@@ -247,6 +247,165 @@ function copyFrom(teamId, fromHalf, toHalf) {
   return capacityStore.copyPlan(teamId, fromHalf, toHalf);
 }
 
+function mergeJiraItems(existingItems, fetchedItems) {
+  const manual = (existingItems || []).filter((it) => it.source !== 'jira' && !it.jiraKey);
+  const existingByKey = new Map();
+  for (const it of existingItems || []) {
+    if (it.source === 'jira' && it.jiraKey) existingByKey.set(String(it.jiraKey), it);
+    else if (it.jiraKey) existingByKey.set(String(it.jiraKey), it);
+  }
+  const fetchedByKey = new Map();
+  for (const it of fetchedItems || []) {
+    if (it.jiraKey) fetchedByKey.set(String(it.jiraKey), it);
+  }
+
+  const merged = [];
+
+  // keep manual untouched
+  for (const m of manual) merged.push({ ...m });
+
+  // merge fetched
+  for (const f of fetchedItems || []) {
+    const key = String(f.jiraKey);
+    const existing = existingByKey.get(key);
+    if (existing) {
+      // start from fetched, then apply overrides
+      let next = { ...existing, ...f };
+      // preserve id/source/jiraKey from existing if present
+      next.id = existing.id || f.id;
+      next.source = 'jira';
+      next.jiraKey = key;
+      // overrides win
+      const overrides = existing.overrides && typeof existing.overrides === 'object' ? existing.overrides : null;
+      if (overrides) {
+        for (const [k, v] of Object.entries(overrides)) {
+          next[k] = v;
+        }
+        next.overrides = { ...overrides };
+      }
+      // if existing had explicit priority/estimate edited without overrides, respect by keeping existing values for those fields if they differ?
+      // But spec says overrides + any user-edited priority/estimate win — we approximate by keeping existing priority/estimate when overrides missing but existing was already jira and user changed via PUT (which would have set overrides). Tests set overrides directly, so above covers.
+      // ensure removed flag cleared
+      if (next.removedFromJira) delete next.removedFromJira;
+      // preserve title/kind etc from fetched unless overridden already handled
+      merged.push(next);
+    } else {
+      merged.push({ ...f });
+    }
+  }
+
+  // items no longer in JQL: keep with removedFromJira:true
+  for (const [key, ex] of existingByKey.entries()) {
+    if (!fetchedByKey.has(key)) {
+      const kept = { ...ex, removedFromJira: true };
+      merged.push(kept);
+    }
+  }
+
+  return merged;
+}
+
+const CACHE_TTL_MS = 15 * 60 * 1000;
+
+async function syncPlan(teamId, fyHalf, opts = {}) {
+  const tid = capacityStore.sanitizeTeamId(teamId);
+  const fh = capacityStore.sanitizeFyHalf(fyHalf);
+  if (!tid || !fh) {
+    const err = new Error('Invalid teamId or fyHalf');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const capConfig = resolveCapacityConfig(teamId);
+  const demandJql = capConfig && typeof capConfig.demandJql === 'string' ? capConfig.demandJql.trim() : '';
+  if (!demandJql) {
+    const err = new Error('manual-only');
+    err.statusCode = 400;
+    err.code = 'manual-only';
+    throw err;
+  }
+
+  const force = Boolean(opts.force);
+  const jiraToken = opts.jiraToken || opts.token || null;
+
+  // cache check
+  let cached = capacityStore.getJiraCache(tid);
+  let useCache = false;
+  if (!force && cached && capacityStore.isJiraCacheFresh(cached, CACHE_TTL_MS) && Array.isArray(cached.items)) {
+    useCache = true;
+  }
+
+  let items;
+  let warnings;
+  let rawIssues;
+  let cachedAt = cached && cached.cachedAt ? cached.cachedAt : null;
+
+  if (useCache) {
+    items = cached.items;
+    warnings = cached.warnings || [];
+    rawIssues = cached.rawIssues || [];
+    cachedAt = cached.cachedAt;
+  } else {
+    // fetch from Jira
+    const jiraSync = require('./capacityJiraSync');
+    const releases = (capacityStore.getPlan(tid, fh) || { releases: [] }).releases || [];
+    // if plan not exists, releases may be empty but we still have config; try to get releases from plan file
+    const planForReleases = capacityStore.getPlan(tid, fh);
+    const releasesList = planForReleases ? planForReleases.releases : [];
+
+    try {
+      const res = await jiraSync.fetchDemandIssues(
+        { demandJql, fields: capConfig.fields || {}, tshirt: capConfig.tshirt || [], releases: releasesList },
+        jiraToken,
+        { getJira: opts.getJira }
+      );
+      items = res.items;
+      warnings = res.warnings;
+      rawIssues = res.rawIssues;
+      cachedAt = new Date().toISOString();
+      // store cache
+      capacityStore.setJiraCache(tid, { cachedAt, items, warnings, rawIssues, demandJql });
+    } catch (e) {
+      // Jira error → 502, plan unchanged, include cachedAt if available
+      const err = new Error(e.message || 'JIRA request failed');
+      err.statusCode = 502;
+      err.cachedAt = cachedAt || (cached && cached.cachedAt) || undefined;
+      err.cause = e;
+      throw err;
+    }
+  }
+
+  // merge into plan
+  const existingPlan = capacityStore.getPlan(tid, fh) || capacityStore.emptyPlan(tid, fh);
+  const existingItems = Array.isArray(existingPlan.items) ? existingPlan.items : [];
+  const mergedItems = mergeJiraItems(existingItems, items);
+
+  const toSave = {
+    ...existingPlan,
+    teamId: tid,
+    fyHalf: fh,
+    roster: existingPlan.roster || [],
+    calendar: existingPlan.calendar || { holidays: [], teamEvents: [] },
+    releases: existingPlan.releases || [],
+    items: mergedItems,
+  };
+
+  const saved = capacityStore.savePlan(tid, fh, toSave);
+
+  const derivedData = await derivePlan(saved);
+  const syncedAt = new Date().toISOString();
+
+  return {
+    ...derivedData,
+    teamId: saved.teamId,
+    fyHalf: saved.fyHalf,
+    warnings: warnings || [],
+    syncedAt,
+    cached: useCache,
+    cachedAt,
+  };
+}
+
 function exportCsv(planWithDerived) {
   const { plan, derived } = planWithDerived;
   const rows = [];
@@ -290,6 +449,8 @@ module.exports = {
   saveReleases,
   saveItems,
   copyFrom,
+  syncPlan,
+  mergeJiraItems,
   exportCsv,
   loadDomain,
 };

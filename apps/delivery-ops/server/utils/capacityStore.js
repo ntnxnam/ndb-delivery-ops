@@ -175,6 +175,43 @@ function deletePlan(teamId, fyHalf) {
   return true;
 }
 
+function jiraCachePath(teamId) {
+  const tid = sanitizeTeamId(teamId);
+  if (!tid) return null;
+  return path.join(getDataDir(), tid, 'jira-cache.json');
+}
+
+function getJiraCache(teamId) {
+  const p = jiraCachePath(teamId);
+  if (!p || !fs.existsSync(p)) return null;
+  try {
+    const raw = fs.readFileSync(p, 'utf8');
+    return JSON.parse(raw);
+  } catch (e) {
+    console.warn('[capacityStore] getJiraCache parse error', teamId, e.message);
+    return null;
+  }
+}
+
+function setJiraCache(teamId, data) {
+  const p = jiraCachePath(teamId);
+  if (!p) throw new Error('Invalid teamId for cache');
+  ensureTeamDir(teamId);
+  const dir = path.dirname(p);
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+  const tmp = `${p}.${crypto.randomUUID()}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(data, null, 2), 'utf8');
+  fs.renameSync(tmp, p);
+  return data;
+}
+
+function isJiraCacheFresh(cache, ttlMs = 15 * 60 * 1000) {
+  if (!cache || !cache.cachedAt) return false;
+  const at = new Date(cache.cachedAt).getTime();
+  if (!Number.isFinite(at)) return false;
+  return Date.now() - at < ttlMs;
+}
+
 // For tests: clear dir
 function _clearTeam(teamId) {
   const dir = teamDir(teamId);
@@ -197,5 +234,9 @@ module.exports = {
   deletePlan,
   emptyPlan,
   SCHEMA_VERSION,
+  jiraCachePath,
+  getJiraCache,
+  setJiraCache,
+  isJiraCacheFresh,
   _clearTeam,
 };
