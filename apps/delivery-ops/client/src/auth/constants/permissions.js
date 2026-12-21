@@ -66,7 +66,7 @@ export const TAB_PERMISSIONS = {
   '/schedules': [PERMISSIONS.TPM_PULSE_VIEW],
   '/tpm/pulse': [PERMISSIONS.TPM_PULSE_VIEW],
   '/tpm/jql-builder': [PERMISSIONS.TPM_PULSE_VIEW],
-  '/capacity-planning': []
+  '/capacity-planning': [] // [] = all authenticated users (see usePermissions.canAccessTab: length 0 → true; ProtectedRoute: length 0 → hasRequiredPermissions stays true)
 };
 
 // Legacy permission array mapping for migration compatibility.

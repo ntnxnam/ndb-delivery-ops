@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useTeam } from '../../contexts/TeamContext';
 import { TeamRequiredGate } from '../../layout/components/TeamRequiredGate';
 import { SectionPanel } from '../../design-system';
-import { ENABLE_CAPACITY_PLANNING } from '../../config/featureFlags';
+import { useCapacityFlag } from '../../hooks/useCapacityFlag';
 import * as capacityApi from '../../services/capacityService';
 import { EmptyState, FlagOffBanner } from './EmptyState';
 import { OverviewTab } from './OverviewTab';
@@ -16,9 +16,9 @@ export default function CapacityPlanningPage() {
 
   const fyStartMonth = selectedTeam?.capacity?.fyStartMonth ?? selectedTeam?.teamBoardConfig?.capacity?.fyStartMonth ?? 8;
 
+  const { enabled: flagEnabled, loading: flagLoading } = useCapacityFlag();
   const [fyHalf, setFyHalf] = useState(() => capacityApi.fyHalfForDate(new Date(), fyStartMonth) || 'FY27-H1');
   const [tab, setTab] = useState('Overview');
-  const [flagEnabled, setFlagEnabled] = useState(null);
   const [plansList, setPlansList] = useState([]);
   const [planData, setPlanData] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -30,17 +30,6 @@ export default function CapacityPlanningPage() {
     const cur = capacityApi.fyHalfForDate(new Date(), fyStartMonth);
     if (cur) setFyHalf(cur);
   }, [fyStartMonth]);
-
-  // Fetch flag
-  useEffect(() => {
-    let cancelled = false;
-    capacityApi.getCapacityFlag().then((res) => {
-      if (!cancelled) setFlagEnabled(Boolean(res.enabled));
-    }).catch(() => {
-      if (!cancelled) setFlagEnabled(false);
-    });
-    return () => { cancelled = true; };
-  }, []);
 
   const fetchPlans = useCallback(async () => {
     if (!selectedTeamId) return;
@@ -113,7 +102,15 @@ export default function CapacityPlanningPage() {
     }
   };
 
-  if (!ENABLE_CAPACITY_PLANNING) {
+  if (flagLoading) {
+    return (
+      <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--muted)' }} data-testid="capacity-flag-loading">
+        Checking capacity flag…
+      </div>
+    );
+  }
+
+  if (flagEnabled !== true) {
     return <FlagOffBanner />;
   }
 
@@ -127,10 +124,6 @@ export default function CapacityPlanningPage() {
 
   if (!hasTeamSelected) {
     return <TeamRequiredGate selectorId="capacity-team-select" description="Capacity planning is per team and FY half. Pick a team to view its plan." />;
-  }
-
-  if (flagEnabled === false) {
-    return <FlagOffBanner />;
   }
 
   const fyOptions = capacityApi.listFyHalves(fyStartMonth, 6);
