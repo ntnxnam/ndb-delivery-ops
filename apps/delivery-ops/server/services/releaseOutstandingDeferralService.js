@@ -952,9 +952,21 @@ function resolveTeam(teamId) {
   const board = loadTeamBoardConfig();
   const requested = normalizeTeamId(teamId) || normalizeTeamId(board.defaultTeamId) || 'ndb';
   const team = getTeamById(requested) || getTeamById(board.defaultTeamId);
+  const pid = (team && team.id) || requested;
+  let projectKey;
+  try {
+    const { getDefaultReleaseProject } = require('../utils/releaseProjectsConfig');
+    projectKey = getDefaultReleaseProject(pid);
+  } catch (e) {
+    if (e.message && (e.message.includes('releaseProjects') || e.message.includes('ProductService') || e.message.includes('productId'))) {
+      const err = new Error(e.message); err.statusCode = 400; err.code = 'TEAM_CONFIG_MISSING'; err.field = 'releaseProjects.primary'; throw err;
+    }
+    projectKey = team?.projectKey || null;
+  }
+  if (!projectKey) { const err = new Error(`Set releaseProjects.primary for ${pid} in Admin`); err.statusCode = 400; err.code = 'TEAM_CONFIG_MISSING'; err.field = 'releaseProjects.primary'; throw err; }
   return {
     teamId: (team && team.id) || requested,
-    projectKey: team?.projectKey || 'ERA',
+    projectKey,
     jiraBaseUrl: process.env.JIRA_BASE_URL || 'https://jira.nutanix.com',
   };
 }

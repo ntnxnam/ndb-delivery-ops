@@ -265,7 +265,7 @@ function formatDate(dateValue) {
 
 // Email endpoint moved to routes/email.js
 
-// Error handling middleware - must be last
+// Error handling middleware - must be last (TEAM_CONFIG_MISSING 4xx shaped per requirements)
 app.use((err, req, res, next) => {
   const status = err.status || err.statusCode || 500;
   logger.error('Unhandled error', err, {
@@ -277,8 +277,20 @@ app.use((err, req, res, next) => {
   const message = NODE_ENV === 'production'
     ? 'An internal server error occurred'
     : (err.message || 'An unexpected error occurred');
+  if (err.code === 'TEAM_CONFIG_MISSING') {
+    return res.status(status).json({
+      code: 'TEAM_CONFIG_MISSING',
+      field: err.field || 'team config',
+      message: err.message || message,
+      error: message,
+      ...(NODE_ENV !== 'production' && err.stack && { stack: err.stack })
+    });
+  }
   res.status(status).json({
     error: message,
+    ...(err.code && { code: err.code }),
+    ...(err.field && { field: err.field }),
+    ...(err.publicError && { publicError: err.publicError }),
     ...(NODE_ENV !== 'production' && err.message && { message: err.message }),
     ...(NODE_ENV !== 'production' && err.stack && { stack: err.stack })
   });

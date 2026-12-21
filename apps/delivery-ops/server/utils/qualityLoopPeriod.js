@@ -154,7 +154,11 @@ function escapeLinkedInner(jql) { return String(jql).replace(/"/g, '\\"'); }
 function jqlOpenAtEnd(base, pe) { return `${wrapBase(base)} AND created <= ${quoteDate(pe)} AND (resolutiondate is EMPTY OR resolutiondate > ${quoteDate(pe)})`; }
 function jqlCreatedInWindow(base, ps, pe) { return `${wrapBase(base)} AND created >= ${quoteDate(ps)} AND created <= ${quoteDate(pe)}`; }
 function jqlResolvedInWindow(base, ps, pe) { return `${wrapBase(base)} AND resolutiondate >= ${quoteDate(ps)} AND resolutiondate <= ${quoteDate(pe)}`; }
-function jqlFixShipped(base, pe, projectKey) { const pk = String(projectKey || 'ERA').trim(); return `${wrapBase(base)} AND resolutiondate <= ${quoteDate(pe)} AND fixVersion in releasedVersions(${pk})`; }
+function jqlFixShipped(base, pe, projectKey) {
+  const pk = String(projectKey || '').trim();
+  if (!pk) { const err=new Error('jqlFixShipped: projectKey is required — set releaseProjects.primary for team in Admin'); err.statusCode=400; err.code='TEAM_CONFIG_MISSING'; err.field='releaseProjects.primary'; throw err; }
+  return `${wrapBase(base)} AND resolutiondate <= ${quoteDate(pe)} AND fixVersion in releasedVersions(${pk})`;
+}
 function jqlLeakedByRelease(base, release) { return `${wrapBase(base)} AND affectedVersion = "${escapeJqlString(release)}"`; }
 function jqlCohortFixedIn(base, release, fixRelease) { return `${wrapBase(base)} AND affectedVersion = "${escapeJqlString(release)}" AND fixVersion = "${escapeJqlString(fixRelease)}" AND resolutiondate is not EMPTY`; }
 function jqlCohortCreatedInMonth(base, release, ps, pe) { return `${wrapBase(base)} AND affectedVersion = "${escapeJqlString(release)}" AND created >= ${quoteDate(ps)} AND created <= ${quoteDate(pe)}`; }

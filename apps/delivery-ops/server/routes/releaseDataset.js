@@ -468,9 +468,7 @@ router.get('/velocity', auth, async (req, res) => {
     try {
       sprintCalendar = productService.getSprintCalendar(productId);
     } catch (e) {
-      return res
-        .status(400)
-        .json({ success: false, error: e.message });
+      return res.status(400).json({ success: false, code: 'TEAM_CONFIG_MISSING', field: 'sprintCalendar', message: 'Set sprintCalendar for '+productId+' in Admin', error: e.message });
     }
 
     const cachedTickets = loadCachedReleaseTickets(
@@ -574,7 +572,7 @@ router.get('/forecast', auth, async (req, res) => {
     try {
       sprintCalendar = productService.getSprintCalendar(productId);
     } catch (e) {
-      return res.status(400).json({ success: false, error: e.message });
+      return res.status(400).json({ success: false, code: 'TEAM_CONFIG_MISSING', field: 'sprintCalendar', message: 'Set sprintCalendar for '+productId+' in Admin', error: e.message });
     }
 
     const cachedTickets = loadCachedReleaseTickets(
@@ -2214,7 +2212,7 @@ router.post('/sync', auth, async (req, res) => {
     try {
       sprintCalendar = productService.getSprintCalendar(productId);
     } catch (e) {
-      return sendError(e?.message || 'Sprint calendar is not configured for this team');
+      { const _msg = e?.message || 'Sprint calendar is not configured for this team'; const _isTCM = _msg.includes('sprintCalendar') || _msg.includes('TEAM_CONFIG'); if(_isTCM) return res.status(400).json({ success:false, code:'TEAM_CONFIG_MISSING', field:'sprintCalendar', message: 'Set sprintCalendar for '+productId+' in Admin', error:_msg }); return sendError(_msg); }
     }
 
     const env = { ...loadEnv({ requirePat: false }), jiraPat: userJiraPat };
@@ -2427,7 +2425,7 @@ router.post('/sync/bucket', auth, async (req, res) => {
     try {
       sprintCalendar = productService.getSprintCalendar(productId);
     } catch (e) {
-      return sendError(e?.message || 'Sprint calendar is not configured for this team');
+      { const _msg = e?.message || 'Sprint calendar is not configured for this team'; const _isTCM = _msg.includes('sprintCalendar') || _msg.includes('TEAM_CONFIG'); if(_isTCM) return res.status(400).json({ success:false, code:'TEAM_CONFIG_MISSING', field:'sprintCalendar', message: 'Set sprintCalendar for '+productId+' in Admin', error:_msg }); return sendError(_msg); }
     }
 
     const env = { ...loadEnv({ requirePat: false }), jiraPat: userJiraPat };

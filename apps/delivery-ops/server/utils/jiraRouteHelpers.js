@@ -117,11 +117,23 @@ function resolveRequestedTeam(teamId) {
 function sendServiceError(res, error, fallbackMessage, opts = {}) {
   const status = error.statusCode || error.response?.status || 500;
   const isClientError = status >= 400 && status < 500;
+  if (error.code === 'TEAM_CONFIG_MISSING') {
+    return res.status(status).json({
+      success: false,
+      code: 'TEAM_CONFIG_MISSING',
+      field: error.field || 'team config',
+      message: error.message || fallbackMessage,
+      error: error.message || fallbackMessage,
+    });
+  }
   const body = {
     success: false,
     error: isClientError ? (error.message || fallbackMessage) : fallbackMessage,
     message: error.message,
   };
+  if (error.code) body.code = error.code;
+  if (error.field) body.field = error.field;
+  if (error.publicError) body.publicError = error.publicError;
   if (error.details !== undefined) body.details = error.details;
   if (opts.includeStack && process.env.NODE_ENV !== 'production') {
     body.stack = error.stack;

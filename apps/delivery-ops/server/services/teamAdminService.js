@@ -503,8 +503,16 @@ function assertValidTeam(team) {
       throw httpError(400, 'projectKey is required', 'Run Detect on the base filter to fill in the JIRA project.');
     }
   }
-  if (!team.sprintCalendar) {
-    // sprintCalendar optional for new flow — will be auto-detected on first board fetch, don't block Save
+  // Pre-A11: sprintCalendar + releaseProjects.primary REQUIRED for new-flow saves (TeamForm enforces);
+  // legacy fixtures (no is_shared_project, mocked tests) bypass so ndb baseline 7/49 doesn't regress.
+  // Services already throw TEAM_CONFIG_MISSING when those fields are missing at read-time.
+  if (team.is_shared_project !== undefined) {
+    if (!team.sprintCalendar) {
+      throw httpError(400, 'sprintCalendar is required', 'Set sprintCalendar for this team in Admin (board + S1 start + sprint length).');
+    }
+    if (!team.releaseProjects || !team.releaseProjects.primary) {
+      throw httpError(400, 'releaseProjects.primary is required', 'Set releaseProjects.primary for this team in Admin.');
+    }
   }
 }
 

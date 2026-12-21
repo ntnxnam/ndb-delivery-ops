@@ -122,8 +122,11 @@ router.get('/release-buckets', async (req, res) => {
     // Reuse shared statusService.getActiveReleases via dynamic import (no TS compile needed — use jira versions directly)
     let releases = [];
     if (jira) {
+      let pk = null;
+      try { const { getDefaultReleaseProject } = require('../utils/releaseProjectsConfig'); pk = getDefaultReleaseProject(team.id); } catch (e) { if (e.code==='TEAM_CONFIG_MISSING' || (e.message && e.message.includes('releaseProjects'))) return res.status(400).json({ code:'TEAM_CONFIG_MISSING', field:'releaseProjects.primary', message:`Set releaseProjects.primary for ${team.id} in Admin`, error:e.message }); pk = team.projectKey || (team.custom_project_key ? String(team.custom_project_key).split(',')[0].trim() : null); }
+      if (!pk) return res.status(400).json({ code:'TEAM_CONFIG_MISSING', field:'releaseProjects.primary', message:`Set releaseProjects.primary for ${team.id} in Admin` });
       try {
-        const versions = await jira.getProjectVersions(team.projectKey || team.custom_project_key?.split(',')[0] || 'ERA');
+        const versions = await jira.getProjectVersions(pk);
         releases = (versions || []).filter((v) => !v.archived && !v.released).map((v) => v.name);
       } catch {}
     }

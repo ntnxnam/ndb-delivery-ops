@@ -119,9 +119,24 @@ function resolveTeam(teamId) {
   const board = loadTeamBoardConfig();
   const requested = normalizeTeamId(teamId) || normalizeTeamId(board.defaultTeamId) || 'ndb';
   const team = getTeamById(requested) || getTeamById(board.defaultTeamId);
+  let projectKey;
+  const pid = (team && team.id) || requested;
+  try {
+    const { getDefaultReleaseProject } = require('../utils/releaseProjectsConfig');
+    projectKey = getDefaultReleaseProject(pid);
+  } catch (e) {
+    if (e.message && (e.message.includes('releaseProjects') || e.message.includes('productId') || e.message.includes('ProductService'))) {
+      const err = new Error(e.message); err.statusCode = 400; err.code = 'TEAM_CONFIG_MISSING'; err.field = 'releaseProjects.primary'; throw err;
+    }
+    projectKey = team?.projectKey || null;
+  }
+  if (!projectKey) {
+    const err = new Error(`ProductService: product '${pid}' has no releaseProjects.primary configured. Set releaseProjects.primary for ${pid} in Admin`);
+    err.statusCode = 400; err.code = 'TEAM_CONFIG_MISSING'; err.field = 'releaseProjects.primary'; throw err;
+  }
   return {
     teamId: (team && team.id) || requested,
-    projectKey: team?.projectKey || 'ERA',
+    projectKey,
     jiraBaseUrl: process.env.JIRA_BASE_URL || 'https://jira.nutanix.com',
     companionProjects: companionProjectKeys(team),
   };
@@ -188,13 +203,17 @@ function deferredPresentClause(release) {
 function buildOutstandingJqls(
   release,
   companionProjects = DEFAULT_COMPANION_PROJECTS,
-  primaryProject = 'ERA'
+  primaryProject = null
 ) {
   const all = releaseAllClause(release);
   const companions = (companionProjects || DEFAULT_COMPANION_PROJECTS).filter(Boolean);
   const notCompanion =
     companions.length > 0 ? ` AND project not in (${companions.join(', ')})` : '';
-  const primary = String(primaryProject || 'ERA').trim() || 'ERA';
+  const primary = String(primaryProject || '').trim();
+  if (!primary) {
+    const err = new Error('buildOutstandingJqls: primaryProject is required — pass team releaseProjects.primary');
+    err.statusCode = 400; err.code='TEAM_CONFIG_MISSING'; err.field='releaseProjects.primary'; throw err;
+  }
   const notDeferred = ` AND ${deferredExcludedClause(release)}`;
   const openDevQa = `status not in (Resolved, Closed)`;
 
@@ -388,8 +407,9 @@ async function fetchBucket(jira, jql, release) {
  * Universe: (All-filter OR fixVersion) ∧ statusCategory != Done ∧ project not in (ERA, FEAT).
  * Chip label = project key (TECHPUBS, OSS, …).
  */
-async function fetchOpenByProject(jira, release, primaryProject = 'ERA') {
-  const primary = String(primaryProject || 'ERA').trim() || 'ERA';
+async function fetchOpenByProject(jira, release, primaryProject = null) {
+  const primary = String(primaryProject || '').trim();
+  if (!primary) { const err=new Error('fetchOpenByProject: primaryProject is required'); err.statusCode=400; err.code='TEAM_CONFIG_MISSING'; err.field='releaseProjects.primary'; throw err; }
   const exclude = new Set([primary, ...BY_PROJECT_EXCLUDE]);
   const excludeKeys = [...exclude].filter(Boolean);
   const all = releaseAllClause(release);

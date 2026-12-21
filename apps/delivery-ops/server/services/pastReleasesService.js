@@ -139,6 +139,11 @@ async function getPastReleases({ token, period = 'overall', value = null, teamId
     throw err;
   }
 
+  // Validate required releaseProjects.primary early — 4xx with TEAM_CONFIG_MISSING, no ERA fallback
+  let projectKey;
+  try { const { getDefaultReleaseProject: _gdrp } = require('../utils/releaseProjectsConfig'); projectKey = _gdrp(team.id || requested); } catch (e) { if (e.code==='TEAM_CONFIG_MISSING' || (e.message && (e.message.includes('releaseProjects') || e.message.includes('ProductService') || e.message.includes('productId')))) { e.statusCode=400; e.code='TEAM_CONFIG_MISSING'; e.field='releaseProjects.primary'; throw e; } projectKey = team.projectKey || null; }
+  if (!projectKey) { const err=new Error(`Set releaseProjects.primary for ${team.id || requested} in Admin`); err.statusCode=400; err.code='TEAM_CONFIG_MISSING'; err.field='releaseProjects.primary'; throw err; }
+
   const jira = await getJira(token);
   const versions = await listFixVersionsForTeam(team, jira, { includeReleased: true });
 
@@ -210,7 +215,7 @@ async function getPastReleases({ token, period = 'overall', value = null, teamId
   return {
     window: win,
     teamId: team.id || requested,
-    projectKey: team.projectKey || 'ERA',
+    projectKey,
     jiraBaseUrl: jiraBaseUrl(),
     releases: pastVersions.map((v) => ({ name: v.name, released: !!v.released, releaseDate: v.releaseDate || null, effectiveDate: effectiveReleaseDate(v, gatesMap), gates: gatesForRelease(v.name, gatesMap) })),
     byRelease,

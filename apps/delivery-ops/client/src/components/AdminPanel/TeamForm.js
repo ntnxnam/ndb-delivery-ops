@@ -451,7 +451,7 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
   const nameError = triedSave && !name.trim() ? 'Team name is required' : '';
   const compError = triedSave && components.length === 0 ? 'Add at least one component' : '';
   const customError = triedSave && !isShared && !customKey.trim() ? 'Custom project key is required' : '';
-  const _boardError = triedSave && !selection.boardId ? '' : ''; // board optional per spec, warn only
+  const sprintCalendarError = triedSave && !selection.sprintCalendar ? 'Sprint calendar is required — set board and load S1 start + sprint length' : '';
   const releasePrimaryError = triedSave && !releasePrimary.trim() ? 'Primary release project is required' : (releasePrimary.trim() && !/^[A-Z][A-Z0-9_]+$/.test(releasePrimary.trim().toUpperCase()) ? 'Invalid project key (A-Z, 0-9, _)' : '');
   const releaseCompanionsError = (() => {
     const bad = (releaseCompanions || []).filter((v) => !/^[A-Z][A-Z0-9_]+$/.test(String(v || '').trim().toUpperCase()));
@@ -462,8 +462,17 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
   const releasePrefixError = releasePrefix.trim() && !/^[A-Z0-9\- ]+$/.test(releasePrefix.trim()) ? 'Must be uppercase letters, numbers, hyphen, space' : '';
   const confluenceSpaceKeyError = confluenceSpaceKey.trim() && !/^[A-Z][A-Z0-9]+$/.test(confluenceSpaceKey.trim().toUpperCase()) ? 'Invalid space key (A-Z, 0-9, start with letter)' : '';
 
-  // TeamForm.js:canSave — Component mandatory for every team — no save without >=1 component (spec 2026-12-16)
-  const canSave = Boolean(name.trim() && teamId && components.length > 0 && (!isShared ? customKey.trim() : true) && releasePrimary.trim() && !releasePrimaryError && !releaseCompanionsError && !featureProjectKeyError && !labelPrefixError && !releasePrefixError && !confluenceSpaceKeyError) && !saving;
+  // Prefill primary from projectKey/custom_project_key when empty (A11): infer from first custom key or projectKey
+  React.useEffect(() => {
+    if (releasePrimary.trim()) return;
+    const inferred = !isShared
+      ? (dedupeTrim(String(customKey || '').split(/[,;]+/))[0] || String(selection.projectKey || '').trim().toUpperCase() || '')
+      : (String(selection.projectKey || '').trim().toUpperCase() || '');
+    if (inferred && /^[A-Z][A-Z0-9_]+$/.test(inferred)) setReleasePrimary(inferred);
+  }, [isShared, customKey, selection.projectKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // TeamForm.js:canSave — Component + sprintCalendar + releasePrimary mandatory (pre-A11)
+  const canSave = Boolean(name.trim() && teamId && components.length > 0 && (!isShared ? customKey.trim() : true) && releasePrimary.trim() && selection.sprintCalendar && !sprintCalendarError && !releasePrimaryError && !releaseCompanionsError && !featureProjectKeyError && !labelPrefixError && !releasePrefixError && !confluenceSpaceKeyError) && !saving;
 
   const handleSave = async () => {
     setTriedSave(true);
@@ -706,6 +715,7 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
         {selection.calendarError && <div role="alert" style={{ color: '#b45309', fontSize: '12px', marginTop: '6px' }}>{selection.calendarError}</div>}
         {selection.sprintCalendar && <div style={{ fontSize: '12px', color: '#065f46', marginTop: '6px', background: '#ecfdf5', padding: '6px 8px', borderRadius: '4px' }}>S1 {selection.sprintCalendar.s1StartIso} · {selection.sprintCalendar.sprintDays} days</div>}
         {!selection.sprintCalendar && selection.calendarManual && <div style={{ fontSize: '12px', color: '#92400e', marginTop: '6px' }}>Could not detect calendar — fill manually below or check board ID.</div>}
+        {sprintCalendarError && <div style={fieldError}>{sprintCalendarError}</div>}
         {editMode && <div style={{ fontSize: '12px', color: '#374151', marginTop: '6px' }}>Current: {summary(initialTeam)}</div>}
       </div>
 

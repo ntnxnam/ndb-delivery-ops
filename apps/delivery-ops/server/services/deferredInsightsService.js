@@ -64,10 +64,20 @@ function getTeamMeta(teamId) {
   const nid = normalizeTeamId(teamId);
   const team = (board.teams || []).find((t) => normalizeTeamId(t.id) === nid) || null;
   const labelPrefix = String(team?.labelPrefix || 'ndb-').toLowerCase(); // e.g. "ndb-"
-  // Strip trailing dash for getLabelPattern which expects prefix without dash
   const prefixForLabel = labelPrefix.replace(/-+$/, '') || 'ndb';
   const releasePrefix = String(team?.releasePrefix || 'NDB-').trim() || 'NDB-';
-  const projectKey = String(team?.projectKey || team?.featureProjectKey || 'ERA').trim() || 'ERA';
+  let projectKey = null;
+  const pid = (team && team.id) || nid || board.defaultTeamId || 'ndb';
+  try {
+    const { getDefaultReleaseProject } = require('../utils/releaseProjectsConfig');
+    projectKey = getDefaultReleaseProject(pid);
+  } catch (e) {
+    if (e.message && (e.message.includes('releaseProjects') || e.message.includes('ProductService') || e.message.includes('productId'))) {
+      const err=new Error(e.message); err.statusCode=400; err.code='TEAM_CONFIG_MISSING'; err.field='releaseProjects.primary'; throw err;
+    }
+    projectKey = String(team?.projectKey || team?.featureProjectKey || '').trim() || null;
+  }
+  if (!projectKey) { const err=new Error(`Product '${pid}' has no releaseProjects.primary configured. Set releaseProjects.primary for ${pid} in Admin`); err.statusCode=400; err.code='TEAM_CONFIG_MISSING'; err.field='releaseProjects.primary'; throw err; }
   return { team, labelPrefix, prefixForLabel, releasePrefix, projectKey };
 }
 

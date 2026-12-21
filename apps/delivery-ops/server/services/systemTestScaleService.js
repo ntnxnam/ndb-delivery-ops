@@ -175,7 +175,15 @@ function formatJqlList(values) {
 
 function stPulseBaseJql(cfg) {
   const st = cfg.stPulse || {};
-  const project = st.project || 'ERA';
+  let project = st.project ? String(st.project).trim() : '';
+  if (!project) {
+    // Derive from teamId via releaseProjects.primary — no ERA fallback
+    const teamId = cfg.teamId || cfg.teamCode || null;
+    if (teamId) {
+      try { const { getDefaultReleaseProject } = require('../utils/releaseProjectsConfig'); project = getDefaultReleaseProject(teamId); } catch (e) { if (e.code==='TEAM_CONFIG_MISSING' || (e.message && e.message.includes('releaseProjects'))) throw e; }
+    }
+  }
+  if (!project) { const err=new Error('stPulseBaseJql: project is required — set releaseProjects.primary for team in Admin or stPulse.project'); err.statusCode=400; err.code='TEAM_CONFIG_MISSING'; err.field='releaseProjects.primary'; throw err; }
   const labels = formatJqlList(st.labels || []);
   const types = formatJqlList(st.issueTypes || ['Bug', 'Improvement']);
   if (!labels || !types) return null;
@@ -217,7 +225,12 @@ function buildStPulseJql(cfg, key, rel) {
  */
 function buildStPulseLabelJql(cfg, label, openOnly = false) {
   const st = cfg.stPulse || {};
-  const project = st.project || 'ERA';
+  let project = st.project ? String(st.project).trim() : '';
+  if (!project) {
+    const teamId = cfg.teamId || cfg.teamCode || null;
+    if (teamId) { try { const { getDefaultReleaseProject } = require('../utils/releaseProjectsConfig'); project = getDefaultReleaseProject(teamId); } catch (e) { if (e.code==='TEAM_CONFIG_MISSING' || (e.message && e.message.includes('releaseProjects'))) throw e; } }
+  }
+  if (!project) { const err=new Error('buildStPulseLabelJql: project is required — set releaseProjects.primary for team in Admin or stPulse.project'); err.statusCode=400; err.code='TEAM_CONFIG_MISSING'; err.field='releaseProjects.primary'; throw err; }
   const types = formatJqlList(st.issueTypes || ['Bug', 'Improvement']);
   const labelTok = formatJqlList([label]);
   if (!labelTok || !types) return null;

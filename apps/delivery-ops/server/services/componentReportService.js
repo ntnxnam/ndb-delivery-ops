@@ -9,6 +9,7 @@ const { runSearchByJql } = require('../utils/jiraSearchByJql');
 const { getJira, searchPages } = require('../utils/jiraClient');
 const { getTeamById, loadTeamBoardConfig } = require('../utils/teamConfig');
 const { loadKpiConfigSync, getKpisForTeam } = require('../utils/teamConfig');
+const { getDefaultReleaseProject } = require('../utils/releaseProjectsConfig');
 const { formatDate } = require('../utils/dateFormatter');
 const derive = require('../../../../shared/src/domain/componentReportDerive.cjs');
 
@@ -16,8 +17,16 @@ function getProjectKeyForTeam(teamId) {
   const team = teamId ? getTeamById(teamId) : null;
   if (team && team.projectKey) return String(team.projectKey).trim();
   const cfg = loadTeamBoardConfig();
-  const def = cfg.teams && cfg.teams[0];
-  return (def && def.projectKey) || 'ERA';
+  const pid = (team && team.id) || (cfg.defaultTeamId) || (cfg.teams && cfg.teams[0] && cfg.teams[0].id) || teamId || 'ndb';
+  try {
+    return getDefaultReleaseProject(pid);
+  } catch (e) {
+    const err = new Error(e.message);
+    err.statusCode = 400;
+    err.code = 'TEAM_CONFIG_MISSING';
+    err.field = 'releaseProjects.primary';
+    throw err;
+  }
 }
 
 function getProductMeta(teamId) {
@@ -25,22 +34,30 @@ function getProductMeta(teamId) {
   if (!team) {
     const cfg = loadTeamBoardConfig();
     const t = cfg.teams && cfg.teams[0];
+    const pid = (t && t.id) || cfg.defaultTeamId || teamId || 'ndb';
+    let pk;
+    try { pk = getDefaultReleaseProject(pid); } catch (e) { pk = null; if (e.message && e.message.includes('releaseProjects')) { const err = new Error(e.message); err.statusCode = 400; err.code='TEAM_CONFIG_MISSING'; err.field='releaseProjects.primary'; throw err; } }
     return {
       labelPrefix: (t && t.labelPrefix) || (t && t.id ? `${t.id}-` : ''),
       releasePrefix: (t && t.releasePrefix) || (t && t.name ? `${t.name}-` : ''),
       activeVersionNames: (t && t.activeVersionNames) || ['master'],
       baseFilter: (t && (t.baseFilter || t.base_jql)) || '',
-      projectKey: (t && t.projectKey) || 'ERA',
+      projectKey: pk || (t && t.projectKey) || null,
       leadership: (t && t.leadership) || null,
       componentOwnership: (t && t.componentOwnership) || {},
     };
+  }
+  let pk;
+  try { pk = getDefaultReleaseProject(team.id); } catch (e) {
+    if (e.message && (e.message.includes('releaseProjects') || e.message.includes('productId'))) { const err=new Error(e.message); err.statusCode=400; err.code='TEAM_CONFIG_MISSING'; err.field='releaseProjects.primary'; throw err; }
+    pk = team.projectKey;
   }
   return {
     labelPrefix: team.labelPrefix || (team.id ? `${team.id}-` : ''),
     releasePrefix: team.releasePrefix || (team.name ? `${team.name}-` : (team.id ? `${team.id}-` : '')),
     activeVersionNames: team.activeVersionNames || ['master'],
     baseFilter: team.baseFilter || team.base_jql || '',
-    projectKey: team.projectKey || 'ERA',
+    projectKey: pk || team.projectKey || null,
     leadership: team.leadership || null,
     componentOwnership: team.componentOwnership || {},
   };
