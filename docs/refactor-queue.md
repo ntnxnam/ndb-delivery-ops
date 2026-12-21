@@ -70,10 +70,10 @@
 - [x] C4 | server/services/outstandingWorkbenchService.js (1176→1219) → split ≤300 lines, barrel re-export — done (8 files: constants 107 + team 155 + jql 157 + fetch 196 + buckets 210 + report 297 + email 76 + index 19; max 297 <300, barrel preserves 6 exports, check:compile PASS, ndb 7/49 baseline, 10bcad4)
 - [x] C5 | shared/src/services/releaseDatasetService.ts (1463) → split ≤300 lines, barrel re-export — done (9 files: constants 121 + types 256 + ticketMapping 206 + bucketFetch 218 + assemble 64 + releaseFetch 272 + labels 142 + processMaster 166 + index 23; max 272 <300, ESM barrel preserves exports, check:compile PASS, shared 45 pass, ndb 7/49 baseline, 0120524)
 - [x] C6 | client ReleaseVersionTableCell.js (1126) → split ≤300 lines, barrel re-export — done (11 files: ReleaseVersionTableCell 51 + fieldHelpers 94 + collaterals 24 + riskDetails 74 + quality 97 + checkpointDates 68 + teamContacts 45 + riskCells 36 + executiveCells 87 + defaultCells 100 + index 6; max 100 <300, barrel preserves default import, check:compile PASS, ndb 7/49 baseline, c6b76b8; fix lint unused getFieldValue)
-- [ ] C7 | client DependencyViewPage/index.js (993) + DependencySwimlanes.js (852) → split
+- [x] C7 | client DependencyViewPage/index.js (993→1001) + DependencySwimlanes.js (852→862) → split ≤300 lines, barrel re-export — done (PageParts 9 files: index 242 + useDerivedModel 286 + OtherPanels 260 + TopBar 209 + WaitPanels 149 + constants 88 + helpers 91 + viewHelpers 73 + Metric 26; max 286 + DependencySwimlanes 11 files: viewComponents 259 + treeBuilders 199 + hierarchyCards 184 + DependencySwimlanes 170 + waitLanes 140 + linkUtils 135 + issueHelpers 120 + constants 10 + hierarchy 46 + linkHelpers 49 + index 7; max 259; 2 shims 1 line each; barrel preserves imports, hardcoding dir entries 190, check:compile PASS, ndb 7/49 baseline)
 - [ ] C8 | client ReleaseConfigPage.js (949) → split
 - [ ] C9 | client ReleaseOutstandingWorkPage.js (932) → split
-- [ ] C10 | client KPIPage.js (841) → split
+- [ ] C10 | client KPIPage.js (841→843) → split
 - [ ] S1 | client/src/pages/TeamExecPage → client/src/pages/<page>/ (git mv + fix imports)
 - [ ] S2 | client/src/pages/ReleaseQualityPage → one folder per page
 - [ ] S3 | client/src/pages/DependencyViewPage → shared bits → client/src/shared/

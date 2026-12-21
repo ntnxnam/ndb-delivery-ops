@@ -280,7 +280,7 @@ if (globalUnexpectedHits.length > 0) {
 if (pendingGrew) process.exit(1);
 
 // Guard: allowlist may only shrink — never grow to excuse new code
-const MAX_ALLOWLIST = 191;
+const MAX_ALLOWLIST = 190;
 if (allowlist.length > MAX_ALLOWLIST) {
   console.error(`check-hardcoding: FAIL — allowlist grew from ${MAX_ALLOWLIST} to ${allowlist.length} — remove entries, do not add to make tests pass (fix fixtures instead)`);
   process.exit(1);
