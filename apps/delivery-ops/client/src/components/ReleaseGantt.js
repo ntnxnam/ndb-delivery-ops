@@ -5,7 +5,7 @@ import { formatters } from '../shared/utils/formatters';
 
 // Normalise a ccmXGate value: config may store it as an object (new) or array (legacy).
 // Retained for legacy single-gate shapes; new getDate uses numeric prefix scan with solid preference.
-function toGateArray(val) {
+function _toGateArray(val) {
   if (!val) return [];
   return Array.isArray(val) ? val : [val];
 }
@@ -111,7 +111,7 @@ const LABEL_W = 96;   // px — left label column width
 export default function ReleaseGantt({ releases }) {
   const containerRef = useRef(null);
 
-  // Open releases only — released:true is past (D30 SoT), never mixed with open.
+  // Open releases only — released:true is past, never mixed with open.
   // Grace window 60d hides very old overdue open (e.g. NDB-2.10 GA 2026-01-01) but
   // keeps recent overdue (NDB-2.11 GA 2026-07-28) visible for triage.
   const graceDate = new Date();

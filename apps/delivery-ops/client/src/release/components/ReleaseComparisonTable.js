@@ -109,7 +109,7 @@ export function ReleaseComparisonTable({
       });
     }
 
-    // ── KPI categories (config-driven) ──────────────────────────────
+    // ── KPI categories ──────────────────────────────
     for (const kpi of kpiDefs) {
       push('KPI Categories', kpi.name, true, (r) => {
         const res = kpiByRelease[r]?.[kpi.id];

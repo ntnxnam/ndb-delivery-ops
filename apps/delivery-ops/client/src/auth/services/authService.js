@@ -97,8 +97,7 @@ class AuthService {
 
     const normalizedUsername = this.normalizeUsername(username);
 
-    // Use the comprehensive login endpoint for both connection test AND permission refresh
-    // This provides better UX by doing both operations in a single user action
+    // Use the login endpoint for both connection test and permission refresh
     const response = await fetch(`${this.apiBase}/api/auth/login`, {
       method: 'POST',
       headers: {

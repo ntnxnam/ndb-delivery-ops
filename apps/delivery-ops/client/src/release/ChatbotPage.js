@@ -72,7 +72,7 @@ export default function ChatbotPage() {
   };
 
   // Slice 3: dedicated Ask handler for digging (used if Ask button added separately)
-  const handleDiggingAsk = async (question) => {
+  const _handleDiggingAsk = async (question) => {
     const q = String(question || prompt).trim();
     if (!q || loading || !diggingDataset?.id) return;
     setPrompt('');
@@ -94,7 +94,7 @@ export default function ChatbotPage() {
     setDiggingLoading(true);
     setDiggingError('');
     try {
-      // Product-agnostic D1: pass productId so cache is per-product (no hardcoded product)
+      // Pass productId so cache is per-product
       const resp = await authenticatedPost('/api/jira-digging/prepare', { jql, productId: productId || 'ndb', includeHistory, includeComments });
       const data = resp?.data || {};
       if (data.error) throw new Error(data.error);

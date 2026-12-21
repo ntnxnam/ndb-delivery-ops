@@ -137,7 +137,7 @@ export default function KpiPulseBand({
           sub={netSub}
           className={netClass}
           jiraBaseUrl={jiraBaseUrl}
-          title="Resolved minus created in the window (not a single JIRA count — use Created / Resolved tiles)"
+          title="Resolved minus created in this window"
         />
         <PulseHero
           label={`Open ≥${agedDays}d`}
