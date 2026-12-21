@@ -153,7 +153,7 @@ async function derivePlan(plan) {
       codeComplete: rel.gates?.codeComplete,
     });
     const byIdCommit = new Map(commitResults.map(c => [c.id, c]));
-    // fySplit per item
+    // fySplit per item (legacy) + full schedule via computeSchedules (Inc 6)
     const splits = d.computeFySplits(withFinish, roster, rel, halfRange, {
       roles: capConfig.roles,
       fyStartMonth: capConfig.fyStartMonth,
@@ -162,15 +162,45 @@ async function derivePlan(plan) {
     });
     const byIdSplit = new Map(splits.map(s => [s.id, s.fySplit]));
 
+    // Inc 6: per-item schedule (devStart/devFinish/qaStart/qaFinish/fySplit/spillsToNextHalf)
+    const commitById = new Map(commitResults.map(c => [c.id, c]));
+    const schedules = typeof d.computeSchedules === 'function'
+      ? d.computeSchedules(withFinish, roster, rel, halfRange, {
+          roles: capConfig.roles,
+          fyStartMonth: capConfig.fyStartMonth,
+          holidays: calendar.holidays,
+          teamEvents: calendar.teamEvents,
+          commitById,
+        })
+      : [];
+    const byIdSchedule = new Map(schedules.map(s => [s.id, s]));
+
     const itemsDerived = withFinish.map(it => {
       const c = byIdCommit.get(it.id);
       const split = byIdSplit.get(it.id);
+      const sched = byIdSchedule.get(it.id);
+      const isCommitted = c ? c.consumed : false;
       return {
         ...it,
         commitStatus: c ? c.status : null,
         commitReason: c ? c.reason : null,
-        committed: c ? c.consumed : false,
+        committed: isCommitted,
         fySplit: split || null,
+        // Inc 6 derived schedule — null for No-Commit per spec
+        schedule: isCommitted && sched ? {
+          devStart: sched.devStart,
+          devFinish: sched.devFinish,
+          qaStart: sched.qaStart,
+          qaFinish: sched.qaFinish,
+          fySplit: sched.fySplit,
+          spillsToNextHalf: sched.spillsToNextHalf,
+        } : null,
+        // convenience aliases for Timeline/backlog (also null for No-Commit)
+        devStart: isCommitted && sched ? sched.devStart : null,
+        devFinish: isCommitted && sched ? sched.devFinish : null,
+        qaStart: isCommitted && sched ? sched.qaStart : null,
+        qaFinish: isCommitted && sched ? sched.qaFinish : null,
+        spillsToNextHalf: isCommitted && sched ? sched.spillsToNextHalf : false,
       };
     });
 

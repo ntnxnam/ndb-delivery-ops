@@ -283,6 +283,9 @@ function normalizeTcms(raw) {
   }
   if (!out.baseUrl && !out.projectSegment) return null;
   if (!out.baseUrl || !out.projectSegment) throw httpError(400, 'tcms requires both baseUrl and projectSegment when set');
+  return out;
+}
+
 function normalizeCapacityConfig(raw) {
   if (raw == null) return null;
   if (typeof raw !== 'object' || Array.isArray(raw)) throw httpError(400, 'capacity must be an object');
@@ -582,8 +585,10 @@ function pickManagedFields(body) {
     else fields.confluenceSpaceKey = normalizeConfluenceSpaceKey(raw);
   }
   if (body.tcms !== undefined) {
-    if (body.tcms == null) fields.tcms = null;
-    else fields.tcms = normalizeTcms(body.tcms);
+    const raw = body.tcms;
+    if (raw == null) fields.tcms = null;
+    else fields.tcms = normalizeTcms(raw);
+  }
   if (body.capacity !== undefined) {
     const raw = body.capacity;
     if (raw == null) fields.capacity = null;

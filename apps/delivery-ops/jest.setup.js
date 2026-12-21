@@ -4,6 +4,8 @@
 // Mock environment variables
 process.env.NODE_ENV = 'test';
 process.env.REACT_APP_ENABLE_RELEASE_VERSIONS = 'true';
+if (!process.env.JIRA_BASE_URL) process.env.JIRA_BASE_URL = 'https://jira.example.com';
+if (!process.env.JIRA_PAT) process.env.JIRA_PAT = 'test-pat';
 
 // Repo fixture configs — env-aware paths in teamConfig.js now honour these in tests
 // (replaces NODE_ENV==='test' branches removed in step 4). Must be set before

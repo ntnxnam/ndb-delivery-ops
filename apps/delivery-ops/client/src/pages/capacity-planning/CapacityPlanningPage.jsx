@@ -10,8 +10,9 @@ import { OverviewTab } from './OverviewTab';
 import { RosterTab } from './RosterTab';
 import { ReleasesTab } from './ReleasesTab';
 import { BacklogTab } from './BacklogTab';
+import { TimelineTab } from './TimelineTab';
 
-const TABS = ['Overview', 'Roster', 'Releases', 'Backlog'];
+const TABS = ['Overview', 'Roster', 'Releases', 'Backlog', 'Timeline'];
 
 export default function CapacityPlanningPage() {
   const { selectedTeamId, selectedTeam, hasTeamSelected, loading: teamLoading } = useTeam();
@@ -278,6 +279,7 @@ export default function CapacityPlanningPage() {
             {tab === 'Roster' && <RosterTab roster={plan?.roster || []} releases={derived?.releasesDerived || []} onSave={handleSaveRoster} saving={saving} />}
             {tab === 'Releases' && <ReleasesTab releases={plan?.releases || []} derived={derived} onSave={handleSaveReleases} saving={saving} />}
             {tab === 'Backlog' && <BacklogTab plan={plan} derived={derived} onSave={async (items) => { setSaving(true); try { await capacityApi.saveItems(selectedTeamId, fyHalf, items); await fetchPlan(); } catch (e) { setError(e.message); throw e; } finally { setSaving(false); } }} saving={saving} />}
+            {tab === 'Timeline' && <TimelineTab plan={plan} derived={derived} />}
           </SectionPanel>
         </>
       )}

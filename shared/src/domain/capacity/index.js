@@ -36,6 +36,6 @@ export {
 } from './capacity.js';
 export { effortDaysForItem, qaEffortDays, normalizeTshirt, DEFAULT_TSHIRT } from './effort.js';
 export { determineCommitStatuses, COMMIT_STATUS, summarizeCommit } from './commit.js';
-export { computeProjectedFinishes, computeQaSchedule, buildWorkingDayCapacityMap } from './schedule.js';
+export { computeProjectedFinishes, computeQaSchedule, computeSchedules, buildWorkingDayCapacityMap } from './schedule.js';
 export { computeFySplitForItem, computeFySplits } from './fySplit.js';
 export { fyHalfForDate, fyHalfRange, listFyHalves } from './fyHalf.js';

@@ -362,6 +362,7 @@ export function BacklogTab({ plan, derived, onSave, saving }) {
                 <th style={{ textAlign: 'right', padding: '0.5rem', borderBottom: '1px solid var(--border)' }}>QA</th>
                 <th style={{ textAlign: 'left', padding: '0.5rem', borderBottom: '1px solid var(--border)' }}>Status</th>
                 <th style={{ textAlign: 'left', padding: '0.5rem', borderBottom: '1px solid var(--border)' }}>Finish</th>
+                <th style={{ textAlign: 'right', padding: '0.5rem', borderBottom: '1px solid var(--border)' }}>FY split</th>
                 <th style={{ padding: '0.5rem', borderBottom: '1px solid var(--border)' }}></th>
               </tr>
             </thead>
@@ -424,7 +425,23 @@ export function BacklogTab({ plan, derived, onSave, saving }) {
                         <span style={{ color: 'var(--muted)', fontSize: '0.8rem' }}>—</span>
                       )}
                     </td>
-                    <td style={{ padding: '0.5rem', borderBottom: '1px solid var(--border-subtle, #f1f3f5)', fontSize: '0.8rem' }}>{it.projectedFinish || '—'}</td>
+                    <td style={{ padding: '0.5rem', borderBottom: '1px solid var(--border-subtle, #f1f3f5)', fontSize: '0.8rem' }}>{it.projectedFinish || it.devFinish || '—'}</td>
+                    <td style={{ padding: '0.5rem', borderBottom: '1px solid var(--border-subtle, #f1f3f5)', textAlign: 'right', fontSize: '0.8rem' }} data-testid={`fy-split-${it.id}`}>
+                      {(() => {
+                        const fs = it.schedule?.fySplit || it.fySplit;
+                        if (!fs) return '—';
+                        const dev = fs.devDays ?? fs.inHalf ?? 0;
+                        const qa = fs.qaDays ?? 0;
+                        const spill = fs.spill ?? 0;
+                        const halfLabel = fs.half || derived?.half?.label || '';
+                        return (
+                          <span title={`${halfLabel} dev ${dev} qa ${qa} spill ${spill}`}>
+                            {halfLabel ? `${halfLabel}: ` : ''}{Number(dev).toFixed(1)}d{qa ? ` + ${Number(qa).toFixed(1)} QA` : ''}{it.spillsToNextHalf || it.schedule?.spillsToNextHalf || spill > 0 ? ' spill' : ''}
+                            {(it.spillsToNextHalf || it.schedule?.spillsToNextHalf) && <span data-testid={`spill-badge-${it.id}`} style={{ marginLeft: '0.35rem', padding: '0.1rem 0.35rem', background: '#fff3cd', border: '1px solid #ffeaa7', borderRadius: 4, fontSize: '0.7rem', color: '#856404' }}>spill</span>}
+                          </span>
+                        );
+                      })()}
+                    </td>
                     <td style={{ padding: '0.5rem', borderBottom: '1px solid var(--border-subtle, #f1f3f5)', whiteSpace: 'nowrap' }}>
                       <button type="button" onClick={() => startEdit(it)} data-testid={`backlog-edit-${it.id}`} style={{ padding: '0.2rem 0.45rem', fontSize: '0.75rem', marginRight: '0.25rem' }}>Edit</button>
                       {canDelete && <button type="button" onClick={() => handleDelete(it.id)} data-testid={`backlog-delete-${it.id}`} style={{ padding: '0.2rem 0.45rem', fontSize: '0.75rem', color: '#721c24' }}>Delete</button>}

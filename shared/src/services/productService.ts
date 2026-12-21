@@ -466,6 +466,8 @@ export class ProductService {
     const projectSegment = t?.projectSegment ? String(t.projectSegment).trim() : '';
     if (!baseUrl || !projectSegment) return null;
     return { baseUrl, projectSegment };
+  }
+
   // ── Capacity Planning (§6, Inc 3) ─────────────────────────────────────────
   getCapacityConfig(productId: string): import('../types/product.js').CapacityConfig {
     const p = this.getProduct(productId);
