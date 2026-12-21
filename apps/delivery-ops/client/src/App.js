@@ -46,6 +46,7 @@ import JqlBuilder from './components/tpm/JqlBuilder';
 import TpmDailyBriefPage from './components/TpmDailyBrief/TpmDailyBriefPage';
 import QualityLoopPage from './components/QualityLoop/QualityLoopPage';
 import MyWorkDashboardPage from './components/MyWorkDashboard/MyWorkDashboardPage';
+import CapacityPlanningPage from './pages/capacity-planning/CapacityPlanningPage';
 
 import { ensureLoaded as ensureFieldConfigLoaded } from './utils/fieldConfig';
 import './design-system/tokens.css';
@@ -109,6 +110,16 @@ const AuthenticatedApp = () => {
           }
         />
         <Route path="/my-work" element={<Navigate to="/portfolio/my-work" replace />} />
+        <Route
+          path="/capacity-planning"
+          element={
+            <ProtectedRoute permissions={[]}>
+              <Layout>
+                <CapacityPlanningPage />
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
         
         {/* All other routes wrapped in ReleaseDataProvider */}
         <Route 

@@ -21,6 +21,7 @@ import { useNotifications } from '../../shared/services/notificationService';
 import { TAB_PERMISSIONS } from '../../auth/constants/permissions';
 import { useSelectedRelease } from '../../contexts/SelectedReleaseContext';
 import { TeamSelector } from './TeamSelector';
+import { ENABLE_CAPACITY_PLANNING } from '../../config/featureFlags';
 import {
   SIDEBAR_NAV_GROUPS,
   SIDEBAR_PINNED,
@@ -79,6 +80,7 @@ export const Sidebar = () => {
 
   const itemVisible = useCallback(
     (item) => {
+      if (item.path === '/capacity-planning' && !ENABLE_CAPACITY_PLANNING) return false;
       if (item.external) return true;
       const requiredPermissions = TAB_PERMISSIONS[item.path];
       if (!requiredPermissions || requiredPermissions.length === 0) {

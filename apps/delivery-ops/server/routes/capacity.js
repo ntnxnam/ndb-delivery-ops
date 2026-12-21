@@ -19,6 +19,12 @@ function requireEnabled(req, res, next) {
   next();
 }
 
+// Feature-flag probe — no teamId required, never 404 on team (only on global flag off)
+// GET /api/capacity/flag — client sidebar gate + page banner before team selected
+router.get('/flag', (req, res) => {
+  res.json({ enabled: capacityService.isFlagEnabled() });
+});
+
 // All capacity routes require enabled
 router.use('/:teamId', requireEnabled);
 
