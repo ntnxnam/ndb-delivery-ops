@@ -26,6 +26,14 @@ export default function CapacityPlanningPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const [warnings, setWarnings] = useState([]);
+  const [syncedAt, setSyncedAt] = useState(null);
+  const [cachedAt, setCachedAt] = useState(null);
+  const [manualOnly, setManualOnly] = useState(false);
+  const [forceSync, setForceSync] = useState(false);
+  const [showWarnings, setShowWarnings] = useState(false);
+  const [syncBanner, setSyncBanner] = useState('');
 
   // Keep fyHalf in sync when fyStartMonth changes (team switch)
   useEffect(() => {
@@ -52,11 +60,12 @@ export default function CapacityPlanningPage() {
     try {
       const res = await capacityApi.getPlan(selectedTeamId, fyHalf);
       setPlanData(res);
+      if (res.warnings) setWarnings(res.warnings);
+      if (res.syncedAt) setSyncedAt(res.syncedAt);
+      if (res.cachedAt) setCachedAt(res.cachedAt);
     } catch (e) {
       if (e.status === 404) {
-        // No plan yet — not an error, show empty state
         setPlanData(null);
-        // If 404 is "Capacity planning not enabled" vs "Plan not found", distinguish
         if (String(e.message).toLowerCase().includes('not enabled') || String(e.message).toLowerCase().includes('flag off')) {
           setError(e.message);
         } else {
@@ -69,6 +78,31 @@ export default function CapacityPlanningPage() {
       setLoading(false);
     }
   }, [selectedTeamId, fyHalf]);
+
+  const handleSync = useCallback(async () => {
+    if (!selectedTeamId || !fyHalf) return;
+    setSyncing(true);
+    setSyncBanner('');
+    try {
+      const res = await capacityApi.syncPlan(selectedTeamId, fyHalf, { force: forceSync });
+      setPlanData(res);
+      setWarnings(res.warnings || []);
+      setSyncedAt(res.syncedAt || new Date().toISOString());
+      setCachedAt(res.cachedAt || null);
+      setManualOnly(false);
+    } catch (e) {
+      if (e.status === 400 && (e.body?.error === 'manual-only' || String(e.message).includes('manual-only'))) {
+        setManualOnly(true);
+      } else if (e.status === 502) {
+        setSyncBanner(`Jira unavailable — showing cached data from ${e.body?.cachedAt || cachedAt || 'unknown'}`);
+        setCachedAt(e.body?.cachedAt || cachedAt);
+      } else {
+        setError(e.message);
+      }
+    } finally {
+      setSyncing(false);
+    }
+  }, [selectedTeamId, fyHalf, forceSync, cachedAt]);
 
   useEffect(() => {
     if (flagEnabled === true && selectedTeamId) fetchPlans();
@@ -152,6 +186,22 @@ export default function CapacityPlanningPage() {
               ))}
             </select>
           </label>
+          {plan && !manualOnly && (
+            <div style={{ display: 'flex', gap: '0.35rem', alignItems: 'center' }}>
+              <button type="button" onClick={handleSync} disabled={syncing} data-testid="sync-button" style={{ padding: '0.35rem 0.75rem', borderRadius: 6, border: '1px solid var(--accent)', background: 'var(--accent)', color: '#fff', cursor: syncing ? 'wait' : 'pointer', fontSize: '0.85rem' }}>
+                {syncing ? 'Syncing…' : 'Sync from Jira'}
+              </button>
+              <label style={{ fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.2rem' }}>
+                <input type="checkbox" checked={forceSync} onChange={(e) => setForceSync(e.target.checked)} data-testid="sync-force" /> Force
+              </label>
+            </div>
+          )}
+          {manualOnly && (
+            <span data-testid="manual-only-hint" style={{ fontSize: '0.8rem', color: 'var(--muted)', fontStyle: 'italic' }}>Manual only — set demandJql in Admin to enable Jira sync</span>
+          )}
+          {syncedAt && !manualOnly && (
+            <span data-testid="synced-at" style={{ fontSize: '0.8rem', color: 'var(--muted)' }}>Synced {new Date(syncedAt).toLocaleString()}</span>
+          )}
           {plan && (
             <a href={capacityApi.exportCsvUrl(selectedTeamId, fyHalf)} target="_blank" rel="noopener noreferrer" data-testid="export-csv" style={{ padding: '0.35rem 0.75rem', border: '1px solid var(--border)', borderRadius: 6, textDecoration: 'none', color: 'var(--text)', background: 'var(--surface-raised)', fontSize: '0.85rem' }}>
               Export CSV
@@ -159,6 +209,34 @@ export default function CapacityPlanningPage() {
           )}
         </div>
       </div>
+
+      {syncBanner && (
+        <div data-testid="sync-cached-banner" style={{ padding: '0.75rem 1rem', background: '#fff3cd', border: '1px solid #ffeaa7', borderRadius: 6, color: '#856404', marginBottom: '1rem', fontSize: '0.9rem' }}>
+          {syncBanner}
+        </div>
+      )}
+
+      {warnings && warnings.length > 0 && (
+        <div data-testid="sync-warnings" style={{ marginBottom: '1rem', border: '1px solid var(--border)', borderRadius: 6, background: 'var(--surface)', overflow: 'hidden' }}>
+          <button type="button" onClick={() => setShowWarnings((v) => !v)} data-testid="warnings-toggle" style={{ width: '100%', textAlign: 'left', padding: '0.5rem 0.75rem', background: 'var(--surface-hover, #f8f9fa)', border: 'none', borderBottom: showWarnings ? '1px solid var(--border)' : 'none', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 600 }}>
+            Warnings ({warnings.length}) {showWarnings ? '▾' : '▸'}
+          </button>
+          {showWarnings && (
+            <div data-testid="warnings-list" style={{ padding: '0.5rem 0.75rem', fontSize: '0.85rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              {Object.entries(warnings.reduce((acc, w) => { const k = w.type || 'other'; if (!acc[k]) acc[k] = []; acc[k].push(w); return acc; }, {})).map(([type, items]) => (
+                <div key={type} data-testid={`warnings-group-${type}`}>
+                  <strong style={{ textTransform: 'capitalize' }}>{type} ({items.length})</strong>
+                  <ul style={{ margin: '0.25rem 0 0 1rem', padding: 0 }}>
+                    {items.map((w, i) => (
+                      <li key={i} data-testid={`warning-${type}-${i}`} style={{ marginBottom: '0.15rem' }}>{w.jiraKey ? `${w.jiraKey}: ` : ''}{w.message || w.type}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {error && (
         <div data-testid="capacity-error" style={{ padding: '0.75rem 1rem', background: 'var(--danger-soft, #f8d7da)', border: '1px solid var(--danger-border, #f5c6cb)', borderRadius: 6, color: 'var(--danger, #721c24)', marginBottom: '1rem', fontSize: '0.9rem' }}>

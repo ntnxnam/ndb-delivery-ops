@@ -81,6 +81,15 @@ export async function copyFrom(teamId, fromHalf, toHalf) {
   return parseOrThrow(res, 'copyFrom');
 }
 
+export async function syncPlan(teamId, fyHalf, opts = {}) {
+  const qs = opts.force ? '?force=true' : '';
+  const res = await fetch(`${API()}/${encodeURIComponent(teamId)}/plans/${encodeURIComponent(fyHalf)}/sync${qs}`, {
+    method: 'POST',
+    headers: headers(),
+  });
+  return parseOrThrow(res, 'syncPlan');
+}
+
 export function exportCsvUrl(teamId, fyHalf) {
   return `${API()}/${encodeURIComponent(teamId)}/plans/${encodeURIComponent(fyHalf)}/export.csv`;
 }

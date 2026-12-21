@@ -105,19 +105,26 @@ export function StackedBar({ derived }) {
   }
   const max = Math.max(
     1,
-    ...derived.releasesDerived.map((r) => Math.max(r.bandwidth?.devBW || 0, r.committedEffort || 0))
+    ...derived.releasesDerived.map((r) => {
+      const committed = r.committedEffort || 0;
+      const noCommit = r.summary?.noCommitEffort ?? r.noCommitEffort ?? 0;
+      return Math.max(r.bandwidth?.devBW || 0, committed + noCommit);
+    })
   );
   return (
     <div data-testid="capacity-stacked-bar" style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
       {derived.releasesDerived.map((rel) => {
         const committed = rel.committedEffort || 0;
+        const noCommit = rel.summary?.noCommitEffort ?? rel.noCommitEffort ?? 0;
         const devBW = rel.bandwidth?.devBW || 0;
         const pctCommitted = Math.min(100, (committed / max) * 100);
+        const pctNoCommit = Math.min(100, (noCommit / max) * 100);
         const pctBw = Math.min(100, (devBW / max) * 100);
+        const pctCommittedOffset = pctCommitted;
         return (
           <div key={rel.id} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <div style={{ minWidth: 120, fontSize: '0.85rem', fontWeight: 600 }}>{rel.name}</div>
-            <div style={{ flex: 1, position: 'relative', height: 18, background: 'var(--border-subtle, #e9ecef)', borderRadius: 4, overflow: 'hidden' }} title={`devBW ${devBW.toFixed(1)}d, committed ${committed.toFixed(1)}d`}>
+            <div style={{ flex: 1, position: 'relative', height: 18, background: 'var(--border-subtle, #e9ecef)', borderRadius: 4, overflow: 'hidden' }} title={`devBW ${devBW.toFixed(1)}d, committed ${committed.toFixed(1)}d, no-commit ${noCommit.toFixed(1)}d`}>
               <div
                 data-testid={`bar-bw-${rel.id}`}
                 style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${pctBw}%`, background: 'var(--surface-hover, #dee2e6)', borderRadius: 4 }}
@@ -126,12 +133,16 @@ export function StackedBar({ derived }) {
                 data-testid={`bar-committed-${rel.id}`}
                 style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${pctCommitted}%`, background: 'var(--accent, #0d6efd)', borderRadius: 4 }}
               />
+              <div
+                data-testid={`bar-nocommit-${rel.id}`}
+                style={{ position: 'absolute', left: `${pctCommittedOffset}%`, top: 0, bottom: 0, width: `${pctNoCommit}%`, background: 'var(--warning, #ffc107)', borderRadius: 4, opacity: 0.85 }}
+              />
             </div>
-            <div style={{ minWidth: 110, fontSize: '0.8rem', color: 'var(--muted)' }}>{committed.toFixed(1)} / {devBW.toFixed(1)}d</div>
+            <div style={{ minWidth: 140, fontSize: '0.8rem', color: 'var(--muted)' }}>{committed.toFixed(1)} / {devBW.toFixed(1)}d{noCommit > 0 ? ` + ${noCommit.toFixed(1)} no-commit` : ''}</div>
           </div>
         );
       })}
-      <div style={{ fontSize: '0.75rem', color: 'var(--muted)' }}>Blue = committed effort · Grey = dev bandwidth (allocationStart → codeComplete)</div>
+      <div style={{ fontSize: '0.75rem', color: 'var(--muted)' }}>Blue = committed · Amber = no-commit (§5.6) · Grey = dev bandwidth (allocationStart → codeComplete)</div>
     </div>
   );
 }
