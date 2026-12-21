@@ -45,6 +45,18 @@ export const SIDEBAR_NAV_GROUPS = [
     ],
   },
   {
+    id: 'planning',
+    label: 'Planning',
+    icon: 'ClipboardList',
+    children: [
+      {
+        path: '/capacity-planning',
+        label: 'Capacity Planning',
+        description: 'Team capacity by FY half — roster, releases, overview',
+      },
+    ],
+  },
+  {
     id: 'release-admin',
     label: 'Release admin',
     icon: 'SlidersHorizontal',

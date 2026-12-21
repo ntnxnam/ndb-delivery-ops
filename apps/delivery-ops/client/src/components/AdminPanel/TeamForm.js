@@ -307,6 +307,71 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
   const [aiUsers, setAiUsers] = useState(() => (initialTeam?.aiUsers || []).map(v => String(v).trim()).filter(Boolean));
   const [tcmsBaseUrl, setTcmsBaseUrl] = useState(() => String(initialTeam?.tcms?.baseUrl || '').trim());
   const [tcmsProjectSegment, setTcmsProjectSegment] = useState(() => String(initialTeam?.tcms?.projectSegment || '').trim());
+  // ── Capacity Planning (§6, Inc 3) ─────────────────────────────────────────
+  const DEFAULT_CAPACITY = {
+    enabled: false,
+    fyStartMonth: 8,
+    roles: [
+      { key: 'SWE', label: 'SWE', pct: 0.8, kind: 'dev' },
+      { key: 'TL', label: 'TL', pct: 0.4, kind: 'dev' },
+      { key: 'QA', label: 'QA', pct: 0.8, kind: 'qa' },
+    ],
+    tshirt: [
+      { size: 'XS', minWeeks: 0, maxWeeks: 1 },
+      { size: 'S', minWeeks: 1, maxWeeks: 3 },
+      { size: 'M', minWeeks: 3, maxWeeks: 5 },
+      { size: 'L', minWeeks: 5, maxWeeks: 8 },
+      { size: 'XL', minWeeks: 8, maxWeeks: 13 },
+      { size: 'XXL', minWeeks: 13, maxWeeks: 26 },
+      { size: 'XXXL', minWeeks: 26, maxWeeks: 52 },
+    ],
+    gates: [
+      { key: 'allocationStart', label: 'EC' },
+      { key: 'commitGate', label: 'CG' },
+      { key: 'codeComplete', label: 'CC' },
+      { key: 'ship', label: 'PG' },
+    ],
+    reservePct: 20,
+    demandJql: '',
+    fields: {},
+    ktloJql: '',
+    ktloAvgEffortDays: 0,
+    doneRules: { dev: [{ statuses: ['Closed'] }, { types: ['Bug', 'Improvement'], statuses: ['Resolved'] }], qa: [{ types: ['Bug', 'Improvement', 'Test', 'Test Plan'], statuses: ['Closed'] }] },
+    workstreams: [],
+  };
+  const [capacityEnabled, setCapacityEnabled] = useState(() => Boolean(initialTeam?.capacity?.enabled));
+  const [capacityFyStartMonth, setCapacityFyStartMonth] = useState(() => {
+    const v = initialTeam?.capacity?.fyStartMonth;
+    return Number.isFinite(v) && v >= 1 && v <= 12 ? v : DEFAULT_CAPACITY.fyStartMonth;
+  });
+  const [capacityReservePct, setCapacityReservePct] = useState(() => {
+    const v = initialTeam?.capacity?.reservePct;
+    return Number.isFinite(v) ? v : DEFAULT_CAPACITY.reservePct;
+  });
+  const [capacityRoles, setCapacityRoles] = useState(() => {
+    const r = initialTeam?.capacity?.roles;
+    return Array.isArray(r) && r.length ? r.map((x) => ({ key: String(x.key||'').trim(), label: String(x.label||x.key||'').trim(), pct: Number(x.pct), kind: String(x.kind||'dev').trim().toLowerCase() })) : DEFAULT_CAPACITY.roles;
+  });
+  const [capacityTshirt, setCapacityTshirt] = useState(() => {
+    const t = initialTeam?.capacity?.tshirt;
+    return Array.isArray(t) && t.length ? t.map((x) => ({ size: String(x.size||'').trim(), minWeeks: Number(x.minWeeks), maxWeeks: Number(x.maxWeeks) })) : DEFAULT_CAPACITY.tshirt;
+  });
+  const [capacityGates, setCapacityGates] = useState(() => {
+    const g = initialTeam?.capacity?.gates;
+    return Array.isArray(g) && g.length ? g.map((x) => ({ key: String(x.key||'').trim(), label: String(x.label||x.key||'').trim() })) : DEFAULT_CAPACITY.gates;
+  });
+  const [capacityDemandJql, setCapacityDemandJql] = useState(() => String(initialTeam?.capacity?.demandJql || ''));
+  const [capacityFields, setCapacityFields] = useState(() => {
+    const f = initialTeam?.capacity?.fields;
+    return f && typeof f === 'object' && !Array.isArray(f) ? { size: String(f.size||''), priority: String(f.priority||''), workstream: String(f.workstream||''), qaEffort: String(f.qaEffort||f.qaEffortDays||'') } : { size: '', priority: '', workstream: '', qaEffort: '' };
+  });
+  const [capacityKtloJql, setCapacityKtloJql] = useState(() => String(initialTeam?.capacity?.ktloJql || ''));
+  const [capacityKtloAvgEffortDays, setCapacityKtloAvgEffortDays] = useState(() => Number.isFinite(initialTeam?.capacity?.ktloAvgEffortDays) ? Number(initialTeam.capacity.ktloAvgEffortDays) : 0);
+  const [capacityWorkstreams, setCapacityWorkstreams] = useState(() => {
+    const w = initialTeam?.capacity?.workstreams;
+    return Array.isArray(w) ? w.map((v)=>String(v).trim()).filter(Boolean) : [];
+  });
+  const [capacityAdvancedOpen, setCapacityAdvancedOpen] = useState(() => Boolean(initialTeam?.capacity));
   const [advancedOpen, setAdvancedOpen] = useState(false);
   // Per-team component registry via productService/teamBoardConfig (D1) — replaces global teamComponentsConfig constants
   // For ndb: 23 suggested / 40 dedicated; for ncn/prism-infra empty → [] (no fallback, empty list for teams with none)
@@ -454,6 +519,20 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
       calendarError: '',
       calendarManual: false,
     });
+    // Capacity (Inc 3, §6) — re-init from teamBoardConfig.capacity; missing → defaults
+    const cap = initialTeam?.capacity || {};
+    setCapacityEnabled(Boolean(cap.enabled));
+    setCapacityFyStartMonth(Number.isFinite(cap.fyStartMonth) && cap.fyStartMonth >=1 && cap.fyStartMonth <=12 ? cap.fyStartMonth : DEFAULT_CAPACITY.fyStartMonth);
+    setCapacityReservePct(Number.isFinite(cap.reservePct) ? cap.reservePct : DEFAULT_CAPACITY.reservePct);
+    setCapacityRoles(Array.isArray(cap.roles) && cap.roles.length ? cap.roles.map((x)=>({ key: String(x.key||'').trim(), label: String(x.label||x.key||'').trim(), pct: Number(x.pct), kind: String(x.kind||'dev').trim().toLowerCase() })) : DEFAULT_CAPACITY.roles);
+    setCapacityTshirt(Array.isArray(cap.tshirt) && cap.tshirt.length ? cap.tshirt.map((x)=>({ size: String(x.size||'').trim(), minWeeks: Number(x.minWeeks), maxWeeks: Number(x.maxWeeks) })) : DEFAULT_CAPACITY.tshirt);
+    setCapacityGates(Array.isArray(cap.gates) && cap.gates.length ? cap.gates.map((x)=>({ key: String(x.key||'').trim(), label: String(x.label||x.key||'').trim() })) : DEFAULT_CAPACITY.gates);
+    setCapacityDemandJql(String(cap.demandJql||''));
+    setCapacityFields(cap.fields && typeof cap.fields==='object' && !Array.isArray(cap.fields) ? { size: String(cap.fields.size||''), priority: String(cap.fields.priority||''), workstream: String(cap.fields.workstream||''), qaEffort: String(cap.fields.qaEffort||cap.fields.qaEffortDays||'') } : { size: '', priority: '', workstream: '', qaEffort: '' });
+    setCapacityKtloJql(String(cap.ktloJql||''));
+    setCapacityKtloAvgEffortDays(Number.isFinite(cap.ktloAvgEffortDays) ? Number(cap.ktloAvgEffortDays) : 0);
+    setCapacityWorkstreams(Array.isArray(cap.workstreams) ? cap.workstreams.map((v)=>String(v).trim()).filter(Boolean) : []);
+    setCapacityAdvancedOpen(Boolean(initialTeam?.capacity));
   }, [initialTeam?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const nameError = triedSave && !name.trim() ? 'Team name is required' : '';
@@ -534,6 +613,32 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
           out[pat] = { owner: own, ownerDisplayName: String(r.ownerDisplayName || own).trim() || own };
         }
         return Object.keys(out).length ? out : null;
+      })(),
+      capacity: (() => {
+        // Inc 3, §6 — optional per-team capacity config; missing fields → defaults on read, never throw
+        const roles = (capacityRoles || []).map((r)=>({ key: String(r.key||'').trim(), label: String(r.label||r.key||'').trim(), pct: Number(r.pct), kind: String(r.kind||'dev').trim().toLowerCase() })).filter((r)=>r.key && Number.isFinite(r.pct));
+        const tshirt = (capacityTshirt || []).map((t)=>({ size: String(t.size||'').trim(), minWeeks: Number(t.minWeeks), maxWeeks: Number(t.maxWeeks) })).filter((t)=>t.size && Number.isFinite(t.minWeeks) && Number.isFinite(t.maxWeeks));
+        const gates = (capacityGates || []).map((g)=>({ key: String(g.key||'').trim(), label: String(g.label||g.key||'').trim() })).filter((g)=>g.key);
+        const fields = {};
+        if (capacityFields.size.trim()) fields.size = capacityFields.size.trim();
+        if (capacityFields.priority.trim()) fields.priority = capacityFields.priority.trim();
+        if (capacityFields.workstream.trim()) fields.workstream = capacityFields.workstream.trim();
+        if (capacityFields.qaEffort.trim()) fields.qaEffort = capacityFields.qaEffort.trim();
+        const fy = Number(capacityFyStartMonth);
+        const rp = Number(capacityReservePct);
+        return {
+          enabled: Boolean(capacityEnabled),
+          fyStartMonth: Number.isFinite(fy) && fy>=1 && fy<=12 ? Math.round(fy) : 8,
+          roles: roles.length ? roles : undefined,
+          tshirt: tshirt.length ? tshirt : undefined,
+          gates: gates.length ? gates : undefined,
+          reservePct: Number.isFinite(rp) ? rp : 20,
+          demandJql: String(capacityDemandJql||'').trim(),
+          fields: Object.keys(fields).length ? fields : {},
+          ktloJql: String(capacityKtloJql||'').trim(),
+          ktloAvgEffortDays: Number.isFinite(Number(capacityKtloAvgEffortDays)) ? Number(capacityKtloAvgEffortDays) : 0,
+          workstreams: dedupeTrim(capacityWorkstreams || []),
+        };
       })(),
       boardId: Number.isInteger(boardIdNum) && boardIdNum > 0 ? boardIdNum : null,
       sprintCalendar: selection.sprintCalendar,
@@ -737,6 +842,95 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
         {editMode && <div style={{ fontSize: '12px', color: '#374151', marginTop: '6px' }}>Current: {summary(initialTeam)}</div>}
       </div>
 
+      {/* Capacity Planning — §6, Inc 3: optional per-team, loader defaults for missing */}
+      <div style={{ marginBottom: '12px', border: capacityEnabled ? '1px solid #a5b4fc' : '1px solid #e5e7eb', borderRadius: '6px', padding: '12px', background: capacityEnabled ? '#eef2ff' : '#f9fafb' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+          <button type="button" onClick={() => setCapacityAdvancedOpen((v) => !v)} aria-expanded={capacityAdvancedOpen} style={{ ...button(capacityEnabled ? '#6366f1' : '#e0e7ff', capacityEnabled ? 'white' : '#3730a3'), fontWeight: 600 }}>{capacityAdvancedOpen ? '▾ Capacity Planning' : '▸ Capacity Planning'} {capacityEnabled ? '· enabled' : '· off'}</button>
+          <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 600 }}><input type="checkbox" checked={capacityEnabled} onChange={(e)=>setCapacityEnabled(e.target.checked)} /> Enable for this team</label>
+        </div>
+        {capacityAdvancedOpen && (
+          <div style={{ marginTop: '12px' }}>
+            <p style={{ fontSize: '11px', color: '#6b7280', margin: '0 0 10px' }}>Per-team FY-half planning config (§6). Missing fields → defaults on read, never throw. Gate labels EC/CG/CC/PG configurable; dates per release live in Capacity page (RM + EM). Saved as <code>teams[].capacity</code> in <code>teamBoardConfig.json</code>.</p>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', marginBottom: '12px' }}>
+              <div>
+                <label htmlFor="capacity-fy" style={fieldLabel}>FY start month (1–12) *</label>
+                <input id="capacity-fy" type="number" min={1} max={12} style={input} value={capacityFyStartMonth} onChange={(e)=>setCapacityFyStartMonth(Number(e.target.value))} />
+                <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>8 = Aug → H1 Aug-Jan, H2 Feb-Jul (default).</p>
+              </div>
+              <div>
+                <label htmlFor="capacity-reserve" style={fieldLabel}>Reserve % for KTLO (0–100)</label>
+                <input id="capacity-reserve" type="number" min={0} max={100} style={input} value={capacityReservePct} onChange={(e)=>setCapacityReservePct(Number(e.target.value))} />
+                <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>Default 20. History hint read-only in page (Inc 7).</p>
+              </div>
+            </div>
+            <div style={{ marginBottom: '12px', border: '1px solid #e5e7eb', borderRadius: '6px', padding: '10px', background: 'white' }}>
+              <label style={fieldLabel}>Roles — {"{key,label,pct,kind: dev|qa|lead}"} (teamBoardConfig.capacity.roles)</label>
+              <p style={{ fontSize: '11px', color: '#6b7280', margin: '0 0 8px' }}>pct 0.8 = 80% focus. Default SWE .8 dev, TL .4 dev, QA .8 qa. Used for devBW/qaBW.</p>
+              {capacityRoles.map((r, idx) => (
+                <div key={idx} style={{ display: 'flex', gap: '6px', alignItems: 'center', marginBottom: '6px' }}>
+                  <input aria-label={`Role ${idx} key`} style={{ ...input, flex: '0 0 80px' }} value={r.key} onChange={(e)=>setCapacityRoles((prev)=>prev.map((x,i)=>i===idx?{...x, key:e.target.value.toUpperCase()}:x))} placeholder="SWE" />
+                  <input aria-label={`Role ${idx} label`} style={{ ...input, flex: '1 1 100px' }} value={r.label} onChange={(e)=>setCapacityRoles((prev)=>prev.map((x,i)=>i===idx?{...x, label:e.target.value}:x))} placeholder="SWE" />
+                  <input aria-label={`Role ${idx} pct`} type="number" step="0.1" min={0} max={1} style={{ ...input, flex: '0 0 80px' }} value={r.pct} onChange={(e)=>setCapacityRoles((prev)=>prev.map((x,i)=>i===idx?{...x, pct:Number(e.target.value)}:x))} placeholder="0.8" />
+                  <select aria-label={`Role ${idx} kind`} value={r.kind} onChange={(e)=>setCapacityRoles((prev)=>prev.map((x,i)=>i===idx?{...x, kind:e.target.value}:x))} style={{ ...input, flex: '0 0 90px' }}><option value="dev">dev</option><option value="qa">qa</option><option value="lead">lead</option></select>
+                  <button type="button" onClick={()=>setCapacityRoles((prev)=>prev.filter((_,i)=>i!==idx))} style={button('#fee2e2','#991b1b')} aria-label={`Remove role ${r.key}`}>×</button>
+                </div>
+              ))}
+              <button type="button" onClick={()=>setCapacityRoles((prev)=>[...prev, { key:'', label:'', pct:0.8, kind:'dev' }])} style={button('#e0e7ff','#3730a3')}>+ Add role</button>
+            </div>
+            <div style={{ marginBottom: '12px', border: '1px solid #e5e7eb', borderRadius: '6px', padding: '10px', background: 'white' }}>
+              <label style={fieldLabel}>T-shirt → weeks (teamBoardConfig.capacity.tshirt)</label>
+              <p style={{ fontSize: '11px', color: '#6b7280', margin: '0 0 8px' }}>Default XS 0-1 S 1-3 M 3-5 L 5-8 XL 8-13 XXL 13-26 XXXL 26-52. Mid ×5 ×(1+buffer) = effortDays.</p>
+              {capacityTshirt.map((t, idx)=>(
+                <div key={idx} style={{ display: 'flex', gap: '6px', alignItems: 'center', marginBottom: '6px' }}>
+                  <input aria-label={`Tshirt ${idx} size`} style={{ ...input, flex: '0 0 80px' }} value={t.size} onChange={(e)=>setCapacityTshirt((prev)=>prev.map((x,i)=>i===idx?{...x, size:e.target.value.toUpperCase()}:x))} placeholder="M" />
+                  <input aria-label={`Tshirt ${idx} minWeeks`} type="number" step="1" style={{ ...input, flex: '0 0 90px' }} value={t.minWeeks} onChange={(e)=>setCapacityTshirt((prev)=>prev.map((x,i)=>i===idx?{...x, minWeeks:Number(e.target.value)}:x))} placeholder="3" />
+                  <input aria-label={`Tshirt ${idx} maxWeeks`} type="number" step="1" style={{ ...input, flex: '0 0 90px' }} value={t.maxWeeks} onChange={(e)=>setCapacityTshirt((prev)=>prev.map((x,i)=>i===idx?{...x, maxWeeks:Number(e.target.value)}:x))} placeholder="5" />
+                  <button type="button" onClick={()=>setCapacityTshirt((prev)=>prev.filter((_,i)=>i!==idx))} style={button('#fee2e2','#991b1b')} aria-label={`Remove tshirt ${t.size}`}>×</button>
+                </div>
+              ))}
+              <button type="button" onClick={()=>setCapacityTshirt((prev)=>[...prev, { size:'', minWeeks:0, maxWeeks:1 }])} style={button('#e0e7ff','#3730a3')}>+ Add size</button>
+            </div>
+            <div style={{ marginBottom: '12px', border: '1px solid #e5e7eb', borderRadius: '6px', padding: '10px', background: 'white' }}>
+              <label style={fieldLabel}>Gates — ordered {'[{"key":"allocationStart",label:"EC"}, …]'}</label>
+              <p style={{ fontSize: '11px', color: '#6b7280', margin: '0 0 8px' }}>Labels configurable (EC=estimate commit, CG=commit gate, CC=code complete, PG=promotion/ship). Dates per release in Capacity page.</p>
+              {capacityGates.map((g, idx)=>(
+                <div key={idx} style={{ display: 'flex', gap: '6px', alignItems: 'center', marginBottom: '6px' }}>
+                  <input aria-label={`Gate ${idx} key`} style={{ ...input, flex: '1 1 140px' }} value={g.key} onChange={(e)=>setCapacityGates((prev)=>prev.map((x,i)=>i===idx?{...x, key:e.target.value}:x))} placeholder="allocationStart" />
+                  <input aria-label={`Gate ${idx} label`} style={{ ...input, flex: '0 0 100px' }} value={g.label} onChange={(e)=>setCapacityGates((prev)=>prev.map((x,i)=>i===idx?{...x, label:e.target.value}:x))} placeholder="EC" />
+                  <button type="button" onClick={()=>setCapacityGates((prev)=>prev.filter((_,i)=>i!==idx))} style={button('#fee2e2','#991b1b')}>×</button>
+                </div>
+              ))}
+              <button type="button" onClick={()=>setCapacityGates((prev)=>[...prev, { key:'', label:'' }])} style={button('#e0e7ff','#3730a3')}>+ Add gate</button>
+            </div>
+            <div style={{ marginBottom: '12px' }}>
+              <label htmlFor="capacity-demand" style={fieldLabel}>Demand JQL (optional) — teamBoardConfig.capacity.demandJql</label>
+              <textarea id="capacity-demand" rows={2} style={{ ...input, fontFamily: 'monospace', fontSize: '12px' }} value={capacityDemandJql} onChange={(e)=>setCapacityDemandJql(e.target.value)} placeholder='project = ENG AND fixVersion = "Release A"' />
+              <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>Empty = manual only (Inc 5 sync uses this).</p>
+            </div>
+            <div style={{ marginBottom: '12px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '8px' }}>
+              <div><label htmlFor="capacity-field-size" style={{ fontSize: '12px', fontWeight: 500 }}>Jira field — size</label><input id="capacity-field-size" style={input} value={capacityFields.size} onChange={(e)=>setCapacityFields((p)=>({ ...p, size:e.target.value }))} placeholder="customfield_…" /></div>
+              <div><label htmlFor="capacity-field-priority" style={{ fontSize: '12px', fontWeight: 500 }}>Jira field — priority</label><input id="capacity-field-priority" style={input} value={capacityFields.priority} onChange={(e)=>setCapacityFields((p)=>({ ...p, priority:e.target.value }))} placeholder="priority" /></div>
+              <div><label htmlFor="capacity-field-workstream" style={{ fontSize: '12px', fontWeight: 500 }}>Jira field — workstream</label><input id="capacity-field-workstream" style={input} value={capacityFields.workstream} onChange={(e)=>setCapacityFields((p)=>({ ...p, workstream:e.target.value }))} placeholder="customfield_…" /></div>
+              <div><label htmlFor="capacity-field-qa" style={{ fontSize: '12px', fontWeight: 500 }}>Jira field — QA effort</label><input id="capacity-field-qa" style={input} value={capacityFields.qaEffort} onChange={(e)=>setCapacityFields((p)=>({ ...p, qaEffort:e.target.value }))} placeholder="customfield_…" /></div>
+            </div>
+            <div style={{ marginBottom: '12px' }}>
+              <label htmlFor="capacity-ktlo" style={fieldLabel}>KTLO JQL (optional) — teamBoardConfig.capacity.ktloJql</label>
+              <textarea id="capacity-ktlo" rows={2} style={{ ...input, fontFamily: 'monospace', fontSize: '12px' }} value={capacityKtloJql} onChange={(e)=>setCapacityKtloJql(e.target.value)} placeholder='labels = ktlo AND fixVersion = "Release A"' />
+              <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>Used for suggested reserve % hint (Inc 7, read-only).</p>
+            </div>
+            <div style={{ marginBottom: '12px' }}>
+              <label htmlFor="capacity-ktlo-avg" style={fieldLabel}>KTLO avg effort days (optional) — teamBoardConfig.capacity.ktloAvgEffortDays</label>
+              <input id="capacity-ktlo-avg" type="number" min={0} step={0.5} style={input} value={capacityKtloAvgEffortDays} onChange={(e)=>setCapacityKtloAvgEffortDays(Number(e.target.value))} placeholder="0 (= show count only)" />
+              <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>If &gt;0: suggestedReservePct = count × avg / halfCap ×100. If 0 → show count only, no %.</p>
+            </div>
+            <div style={{ marginBottom: '12px' }}>
+              <label style={fieldLabel}>Workstreams (optional) — teamBoardConfig.capacity.workstreams</label>
+              <ChipInput value={capacityWorkstreams} onChange={setCapacityWorkstreams} placeholder="Add workstream and press Enter" suggestions={[]} />
+              <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>Filters in Backlog/Timeline. Empty = no filter.</p>
+            </div>
+          </div>
+        )}
+      </div>
       <div style={{ marginBottom: '12px', border: '1px solid #dbeafe', borderRadius: '6px', padding: '12px', background: '#f0f9ff' }}>
         <button type="button" onClick={() => setAdvancedOpen((v) => !v)} aria-expanded={advancedOpen} style={{ ...button('#e0e7ff', '#3730a3'), fontWeight: 600 }}>{advancedOpen ? '▾ Advanced — Release, Gap & Components' : '▸ Advanced — Release, Gap & Components'}</button>
         {advancedOpen && (

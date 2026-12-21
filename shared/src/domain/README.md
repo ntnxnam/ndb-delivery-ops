@@ -11,6 +11,7 @@ No JIRA I/O, no Node builtins beyond `require`.
 | `execSummaryAnalytics.cjs` | CJS | Same reason — Express route injects `gateDates` + `formatDate`. |
 | `sprintMetrics.cjs` | CJS | SoT for sprint health rates; `shared/src/services/sprintMetrics.ts` is the typed ESM wrapper that mirrors this logic. |
 | `bundleDerive.js` | ESM (`.js`) | Browser-safe; CRA imports the same-export adapter copy at `apps/delivery-ops/client/src/release/utils/bundleUtils.js` (CRA cannot import `@portfolio-delivery-ops/shared` without pulling Node connectors). Keep the two in sync — `smoke:wave3` checks this. |
+| `capacity/{workDays,capacity,effort,commit,schedule,fySplit}.js` + `index.js` | ESM (`.js`) | Capacity Planning SoT (spec docs/specs/capacity-planning.md §5). Pure, no I/O, browser-safe. Used by server capacityService + React `capacity-planning` page. Every number tooltip-traceable to §5 (UX honesty). |
 
 `shared/package.json` `exports` point directly at `src/domain/*` (not `dist/`) because these files are intentionally excluded from `tsconfig.json` (`exclude: ["src/domain"]`) and are consumed as source.
 

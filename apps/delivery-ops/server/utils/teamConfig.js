@@ -298,6 +298,91 @@ function getComponentOwnerForComponent(teamId, componentName) {
   return null;
 }
 
+// ── Capacity Planning config (§6) ───────────────────────────────────────────
+// teamBoardConfig.capacity — optional per-team, edited in TeamForm, read via
+// teamConfig loader. Missing fields → defaults or [], never throw, never
+// fall back to any product's values. Product-agnostic, flag-gated (§10).
+const DEFAULT_CAPACITY_CONFIG = {
+  enabled: false,
+  fyStartMonth: 8,
+  roles: [
+    { key: 'SWE', label: 'SWE', pct: 0.8, kind: 'dev' },
+    { key: 'TL', label: 'TL', pct: 0.4, kind: 'dev' },
+    { key: 'QA', label: 'QA', pct: 0.8, kind: 'qa' },
+  ],
+  tshirt: [
+    { size: 'XS', minWeeks: 0, maxWeeks: 1 },
+    { size: 'S', minWeeks: 1, maxWeeks: 3 },
+    { size: 'M', minWeeks: 3, maxWeeks: 5 },
+    { size: 'L', minWeeks: 5, maxWeeks: 8 },
+    { size: 'XL', minWeeks: 8, maxWeeks: 13 },
+    { size: 'XXL', minWeeks: 13, maxWeeks: 26 },
+    { size: 'XXXL', minWeeks: 26, maxWeeks: 52 },
+  ],
+  gates: [
+    { key: 'allocationStart', label: 'EC' },
+    { key: 'commitGate', label: 'CG' },
+    { key: 'codeComplete', label: 'CC' },
+    { key: 'ship', label: 'PG' },
+  ],
+  reservePct: 20,
+  demandJql: '',
+  fields: {},
+  ktloJql: '',
+  ktloAvgEffortDays: 0,
+  doneRules: { dev: [{ statuses: ['Closed'] }, { types: ['Bug', 'Improvement'], statuses: ['Resolved'] }], qa: [{ types: ['Bug', 'Improvement', 'Test', 'Test Plan'], statuses: ['Closed'] }] },
+  workstreams: [],
+};
+
+function cloneDefaultCapacity() {
+  return JSON.parse(JSON.stringify(DEFAULT_CAPACITY_CONFIG));
+}
+
+function getCapacityConfigRaw(teamId) {
+  try {
+    const team = getTeamById(teamId);
+    if (!team) return null;
+    if (team.capacity && typeof team.capacity === 'object') return team.capacity;
+    // legacy nested path (if any future migration uses teamBoardConfig.capacity)
+    if (team.teamBoardConfig && team.teamBoardConfig.capacity && typeof team.teamBoardConfig.capacity === 'object') {
+      return team.teamBoardConfig.capacity;
+    }
+    return null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function normalizeCapacityConfig(raw) {
+  const def = cloneDefaultCapacity();
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return def;
+  return {
+    enabled: raw.enabled === true,
+    fyStartMonth: Number.isFinite(raw.fyStartMonth) && raw.fyStartMonth >= 1 && raw.fyStartMonth <= 12 ? raw.fyStartMonth : def.fyStartMonth,
+    roles: Array.isArray(raw.roles) && raw.roles.length ? raw.roles : def.roles,
+    tshirt: Array.isArray(raw.tshirt) && raw.tshirt.length ? raw.tshirt : def.tshirt,
+    gates: Array.isArray(raw.gates) && raw.gates.length ? raw.gates : def.gates,
+    reservePct: Number.isFinite(raw.reservePct) && raw.reservePct >= 0 && raw.reservePct <= 100 ? raw.reservePct : def.reservePct,
+    demandJql: typeof raw.demandJql === 'string' ? raw.demandJql : def.demandJql,
+    fields: raw.fields && typeof raw.fields === 'object' && !Array.isArray(raw.fields) ? raw.fields : def.fields,
+    ktloJql: typeof raw.ktloJql === 'string' ? raw.ktloJql : def.ktloJql,
+    ktloAvgEffortDays: Number.isFinite(raw.ktloAvgEffortDays) && raw.ktloAvgEffortDays >= 0 ? raw.ktloAvgEffortDays : def.ktloAvgEffortDays,
+    doneRules: raw.doneRules && typeof raw.doneRules === 'object' ? raw.doneRules : def.doneRules,
+    workstreams: Array.isArray(raw.workstreams) ? raw.workstreams : def.workstreams,
+  };
+}
+
+function getCapacityConfig(teamId) {
+  // Public loader — never throw, missing → defaults, per §6
+  const raw = getCapacityConfigRaw(teamId);
+  if (!raw) return cloneDefaultCapacity();
+  return normalizeCapacityConfig(raw);
+}
+
+function getDefaultCapacityConfig() {
+  return cloneDefaultCapacity();
+}
+
 module.exports = {
   TEAM_CONFIG_PATH,
   KPI_CONFIG_PATH,
@@ -325,4 +410,9 @@ module.exports = {
   getTeamLeadership,
   getComponentOwnership,
   getComponentOwnerForComponent,
+  DEFAULT_CAPACITY_CONFIG,
+  getCapacityConfig,
+  getCapacityConfigRaw,
+  getDefaultCapacityConfig,
+  normalizeCapacityConfig,
 };

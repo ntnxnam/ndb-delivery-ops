@@ -21,6 +21,7 @@ import { useNotifications } from '../../shared/services/notificationService';
 import { TAB_PERMISSIONS } from '../../auth/constants/permissions';
 import { useSelectedRelease } from '../../contexts/SelectedReleaseContext';
 import { TeamSelector } from './TeamSelector';
+import { useCapacityFlag } from '../../hooks/useCapacityFlag';
 import {
   SIDEBAR_NAV_GROUPS,
   SIDEBAR_PINNED,
@@ -77,8 +78,11 @@ export const Sidebar = () => {
   const [testingConnection, setTestingConnection] = useState(false);
   const [connectionStatus, setConnectionStatus] = useState(null);
 
+  const { enabled: capacityFlagEnabled } = useCapacityFlag();
+
   const itemVisible = useCallback(
     (item) => {
+      if (item.path === '/capacity-planning' && capacityFlagEnabled !== true) return false;
       if (item.external) return true;
       const requiredPermissions = TAB_PERMISSIONS[item.path];
       if (!requiredPermissions || requiredPermissions.length === 0) {
@@ -86,7 +90,7 @@ export const Sidebar = () => {
       }
       return canAccessTab(item.path);
     },
-    [canAccessTab]
+    [canAccessTab, capacityFlagEnabled]
   );
 
   const visibleGroups = useMemo(

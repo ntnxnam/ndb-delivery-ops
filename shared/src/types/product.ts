@@ -202,6 +202,45 @@ export interface ProductConfig {
    * Per-product; only NDB has this (empty list = no dedicated inventory).
    */
   dedicatedComponents?: string[];
+  /**
+   * Capacity planning config (Inc 3, spec §6). Optional per-team, edited in
+   * TeamForm Admin, read via productService/teamConfig loader. Missing fields
+   * → defaults or [], never throw, never fall back to any product's values.
+   */
+  capacity?: CapacityConfig;
+}
+
+export interface CapacityRole {
+  key: string;
+  label: string;
+  pct: number;
+  kind: 'dev' | 'qa' | 'lead';
+}
+
+export interface CapacityTshirt {
+  size: string;
+  minWeeks: number;
+  maxWeeks: number;
+}
+
+export interface CapacityGate {
+  key: string;
+  label: string;
+}
+
+export interface CapacityConfig {
+  enabled?: boolean;
+  fyStartMonth?: number;
+  roles?: CapacityRole[];
+  tshirt?: CapacityTshirt[];
+  gates?: CapacityGate[];
+  reservePct?: number;
+  demandJql?: string;
+  fields?: Record<string, string>;
+  ktloJql?: string;
+  ktloAvgEffortDays?: number;
+  doneRules?: { dev?: Array<{ types?: string[]; statuses?: string[] }>; qa?: Array<{ types?: string[]; statuses?: string[] }> };
+  workstreams?: string[];
 }
 
 export interface LeadershipNode {

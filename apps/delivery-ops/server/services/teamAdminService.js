@@ -302,6 +302,105 @@ function normalizeTcms(raw) {
   return out;
 }
 
+function normalizeCapacityConfig(raw) {
+  if (raw == null) return null;
+  if (typeof raw !== 'object' || Array.isArray(raw)) throw httpError(400, 'capacity must be an object');
+  const out = {};
+  // enabled
+  out.enabled = raw.enabled === true;
+  // fyStartMonth
+  const fy = Number(raw.fyStartMonth ?? raw.fy_start_month ?? 8);
+  out.fyStartMonth = Number.isFinite(fy) && fy >= 1 && fy <= 12 ? Math.round(fy) : 8;
+  // roles
+  if (Array.isArray(raw.roles)) {
+    const roles = [];
+    for (const r of raw.roles) {
+      if (!r || typeof r !== 'object') continue;
+      const key = String(r.key || r.id || '').trim();
+      if (!key) continue;
+      const label = String(r.label || key).trim();
+      let pct = Number(r.pct ?? r.percent ?? r.allocation ?? 0.8);
+      if (!Number.isFinite(pct)) continue;
+      if (pct > 1) pct = pct / 100; // allow 80 → 0.8
+      if (pct < 0 || pct > 1) continue;
+      const kindRaw = String(r.kind || 'dev').trim().toLowerCase();
+      const kind = ['dev','qa','lead'].includes(kindRaw) ? kindRaw : 'dev';
+      roles.push({ key, label, pct, kind });
+    }
+    if (roles.length) out.roles = roles;
+  }
+  // tshirt
+  if (Array.isArray(raw.tshirt)) {
+    const tshirt = [];
+    for (const t of raw.tshirt) {
+      if (!t || typeof t !== 'object') continue;
+      const size = String(t.size || '').trim();
+      if (!size) continue;
+      const minWeeks = Number(t.minWeeks ?? t.min ?? t.min_weeks);
+      const maxWeeks = Number(t.maxWeeks ?? t.max ?? t.max_weeks);
+      if (!Number.isFinite(minWeeks) || !Number.isFinite(maxWeeks)) continue;
+      if (minWeeks < 0 || maxWeeks <= minWeeks) continue;
+      tshirt.push({ size, minWeeks, maxWeeks });
+    }
+    if (tshirt.length) out.tshirt = tshirt;
+  }
+  // gates
+  if (Array.isArray(raw.gates)) {
+    const gates = [];
+    for (const g of raw.gates) {
+      if (!g || typeof g !== 'object') continue;
+      const key = String(g.key || '').trim();
+      if (!key) continue;
+      const label = String(g.label || key).trim() || key;
+      gates.push({ key, label });
+    }
+    if (gates.length) out.gates = gates;
+  }
+  // reservePct
+  if (raw.reservePct !== undefined || raw.reserve_pct !== undefined) {
+    const rp = Number(raw.reservePct ?? raw.reserve_pct);
+    if (Number.isFinite(rp) && rp >= 0 && rp <= 100) out.reservePct = rp;
+  }
+  // demandJql
+  if (raw.demandJql !== undefined) out.demandJql = String(raw.demandJql || '').trim();
+  if (raw.demand_jql !== undefined && out.demandJql === undefined) out.demandJql = String(raw.demand_jql || '').trim();
+  // fields
+  if (raw.fields && typeof raw.fields === 'object' && !Array.isArray(raw.fields)) {
+    const fields = {};
+    for (const [k,v] of Object.entries(raw.fields)) {
+      const kk = String(k).trim();
+      const vv = String(v || '').trim();
+      if (kk && vv) fields[kk] = vv;
+    }
+    out.fields = fields;
+  }
+  // ktloJql
+  if (raw.ktloJql !== undefined) out.ktloJql = String(raw.ktloJql || '').trim();
+  if (raw.ktlo_jql !== undefined && out.ktloJql === undefined) out.ktloJql = String(raw.ktlo_jql || '').trim();
+  // doneRules
+  if (raw.doneRules && typeof raw.doneRules === 'object' && !Array.isArray(raw.doneRules)) {
+    const dr = {};
+    for (const side of ['dev','qa']) {
+      if (Array.isArray(raw.doneRules[side])) {
+        dr[side] = raw.doneRules[side].map((e) => {
+          if (!e || typeof e !== 'object') return null;
+          const statuses = Array.isArray(e.statuses) ? e.statuses.map((s)=>String(s).trim()).filter(Boolean) : [];
+          const types = Array.isArray(e.types) ? e.types.map((s)=>String(s).trim()).filter(Boolean) : undefined;
+          const obj = { statuses };
+          if (types && types.length) obj.types = types;
+          return obj;
+        }).filter(Boolean);
+      }
+    }
+    if (Object.keys(dr).length) out.doneRules = dr;
+  }
+  // workstreams
+  if (Array.isArray(raw.workstreams)) {
+    out.workstreams = dedupeTrim(raw.workstreams.map((v)=>String(v||'').trim()).filter(Boolean));
+  }
+  return out;
+}
+
 function buildBaseJqlFromTeam(team, opts = {}) {
   // teamAdminService.js:157 buildBaseJqlFromTeam — respects primaryComponents (optional); only adds primary clause if non-empty (spec 2026-12-16)
   const comps = Array.isArray(team.components) ? dedupeTrim(team.components) : [];
@@ -512,8 +611,14 @@ function pickManagedFields(body) {
     else fields.aiUsers = normalizeAiUsers(raw);
   }
   if (body.tcms !== undefined) {
-    if (body.tcms == null) fields.tcms = null;
-    else fields.tcms = normalizeTcms(body.tcms);
+    const raw = body.tcms;
+    if (raw == null) fields.tcms = null;
+    else fields.tcms = normalizeTcms(raw);
+  }
+  if (body.capacity !== undefined) {
+    const raw = body.capacity;
+    if (raw == null) fields.capacity = null;
+    else fields.capacity = normalizeCapacityConfig(raw);
   }
   // Support legacy contacts shape from old admin: contacts as flat
   if (body.documentation_contacts !== undefined || body.devex_contacts !== undefined || body.serviceability_contacts !== undefined) {
@@ -726,6 +831,8 @@ function updateTeam(teamId, body = {}, opts = {}) {
   }
   if (body.tcms === undefined && existing.tcms) merged.tcms = existing.tcms;
   if (incomingFields.tcms === null) delete merged.tcms;
+  if (body.capacity === undefined && existing.capacity) merged.capacity = existing.capacity;
+  if (incomingFields.capacity === null) delete merged.capacity;
   if (body.contacts !== undefined) {
     const incomingRaw = body.contacts || {};
     const normalized = pickManagedFields(body).contacts || {};
@@ -796,6 +903,8 @@ async function updateTeamValidated(teamId, body = {}, jira) {
   }
   if (body.tcms === undefined && existing.tcms) merged.tcms = existing.tcms;
   if (incomingFields.tcms === null) delete merged.tcms;
+  if (body.capacity === undefined && existing.capacity) merged.capacity = existing.capacity;
+  if (incomingFields.capacity === null) delete merged.capacity;
   if (body.contacts !== undefined) {
     const incomingRaw = body.contacts || {};
     const normalized = pickManagedFields(body).contacts || {};

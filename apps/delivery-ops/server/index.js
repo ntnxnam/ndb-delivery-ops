@@ -191,6 +191,8 @@ app.use('/api/deferral-workbench', releaseOutstandingWorkRoutes);
 app.use('/api/bin-packing', binPackingConvertRoutes); // File→CSV conversion (multipart, tmp-isolated)
 const tpmSchedulesRoutes = require('./routes/tpmSchedules');
 app.use('/api/config/schedules', tpmSchedulesRoutes); // TPM schedules CRUD
+const capacityRoutes = require('./routes/capacity');
+app.use('/api/capacity', capacityRoutes); // Capacity Planning (§8 manual)
 app.use('/api/tpm/pulse', require('./routes/tpmPulse')); // TPM pulse — config passthrough
 app.use('/api/tpm/reports', require('./routes/tpmReports')); // TPM report preview + send (D26)
 app.use('/api/jql-builder', require('./routes/jqlBuilder')); // TPM JQL Builder
