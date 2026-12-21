@@ -11,6 +11,9 @@ const {
   fetchMilestoneMetrics,
 } = require('../../services/tcmsService');
 
+// Explicit per-team TCMS fixture — no global fallback (Fix1+2)
+const NDB_TCMS = { baseUrl: 'https://tcms.eng.nutanix.com', projectSegment: 'NDB' };
+
 describe('tcmsService — TCMS table rows Functional/System', () => {
   beforeEach(() => jest.clearAllMocks());
 
@@ -97,7 +100,7 @@ describe('tcmsService — TCMS table rows Functional/System', () => {
 
   // 1
   test('UT-TCMS-001: buildTcmsQueryUrl constructs correct TCMS URL', () => {
-    const url = buildTcmsQueryUrl('FEAT-123', 'NDB-2.12');
+    const url = buildTcmsQueryUrl('FEAT-123', 'NDB-2.12', NDB_TCMS);
     expect(url).toContain('https://tcms.eng.nutanix.com/#/testcases/NDB/2.12/qcow2');
     expect(url).toContain('FEAT-123');
     expect(url).toContain('Requirements');
@@ -107,7 +110,7 @@ describe('tcmsService — TCMS table rows Functional/System', () => {
   test('UT-TCMS-002: enrichItemWithQuality produces { functional, system } only', async () => {
     mockAxiosSuccess(85);
     const item = { key: 'FEAT-1' };
-    await enrichItemWithQuality(item, 'NDB-2.12', false);
+    await enrichItemWithQuality(item, 'NDB-2.12', false, NDB_TCMS);
     expect(item.tcmsQuality).toBeTruthy();
     const table = item.tcmsQuality.releaseOverall;
     expect(table).toBeTruthy();
@@ -125,7 +128,7 @@ describe('tcmsService — TCMS table rows Functional/System', () => {
   test('UT-TCMS-003: functional and system rows are distinct (SystemTest regex split)', async () => {
     mockAxiosSuccess(80);
     const item = { key: 'FEAT-2' };
-    await enrichItemWithQuality(item, 'NDB-2.12', false);
+    await enrichItemWithQuality(item, 'NDB-2.12', false, NDB_TCMS);
     const tbl = item.tcmsQuality.releaseOverall;
     // Functional (NOT SystemTest) vs System (SystemTest) must differ — proves D1 clone removed
     expect(tbl.functional.manual).not.toEqual(tbl.system.manual);
@@ -141,7 +144,7 @@ describe('tcmsService — TCMS table rows Functional/System', () => {
   test('UT-TCMS-004: isLongTerm=true nulls branch tables', async () => {
     mockAxiosSuccess(90);
     const item = { key: 'FEAT-3' };
-    await enrichItemWithQuality(item, 'NDB-2.12', true);
+    await enrichItemWithQuality(item, 'NDB-2.12', true, NDB_TCMS);
     expect(item.tcmsQuality.releaseOverall).toBeNull();
     expect(item.tcmsQuality.releaseLast3Weeks).toBeNull();
     expect(item.tcmsQuality.masterOverall).toBeTruthy();
@@ -154,7 +157,7 @@ describe('tcmsService — TCMS table rows Functional/System', () => {
     axios.get.mockRejectedValue(new Error('network down'));
     axios.post.mockRejectedValue(new Error('down'));
     const item = { key: 'FEAT-FAIL' };
-    await enrichItemWithQuality(item, 'NDB-2.12', false);
+    await enrichItemWithQuality(item, 'NDB-2.12', false, NDB_TCMS);
     expect(item.tcmsQueryUrl).toContain('FEAT-FAIL');
     // When TCMS is down, enrich returns object with all tables null (not null object) — verify graceful degradation
     expect(item.tcmsQuality).toBeTruthy();
@@ -168,7 +171,7 @@ describe('tcmsService — TCMS table rows Functional/System', () => {
   test('UT-TCMS-006: masterOverall and releaseOverall both have 2-row shape', async () => {
     mockAxiosSuccess(77);
     const item = { key: 'FEAT-4' };
-    await enrichItemWithQuality(item, 'NDB-2.12', false);
+    await enrichItemWithQuality(item, 'NDB-2.12', false, NDB_TCMS);
     for (const k of ['releaseOverall', 'releaseLast3Weeks', 'masterOverall', 'masterLast3Weeks']) {
       const tbl = item.tcmsQuality[k];
       if (tbl) {
@@ -182,7 +185,7 @@ describe('tcmsService — TCMS table rows Functional/System', () => {
   test('UT-TCMS-007: enrichItemWithTCMS alias matches enrichItemWithQuality', async () => {
     mockAxiosSuccess(85);
     const item = { key: 'FEAT-ALIAS' };
-    await enrichItemWithTCMS(item, 'NDB-2.12', false);
+    await enrichItemWithTCMS(item, 'NDB-2.12', false, NDB_TCMS);
     expect(item.tcmsQuality).toBeTruthy();
     expect(item.tcmsQuality.releaseOverall).toHaveProperty('functional');
     expect(item.tcmsQuality.releaseOverall).toHaveProperty('system');
@@ -202,7 +205,7 @@ describe('tcmsService — TCMS table rows Functional/System', () => {
     axios.get.mockResolvedValue({ data: null });
     axios.post.mockResolvedValue({ data: {} });
     const item = { key: 'FEAT-NULL' };
-    await enrichItemWithQuality(item, 'NDB-2.12', false);
+    await enrichItemWithQuality(item, 'NDB-2.12', false, NDB_TCMS);
     // When all fetches return null, tables should be null
     expect(item.tcmsQuality.releaseOverall).toBeNull();
     expect(item.tcmsQuality.masterOverall).toBeNull();
@@ -212,7 +215,7 @@ describe('tcmsService — TCMS table rows Functional/System', () => {
   test('UT-TCMS-010: regression — no Overall key in any tcmsQuality table', async () => {
     mockAxiosSuccess(85);
     const item = { key: 'FEAT-REG' };
-    await enrichItemWithQuality(item, 'NDB-2.12', false);
+    await enrichItemWithQuality(item, 'NDB-2.12', false, NDB_TCMS);
     const allTables = Object.values(item.tcmsQuality).filter(Boolean);
     for (const tbl of allTables) {
       expect(tbl).not.toHaveProperty('overall');
@@ -262,7 +265,7 @@ describe('tcmsService — TCMS table rows Functional/System', () => {
     });
     axios.post.mockResolvedValue({ data: { total: 100 } });
     const item = { key: 'FEAT-FISHY' };
-    await enrichItemWithQuality(item, 'NDB-2.12', false);
+    await enrichItemWithQuality(item, 'NDB-2.12', false, NDB_TCMS);
     // Overall should have data, Last 4 weeks should be null (not duplicate)
     expect(item.tcmsQuality.releaseOverall).toBeTruthy();
     expect(item.tcmsQuality.releaseLast3Weeks).toBeNull();
@@ -279,7 +282,7 @@ describe('tcmsService — fetchMilestoneMetrics endpoint/params', () => {
 
   test('UT-TCMS-012: uses new endpoint with time_filter=four_weeks and target={milestone}-qcow2', async () => {
     axios.get.mockResolvedValue({ data: { data: [{ run: 45, total: 204 }] } });
-    const r = await fetchMilestoneMetrics('FEAT-18520', 'NDB-2.12', 'four_weeks');
+    const r = await fetchMilestoneMetrics('FEAT-18520', 'NDB-2.12', 'four_weeks', undefined, NDB_TCMS);
     expect(r.run).toBe(45);
     const [url, opts] = axios.get.mock.calls[0];
     expect(url).toContain('/api/v1/all_test_cases/aggregate/metrics');
@@ -291,7 +294,7 @@ describe('tcmsService — fetchMilestoneMetrics endpoint/params', () => {
 
   test('UT-TCMS-012b: category=system injects SystemTest regex, category=functional injects $not', async () => {
     axios.get.mockResolvedValue({ data: { data: [{ run: 10 }] } });
-    await fetchMilestoneMetrics('FEAT-18520', 'NDB-2.12', 'all', 'system');
+    await fetchMilestoneMetrics('FEAT-18520', 'NDB-2.12', 'all', 'system', NDB_TCMS);
     let [, opts] = axios.get.mock.calls[0];
     let filters = JSON.parse(opts.params.filters);
     expect(JSON.stringify(filters)).toContain('SystemTest');
@@ -299,7 +302,7 @@ describe('tcmsService — fetchMilestoneMetrics endpoint/params', () => {
     // functional -> $not
     jest.clearAllMocks();
     axios.get.mockResolvedValue({ data: { data: [{ run: 20 }] } });
-    await fetchMilestoneMetrics('FEAT-18520', 'NDB-2.12', 'all', 'functional');
+    await fetchMilestoneMetrics('FEAT-18520', 'NDB-2.12', 'all', 'functional', NDB_TCMS);
     [, opts] = axios.get.mock.calls[0];
     filters = JSON.parse(opts.params.filters);
     expect(JSON.stringify(filters)).toContain('$not');
@@ -308,7 +311,7 @@ describe('tcmsService — fetchMilestoneMetrics endpoint/params', () => {
 
   test('UT-TCMS-012c: master milestone maps to test_sets master (NDB-master)', async () => {
     axios.get.mockResolvedValue({ data: { data: [{ run: 5 }] } });
-    await fetchMilestoneMetrics('FEAT-1', 'NDB-master', 'all', 'system');
+    await fetchMilestoneMetrics('FEAT-1', 'NDB-master', 'all', 'system', NDB_TCMS);
     const [, opts] = axios.get.mock.calls[0];
     const filters = JSON.parse(opts.params.filters);
     const cat = filters.$and.find((c) => c['test_case.test_sets']);
@@ -318,27 +321,27 @@ describe('tcmsService — fetchMilestoneMetrics endpoint/params', () => {
 
   test('UT-TCMS-013: time_filter=all for Overall window', async () => {
     axios.get.mockResolvedValue({ data: { data: [{ run: 204, total: 204 }] } });
-    await fetchMilestoneMetrics('FEAT-18520', 'NDB-2.12', 'all');
+    await fetchMilestoneMetrics('FEAT-18520', 'NDB-2.12', 'all', undefined, NDB_TCMS);
     const [, opts] = axios.get.mock.calls[0];
     expect(opts.params.time_filter).toBe('all');
   });
 
   test('UT-TCMS-014: legacy time filter maps to four_weeks (back-compat)', async () => {
     axios.get.mockResolvedValue({ data: { data: [{ run: 45 }] } });
-    await fetchMilestoneMetrics('FEAT-18520', 'NDB-2.12', 'Last 4 Week');
+    await fetchMilestoneMetrics('FEAT-18520', 'NDB-2.12', 'Last 4 Week', undefined, NDB_TCMS);
     const [, opts] = axios.get.mock.calls[0];
     expect(opts.params.time_filter).toBe('four_weeks');
   });
 
   test('UT-TCMS-015: empty data returns null', async () => {
     axios.get.mockResolvedValue({ data: { data: [] } });
-    const r = await fetchMilestoneMetrics('FEAT-18520', 'NDB-2.12', 'four_weeks');
+    const r = await fetchMilestoneMetrics('FEAT-18520', 'NDB-2.12', 'four_weeks', undefined, NDB_TCMS);
     expect(r).toBeNull();
   });
 
   test('UT-TCMS-016: axios error returns null (no throw)', async () => {
     axios.get.mockRejectedValue(new Error('network down'));
-    const r = await fetchMilestoneMetrics('FEAT-18520', 'NDB-2.12', 'four_weeks');
+    const r = await fetchMilestoneMetrics('FEAT-18520', 'NDB-2.12', 'four_weeks', undefined, NDB_TCMS);
     expect(r).toBeNull();
   });
 });

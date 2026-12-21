@@ -64,9 +64,10 @@ export function getNotificationEmails(cfg: TeamConfig): TeamConfig['notification
   return cfg.notificationEmails || { exec: '', techLeads: '', managers: '' };
 }
 
-/** Get TCMS config for a team. */
-export function getTcmsConfig(cfg: TeamConfig): TeamConfig['tcms'] {
-  return cfg.tcms || { projectSegment: cfg.projectKey, baseUrl: '' };
+/** Get TCMS config for a team — per-team only, no global/projectKey fallback. Returns null when team has no TCMS integration. */
+export function getTcmsConfig(cfg: TeamConfig): TeamConfig['tcms'] | null {
+  if (!cfg.tcms || !cfg.tcms.baseUrl || !cfg.tcms.projectSegment) return null;
+  return cfg.tcms;
 }
 
 /** Get QA env URL for a team. */

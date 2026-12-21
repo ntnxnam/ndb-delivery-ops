@@ -65,7 +65,7 @@ export interface TeamConfig {
   boardId: number;
   companionDisciplines: TeamCompanionDiscipline[];
   notificationEmails: TeamNotificationEmails;
-  tcms: TeamTcmsConfig;
+  tcms?: TeamTcmsConfig;
   qaEnv: TeamQaEnvConfig;
   branding: TeamBrandingConfig;
   defaultRelease: string;

@@ -38,6 +38,11 @@ const SCAN_DIRS = [
   path.join(REPO_ROOT, 'mcp'),
 ];
 
+// Global configs to also scan (except team/runtime data files)
+const GLOBAL_CONFIG_DIR = path.join(REPO_ROOT, 'apps/delivery-ops/server/config');
+const GLOBAL_CONFIG_EXCLUDE_FILES = new Set(['teamBoardConfig.json', 'kpiConfig.json', 'allowedUsers.json']);
+const GLOBAL_CONFIG_EXCLUDE_CONTAINS = ['/data/'];
+
 const ALLOWLIST_PATH = path.join(REPO_ROOT, 'scripts/hardcoding-allowlist.json');
 
 const SKIP_DIRS = new Set(['node_modules', 'build', 'dist', '__tests__', '__mocks__', '.git', 'data', 'logs', 'coverage', '.cache']);
@@ -145,9 +150,40 @@ function scanDir(dir, results) {
   walk(dir);
 }
 
+function scanGlobalConfigs(dir, results) {
+  if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) return;
+  const entries = fs.readdirSync(dir, { withFileTypes: true });
+  for (const e of entries) {
+    if (!e.isFile()) continue;
+    if (!/\.json$/i.test(e.name)) continue;
+    if (GLOBAL_CONFIG_EXCLUDE_FILES.has(e.name)) continue;
+    const p = path.join(dir, e.name);
+    const rel = path.relative(REPO_ROOT, p).replace(/\\/g, '/');
+    if (GLOBAL_CONFIG_EXCLUDE_CONTAINS.some(s => rel.includes(s))) continue;
+    const content = fs.readFileSync(p, 'utf8');
+    const lines = content.split('\n');
+    const state = { inBlock: false };
+    lines.forEach((line, i) => {
+      const code = stripComments(line, state);
+      for (const { re, msg } of FORBIDDEN) {
+        if (re.test(code)) {
+          results.push({
+            file: path.relative(REPO_ROOT, p).replace(/\\/g, '/'),
+            line: i + 1,
+            content: line.trim().slice(0, 200),
+            msg,
+            pattern: re.source,
+          });
+        }
+      }
+    });
+  }
+}
+
 const allowlist = loadAllowlist();
 const hits = [];
 for (const dir of SCAN_DIRS) scanDir(dir, hits);
+scanGlobalConfigs(GLOBAL_CONFIG_DIR, hits);
 
 // Filter allowlisted hits
 const remaining = hits.filter(h => !isAllowlisted(h, allowlist));

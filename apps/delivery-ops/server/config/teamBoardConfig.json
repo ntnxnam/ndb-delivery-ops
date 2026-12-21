@@ -388,10 +388,6 @@
         "techLeads": "prisminfra-tech-leads@nutanix.com",
         "managers": "prisminfra-managers@nutanix.com"
       },
-      "tcms": {
-        "projectSegment": "AOS",
-        "baseUrl": "https://tcms.eng.nutanix.com"
-      },
       "qaEnv": {
         "devUrl": "https://qa-prisminfra.dev.nutanix.com",
         "qaUrl": "https://qa-prisminfra.qa.nutanix.com",
@@ -461,10 +457,6 @@
         "techLeads": "ncn-tech-leads@nutanix.com",
         "managers": "ncn-managers@nutanix.com"
       },
-      "tcms": {
-        "projectSegment": "NCN",
-        "baseUrl": "https://tcms.eng.nutanix.com"
-      },
       "qaEnv": {
         "devUrl": "https://qa-ncn.dev.nutanix.com",
         "qaUrl": "https://qa-ncn.qa.nutanix.com",
@@ -520,10 +512,6 @@
         "exec": "cerebro-exec@nutanix.com",
         "techLeads": "cerebro-tech-leads@nutanix.com",
         "managers": "cerebro-managers@nutanix.com"
-      },
-      "tcms": {
-        "projectSegment": "AOS",
-        "baseUrl": "https://tcms.eng.nutanix.com"
       },
       "qaEnv": {
         "devUrl": "https://qa-cerebro.dev.nutanix.com",

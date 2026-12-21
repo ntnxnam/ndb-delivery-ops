@@ -17,12 +17,10 @@ const TCMS_MILESTONE_TOTAL = '/api-readonly/v1/milestone_all_test_cases/aggregat
 
 function getTcmsBaseUrl(tcmsConfig) {
   if (tcmsConfig?.baseUrl) return String(tcmsConfig.baseUrl).trim().replace(/\/+$/, '') || null;
-  try { const g = require('../config/tcmsConfig.json'); if (g?.baseUrl) return String(g.baseUrl).trim().replace(/\/+$/, '') || null; } catch {}
   return null;
 }
 function getTcmsSegment(tcmsConfig) {
   if (tcmsConfig?.projectSegment) return String(tcmsConfig.projectSegment).trim() || null;
-  try { const g = require('../config/tcmsConfig.json'); if (g?.projectSegment) return String(g.projectSegment).trim() || null; } catch {}
   return null;
 }
 const CONCURRENCY_LIMIT = 5;
