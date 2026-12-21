@@ -194,7 +194,11 @@ function isHomeKey(key, isEraHomeProject, cfg) {
   const pk = projectOfKey(key);
   if (!pk) return false;
   if (typeof isEraHomeProject === 'function') return isEraHomeProject(pk, cfg);
-  return pk === 'ERA' || pk === 'FEAT' || pk.startsWith('NDB');
+  if (Array.isArray(cfg?.homeProjects) && cfg.homeProjects.length) {
+    const set = new Set(cfg.homeProjects.map((s) => String(s).trim().toUpperCase()).filter(Boolean));
+    return set.has(pk);
+  }
+  return false;
 }
 
 /**

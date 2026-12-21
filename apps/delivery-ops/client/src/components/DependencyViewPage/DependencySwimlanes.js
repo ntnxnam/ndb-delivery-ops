@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import TicketChip, { targetDateMeta } from './TicketChip';
 import PreviouslyLinkedBlock from './PreviouslyLinkedBlock';
 import { browseUrl } from './hygiene';
+import { useTeam } from '../../contexts/TeamContext';
 
 const EW_LANES = [
   { id: 'global_ew', title: 'Global EW', hint: 'global-ew', tone: 'global' },
@@ -10,7 +11,6 @@ const EW_LANES = [
   { id: 'team_internal', title: 'Unparked / FYI', hint: 'no EW park', tone: 'fyi' },
 ];
 
-const HOME_PROJECTS = new Set(['ERA', 'FEAT']);
 const MAX_DEPTH = 5;
 
 function spanIdOf(iss) {
@@ -22,9 +22,12 @@ function projectOfKey(key) {
   return m ? m[1].toUpperCase() : '';
 }
 
-function isHomeKey(key, project) {
+function isHomeKey(key, project, homeProjects) {
   const pk = String(project || projectOfKey(key) || '').toUpperCase();
-  return HOME_PROJECTS.has(pk) || pk.startsWith('NDB');
+  if (!pk) return false;
+  if (!Array.isArray(homeProjects) || !homeProjects.length) return false;
+  const set = new Set(homeProjects.map((s) => String(s).trim().toUpperCase()).filter(Boolean));
+  return set.has(pk);
 }
 
 function shortSummary(summary, max = 56) {
@@ -92,7 +95,7 @@ function allDependencyLinkKeys(issue) {
   ];
 }
 
-function stubFromLink(link) {
+function stubFromLink(link, homeProjects) {
   return {
     key: link.key,
     summary: link.summary || link.key,
@@ -101,10 +104,10 @@ function stubFromLink(link) {
     status: link.status || '',
     issueType: link.issueType || '',
     links: [],
-    span: isHomeKey(link.key, link.project) ? 'ndb_ew' : 'nutanix_ew',
+    span: isHomeKey(link.key, link.project, homeProjects) ? 'ndb_ew' : 'nutanix_ew',
     spanInfo: {
-      id: isHomeKey(link.key, link.project) ? 'ndb_ew' : 'nutanix_ew',
-      short: isHomeKey(link.key, link.project) ? 'Peer NDB' : 'Nutanix',
+      id: isHomeKey(link.key, link.project, homeProjects) ? 'ndb_ew' : 'nutanix_ew',
+      short: isHomeKey(link.key, link.project, homeProjects) ? 'Peer NDB' : 'Nutanix',
       source: 'inferred_link_stub',
     },
     _stub: true,
@@ -189,7 +192,7 @@ function withHierarchy(node, jiraBaseUrl, inner) {
   );
 }
 
-function indexIssues(issueLists) {
+function indexIssues(issueLists, homeProjects) {
   const byKey = new Map();
   const linkStubs = new Map(); // key → stub from someone's link
 
@@ -198,7 +201,7 @@ function indexIssues(issueLists) {
     byKey.set(iss.key, iss);
     (iss.links || []).forEach((link) => {
       if (!link?.key) return;
-      if (!linkStubs.has(link.key)) linkStubs.set(link.key, stubFromLink(link));
+      if (!linkStubs.has(link.key)) linkStubs.set(link.key, stubFromLink(link, homeProjects));
     });
   });
 
@@ -206,7 +209,7 @@ function indexIssues(issueLists) {
   return { byKey, resolve };
 }
 
-function resolveOrStub(key, resolve) {
+function resolveOrStub(key, resolve, homeProjects) {
   return (
     resolve(key) || {
       key,
@@ -214,10 +217,10 @@ function resolveOrStub(key, resolve) {
       project: projectOfKey(key),
       links: [],
       _stub: true,
-      span: isHomeKey(key) ? 'ndb_ew' : 'nutanix_ew',
+      span: isHomeKey(key, null, homeProjects) ? 'ndb_ew' : 'nutanix_ew',
       spanInfo: {
-        id: isHomeKey(key) ? 'ndb_ew' : 'nutanix_ew',
-        short: isHomeKey(key) ? 'Peer NDB' : 'Nutanix',
+        id: isHomeKey(key, null, homeProjects) ? 'ndb_ew' : 'nutanix_ew',
+        short: isHomeKey(key, null, homeProjects) ? 'Peer NDB' : 'Nutanix',
         source: 'inferred_link_stub',
       },
     }
@@ -228,7 +231,7 @@ function resolveOrStub(key, resolve) {
  * Build a wait tree: node → waitsOn: [child trees…].
  * Multiple children = one ticket waiting on several (fan-out).
  */
-function buildWaitTree(node, resolve, depth, visited) {
+function buildWaitTree(node, resolve, depth, visited, homeProjects) {
   if (!node?.key) return null;
   if (depth >= MAX_DEPTH) {
     return {
@@ -243,7 +246,7 @@ function buildWaitTree(node, resolve, depth, visited) {
   nextVisited.add(node.key);
   const ups = upstreamKeysFromIssue(node).filter((k) => !nextVisited.has(k));
   const waitsOn = ups
-    .map((k) => buildWaitTree(resolveOrStub(k, resolve), resolve, depth + 1, nextVisited))
+    .map((k) => buildWaitTree(resolveOrStub(k, resolve, homeProjects), resolve, depth + 1, nextVisited, homeProjects))
     .filter(Boolean);
   return { node, waitsOn };
 }
@@ -252,7 +255,7 @@ function buildWaitTree(node, resolve, depth, visited) {
  * Build trees for "We wait on them":
  * Project → waits on → [them, …] → each may wait on → [someone, …]
  */
-function buildWeWaitTrees(blockers, projects, resolve) {
+function buildWeWaitTrees(blockers, projects, resolve, homeProjects) {
   const projectByKey = new Map();
   (projects || []).forEach((p) => {
     if (p?.key) projectByKey.set(p.key, p);
@@ -270,10 +273,10 @@ function buildWeWaitTrees(blockers, projects, resolve) {
     let paired = false;
     (blocker.links || []).forEach((link) => {
       if (!link?.key || !linkLooksLikeBlocks(link)) return;
-      if (!isHomeKey(link.key, link.project)) return;
+      if (!isHomeKey(link.key, link.project, homeProjects)) return;
       addPair(link.key, blocker.key);
       paired = true;
-      const fromLink = stubFromLink(link);
+      const fromLink = stubFromLink(link, homeProjects);
       const existing = projectByKey.get(link.key);
       const resolved = resolve(link.key);
       projectByKey.set(link.key, pickRicherIssue(pickRicherIssue(existing, fromLink), resolved));
@@ -311,7 +314,7 @@ function buildWeWaitTrees(blockers, projects, resolve) {
       .map((bKey) => {
         const blocker = resolve(bKey);
         if (!blocker) return null;
-        return buildWaitTree(blocker, resolve, 1, visited);
+        return buildWaitTree(blocker, resolve, 1, visited, homeProjects);
       })
       .filter(Boolean);
 
@@ -337,7 +340,7 @@ function buildWeWaitTrees(blockers, projects, resolve) {
  * - Q3 blockers (we-wait “them”) must never be they-wait roots
  * - Home ↔ home edges belong only in “We wait on them”
  */
-function buildTheyWaitTrees(q4Tickets, resolve, weBlockerKeys = null) {
+function buildTheyWaitTrees(q4Tickets, resolve, weBlockerKeys = null, homeProjects = []) {
   const q3Blockers = weBlockerKeys instanceof Set ? weBlockerKeys : new Set(weBlockerKeys || []);
   // partnerKey → Set of our ticket keys
   const partnerToOurs = new Map();
@@ -354,21 +357,21 @@ function buildTheyWaitTrees(q4Tickets, resolve, weBlockerKeys = null) {
     // Already a Q3 blocker (“them” we wait on) — not a they-wait root
     if (q3Blockers.has(ticket.key)) return;
 
-    // Directional: who does this Q4 ticket wait on that is on our NDB home?
-    let ourKeys = upstreamKeysFromIssue(ticket).filter((k) => isHomeKey(k));
+    // Directional: who does this Q4 ticket wait on that is on our home?
+    let ourKeys = upstreamKeysFromIssue(ticket).filter((k) => isHomeKey(k, null, homeProjects));
 
     // Non-home partners only: incomplete wording → any home-key dependency link
-    if (!ourKeys.length && !isHomeKey(ticket.key, ticket.project)) {
-      ourKeys = allDependencyLinkKeys(ticket).filter((k) => isHomeKey(k));
+    if (!ourKeys.length && !isHomeKey(ticket.key, ticket.project, homeProjects)) {
+      ourKeys = allDependencyLinkKeys(ticket).filter((k) => isHomeKey(k, null, homeProjects));
     }
 
-    // Peer NDB ↔ Peer NDB: “We wait on them” owns these edges exclusively
-    if (isHomeKey(ticket.key, ticket.project)) {
-      ourKeys = ourKeys.filter((ok) => !isHomeKey(ok));
+    // Peer ↔ Peer: “We wait on them” owns these edges exclusively
+    if (isHomeKey(ticket.key, ticket.project, homeProjects)) {
+      ourKeys = ourKeys.filter((ok) => !isHomeKey(ok, null, homeProjects));
     }
 
     if (!ourKeys.length) {
-      if (!isHomeKey(ticket.key, ticket.project)) {
+      if (!isHomeKey(ticket.key, ticket.project, homeProjects)) {
         partnerToOurs.set(ticket.key, new Set());
       }
       return;
@@ -386,13 +389,13 @@ function buildTheyWaitTrees(q4Tickets, resolve, weBlockerKeys = null) {
           orphan: true,
           _solo: true,
         }
-      : resolveOrStub(partnerKey, resolve);
+      : resolveOrStub(partnerKey, resolve, homeProjects);
 
     const visited = new Set([partner.key]);
     const waitsOn = [...ourKeys]
       .map((ok) => {
-        const ours = resolveOrStub(ok, resolve);
-        return buildWaitTree(ours, resolve, 1, visited);
+        const ours = resolveOrStub(ok, resolve, homeProjects);
+        return buildWaitTree(ours, resolve, 1, visited, homeProjects);
       })
       .filter(Boolean);
 
@@ -718,6 +721,8 @@ export default function DependencySwimlanes({
   weWaitHeading = 'We wait on them (and who they wait on)',
   previouslyLinked = null,
 }) {
+  const { selectedTeam } = useTeam();
+  const homeProjects = useMemo(() => selectedTeam?.homeProjects || [], [selectedTeam?.homeProjects]);
   const model = useMemo(() => {
     const lists = [
       iWaitIssues || [],
@@ -725,10 +730,10 @@ export default function DependencySwimlanes({
       projectIssues || [],
       chainExtras || [],
     ];
-    const { resolve } = indexIssues(lists);
+    const { resolve } = indexIssues(lists, homeProjects);
     const weBlockerKeys = new Set((iWaitIssues || []).map((i) => i?.key).filter(Boolean));
-    const we = buildWeWaitTrees(iWaitIssues, projectIssues, resolve);
-    const they = buildTheyWaitTrees(theyWaitIssues, resolve, weBlockerKeys);
+    const we = buildWeWaitTrees(iWaitIssues, projectIssues, resolve, homeProjects);
+    const they = buildTheyWaitTrees(theyWaitIssues, resolve, weBlockerKeys, homeProjects);
     // Count only roots that survived Peer NDB / Q3-blocker filtering
     const theyRootCount = they.length;
     return {
@@ -739,7 +744,7 @@ export default function DependencySwimlanes({
       iCount: (iWaitIssues || []).length,
       theyCount: theyRootCount,
     };
-  }, [iWaitIssues, theyWaitIssues, projectIssues, chainExtras]);
+  }, [iWaitIssues, theyWaitIssues, projectIssues, chainExtras, homeProjects]);
 
   if (!showIWait && !showTheyWait) return null;
 

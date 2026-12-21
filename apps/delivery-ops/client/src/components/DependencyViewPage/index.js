@@ -143,10 +143,10 @@ function jiraUrlForJql(baseUrl, jql) {
   return `${String(baseUrl).replace(/\/+$/, '')}/issues/?jql=${encodeURIComponent(jql)}`;
 }
 
-function countByEwScope(issues, { excludeNdbHome = false } = {}) {
+function countByEwScope(issues, { excludeNdbHome = false, homeProjects = [] } = {}) {
   const counts = { outside: 0, ndb_peer: 0, fyi: 0 };
   (issues || []).forEach((iss) => {
-    if (excludeNdbHome && isNdbHomeIssue(iss)) return;
+    if (excludeNdbHome && isNdbHomeIssue(iss, homeProjects)) return;
     const id = issueTypeId(iss);
     if (id === 'global_ew' || id === 'nutanix_ew') counts.outside += 1;
     else if (id === 'ndb_ew') counts.ndb_peer += 1;
@@ -155,10 +155,12 @@ function countByEwScope(issues, { excludeNdbHome = false } = {}) {
   return counts;
 }
 
-/** ERA / FEAT / NDB* — Peer NDB home; Peer↔Peer deps belong on We wait only. */
-function isNdbHomeIssue(iss) {
+/** Per-product home check via ProductService.getHomeProjects — no hardcoded NDB literals. */
+function isNdbHomeIssue(iss, homeProjects = []) {
   const pk = String(iss?.project || String(iss?.key || '').split('-')[0] || '').toUpperCase();
-  return pk === 'ERA' || pk === 'FEAT' || pk.startsWith('NDB');
+  if (!pk || !Array.isArray(homeProjects) || !homeProjects.length) return false;
+  const set = new Set(homeProjects.map((s) => String(s).trim().toUpperCase()).filter(Boolean));
+  return set.has(pk);
 }
 
 function Metric({ section, label }) {
@@ -232,11 +234,12 @@ export default function DependencyViewPage() {
     () => filterByEwScope(iWaitAll, ewScope, EW_SCOPES_WE),
     [iWaitAll, ewScope]
   );
-  /** They wait EW scope: never list NDB-home tickets (those are We-wait / Peer NDB). */
+  const homeProjects = useMemo(() => selectedTeam?.homeProjects || [], [selectedTeam?.homeProjects]);
+  /** They wait EW scope: never list home tickets (those are We-wait / Peer NDB). */
   const theyWaitByEw = useMemo(() => {
     const scoped = filterByEwScope(theyWaitAll, ewScope, EW_SCOPES_THEY);
-    return scoped.filter((t) => !isNdbHomeIssue(t));
-  }, [theyWaitAll, ewScope]);
+    return scoped.filter((t) => !isNdbHomeIssue(t, homeProjects));
+  }, [theyWaitAll, ewScope, homeProjects]);
 
   /** EW + component — used inside We wait / They wait panels. */
   const iWait = useMemo(
@@ -300,12 +303,12 @@ export default function DependencyViewPage() {
     };
     (wishlist || []).forEach(add);
     (sections.waitRoots?.issues || []).forEach(add);
-    // Home tickets referenced on blocker links (ERA-49565 ← blocks ← FEAT-18273)
+    // Home tickets referenced on blocker links (via ProductService.getHomeProjects)
     (iWait || []).forEach((blocker) => {
       (blocker.links || []).forEach((link) => {
         if (!link?.key || blockerKeys.has(link.key)) return;
         const pk = String(link.project || String(link.key).split('-')[0] || '').toUpperCase();
-        if (pk !== 'ERA' && pk !== 'FEAT' && !pk.startsWith('NDB')) return;
+        if (!homeProjects.map((s) => String(s).trim().toUpperCase()).includes(pk)) return;
         const stub = {
           key: link.key,
           summary: link.summary || link.key,
@@ -331,7 +334,7 @@ export default function DependencyViewPage() {
       });
     });
     return [...byKey.values()];
-  }, [wishlist, iWait, theyWait, sections.waitRoots]);
+  }, [wishlist, iWait, theyWait, sections.waitRoots, homeProjects]);
 
   const chainExtras = useMemo(
     () => [...(sections.blockerHops?.issues || []), ...(sections.waitRoots?.issues || [])],
@@ -387,8 +390,8 @@ export default function DependencyViewPage() {
   const companions = sections.companions || [];
 
   const theyWaitOutsideCount = useMemo(
-    () => theyWaitAll.filter((t) => !isNdbHomeIssue(t)).length,
-    [theyWaitAll]
+    () => theyWaitAll.filter((t) => !isNdbHomeIssue(t, homeProjects)).length,
+    [theyWaitAll, homeProjects]
   );
 
   const tabCounts = useMemo(
@@ -437,13 +440,13 @@ export default function DependencyViewPage() {
   }, [showTheyWait, ewScope]);
 
   const ewScopeCounts = useMemo(() => {
-    // They wait: Outside + FYI only; never surface a Peer NDB “1” from ERA home tickets
+    // They wait: Outside + FYI only; never surface a Peer NDB “1” from home tickets
     if (showTheyWait) {
-      const c = countByEwScope(theyWaitAll, { excludeNdbHome: true });
+      const c = countByEwScope(theyWaitAll, { excludeNdbHome: true, homeProjects });
       return { outside: c.outside, fyi: c.fyi };
     }
-    return countByEwScope(iWaitAll);
-  }, [showTheyWait, iWaitAll, theyWaitAll]);
+    return countByEwScope(iWaitAll, { homeProjects });
+  }, [showTheyWait, iWaitAll, theyWaitAll, homeProjects]);
 
   if (!hasTeamSelected) {
     return (

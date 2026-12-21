@@ -908,16 +908,14 @@ function projectKeyList(arr) {
   return (Array.isArray(arr) ? arr : []).map((s) => String(s).trim().toUpperCase()).filter(Boolean);
 }
 
-/** ERA (and optional FEAT / NDB*) = home NDB. Everything else in an epic tree → nutanix-ew. */
+/** Per-product home check via cfg.homeProjects (from teamBoardConfig teams[].homeProjects). No hardcoded NDB literals. */
 function isEraHomeProject(projectKey, cfg) {
   const pk = String(projectKey || '').trim().toUpperCase();
   if (!pk) return false;
-  if (pk === 'ERA') return true;
-  const hints = cfg.projectSpanHints || {};
-  const ndbKeys = projectKeyList(hints.ndb?.length ? hints.ndb : ['ERA']);
-  // Peer NDB project keys only — FEAT / NDB* stay home; ENG/NCN/… do not.
-  if (ndbKeys.includes(pk)) return true;
-  if (pk.startsWith('NDB')) return true;
+  if (Array.isArray(cfg?.homeProjects) && cfg.homeProjects.length) {
+    const set = new Set(cfg.homeProjects.map((s) => String(s).trim().toUpperCase()).filter(Boolean));
+    return set.has(pk);
+  }
   return false;
 }
 
@@ -1603,6 +1601,12 @@ async function getOverview({ token, teamId, release } = {}) {
     'ndb';
   const team = getTeamById(requested) || getTeamById(cfg.defaultTeamId) || getTeamById(board.defaultTeamId);
   const effectiveTeamId = (team && team.id) || requested;
+  // Per-product home projects via ProductService.getHomeProjects equivalent — no hardcoded NDB literals
+  if (team && Array.isArray(team.homeProjects)) {
+    cfg.homeProjects = team.homeProjects.map((k) => String(k).trim().toUpperCase()).filter(Boolean);
+  } else {
+    cfg.homeProjects = [];
+  }
   const { getGateGaDate } = require('../utils/releaseGateDateResolver');
   const { pickNextUpcomingGaVersion } = require('../utils/teamScope');
   let effectiveRelease = (release || cfg.defaultRelease || '').trim();

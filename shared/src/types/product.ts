@@ -175,6 +175,11 @@ export interface ProductConfig {
   /** JIRA project-key prefixes that indicate an NDB-family linked fix (e.g. NDB, NDB-, ERA). Per-product. */
   gapProjectPrefixes?: string[];
   /**
+   * Home JIRA projects for dependency-view ownership — e.g. NDB ["NDB","ERA","FEAT"].
+   * Per-product; never falls back to hardcoded NDB literals.
+   */
+  homeProjects?: string[];
+  /**
    * Suggested component values for TeamForm autocomplete (replaces
    * client/src/config/teamComponentsConfig DEFAULT_KNOWN_COMPONENTS).
    * Per-product; no NDB fallback. NDB has 23, others may be [] (new product onboarded via config page has none yet).

@@ -363,6 +363,21 @@ export class ProductService {
   }
 
   /**
+   * Home JIRA projects for dependency-view ownership — e.g. NDB ["NDB","ERA","FEAT"].
+   * Throws if not configured — no fallback to NDB literals.
+   */
+  getHomeProjects(productId: string): string[] {
+    const p = this.getProduct(productId);
+    if (!Array.isArray(p.homeProjects) || p.homeProjects.length === 0) {
+      throw new Error(
+        `ProductService: product '${productId}' has no homeProjects configured. ` +
+          `Add teams[].homeProjects in teamBoardConfig.json.`
+      );
+    }
+    return p.homeProjects.map((v) => String(v).trim().toUpperCase()).filter(Boolean);
+  }
+
+  /**
    * Suggested component values for TeamForm autocomplete — per-product
    * replacement for client/src/config/teamComponentsConfig DEFAULT_KNOWN_COMPONENTS.
    * Returns [] when absent/empty (new product onboarded via config page has none yet) — never throws.

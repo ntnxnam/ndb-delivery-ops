@@ -307,8 +307,8 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
   // Per-team component registry via productService/teamBoardConfig (D1) — replaces global teamComponentsConfig constants
   // For ndb: 23 suggested / 40 dedicated; for ncn/prism-infra empty → [] (no fallback, empty list for teams with none)
   // NDB Databases / NDB Service removed — not valid in JIRA primary component as of 2026-12 (enforced by jqlBlacklist gate)
-  const KNOWN_COMPONENTS = useMemo(() => dedupeTrim(suggestedComponents), [suggestedComponents]);
-  const ERA_DEDICATED_COMPONENTS = useMemo(() => dedupeTrim(dedicatedComponents), [dedicatedComponents]);
+  const suggestedList = useMemo(() => dedupeTrim(suggestedComponents), [suggestedComponents]);
+  const dedicatedList = useMemo(() => dedupeTrim(dedicatedComponents), [dedicatedComponents]);
   const [baseFilter, setBaseFilter] = useState(initialTeam?.baseFilter || initialTeam?.base_jql || '');
   const [leadership, setLeadership] = useState(() => initialTeam?.leadership || null);
   const [contactRows, setContactRows] = useState(() => {
@@ -389,9 +389,9 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
   const primarySuggestions = useMemo(() => {
     const customKeys = dedupeTrim(String(customKey || '').split(/[,;]+/).map(s => s.trim().toUpperCase()).filter(Boolean));
     const isDedicatedERA = !isShared && customKeys.includes('ERA');
-    if (isDedicatedERA) return ERA_DEDICATED_COMPONENTS;
+    if (isDedicatedERA) return dedicatedList;
     return dedupeTrim(components);
-  }, [components, customKey, isShared, ERA_DEDICATED_COMPONENTS]);
+  }, [components, customKey, isShared, dedicatedList]);
 
   const filteredPrimarySuggestions = useMemo(() => {
     if (!primaryParentFilter) return primarySuggestions;
@@ -583,7 +583,7 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
 
       <div style={{ marginBottom: '12px' }}>
         <label style={fieldLabel}>Components * (validated across ENG + FEAT/ONCALL/TH/SDL/TECHPUBS/SR/LEG/ACP/LBDR)</label>
-        <ChipInput value={components} onChange={setComponents} placeholder="Type component and press Enter, or pick suggestion" suggestions={KNOWN_COMPONENTS} error={Boolean(compError)} />
+        <ChipInput value={components} onChange={setComponents} placeholder="Type component and press Enter, or pick suggestion" suggestions={suggestedList} error={Boolean(compError)} />
         {compError ? <div style={fieldError}>{compError}</div> : <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>Press Enter or comma to add. Paste comma-separated. Suggestions from Atlas. Component is mandatory for every team — no save without ≥1 component.</p>}
       </div>
 
@@ -732,12 +732,12 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
             </div>
             <div style={{ marginBottom: '12px' }}>
               <label style={fieldLabel}>Suggested Components (autocomplete)</label>
-              <ChipInput value={suggestedComponents} onChange={setSuggestedComponents} placeholder="Add suggested component and press Enter (e.g. NDB-API-Infra)" suggestions={KNOWN_COMPONENTS} />
+              <ChipInput value={suggestedComponents} onChange={setSuggestedComponents} placeholder="Add suggested component and press Enter (e.g. NDB-API-Infra)" suggestions={suggestedList} />
               <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>Per-product autocomplete list replacing DEFAULT_KNOWN_COMPONENTS (NDB: 23). Served via ProductService.getSuggestedComponents; empty allowed for new product. Saved as teams[].suggestedComponents.</p>
             </div>
             <div style={{ marginBottom: '12px' }}>
               <label style={fieldLabel}>Dedicated Components (private project inventory)</label>
-              <ChipInput value={dedicatedComponents} onChange={setDedicatedComponents} placeholder="Add dedicated component and press Enter (e.g. NDB-CP-Availability)" suggestions={ERA_DEDICATED_COMPONENTS} />
+              <ChipInput value={dedicatedComponents} onChange={setDedicatedComponents} placeholder="Add dedicated component and press Enter (e.g. NDB-CP-Availability)" suggestions={dedicatedList} />
               <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>Private-project component inventory replacing DEFAULT_ERA_DEDICATED_COMPONENTS (NDB: 40 for ERA). Served via ProductService.getDedicatedComponents; empty for shared-project teams. Saved as teams[].dedicatedComponents.</p>
             </div>
             <div style={{ marginBottom: '12px' }}>
