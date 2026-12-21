@@ -59,7 +59,7 @@
 - [x] T-GUARD | extend check:hardcoding (or add check:team-config) to fail on any direct teamBoardConfig.json read outside teamConfig.js/productService (no require('../config/teamBoardConfig.json'), no PRODUCT_CONFIG_PATH/loadJson of that file). Wire into check:compile (scripts/loom/checks/check-compile.sh). — done (scripts/check-team-config.js wired into check:compile; this commit)
 
 - [x] B1 | nutanixQuarters.js client + server → one shared copy — done (canonical shared/src/utils/nutanixQuarters.ts + .cjs shim, ESM+CJS, shims both sides, a01925c; shared 45 pass, ndb 7/49 baseline, check:compile PASS)
-- [ ] B2 | three email HTML renderers → report the overlap only (no merge)
+- [x] B2 | three email HTML renderers → report the overlap only (no merge) — done (docs/architecture/email-renderers-overlap.md: 3 renderers statusEmailHtmlService 655 + denseReleaseEmailRenderer 596 + releaseAnnouncementService 295, plus 4 fragment helpers; 7 primitive overlaps tabulated + 3 structural overlaps + 3 non-overlaps; recommendation: keep separate, opportunistic leaf extraction only; no code change, check:compile PASS)
 - [ ] B3 | JQL builders + auth role constants → report the overlap only
 - [ ] D1 | archive agent-pack/harness/opencode.json if it's referenced only in comments or docs
 - [ ] D2 | fix stale docs/ references to rule files archived in step 1
