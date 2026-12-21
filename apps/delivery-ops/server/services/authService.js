@@ -14,7 +14,7 @@
 const fs = require('fs');
 const path = require('path');
 const { getEmailSuffix } = require('../utils/organizationConfig');
-const { ALLOWED_USERS_PATH } = require('../utils/teamConfig');
+const { ALLOWED_USERS_PATH, loadTeamBoardConfig } = require('../utils/teamConfig');
 
 /** Normalize username/email to username format (avoids circular dependency on userService) */
 function normalizeToUsername(input) {
@@ -136,9 +136,100 @@ function getEnvironmentAccess(feature) {
           ? 'RELEASE_VERSIONS_EMAIL_ACCESS'
           : null;
   if (!envKey) return 'allowlist';
-  const raw = (process.env[envKey] || 'all').toLowerCase().trim();
+  const raw = (process.env[envKey] || '').toLowerCase().trim();
+  // SEC-1 default-deny: for email sends missing/empty env must deny (not 'all')
+  if (!raw) return feature === 'releaseVersionsEmail' ? 'none' : 'all';
   if (raw === 'none' || raw === 'allowlist' || raw === 'all') return raw;
   return 'allowlist';
+}
+
+/**
+ * Per-team allowlist helpers for SEC-1 default-deny.
+ * Teams store emailSenders[] and aiUsers[]; empty → only admins.
+ */
+function getTeamEmailSenders(teamId) {
+  if (!teamId) return null;
+  try {
+    const cfg = loadTeamBoardConfig();
+    const team = (cfg.teams || []).find(t => String(t.id || '').toLowerCase() === String(teamId || '').toLowerCase());
+    if (!team) return null;
+    const list = team.emailSenders || team.email_senders || team.senders;
+    return Array.isArray(list) ? list.map(u => normalizeToUsername(u)).filter(Boolean) : [];
+  } catch { return null; }
+}
+function getTeamAiUsers(teamId) {
+  if (!teamId) return null;
+  try {
+    const cfg = loadTeamBoardConfig();
+    const team = (cfg.teams || []).find(t => String(t.id || '').toLowerCase() === String(teamId || '').toLowerCase());
+    if (!team) return null;
+    const list = team.aiUsers || team.ai_users || team.crystalBallUsers;
+    return Array.isArray(list) ? list.map(u => normalizeToUsername(u)).filter(Boolean) : [];
+  } catch { return null; }
+}
+function isTeamListNonEmpty(list) { return Array.isArray(list) && list.length > 0; }
+function isUserInAnyTeamEmailList(username) {
+  try {
+    const cfg = loadTeamBoardConfig();
+    const n = normalizeToUsername(username);
+    for (const t of (cfg.teams || [])) {
+      const list = t.emailSenders || t.email_senders;
+      if (Array.isArray(list) && list.some(u => normalizeToUsername(u) === n)) return true;
+    }
+  } catch {}
+  return false;
+}
+function isUserInAnyTeamAiList(username) {
+  try {
+    const cfg = loadTeamBoardConfig();
+    const n = normalizeToUsername(username);
+    for (const t of (cfg.teams || [])) {
+      const list = t.aiUsers || t.ai_users;
+      if (Array.isArray(list) && list.some(u => normalizeToUsername(u) === n)) return true;
+    }
+  } catch {}
+  return false;
+}
+function checkEmailSendAccess(username, teamId) {
+  const role = checkUserRole(username);
+  if (role.isAdmin) return true;
+  const n = normalizeToUsername(username);
+  if (!n) return false;
+  if (teamId) {
+    const list = getTeamEmailSenders(teamId);
+    if (list === null) {
+      // unknown team → fall back to global allowlist (migration compat) then deny
+      const cfg = getConfig();
+      const global = (cfg.releaseVersionsEmailSenders || []).map(u => normalizeToUsername(u)).filter(Boolean);
+      if (isTeamListNonEmpty(global)) return global.includes(n);
+      return false;
+    }
+    if (!isTeamListNonEmpty(list)) return false; // empty → only admins
+    return list.includes(n);
+  }
+  // No teamId: allow if user is in ANY team's list (covers generic sender without team scope)
+  if (isUserInAnyTeamEmailList(username)) return true;
+  // Migration compat: check global releaseVersionsEmailSenders if no per-team grants exist
+  const cfg = getConfig();
+  const global = (cfg.releaseVersionsEmailSenders || []).map(u => normalizeToUsername(u)).filter(Boolean);
+  if (isTeamListNonEmpty(global)) return global.includes(n);
+  return false;
+}
+function checkAiAccess(username, teamId) {
+  const role = checkUserRole(username);
+  if (role.isAdmin) return true;
+  const n = normalizeToUsername(username);
+  if (!n) return false;
+  if (teamId) {
+    const list = getTeamAiUsers(teamId);
+    if (list === null) {
+      // unknown team → deny unless global fallback (none for AI)
+      return isUserInAnyTeamAiList(username);
+    }
+    if (!isTeamListNonEmpty(list)) return false;
+    return list.includes(n);
+  }
+  return isUserInAnyTeamAiList(username);
 }
 
 /**
@@ -214,15 +305,34 @@ function checkFeatureAccess(username, feature, options = {}) {
     }
 
     case 'releaseVersionsEmail': {
-      const mode = getEnvironmentAccess('releaseVersionsEmail');
-      if (mode === 'none') {
-        return { authorized: false, normalizedUsername, error: 'Sending release version emails is disabled.' };
-      }
-      const canSend = role.isAdmin || role.specialAccess.emailSend;
+      const teamId = options.teamId || options.productId;
+      // SEC-1 strict: isAdmin OR per-team emailSenders (empty→admins only); ignore RELEASE_VERSIONS_EMAIL_ACCESS env
+      const authorized = checkEmailSendAccess(username, teamId);
       return {
-        authorized: canSend,
+        authorized,
         normalizedUsername,
-        error: canSend ? undefined : 'You are not authorized to send release version emails.'
+        userEmail: authorized ? userEmail : undefined,
+        error: authorized ? undefined : 'You are not authorized to send release version emails.'
+      };
+    }
+    case 'emailSend': {
+      const teamId = options.teamId || options.productId;
+      const authorized = checkEmailSendAccess(username, teamId);
+      return {
+        authorized,
+        normalizedUsername,
+        userEmail: authorized ? userEmail : undefined,
+        error: authorized ? undefined : 'You are not authorized to send emails for this team.'
+      };
+    }
+    case 'aiAccess': {
+      const teamId = options.teamId || options.productId;
+      const authorized = checkAiAccess(username, teamId);
+      return {
+        authorized,
+        normalizedUsername,
+        userEmail: authorized ? userEmail : undefined,
+        error: authorized ? undefined : 'You are not authorized to use AI for this team.'
       };
     }
 
@@ -426,5 +536,9 @@ module.exports = {
   isInList,
   getAdminUsers,
   getSuperAdminUsers,
-  getAllowlist
+  getAllowlist,
+  checkEmailSendAccess,
+  checkAiAccess,
+  getTeamEmailSenders,
+  getTeamAiUsers
 };

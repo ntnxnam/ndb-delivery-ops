@@ -214,16 +214,30 @@ function transformLegacyPermissions(serverData, username) {
     roles.add('team_exec');
   }
 
-  // Default permissions for all authenticated users — every content page is open
-  permissions.add('email_send_release');
+  // Default-open: content read pages only. Send/KPI-manage/AI are NOT default — gated per-team (SEC-1 default-deny)
   permissions.add('release_versions_view');
   permissions.add('release_trends_view');
   permissions.add('sprint_reports_view');
   permissions.add('kpi_view');
   permissions.add('email_history_view');
   permissions.add('ai_insights_view');
-  permissions.add('crystal_ball_access');
-  permissions.add('kpi_manage');
+
+  // Grant send/manage/AI only if server says so (admin or per-team allowlist) — keeps client buttons gated
+  // Lazy-check via allowedUsers + teamBoardConfig without duplicating RBAC logic here
+  try {
+    const { checkEmailSendAccess, checkAiAccess, checkKpiAdminForTeam } = require('../services/authService');
+    const { loadTeamBoardConfig } = require('../utils/teamConfig');
+    const board = loadTeamBoardConfig();
+    const teamIds = (board.teams || []).map(t => t.id).filter(Boolean);
+    const hasEmailSend = teamIds.some(tid => checkEmailSendAccess(username, tid)) || checkEmailSendAccess(username, null);
+    if (hasEmailSend || isAdmin || isSuperAdmin) permissions.add('email_send_release');
+    const hasAi = teamIds.some(tid => checkAiAccess(username, tid)) || checkAiAccess(username, null);
+    if (hasAi || isAdmin || isSuperAdmin) permissions.add('crystal_ball_access');
+    const hasKpiManage = teamIds.some(tid => checkKpiAdminForTeam(username, tid));
+    if (hasKpiManage || isAdmin || isSuperAdmin) permissions.add('kpi_manage');
+  } catch (_) {
+    // on config load failure, keep deny — do not default-open
+  }
 
   return {
     permissions: Array.from(permissions),

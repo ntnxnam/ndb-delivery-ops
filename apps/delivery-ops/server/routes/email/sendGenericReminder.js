@@ -11,9 +11,19 @@ const { requireAuth } = require('../../middleware/authMiddleware');
 const { parseEmailRecipients, formatDateForEmail } = require('../../services/emailService');
 const { sendGenericReminderEmail } = require('../../services/genericReminderEmailService');
 const { saveEmailHistory } = require('../../utils/emailHistoryDB');
+const { checkEmailSendAccess } = require('../../services/authService');
+const { getUsernameFromRequest } = require('../../middleware/authMiddleware');
 
 function register(router) {
   router.post('/send-generic-reminder', emailLimiter, validateJiraTokenMiddleware, requireAuth('genericEmailer'), async (req, res) => {
+    // SEC-1: generic reminder also requires per-team emailSend unless preview (no preview path here, so enforce)
+    {
+      const uname = req.username || getUsernameFromRequest(req) || req.body?.username || 'unknown';
+      const teamId = req.body?.teamId || req.body?.productId || req.query?.teamId || req.headers['x-team-id'] || null;
+      if (!checkEmailSendAccess(uname, teamId)) {
+        return res.status(403).json({ success: false, error: 'You are not authorized to send generic reminder emails for this team.' });
+      }
+    }
     const username = req.username || req.body?.username || req.headers['x-username'] || 'unknown';
     if (!req.jiraUser || (!req.jiraUser.emailAddress && !req.jiraUser.email)) {
       return res.status(400).json({

@@ -9,6 +9,8 @@
 const { emailLimiter } = require('../../middleware/security');
 const { validateJiraTokenMiddleware } = require('../../middleware/auth/jira');
 const { sendEmailDirect } = require('../../services/emailService');
+const { checkEmailSendAccess } = require('../../services/authService');
+const { getUsernameFromRequest } = require('../../middleware/authMiddleware');
 const { normalizeToUsername } = require('../../services/userService');
 const { saveEmailHistory } = require('../../utils/emailHistoryDB');
 const { resolveSosRecipientLists } = require('../../utils/sosEmailRecipients');
@@ -86,7 +88,7 @@ function register(router) {
         }
 
         const senderEmail = req.jiraUser.emailAddress || req.jiraUser.email;
-        const username = req.username || normalizeToUsername(senderEmail) || 'unknown';
+        const username = req.username || normalizeToUsername(senderEmail) || getUsernameFromRequest(req) || 'unknown';
         const generatedAt = new Date().toISOString().slice(0, 10);
         const { toList, ccList } = resolveSosRecipientLists(senderEmail, recipients, ccRecipients);
         const resolvedHtml = resolveHtmlBody(req.body, generatedAt);
@@ -100,6 +102,13 @@ function register(router) {
             cc: ccList,
             subject: subject.trim(),
           });
+        }
+        // SEC-1: send requires emailSend
+        {
+          const teamId = req.body?.teamId || req.body?.productId || req.query?.teamId || req.headers['x-team-id'] || null;
+          if (!checkEmailSendAccess(username, teamId)) {
+            return res.status(403).json({ success: false, error: 'You are not authorized to send SoS emails.' });
+          }
         }
 
         if (toList.length === 0) {

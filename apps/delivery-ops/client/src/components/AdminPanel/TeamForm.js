@@ -303,6 +303,8 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
     const raw = initialTeam?.componentOwnership || {};
     return Object.entries(raw).map(([k, v]) => ({ pattern: String(k).trim(), owner: String(v?.owner || v || '').trim(), ownerDisplayName: String(v?.ownerDisplayName || v?.owner || v || '').trim() })).filter((r) => r.pattern);
   });
+  const [emailSenders, setEmailSenders] = useState(() => (initialTeam?.emailSenders || []).map(v => String(v).trim()).filter(Boolean));
+  const [aiUsers, setAiUsers] = useState(() => (initialTeam?.aiUsers || []).map(v => String(v).trim()).filter(Boolean));
   const [tcmsBaseUrl, setTcmsBaseUrl] = useState(() => String(initialTeam?.tcms?.baseUrl || '').trim());
   const [tcmsProjectSegment, setTcmsProjectSegment] = useState(() => String(initialTeam?.tcms?.projectSegment || '').trim());
   const [advancedOpen, setAdvancedOpen] = useState(false);
@@ -429,6 +431,8 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
       const raw = initialTeam?.componentOwnership || {};
       return Object.entries(raw).map(([k, v]) => ({ pattern: String(k).trim(), owner: String(v?.owner || v || '').trim(), ownerDisplayName: String(v?.ownerDisplayName || v?.owner || v || '').trim() })).filter((r) => r.pattern);
     });
+    setEmailSenders((initialTeam?.emailSenders || []).map(v => String(v).trim()).filter(Boolean));
+    setAiUsers((initialTeam?.aiUsers || []).map(v => String(v).trim()).filter(Boolean));
     setTcmsBaseUrl(String(initialTeam?.tcms?.baseUrl || '').trim());
     setTcmsProjectSegment(String(initialTeam?.tcms?.projectSegment || '').trim());
     setBaseFilter(initialTeam?.baseFilter || initialTeam?.base_jql || '');
@@ -511,6 +515,8 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
       gapProjectPrefixes: dedupeTrim(gapPrefixes),
       suggestedComponents: dedupeTrim(suggestedComponents),
       dedicatedComponents: dedupeTrim(dedicatedComponents),
+      emailSenders: dedupeTrim(emailSenders),
+      aiUsers: dedupeTrim(aiUsers),
       homeProjects: dedupeTrim(homeProjects.map((v) => String(v).trim().toUpperCase()).filter(Boolean)),
       companionDisciplines: companionDisciplines.map((d) => ({ projectKey: String(d.projectKey).trim().toUpperCase(), label: String(d.label).trim(), hardGate: String(d.hardGate).trim().toUpperCase() === 'PG' ? 'PG' : 'GA' })).filter((d) => d.projectKey && d.label),
       companionComponentProjects: dedupeTrim(companionComponentProjects.map((v) => String(v).trim().toUpperCase()).filter(Boolean)),
@@ -829,6 +835,18 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
               </div>
               {tcmsError && <div style={fieldError}>{tcmsError}</div>}
               <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>Both required when set. Leave both empty to disable TCMS for this product.</p>
+            </div>
+            <div style={{ marginBottom: '12px', border: '1px solid #c7d2fe', borderRadius: '6px', padding: '10px', background: '#eef2ff' }}>
+              <label style={fieldLabel}>Access — Email Senders & AI Users (SEC-1 default-deny)</label>
+              <p style={{ fontSize: '11px', color: '#6b7280', margin: '0 0 8px' }}>Empty → only admins can send / use AI for this team. Add usernames to grant. Seed from releaseVersionsEmailSenders on migration. Saved as teams[].emailSenders / aiUsers.</p>
+              <div style={{ marginBottom: '8px' }}>
+                <label style={{ fontSize: '12px', fontWeight: 500 }}>Email Senders (can send release/SOS/generic/scheduled)</label>
+                <ChipInput value={emailSenders} onChange={setEmailSenders} placeholder="Add sender username and press Enter (e.g. namratha.singh)" suggestions={[]} />
+              </div>
+              <div>
+                <label style={{ fontSize: '12px', fontWeight: 500 }}>AI Users (can use crystal-ball / AI briefings)</label>
+                <ChipInput value={aiUsers} onChange={setAiUsers} placeholder="Add AI user and press Enter" suggestions={[]} />
+              </div>
             </div>
             <div style={{ marginBottom: '12px', border: '1px solid #e5e7eb', borderRadius: '6px', padding: '10px', background: 'white' }}>
               <label style={fieldLabel}>Component Ownership (pattern → owner)</label>

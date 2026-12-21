@@ -25,7 +25,8 @@ const { buildOncallBlurbs } = require('../services/oncallBlurbService');
 const { buildPageBriefing } = require('../services/pageAiBriefingService');
 const { generateWeeklySkim } = require('../services/weeklySkimService');
 const { fetchTicketNarrative } = require('../utils/jiraTicketNarrative');
-const { requireAuth } = require('../middleware/authMiddleware');
+const { requireAuth, requireAiAccess } = require('../middleware/authMiddleware');
+const { aiLimiter } = require('../middleware/security');
 const { JIRA_API_V2 } = require('../config/api');
 const { getJira } = require('../utils/jiraClient');
 const logger = require('../utils/logger');
@@ -67,7 +68,10 @@ function naiFailureResponse(res, err, fallback) {
  *   clarificationDraft?: { sourceMessage?: string, goal?: string, intent?: string }
  * }
  */
-router.post('/chat', validateJiraTokenMiddleware, async (req, res) => {
+// SEC-1: AI is gated per-team (empty → admins only) + per-user rate limit
+router.use(aiLimiter);
+
+router.post('/chat', validateJiraTokenMiddleware, requireAiAccess, async (req, res) => {
   const {
     message,
     history = [],
@@ -179,7 +183,7 @@ router.post('/chat', validateJiraTokenMiddleware, async (req, res) => {
   }
 });
 
-router.get('/approvals', validateJiraTokenMiddleware, async (req, res) => {
+router.get('/approvals', validateJiraTokenMiddleware, requireAiAccess, async (req, res) => {
   try {
     const rows = await listApprovals({
       userId: req.username,
@@ -192,7 +196,7 @@ router.get('/approvals', validateJiraTokenMiddleware, async (req, res) => {
   }
 });
 
-router.post('/approvals/:id', validateJiraTokenMiddleware, async (req, res) => {
+router.post('/approvals/:id', validateJiraTokenMiddleware, requireAiAccess, async (req, res) => {
   try {
     const decision = req.body?.decision;
     const row = await decideApproval({
@@ -220,7 +224,7 @@ router.post('/approvals/:id', validateJiraTokenMiddleware, async (req, res) => {
  *
  * Returns: { summary: "[YYYY-MM-DD] GREEN: ...", phase, signals }
  */
-router.post('/exec-summary', validateJiraTokenMiddleware, async (req, res) => {
+router.post('/exec-summary', validateJiraTokenMiddleware, requireAiAccess, async (req, res) => {
   const { item, ganttConfig = null, breakdownData = null, release = null, releaseContext = null } = req.body || {};
 
   if (!item || !item.key) {
@@ -272,7 +276,7 @@ router.post('/exec-summary', validateJiraTokenMiddleware, async (req, res) => {
  *
  * Body: { summary: "[YYYY-MM-DD] <text>" }
  */
-router.put('/exec-summary/:key', validateJiraTokenMiddleware, async (req, res) => {
+router.put('/exec-summary/:key', validateJiraTokenMiddleware, requireAiAccess, async (req, res) => {
   const { key } = req.params;
   const { summary } = req.body;
 
@@ -326,7 +330,7 @@ router.put('/exec-summary/:key', validateJiraTokenMiddleware, async (req, res) =
  * Lightweight per-OnCall about lines for path/escalation drills.
  * Body: { teamId?: string, keys: string[] }
  */
-router.post('/oncall-blurbs', validateJiraTokenMiddleware, async (req, res) => {
+router.post('/oncall-blurbs', validateJiraTokenMiddleware, requireAiAccess, async (req, res) => {
   const teamId = (req.body?.teamId || '').trim() || undefined;
   const keys = Array.isArray(req.body?.keys) ? req.body.keys : [];
   const jiraToken = req.headers.authorization?.replace('Bearer ', '') || req.jiraToken;
@@ -354,7 +358,7 @@ router.post('/oncall-blurbs', validateJiraTokenMiddleware, async (req, res) => {
  * OnCall portfolio briefing from stack graphs (OnCall → TechHelp → eng fix).
  * Body: { teamId?: string, dashboard?: object } — pass dashboard to skip a second JIRA metrics fetch
  */
-router.post('/oncall-summary', validateJiraTokenMiddleware, async (req, res) => {
+router.post('/oncall-summary', validateJiraTokenMiddleware, requireAiAccess, async (req, res) => {
   const teamId = (req.body?.teamId || '').trim() || undefined;
   const dashboard = req.body?.dashboard && typeof req.body.dashboard === 'object' ? req.body.dashboard : undefined;
   const jiraToken = req.headers.authorization?.replace('Bearer ', '') || req.jiraToken;
@@ -420,7 +424,7 @@ router.post('/oncall-summary', validateJiraTokenMiddleware, async (req, res) => 
  *
  * Returns: { assessments: [{key, assessment}], aiAssessments: Record<k,string>, generatedAt, release }
  */
-router.post('/project-assessments', validateJiraTokenMiddleware, async (req, res) => {
+router.post('/project-assessments', validateJiraTokenMiddleware, requireAiAccess, async (req, res) => {
   const jiraToken = req.headers.authorization?.replace('Bearer ', '');
   const {
     version,
@@ -482,7 +486,7 @@ router.post('/project-assessments', validateJiraTokenMiddleware, async (req, res
   }
 });
 
-router.post('/release-summary', validateJiraTokenMiddleware, async (req, res) => {
+router.post('/release-summary', validateJiraTokenMiddleware, requireAiAccess, async (req, res) => {
   const { version } = req.body || {};
 
   if (!version || !version.trim()) {
@@ -541,7 +545,7 @@ router.post('/release-summary', validateJiraTokenMiddleware, async (req, res) =>
  * Team-exec SoS work-tier briefing from a tiny client-assembled packet.
  * No JIRA — auth only.
  */
-router.post('/sos-tier-summary', validateJiraTokenMiddleware, async (req, res) => {
+router.post('/sos-tier-summary', validateJiraTokenMiddleware, requireAiAccess, async (req, res) => {
   const payload = req.body || {};
   const { release, tier } = payload;
   if (!release) {
@@ -572,7 +576,7 @@ router.post('/sos-tier-summary', validateJiraTokenMiddleware, async (req, res) =
  * POST /api/ai/sos-overall-summary
  * Cross-release SoS overall brief from a client-assembled rollup packet. No JIRA.
  */
-router.post('/sos-overall-summary', validateJiraTokenMiddleware, async (req, res) => {
+router.post('/sos-overall-summary', validateJiraTokenMiddleware, requireAiAccess, async (req, res) => {
   const payload = req.body || {};
   try {
     logger.info(`[sos-overall-summary] Generating overall brief (${(payload.releases || []).length} releases)`);
@@ -594,7 +598,7 @@ router.post('/sos-overall-summary', validateJiraTokenMiddleware, async (req, res
  * POST /api/ai/sos-leader-release-summary
  * Leader-scoped SoS brief for one eng leader × one release. Client-assembled packet. No JIRA.
  */
-router.post('/sos-leader-release-summary', validateJiraTokenMiddleware, async (req, res) => {
+router.post('/sos-leader-release-summary', validateJiraTokenMiddleware, requireAiAccess, async (req, res) => {
   const payload = req.body || {};
   const { release, leaderName } = payload;
   if (!release) {
@@ -625,7 +629,7 @@ router.post('/sos-leader-release-summary', validateJiraTokenMiddleware, async (r
  * prompt (not the release briefing prompt). Body is the compact intelligence
  * packet from buildSprintAsksIntelligence, or a full model object.
  */
-router.post('/sprint-leadership-asks', validateJiraTokenMiddleware, async (req, res) => {
+router.post('/sprint-leadership-asks', validateJiraTokenMiddleware, requireAiAccess, async (req, res) => {
   const body = req.body || {};
   try {
     const intelligence = body.overall || body.highlights || body.lowlights || body.seedAsks
@@ -660,7 +664,7 @@ router.post('/sprint-leadership-asks', validateJiraTokenMiddleware, async (req, 
  * Per-leader coaching asks from client-supplied SoS items + gates/history/breakdowns.
  * No new JIRA search — auth only. Packet built server-side (release + sprint).
  */
-router.post('/sos-leader-coaching', validateJiraTokenMiddleware, async (req, res) => {
+router.post('/sos-leader-coaching', validateJiraTokenMiddleware, requireAiAccess, async (req, res) => {
   const body = req.body || {};
   const { leaderId, leaderName, items } = body;
   if (!leaderName && !leaderId) {
@@ -704,7 +708,7 @@ router.post('/sos-leader-coaching', validateJiraTokenMiddleware, async (req, res
  * Multi-release ADHD email skim: outstanding tiles + serial NAI release summaries.
  * Body: { productId?: string, releases: string[] }
  */
-router.post('/weekly-skim', validateJiraTokenMiddleware, async (req, res) => {
+router.post('/weekly-skim', validateJiraTokenMiddleware, requireAiAccess, async (req, res) => {
   const releases = Array.isArray(req.body?.releases) ? req.body.releases : [];
   const productId = (req.body?.productId || 'ndb').toString().trim() || 'ndb';
   const jiraToken = req.headers.authorization?.replace('Bearer ', '') || req.jiraToken;
@@ -747,6 +751,7 @@ router.post('/weekly-skim', validateJiraTokenMiddleware, async (req, res) => {
 router.post(
   '/page-briefing',
   validateJiraTokenMiddleware,
+  requireAiAccess,
   requireAuth('execAudience'),
   async (req, res) => {
   const surface = (req.body?.surface || '').trim();
@@ -787,7 +792,7 @@ router.post(
  * Body: { teamId, timeframe, dashboard }
  * Uses oncallDashboardV2 intelligence + naiService.generateOncallConcern
  */
-router.post('/oncall-concern', validateJiraTokenMiddleware, async (req, res) => {
+router.post('/oncall-concern', validateJiraTokenMiddleware, requireAiAccess, async (req, res) => {
   const teamId = (req.body?.teamId || '').trim() || undefined;
   const timeframe = (req.body?.timeframe || '').trim() || '2Q';
   const dashboard = req.body?.dashboard || null;
@@ -838,7 +843,7 @@ router.post('/oncall-concern', validateJiraTokenMiddleware, async (req, res) => 
  * POST /api/ai/oncall-slice
  * Body: { teamId, view, keys, timeframe }
  */
-router.post('/oncall-slice', validateJiraTokenMiddleware, async (req, res) => {
+router.post('/oncall-slice', validateJiraTokenMiddleware, requireAiAccess, async (req, res) => {
   const teamId = (req.body?.teamId || '').trim() || undefined;
   const view = (req.body?.view || '').trim() || 'Need Info';
   const keys = Array.isArray(req.body?.keys) ? req.body.keys : [];
@@ -856,7 +861,7 @@ router.post('/oncall-slice', validateJiraTokenMiddleware, async (req, res) => {
   }
 });
 
-router.post('/cfdcfi-concern', validateJiraTokenMiddleware, async (req, res) => {
+router.post('/cfdcfi-concern', validateJiraTokenMiddleware, requireAiAccess, async (req, res) => {
   const teamId = (req.body?.teamId || '').trim() || undefined;
   const timeframe = (req.body?.timeframe || '').trim() || '7d';
   const dashboard = req.body?.dashboard || null;
@@ -878,7 +883,7 @@ router.post('/cfdcfi-concern', validateJiraTokenMiddleware, async (req, res) => 
   }
 });
 
-router.post('/cfdcfi-slice', validateJiraTokenMiddleware, async (req, res) => {
+router.post('/cfdcfi-slice', validateJiraTokenMiddleware, requireAiAccess, async (req, res) => {
   const teamId = (req.body?.teamId || '').trim() || undefined;
   const view = (req.body?.view || '').trim() || 'component';
   const keys = Array.isArray(req.body?.keys) ? req.body.keys : [];

@@ -263,6 +263,22 @@ function normalizeConfluenceSpaceKey(raw) {
   return v;
 }
 
+function normalizeEmailSenders(raw) {
+  if (raw == null) return null;
+  let list = [];
+  if (Array.isArray(raw)) list = raw.map(v => String(v || '').trim()).filter(Boolean);
+  else if (typeof raw === 'string') list = parseCommaList(raw);
+  else throw httpError(400, 'emailSenders must be an array or comma-separated string');
+  return dedupeTrim(list.map(v => v.toLowerCase().replace(/@nutanix\.com$/i, '')));
+}
+function normalizeAiUsers(raw) {
+  if (raw == null) return null;
+  let list = [];
+  if (Array.isArray(raw)) list = raw.map(v => String(v || '').trim()).filter(Boolean);
+  else if (typeof raw === 'string') list = parseCommaList(raw);
+  else throw httpError(400, 'aiUsers must be an array or comma-separated string');
+  return dedupeTrim(list.map(v => v.toLowerCase().replace(/@nutanix\.com$/i, '')));
+}
 function normalizeTcms(raw) {
   if (raw == null) return null;
   if (typeof raw !== 'object' || Array.isArray(raw)) throw httpError(400, 'tcms must be an object { baseUrl, projectSegment }');
@@ -485,6 +501,16 @@ function pickManagedFields(body) {
     if (raw == null || String(raw).trim() === '') fields.confluenceSpaceKey = null;
     else fields.confluenceSpaceKey = normalizeConfluenceSpaceKey(raw);
   }
+  if (body.emailSenders !== undefined || body.email_senders !== undefined || body.senders !== undefined) {
+    const raw = body.emailSenders ?? body.email_senders ?? body.senders;
+    if (raw == null) fields.emailSenders = null;
+    else fields.emailSenders = normalizeEmailSenders(raw);
+  }
+  if (body.aiUsers !== undefined || body.ai_users !== undefined || body.crystalBallUsers !== undefined) {
+    const raw = body.aiUsers ?? body.ai_users ?? body.crystalBallUsers;
+    if (raw == null) fields.aiUsers = null;
+    else fields.aiUsers = normalizeAiUsers(raw);
+  }
   if (body.tcms !== undefined) {
     if (body.tcms == null) fields.tcms = null;
     else fields.tcms = normalizeTcms(body.tcms);
@@ -688,6 +714,16 @@ function updateTeam(teamId, body = {}, opts = {}) {
   if (incomingFields.releasePrefix === null) delete merged.releasePrefix;
   if (body.confluenceSpaceKey === undefined && body.confluence_space_key === undefined && body.confluenceSpace === undefined && existing.confluenceSpaceKey) merged.confluenceSpaceKey = existing.confluenceSpaceKey;
   if (incomingFields.confluenceSpaceKey === null) delete merged.confluenceSpaceKey;
+  if (body.emailSenders === undefined && body.email_senders === undefined && body.senders === undefined && existing.emailSenders) merged.emailSenders = existing.emailSenders;
+  else if (body.emailSenders !== undefined || body.email_senders !== undefined || body.senders !== undefined) {
+    if (incomingFields.emailSenders === null) delete merged.emailSenders;
+    else if (incomingFields.emailSenders) merged.emailSenders = incomingFields.emailSenders;
+  }
+  if (body.aiUsers === undefined && body.ai_users === undefined && body.crystalBallUsers === undefined && existing.aiUsers) merged.aiUsers = existing.aiUsers;
+  else if (body.aiUsers !== undefined || body.ai_users !== undefined || body.crystalBallUsers !== undefined) {
+    if (incomingFields.aiUsers === null) delete merged.aiUsers;
+    else if (incomingFields.aiUsers) merged.aiUsers = incomingFields.aiUsers;
+  }
   if (body.tcms === undefined && existing.tcms) merged.tcms = existing.tcms;
   if (incomingFields.tcms === null) delete merged.tcms;
   if (body.contacts !== undefined) {
@@ -748,6 +784,16 @@ async function updateTeamValidated(teamId, body = {}, jira) {
   if (incomingFields.releasePrefix === null) delete merged.releasePrefix;
   if (body.confluenceSpaceKey === undefined && body.confluence_space_key === undefined && body.confluenceSpace === undefined && existing.confluenceSpaceKey) merged.confluenceSpaceKey = existing.confluenceSpaceKey;
   if (incomingFields.confluenceSpaceKey === null) delete merged.confluenceSpaceKey;
+  if (body.emailSenders === undefined && body.email_senders === undefined && body.senders === undefined && existing.emailSenders) merged.emailSenders = existing.emailSenders;
+  else if (body.emailSenders !== undefined || body.email_senders !== undefined || body.senders !== undefined) {
+    if (incomingFields.emailSenders === null) delete merged.emailSenders;
+    else if (incomingFields.emailSenders) merged.emailSenders = incomingFields.emailSenders;
+  }
+  if (body.aiUsers === undefined && body.ai_users === undefined && body.crystalBallUsers === undefined && existing.aiUsers) merged.aiUsers = existing.aiUsers;
+  else if (body.aiUsers !== undefined || body.ai_users !== undefined || body.crystalBallUsers !== undefined) {
+    if (incomingFields.aiUsers === null) delete merged.aiUsers;
+    else if (incomingFields.aiUsers) merged.aiUsers = incomingFields.aiUsers;
+  }
   if (body.tcms === undefined && existing.tcms) merged.tcms = existing.tcms;
   if (incomingFields.tcms === null) delete merged.tcms;
   if (body.contacts !== undefined) {

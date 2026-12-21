@@ -5,6 +5,17 @@
 const { emailLimiter } = require('../../middleware/security');
 const { validateJiraTokenMiddleware } = require('../../middleware/auth/jira');
 const { listSchedules, getScheduleById, createSchedule, updateSchedule, deleteSchedule } = require('../../utils/scheduledEmailsDB');
+const { checkEmailSendAccess } = require('../../services/authService');
+const { getUsernameFromRequest } = require('../../middleware/authMiddleware');
+function enforceScheduleSendAuth(req, res) {
+  const username = req.username || getUsernameFromRequest(req) || 'unknown';
+  const teamId = req.body?.teamId || req.body?.productId || req.query?.teamId || req.headers['x-team-id'] || null;
+  if (!checkEmailSendAccess(username, teamId)) {
+    res.status(403).json({ success: false, error: 'You are not authorized to create scheduled emails for this team.' });
+    return false;
+  }
+  return true;
+}
 
 function register(router) {
   router.get('/schedules', emailLimiter, validateJiraTokenMiddleware, async (req, res) => {
@@ -20,6 +31,7 @@ function register(router) {
 
   router.post('/schedules', emailLimiter, validateJiraTokenMiddleware, async (req, res) => {
     try {
+      if (!enforceScheduleSendAuth(req, res)) return;
       const username = req.username || req.headers['x-username'] || req.headers['x-user-email'] || 'unknown';
       const { name, jql, selectedFieldIds, toRecipients, includeProjectTeam, selectedCCRecipients, subject, notes, schedule, enabled } = req.body;
       if (!jql || typeof jql !== 'string' || !jql.trim()) {
@@ -47,6 +59,7 @@ function register(router) {
 
   router.put('/schedules/:id', emailLimiter, validateJiraTokenMiddleware, async (req, res) => {
     try {
+      if (!enforceScheduleSendAuth(req, res)) return;
       const username = (req.username || req.headers['x-username'] || req.headers['x-user-email'] || '').trim().toLowerCase().replace(/@nutanix\.com$/i, '');
       const schedule = await getScheduleById(req.params.id);
       if (!schedule) return res.status(404).json({ success: false, error: 'Schedule not found' });
@@ -64,6 +77,7 @@ function register(router) {
 
   router.delete('/schedules/:id', emailLimiter, validateJiraTokenMiddleware, async (req, res) => {
     try {
+      if (!enforceScheduleSendAuth(req, res)) return;
       const username = (req.username || req.headers['x-username'] || req.headers['x-user-email'] || '').trim().toLowerCase().replace(/@nutanix\.com$/i, '');
       const schedule = await getScheduleById(req.params.id);
       if (!schedule) return res.status(404).json({ success: false, error: 'Schedule not found' });

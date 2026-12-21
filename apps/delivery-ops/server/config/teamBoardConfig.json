@@ -153,6 +153,8 @@
         "Team-Ramesh-Velureunni-Org",
         "Team-Ashish-Kumar-Org"
       ],
+      "emailSenders": ["namratha.singh", "sneha.kulkarni"],
+      "aiUsers": [],
       "contacts": {
         "team": {
           "entries": [
@@ -320,6 +322,8 @@
       ]
     },
     {
+      "emailSenders": ["namratha.singh", "sneha.kulkarni"],
+      "aiUsers": [],
       "id": "prism-infra",
       "name": "prism-infra",
       "projectKey": "ENG",
@@ -410,6 +414,8 @@
       "dedicatedComponents": []
     },
     {
+      "emailSenders": ["namratha.singh", "sneha.kulkarni"],
+      "aiUsers": [],
       "id": "ncn",
       "name": "Nutanix Cloud Native",
       "projectKey": "NCN",
@@ -479,6 +485,8 @@
       "dedicatedComponents": []
     },
     {
+      "emailSenders": ["namratha.singh", "sneha.kulkarni"],
+      "aiUsers": [],
       "id": "cerebro-dr",
       "name": "Cerebro / DR",
       "baseFilter": "filter=DR-All",

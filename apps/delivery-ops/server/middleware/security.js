@@ -147,6 +147,18 @@ const checkpointHistoryLimiter = rateLimit({
   skip: skipOptions,
 });
 
+// AI rate limiter — per-user budget for costly LLM calls (crystal-ball / NAI).
+// 20 req / 15 min per user|IP. Admins share the same bucket; prevents abuse while allowing normal briefing flow.
+const aiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: process.env.AI_RATE_LIMIT_MAX ? Number(process.env.AI_RATE_LIMIT_MAX) : (process.env.NODE_ENV === 'production' ? 20 : 100),
+  message: rateLimitBody('Too many AI requests. Please wait a few minutes before retrying.'),
+  keyGenerator: clientKey,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: skipOptions,
+});
+
 // Release-version family (sprint reports, release items, exec summary, etc.)
 // Many UI surfaces hit this family on mount (sometimes 3-4 in parallel), so the
 // budget needs real headroom. Prod at 10/5min blanked component-report and
@@ -171,6 +183,7 @@ module.exports = {
   emailLimiter,
   apiLimiter,
   checkpointHistoryLimiter,
-  releaseVersionsLimiter
+  releaseVersionsLimiter,
+  aiLimiter
 };
 

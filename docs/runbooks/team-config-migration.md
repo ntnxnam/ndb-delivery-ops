@@ -284,6 +284,36 @@ node /tmp/migrate-team-config.js --repo /tmp/repo-teamBoardConfig.json --server 
 
 ---
 
+## 5c. SEC-1 — default-deny for email send + AI (per-team allowlists)
+
+**What changed:** All email-send surfaces (`/api/email/send`, `/send-release-versions`, `/send-dense-release-versions`, `/send-sos`, `/send-generic-reminder`, `/schedules POST/PUT/DELETE`) and all AI surfaces (`/api/ai/*`, `/api/ai/chat`, `crystal-ball`) now require **isAdmin OR per-team allowlist**. Preview (`previewOnly` / `POST /api/email/preview`) stays open. `RELEASE_VERSIONS_EMAIL_ACCESS` env is ignored — missing → deny. Per-team lists are `teams[].emailSenders` and `teams[].aiUsers` in `teamBoardConfig.json`; empty list → admins only. Client buttons hide unless server grants `email_send_release` / `crystal_ball_access` / `kpi_manage` (no longer default-open).
+
+**Migration seed:** On first deploy of SEC-1, each team's `emailSenders` is seeded from the legacy `allowedUsers.json:releaseVersionsEmailSenders` (`namratha.singh`, `sneha.kulkarni`). `aiUsers` starts empty (admins only). Verify after `--apply`:
+
+```bash
+node -e "const c=require('/opt/ndb-delivery-ops-config/teamBoardConfig.json'); for(const t of c.teams) console.log(t.id, 'emailSenders', t.emailSenders, 'aiUsers', t.aiUsers)"
+# expect: ndb, prism-infra, ncn, cerebro-dr each have emailSenders 2 entries (namratha.singh, sneha.kulkarni) and aiUsers []
+```
+
+If a team was created after migration, its lists start empty → admins only until an admin adds users.
+
+**Post-migration Admin UI:** `Admin → Teams → Edit team → Access — Email Senders & AI Users` — add usernames (handles without `@nutanix.com`) and Save. Changes are per-team, persisted via `teamAdminService` to `teamBoardConfig.json` (honours `TEAM_BOARD_CONFIG_PATH`). Verify:
+
+```bash
+# Non-admin (not in list) must get 403 on send; admin preview must succeed:
+curl -s -H "X-Username: bharath" -H "Authorization: Bearer $JIRA_TOKEN" -H "Content-Type: application/json" \
+  -d '{"previewOnly":false,"subject":"test","htmlBody":"<p>hi</p>","releases":["NDB-1.0"],"tableHTML":"<table></table>"}' \
+  http://localhost:8001/api/email/send-sos | grep -q 403 && echo "403 OK for non-sender" || echo "FAIL: non-sender should be 403"
+# Admin preview (should be 200 with preview html):
+curl -s -H "X-Username: namratha.singh" -H "Authorization: Bearer $JIRA_TOKEN" -d '{"previewOnly":true,"subject":"t","htmlBody":"<p>hi</p>","releases":["NDB-1.0"]}' http://localhost:8001/api/email/send-sos | grep -q preview && echo "preview OK for admin"
+```
+
+In the UI: log in as non-admin (e.g. `bharath`) → Release Versions / SoS send buttons hidden, direct `POST /api/email/send` returns `403 {error: "You are not authorized..."}`; log in as `namratha.singh` (admin) → buttons visible, preview returns HTML.
+
+**Rate limit:** AI endpoints share `aiLimiter` 20 req / 15 min per user|IP (prod) vs 100 dev, via `security.js`. Clients seeing `429 {success:false,error:"Too many requests"}` should wait.
+
+---
+
 ## 6. Rollback
 
 If anything is wrong after deploy/restart, rollback **code and env together** (they must stay in sync):

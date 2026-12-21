@@ -5,10 +5,12 @@
 
 const { emailLimiter } = require('../../middleware/security');
 const { validateJiraTokenMiddleware } = require('../../middleware/auth/jira');
+const { requireEmailSend } = require('../../middleware/authMiddleware');
 const sendEmailHandler = require('./sendEmailHandler');
 
 function register(router) {
-  router.post('/send', emailLimiter, validateJiraTokenMiddleware, sendEmailHandler);
+  // SEC-1: preview is on /preview (no send auth); /send requires emailSend (admin or team emailSenders)
+  router.post('/send', emailLimiter, validateJiraTokenMiddleware, requireEmailSend, sendEmailHandler);
 }
 
 module.exports = { register };

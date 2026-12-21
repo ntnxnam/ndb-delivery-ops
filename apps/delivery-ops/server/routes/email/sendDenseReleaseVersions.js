@@ -1,5 +1,3 @@
-const fs = require('fs');
-const path = require('path');
 /**
  * POST /api/email/send-dense-release-versions
  * Dense format — matches 2026-03-19 NDB-2.11 .eml: Executive Summary (AI) + Breakdown + Highlights/Lowlights/Visibility Gaps.
@@ -11,14 +9,13 @@ const path = require('path');
  * separately via POST /api/ai/project-assessments exactly once per version (client single-flight guard).
  */
 
-const { ALLOWED_USERS_PATH } = require('../../utils/teamConfig');
-function loadAllowedUsersConfig() { const defaultPath = path.join(__dirname, '../../config/allowedUsers.json'); try { if (ALLOWED_USERS_PATH === defaultPath) { delete require.cache[require.resolve(defaultPath)]; return require(defaultPath); } const raw = fs.readFileSync(ALLOWED_USERS_PATH, 'utf8'); return raw && raw.trim() ? JSON.parse(raw) : {}; } catch (_) { return {}; } }
-const allowedUsersConfig = loadAllowedUsersConfig();
 const releaseVersionsCCConfig = require('../../config/releaseVersionsCCConfig.json');
 const logger = require('../../utils/logger');
 const { emailLimiter } = require('../../middleware/security');
 const { validateJiraTokenMiddleware } = require('../../middleware/auth/jira');
 const { checkReleaseVersionsAuthorization } = require('./middleware');
+const { checkEmailSendAccess, normalizeToUsername: normalizeAuth } = require('../../services/authService');
+const { getUsernameFromRequest } = require('../../middleware/authMiddleware');
 const { sendEmailDirect, parseEmailRecipients, formatDateForEmail } = require('../../services/emailService');
 const { buildDenseReleaseEmailHtml } = require('../../utils/denseReleaseEmailHtml');
 const { normalizeToUsername, usernameToEmail } = require('../../services/userService');
@@ -33,20 +30,16 @@ function register(router) {
     validateJiraTokenMiddleware,
     checkReleaseVersionsAuthorization,
     async (req, res) => {
-      const username = req.username || normalizeToUsername(req.userEmail) || 'unknown';
+      const username = req.username || normalizeAuth(req.userEmail) || getUsernameFromRequest(req) || 'unknown';
       if (!req.jiraUser || (!req.jiraUser.emailAddress && !req.jiraUser.email)) {
         return res.status(400).json({ success: false, error: 'JIRA user email is required.' });
       }
       const userEmail = req.jiraUser.emailAddress || req.jiraUser.email;
       const userIp = req.ip || req.connection?.remoteAddress || 'unknown';
       const userAgent = req.headers['user-agent'] || 'unknown';
-      const emailAccess = (process.env.RELEASE_VERSIONS_EMAIL_ACCESS || 'allowlist').toLowerCase().trim();
-      if (emailAccess === 'none') return res.status(403).json({ success: false, error: 'Email sending disabled.' });
-      if (emailAccess !== 'all') {
-        const senders = (allowedUsersConfig.releaseVersionsEmailSenders || []).map(u => normalizeToUsername(u));
-        if (senders.length > 0 && !senders.includes(normalizeToUsername(username))) {
-          return res.status(403).json({ success: false, error: 'Not allowed to send release versions emails.' });
-        }
+      if (!req.body.previewOnly) {
+        const teamId = req.body?.teamId || req.body?.productId || req.query?.teamId || req.headers['x-team-id'] || null;
+        if (!checkEmailSendAccess(username, teamId)) return res.status(403).json({ success: false, error: 'Not allowed to send release versions emails.' });
       }
       try {
         const previewOnly = !!req.body.previewOnly;
