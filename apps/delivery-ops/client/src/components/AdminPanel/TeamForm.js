@@ -881,7 +881,7 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
               <button type="button" onClick={()=>setCapacityTshirt((prev)=>[...prev, { size:'', minWeeks:0, maxWeeks:1 }])} style={button('#e0e7ff','#3730a3')}>+ Add size</button>
             </div>
             <div style={{ marginBottom: '12px', border: '1px solid #e5e7eb', borderRadius: '6px', padding: '10px', background: 'white' }}>
-              <label style={fieldLabel}>Gates — ordered [{"key":"allocationStart",label:"EC"}, …]</label>
+              <label style={fieldLabel}>Gates — ordered {'[{"key":"allocationStart",label:"EC"}, …]'}</label>
               <p style={{ fontSize: '11px', color: '#6b7280', margin: '0 0 8px' }}>Labels configurable (EC=estimate commit, CG=commit gate, CC=code complete, PG=promotion/ship). Dates per release in Capacity page.</p>
               {capacityGates.map((g, idx)=>(
                 <div key={idx} style={{ display: 'flex', gap: '6px', alignItems: 'center', marginBottom: '6px' }}>
@@ -894,7 +894,7 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
             </div>
             <div style={{ marginBottom: '12px' }}>
               <label htmlFor="capacity-demand" style={fieldLabel}>Demand JQL (optional) — teamBoardConfig.capacity.demandJql</label>
-              <textarea id="capacity-demand" rows={2} style={{ ...input, fontFamily: 'monospace', fontSize: '12px' }} value={capacityDemandJql} onChange={(e)=>setCapacityDemandJql(e.target.value)} placeholder="project = ENG AND fixVersion = "Release A"" />
+              <textarea id="capacity-demand" rows={2} style={{ ...input, fontFamily: 'monospace', fontSize: '12px' }} value={capacityDemandJql} onChange={(e)=>setCapacityDemandJql(e.target.value)} placeholder='project = ENG AND fixVersion = "Release A"' />
               <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>Empty = manual only (Inc 5 sync uses this).</p>
             </div>
             <div style={{ marginBottom: '12px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '8px' }}>
@@ -905,7 +905,7 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
             </div>
             <div style={{ marginBottom: '12px' }}>
               <label htmlFor="capacity-ktlo" style={fieldLabel}>KTLO JQL (optional) — teamBoardConfig.capacity.ktloJql</label>
-              <textarea id="capacity-ktlo" rows={2} style={{ ...input, fontFamily: 'monospace', fontSize: '12px' }} value={capacityKtloJql} onChange={(e)=>setCapacityKtloJql(e.target.value)} placeholder="labels = ktlo AND fixVersion = "Release A"" />
+              <textarea id="capacity-ktlo" rows={2} style={{ ...input, fontFamily: 'monospace', fontSize: '12px' }} value={capacityKtloJql} onChange={(e)=>setCapacityKtloJql(e.target.value)} placeholder='labels = ktlo AND fixVersion = "Release A"' />
               <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>Used for suggested reserve % hint (Inc 7, read-only).</p>
             </div>
             <div style={{ marginBottom: '12px' }}>

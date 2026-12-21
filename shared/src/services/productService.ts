@@ -58,6 +58,65 @@ const DEFAULT_GLOBAL: JiraGlobalConfig = {
   pendingQAStatusName: 'Resolved',
 };
 
+const DEFAULT_CAPACITY_CONFIG = {
+  enabled: false,
+  fyStartMonth: 8,
+  roles: [
+    { key: 'SWE', label: 'SWE', pct: 0.8, kind: 'dev' as const },
+    { key: 'TL', label: 'TL', pct: 0.4, kind: 'dev' as const },
+    { key: 'QA', label: 'QA', pct: 0.8, kind: 'qa' as const },
+  ],
+  tshirt: [
+    { size: 'XS', minWeeks: 0, maxWeeks: 1 },
+    { size: 'S', minWeeks: 1, maxWeeks: 3 },
+    { size: 'M', minWeeks: 3, maxWeeks: 5 },
+    { size: 'L', minWeeks: 5, maxWeeks: 8 },
+    { size: 'XL', minWeeks: 8, maxWeeks: 13 },
+    { size: 'XXL', minWeeks: 13, maxWeeks: 26 },
+    { size: 'XXXL', minWeeks: 26, maxWeeks: 52 },
+  ],
+  gates: [
+    { key: 'allocationStart', label: 'EC' },
+    { key: 'commitGate', label: 'CG' },
+    { key: 'codeComplete', label: 'CC' },
+    { key: 'ship', label: 'PG' },
+  ],
+  reservePct: 20,
+  demandJql: '',
+  fields: {} as Record<string, string>,
+  ktloJql: '',
+  doneRules: { dev: [{ statuses: ['Closed'] }], qa: [{ statuses: ['Closed'] }] },
+  workstreams: [] as string[],
+};
+
+function normalizeCapacityConfig(raw: Record<string, unknown>) {
+  const def = JSON.parse(JSON.stringify(DEFAULT_CAPACITY_CONFIG));
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return def;
+  return {
+    enabled: (raw as { enabled?: unknown }).enabled === true,
+    fyStartMonth:
+      Number.isFinite((raw as { fyStartMonth?: unknown }).fyStartMonth as number) &&
+      (raw as { fyStartMonth: number }).fyStartMonth >= 1 &&
+      (raw as { fyStartMonth: number }).fyStartMonth <= 12
+        ? (raw as { fyStartMonth: number }).fyStartMonth
+        : def.fyStartMonth,
+    roles: Array.isArray((raw as { roles?: unknown }).roles) && (raw as { roles: unknown[] }).roles.length ? (raw as { roles: typeof def.roles }).roles : def.roles,
+    tshirt: Array.isArray((raw as { tshirt?: unknown }).tshirt) && (raw as { tshirt: unknown[] }).tshirt.length ? (raw as { tshirt: typeof def.tshirt }).tshirt : def.tshirt,
+    gates: Array.isArray((raw as { gates?: unknown }).gates) && (raw as { gates: unknown[] }).gates.length ? (raw as { gates: typeof def.gates }).gates : def.gates,
+    reservePct:
+      Number.isFinite((raw as { reservePct?: unknown }).reservePct as number) &&
+      (raw as { reservePct: number }).reservePct >= 0 &&
+      (raw as { reservePct: number }).reservePct <= 100
+        ? (raw as { reservePct: number }).reservePct
+        : def.reservePct,
+    demandJql: typeof (raw as { demandJql?: unknown }).demandJql === 'string' ? (raw as { demandJql: string }).demandJql : def.demandJql,
+    fields: (raw as { fields?: unknown }).fields && typeof (raw as { fields: Record<string, string> }).fields === 'object' && !Array.isArray((raw as { fields: unknown }).fields) ? (raw as { fields: Record<string, string> }).fields : def.fields,
+    ktloJql: typeof (raw as { ktloJql?: unknown }).ktloJql === 'string' ? (raw as { ktloJql: string }).ktloJql : def.ktloJql,
+    doneRules: (raw as { doneRules?: unknown }).doneRules && typeof (raw as { doneRules: unknown }).doneRules === 'object' ? (raw as { doneRules: typeof def.doneRules }).doneRules : def.doneRules,
+    workstreams: Array.isArray((raw as { workstreams?: unknown }).workstreams) ? (raw as { workstreams: string[] }).workstreams : def.workstreams,
+  };
+}
+
 export class ProductService {
   private registry: ProductRegistry;
   private byId: Map<string, ProductConfig>;

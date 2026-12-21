@@ -203,9 +203,9 @@ export interface ProductConfig {
    */
   dedicatedComponents?: string[];
   /**
-   * Capacity planning config (Inc 3, spec \u00a76). Optional per-team, edited in
+   * Capacity planning config (Inc 3, spec §6). Optional per-team, edited in
    * TeamForm Admin, read via productService/teamConfig loader. Missing fields
-   * \u2192 defaults or [], never throw, never fall back to any product\u0027s values.
+   * → defaults or [], never throw, never fall back to any product's values.
    */
   capacity?: CapacityConfig;
 }
@@ -214,7 +214,7 @@ export interface CapacityRole {
   key: string;
   label: string;
   pct: number;
-  kind: \u0027dev\u0027 | \u0027qa\u0027 | \u0027lead\u0027;
+  kind: 'dev' | 'qa' | 'lead';
 }
 
 export interface CapacityTshirt {

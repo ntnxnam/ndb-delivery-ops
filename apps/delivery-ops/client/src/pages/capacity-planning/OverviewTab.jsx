@@ -32,7 +32,7 @@ export function OverviewTab({ plan, derived }) {
                       {k}: {v || '—'}
                     </span>
                   ))}
-                  {!rel.gates || Object.keys(rel.gates).length === 0 && <span style={{ color: 'var(--muted)' }}>No gates set</span>}
+                  {(!rel.gates || Object.keys(rel.gates).length === 0) && <span style={{ color: 'var(--muted)' }}>No gates set</span>}
                 </div>
               </div>
             ))

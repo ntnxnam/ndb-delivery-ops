@@ -1,5 +1,5 @@
 import React from 'react';
-import { Card, KPICard } from '../../design-system';
+import { KPICard } from '../../design-system';
 
 /**
  * KpiTiles — Overview KPI grid for Capacity Planning.
