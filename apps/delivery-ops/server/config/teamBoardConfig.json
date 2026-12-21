@@ -45,6 +45,11 @@
           "projectKey": "NDBQUAL",
           "label": "NDB Quality",
           "hardGate": "GA"
+        },
+        {
+          "projectKey": "OSS",
+          "label": "OSS / Third-party",
+          "hardGate": "GA"
         }
       ],
       "companionComponentProjects": [

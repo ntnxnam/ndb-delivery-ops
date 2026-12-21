@@ -1,6 +1,8 @@
-# Handoff — 2026-12-21 @A11 09dc3fe (no push)
-State now: main @09dc3fe A11 8 sites team.projectKey||'ERA' → getDefaultReleaseProject(productId) — componentReport/outstandingWorkbench/deferredInsights/pastReleases/qualityLoopPeriod/myWork/systemTestScale/releaseOutstandingDeferral no ERA fallback; TeamForm releaseProjects.primary+sprintCalendar REQUIRED (prefill from projectKey/custom_project_key) + inline errors; teamAdminService new-flow enforces both; TEAM_CONFIG_MISSING 4xx {code, field, message} from express middleware + jiraRouteHelpers + releaseDataset sprintCalendar branches; client TeamConfigBanner.jsx + teamConfigMissing utils. check:compile PASS, shared 45 pass, ndb 7/49 baseline (598 pass). No ERA || fallback in server (only config.js FEAT/ERA JIRA version sync + diagnostic ERA diagnostic remain — allowlisted). Next: A12 jqlAutocompleteLogic FIELD_VALUES.project + config.js ['FEAT','ERA'] → per-product registry → A13→B→D→C→S→G→BOW→R (BLOCKED). P1 unblocks prod migration.
+# Handoff — 2026-12-21 @A12-A13 (no push)
+State now: main @A13 outstandingWorkbench DEFAULT_COMPANION_PROJECTS/BY_PROJECT_EXCLUDE → per-product via releaseProjectsConfig.getCompanionDisciplineKeys/getFeatureProjectExcludeKeys (teamBoardConfig ndb OSS added), buildOutstandingJqls/fetchOpenByProject 4th param + resolveTeam byProjectExclude; A12 FIELD_VALUES.project verified []+getProjectValues per-team + routes/config.js getReleaseProjects(pid) no ['FEAT','ERA'] literal; plus 2f5efb3 baseUrl/customfield/TCMS/external URL centralization (getJiraBaseUrl). check:compile PASS, shared 45 pass, ndb 7/49 baseline (598 pass), hardcoding 240 allowlisted.
 Files that matter:
-- apps/delivery-ops/server/utils/releaseProjectsConfig.js + teamConfigMissing.js + jiraRouteHelpers.js + 8 services
-- docs/refactor-queue.md A11 ticked, docs/runbooks/team-config-migration.md + scripts/migrate-team-config.js + server/.env.example (10 env vars)
-- docs/refactor-queue.md (P/D4 ticked, A14 flagged) + docs/ai-audit/* + docs/guides + _archive/*
+- apps/delivery-ops/server/services/outstandingWorkbenchService.js + server/utils/releaseProjectsConfig.js + server/config/teamBoardConfig.json (ndb OSS)
+- apps/delivery-ops/client/src/utils/jqlAutocompleteLogic.js + server/routes/config.js (A12 verified)
+- apps/delivery-ops/server/utils/getJiraBaseUrl.js + 24 server files + client jiraConfig/pulseLink (2f5efb3)
+- shared/src/services/productService.ts (getCompanion* already present), docs/refactor-queue.md A12/A13 ticked
+Next: B1→B2→B3→D→C→S→G→BOW→R (R BLOCKED until prod migrated). No deploy/push.

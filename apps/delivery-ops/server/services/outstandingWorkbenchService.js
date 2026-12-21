@@ -62,11 +62,35 @@ const PROJECT_LABELS = {
   OSS: 'OSS / Third-party',
 };
 
-/** Companion / horizontal projects — always excluded from Dev & Test-open tiles. */
-const DEFAULT_COMPANION_PROJECTS = ['TECHPUBS', 'SDL', 'LEG', 'SR', 'NDBQUAL', 'OSS'];
+/** Companion / horizontal projects — per-product via team.companionDisciplines (no hardcoded default). */
+function _companionDisciplineKeysForTeam(team) {
+  const pid = String(team?.id || '').trim();
+  if (pid) {
+    try {
+      const { getCompanionDisciplineKeys } = require('../utils/releaseProjectsConfig');
+      const keys = getCompanionDisciplineKeys(pid);
+      if (Array.isArray(keys) && keys.length) return keys;
+    } catch {}
+  }
+  // Fallback to direct team field (for callers that pass raw team objects without pid lookup)
+  if (Array.isArray(team?.companionDisciplines)) {
+    return team.companionDisciplines.map((d) => String(d.projectKey || d).trim().toUpperCase()).filter(Boolean);
+  }
+  return [];
+}
 
-/** Portfolio keys never shown as By-project chips (ERA home + FEAT). */
-const BY_PROJECT_EXCLUDE = ['FEAT'];
+/** Portfolio keys excluded from By-project chips — per-product via team.featureProjectKey. */
+function _byProjectExcludeKeysForTeam(team) {
+  const pid = String(team?.id || '').trim();
+  if (pid) {
+    try {
+      const { getFeatureProjectExcludeKeys } = require('../utils/releaseProjectsConfig');
+      return getFeatureProjectExcludeKeys(pid);
+    } catch {}
+  }
+  const feat = String(team?.featureProjectKey || '').trim().toUpperCase();
+  return feat ? [feat] : [];
+}
 
 const DEFAULT_REPORT_TO = 'ndb-exec-updates@nutanix.com';
 
@@ -109,11 +133,8 @@ function releaseAllClause(release) {
 }
 
 function companionProjectKeys(team) {
-  const fromTeam = Array.isArray(team?.companionDisciplines)
-    ? team.companionDisciplines.map((d) => d.projectKey || d).filter(Boolean)
-    : [];
-  // Union defaults with team list so OSS/TECHPUBS/… stay out of Dev even if config is partial.
-  return [...new Set([...DEFAULT_COMPANION_PROJECTS, ...fromTeam])];
+  const keys = _companionDisciplineKeysForTeam(team);
+  return [...new Set(keys.map((k) => String(k).trim().toUpperCase()).filter(Boolean))];
 }
 
 function resolveTeam(teamId) {
@@ -137,9 +158,11 @@ function resolveTeam(teamId) {
   }
   return {
     teamId: (team && team.id) || requested,
+    team,
     projectKey,
     jiraBaseUrl: process.env.JIRA_BASE_URL || getJiraBaseUrl(),
     companionProjects: companionProjectKeys(team),
+    byProjectExclude: _byProjectExcludeKeysForTeam(team),
   };
 }
 
@@ -203,11 +226,12 @@ function deferredPresentClause(release) {
  */
 function buildOutstandingJqls(
   release,
-  companionProjects = DEFAULT_COMPANION_PROJECTS,
-  primaryProject = null
+  companionProjects = null,
+  primaryProject = null,
+  byProjectExclude = []
 ) {
   const all = releaseAllClause(release);
-  const companions = (companionProjects || DEFAULT_COMPANION_PROJECTS).filter(Boolean);
+  const companions = Array.isArray(companionProjects) ? companionProjects.filter(Boolean) : [];
   const notCompanion =
     companions.length > 0 ? ` AND project not in (${companions.join(', ')})` : '';
   const primary = String(primaryProject || '').trim();
@@ -263,8 +287,9 @@ function buildOutstandingJqls(
   const deferPending = awaitingDeferralJql(release);
   const moveDeferPending = `((${movePending}) OR (${deferPending}))`;
 
-  // Non-ERA / non-FEAT projects still open (statusCategory != Done).
-  const excludeKeys = [...new Set([primary, ...BY_PROJECT_EXCLUDE])].filter(Boolean);
+  // Non-home projects still open (statusCategory != Done) — exclude via team.featureProjectKey.
+  const excludeList = Array.isArray(byProjectExclude) ? byProjectExclude : [];
+  const excludeKeys = [...new Set([primary, ...excludeList])].filter(Boolean);
   const notHome =
     excludeKeys.length === 1
       ? ` AND project != ${excludeKeys[0]}`
@@ -408,10 +433,11 @@ async function fetchBucket(jira, jql, release) {
  * Universe: (All-filter OR fixVersion) ∧ statusCategory != Done ∧ project not in (ERA, FEAT).
  * Chip label = project key (TECHPUBS, OSS, …).
  */
-async function fetchOpenByProject(jira, release, primaryProject = null) {
+async function fetchOpenByProject(jira, release, primaryProject = null, byProjectExclude = []) {
   const primary = String(primaryProject || '').trim();
   if (!primary) { const err=new Error('fetchOpenByProject: primaryProject is required'); err.statusCode=400; err.code='TEAM_CONFIG_MISSING'; err.field='releaseProjects.primary'; throw err; }
-  const exclude = new Set([primary, ...BY_PROJECT_EXCLUDE]);
+  const excludeList = Array.isArray(byProjectExclude) ? byProjectExclude : [];
+  const exclude = new Set([primary, ...excludeList]);
   const excludeKeys = [...exclude].filter(Boolean);
   const all = releaseAllClause(release);
   const notHome =
@@ -521,9 +547,9 @@ async function getOutstandingBuckets({ token, teamId, release }) {
     throw err;
   }
 
-  const { teamId: tid, jiraBaseUrl, companionProjects, projectKey } = resolveTeam(teamId);
+  const { teamId: tid, jiraBaseUrl, companionProjects, projectKey, byProjectExclude, team } = resolveTeam(teamId);
   const jira = await getJira(token);
-  const jqls = buildOutstandingJqls(release, companionProjects, projectKey);
+  const jqls = buildOutstandingJqls(release, companionProjects, projectKey, byProjectExclude);
 
   const [
     notClosed,
@@ -578,7 +604,7 @@ async function getOutstandingBuckets({ token, teamId, release }) {
     fetchBucket(jira, jqls.hyMustFixWrongFv, release),
     fetchCountOnly(jira, jqls.movePending),
     fetchCountOnly(jira, jqls.deferPending),
-    fetchOpenByProject(jira, release, projectKey),
+    fetchOpenByProject(jira, release, projectKey, byProjectExclude),
   ]);
 
   const cfdCfiScope = `${releaseAllClause(release)} AND statusCategory != Done`;

@@ -56,6 +56,34 @@ function releaseProjectsForTeam(productId) {
   return getReleaseProjectsSync(productId);
 }
 
+// ── Companion / exclude helpers (A13) ────────────────────────────────────────
+// Per-product via teamBoardConfig.json — no hardcoded DEFAULT_COMPANION_PROJECTS.
+
+function getCompanionDisciplineKeys(productId) {
+  const pid = _requireProductId(productId);
+  const cfg = loadTeamBoardConfig();
+  const team = (cfg.teams || []).find((t) => String(t.id).trim().toLowerCase() === pid.toLowerCase());
+  if (!team || !Array.isArray(team.companionDisciplines)) return [];
+  return team.companionDisciplines.map((d) => String(d.projectKey || d).trim().toUpperCase()).filter(Boolean);
+}
+
+function getFeatureProjectExcludeKeys(productId) {
+  const pid = _requireProductId(productId);
+  const cfg = loadTeamBoardConfig();
+  const team = (cfg.teams || []).find((t) => String(t.id).trim().toLowerCase() === pid.toLowerCase());
+  if (!team) return [];
+  const feat = String(team.featureProjectKey || '').trim().toUpperCase();
+  return feat ? [feat] : [];
+}
+
+function getCompanionComponentProjectKeys(productId) {
+  const pid = _requireProductId(productId);
+  const cfg = loadTeamBoardConfig();
+  const team = (cfg.teams || []).find((t) => String(t.id).trim().toLowerCase() === pid.toLowerCase());
+  if (!team || !Array.isArray(team.companionComponentProjects)) return [];
+  return team.companionComponentProjects.map((k) => String(k).trim().toUpperCase()).filter(Boolean);
+}
+
 // Legacy no-arg form — throw clearly instead of returning NDB fallback
 function getReleaseProjectsConfig() {
   throw new Error('getReleaseProjectsConfig() is removed — read teams[].releaseProjects from teamBoardConfig.json via ProductService');
@@ -68,4 +96,7 @@ module.exports = {
   getReleaseProjects,
   releaseProjectsForTeam,
   getReleaseProjectsSync,
+  getCompanionDisciplineKeys,
+  getFeatureProjectExcludeKeys,
+  getCompanionComponentProjectKeys,
 };
