@@ -248,6 +248,7 @@ function copyFrom(teamId, fromHalf, toHalf) {
 }
 
 function mergeJiraItems(existingItems, fetchedItems) {
+  // Merge strategy (§8): jiraKey is key, overrides + user-edited priority/estimate win, manual untouched, removed → flag
   const manual = (existingItems || []).filter((it) => it.source !== 'jira' && !it.jiraKey);
   const existingByKey = new Map();
   for (const it of existingItems || []) {
