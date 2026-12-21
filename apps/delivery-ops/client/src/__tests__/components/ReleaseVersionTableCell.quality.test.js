@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { generateTableHTMLForEmail } from '../../utils/emailTableGenerator';
-import { getFieldId, getFieldValue } from '../../utils/jiraFields';
+import { getFieldId } from '../../utils/jiraFields';
 
 const cellPath = path.join(__dirname, '../../components/ReleaseVersionTableCell.js');
 const cellDir = path.join(__dirname, '../../components/ReleaseVersionTableCell');
