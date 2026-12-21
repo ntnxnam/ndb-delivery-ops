@@ -407,6 +407,19 @@ export class ProductService {
     const projectSegment = t?.projectSegment ? String(t.projectSegment).trim() : '';
     if (!baseUrl || !projectSegment) return null;
     return { baseUrl, projectSegment };
+  // ── Capacity Planning (§6, Inc 3) ─────────────────────────────────────────
+  getCapacityConfig(productId: string): import('../types/product.js').CapacityConfig {
+    const p = this.getProduct(productId);
+    // Missing → defaults via central loader (never throw, never fallback to another product)
+    const raw = (p as unknown as { capacity?: unknown }).capacity;
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+      return { ...DEFAULT_CAPACITY_CONFIG };
+    }
+    return normalizeCapacityConfig(raw as Record<string, unknown>);
+  }
+
+  getDefaultCapacityConfig(): import('../types/product.js').CapacityConfig {
+    return { ...DEFAULT_CAPACITY_CONFIG };
   }
 
   // ── internals ─────────────────────────────────────────────────────────────

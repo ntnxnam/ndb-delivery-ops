@@ -6,7 +6,7 @@
 
 const path = require('path');
 const capacityStore = require('../utils/capacityStore');
-const { getTeamById } = require('../utils/teamConfig');
+const { getTeamById, getCapacityConfig: getTeamCapacity, getDefaultCapacityConfig: getTeamDefault } = require('../utils/teamConfig');
 
 // Domain lib is ESM; we load via require-compat dynamic import fallback
 // Since shared/src/domain/capacity is pure ESM, we import synchronously via fs path? Use lazy load.
@@ -41,7 +41,6 @@ function isFlagEnabled() {
 function getCapacityConfig(teamId) {
   const team = getTeamById(teamId);
   if (!team) return null;
-  // per spec: teamBoardConfig.capacity
   const cap = team.capacity || (team.teamBoardConfig && team.teamBoardConfig.capacity) || null;
   return cap;
 }
@@ -61,55 +60,12 @@ function isEnabledOrBypass(teamId) {
 }
 
 function getDefaultCapacityConfig() {
-  return {
-    enabled: false,
-    fyStartMonth: 8,
-    roles: [
-      { key: 'SWE', label: 'SWE', pct: 0.8, kind: 'dev' },
-      { key: 'TL', label: 'TL', pct: 0.4, kind: 'dev' },
-      { key: 'QA', label: 'QA', pct: 0.8, kind: 'qa' },
-    ],
-    tshirt: [
-      { size: 'XS', minWeeks: 0, maxWeeks: 1 },
-      { size: 'S', minWeeks: 1, maxWeeks: 3 },
-      { size: 'M', minWeeks: 3, maxWeeks: 5 },
-      { size: 'L', minWeeks: 5, maxWeeks: 8 },
-      { size: 'XL', minWeeks: 8, maxWeeks: 13 },
-      { size: 'XXL', minWeeks: 13, maxWeeks: 26 },
-      { size: 'XXXL', minWeeks: 26, maxWeeks: 52 },
-    ],
-    gates: [
-      { key: 'allocationStart', label: 'EC' },
-      { key: 'commitGate', label: 'CG' },
-      { key: 'codeComplete', label: 'CC' },
-      { key: 'ship', label: 'PG' },
-    ],
-    reservePct: 20,
-    demandJql: '',
-    fields: {},
-    ktloJql: '',
-    doneRules: { dev: [{ statuses: ['Closed'] }], qa: [{ statuses: ['Closed'] }] },
-    workstreams: [],
-  };
+  return getTeamDefault();
 }
 
 function resolveCapacityConfig(teamId) {
-  const def = getDefaultCapacityConfig();
-  const cap = getCapacityConfig(teamId);
-  if (!cap) return def;
-  return {
-    enabled: cap.enabled === true,
-    fyStartMonth: Number.isFinite(cap.fyStartMonth) ? cap.fyStartMonth : def.fyStartMonth,
-    roles: Array.isArray(cap.roles) && cap.roles.length ? cap.roles : def.roles,
-    tshirt: Array.isArray(cap.tshirt) && cap.tshirt.length ? cap.tshirt : def.tshirt,
-    gates: Array.isArray(cap.gates) && cap.gates.length ? cap.gates : def.gates,
-    reservePct: Number.isFinite(cap.reservePct) ? cap.reservePct : def.reservePct,
-    demandJql: typeof cap.demandJql === 'string' ? cap.demandJql : def.demandJql,
-    fields: cap.fields && typeof cap.fields === 'object' ? cap.fields : def.fields,
-    ktloJql: typeof cap.ktloJql === 'string' ? cap.ktloJql : def.ktloJql,
-    doneRules: cap.doneRules || def.doneRules,
-    workstreams: Array.isArray(cap.workstreams) ? cap.workstreams : def.workstreams,
-  };
+  // Delegate to teamConfig loader — missing → defaults, never throw (§6)
+  return getTeamCapacity(teamId);
 }
 
 function fyHalfToRange(fyHalf, fyStartMonth) {
