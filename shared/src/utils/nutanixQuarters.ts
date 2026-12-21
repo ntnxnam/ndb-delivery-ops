@@ -1,8 +1,9 @@
 /**
  * Nutanix fiscal quarters — Q1 starts 01-Aug.
- * Single source of truth for server + client. Server imports via
- * shared/src/utils/nutanixQuarters.cjs (CJS shim); client re-exports
- * from @portfolio-delivery-ops/shared. Keep .ts and .cjs in sync.
+ * Single source of truth for server + client. Server imports built
+ * artifact shared/dist/utils/nutanixQuarters.cjs (generated from this
+ * file via shared/scripts/build-nutanixQuarters-cjs.mjs); client
+ * re-exports from @portfolio-delivery-ops/shared/dist.
  */
 
 export interface QuarterRange {

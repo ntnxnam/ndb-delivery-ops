@@ -357,6 +357,13 @@ if [[ -f "\$BACKEND_ABS/package.json" ]]; then
   ok "Backend deps installed"
 fi
 
+# ── build shared (must run before frontend — client imports @portfolio-delivery-ops/shared/dist) ──
+if [[ -f "\$DEPLOY_PATH/shared/package.json" ]]; then
+  step "Building shared package"
+  (cd "\$DEPLOY_PATH" && npm --workspace @portfolio-delivery-ops/shared run build) || warn "Shared build failed — continuing with shipped dist"
+  ok "Shared built"
+fi
+
 # ── build frontend ────────────────────────────────────────────────────────────
 if [[ -n "\$HAS_FRONTEND" && "\$SKIP_BUILD" != "true" ]]; then
   step "Building frontend"

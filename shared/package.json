@@ -24,7 +24,7 @@
     "./dist/*": "./dist/*"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && node scripts/build-nutanixQuarters-cjs.mjs",
     "dev": "tsc -p tsconfig.json --watch",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "clean": "rm -rf dist",
