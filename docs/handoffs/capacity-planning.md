@@ -26,5 +26,13 @@ Files that matter:
 - apps/delivery-ops/client/src/{hooks/useCapacityFlag.js (SoT: fetch /api/capacity/flag, fallback on catch), services/capacityService.js (re-exports fyHalf from shared), pages/capacity-planning/{CapacityPlanningPage.jsx (gated fetch on flagEnabled), EmptyState.jsx, KpiTiles.jsx, OverviewTab.jsx, RosterTab.jsx, ReleasesTab.jsx, __tests__/{KpiTiles.test.jsx, CapacityPlanningPage.test.jsx}}, components/AdminPanel/TeamForm.js (Capacity Planning collapsible)}
 
 Guardrails: check:hardcoding PASS (181 allowlisted after main audit, fixtures team-a/Release A — no new entries added per AGENTS.md), domain 46 pass (35+11 fyHalf), Inc2 5 checks pass, Inc3 loader 3 cases pass (missing→defaults, never throw), Inc4.1 page tests 7 pass + flag guard + KPICard forward, check:compile PASS, no-localhost PASS, no personal names, no new packages, server/data/capacity gitignored, backup tag backup/capacity-pre-rebase retained (c76b725), full suite 57 pass / 7 fail / 49 failing tests (same suites as baseline, not capacity).
+Baseline failing suites (2026-12-21, 7 suites / 49 tests):
+server/__tests__/connectors/aiConnector.test.js
+server/__tests__/routes/qualityLoop.test.js
+server/__tests__/routes/teamOverallReport.test.js
+server/__tests__/services/releaseItemsLive.test.js
+server/__tests__/services/teamOverallReportService.test.js
+server/__tests__/skills/skill-contract.test.js
+server/__tests__/utils/teamScope.test.js
 
 User orients next increment via this handoff. No push until told.
