@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useMemo } from 'react';
 import LeaderNodeForm from './LeaderNodeForm';
 
-function emptyNode() {
+export function emptyNode() {
   return { displayName: '', handle: '', orgGroup: '', responsibility: '', dotted: false, children: [] };
 }
 
@@ -74,7 +74,7 @@ export default function LeadershipTree({ value, onChange, validateLeader }) {
         </select>
         <span style={{ fontSize: '11px', color: '#6b7280' }}>1–3 levels below top leader (ending ~Sr Dir.)</span>
       </div>
-      <LeaderNodeForm node={root} path="root" depth={depth} isRoot onChange={updateRoot} onValidate={onValidateNode} validations={validations} validation={validations['root']} />
+      <LeaderNodeForm node={root} path="root" depth={depth} isRoot onChange={updateRoot} onValidate={onValidateNode} validations={validations} validation={validations['root']} emptyNode={emptyNode} />
       {depth > 0 && (
         <div style={{ marginTop: '8px' }}>
           <button type="button" onClick={addChild} style={{ padding: '6px 12px', fontSize: '12px', borderRadius: '6px', border: '1px solid #d1d5db', background: '#fff', cursor: 'pointer' }}>Add direct report</button>

@@ -4,11 +4,12 @@ const input = { width: '100%', boxSizing: 'border-box', padding: '6px 10px', fon
 const label = { display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' };
 const rowStyle = { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '8px' };
 
-export default function LeaderNodeForm({ node, path = 'root', depth, onChange, onRemove, onValidate, validation, validations, isRoot = false }) {
+export default function LeaderNodeForm({ node, path = 'root', depth, onChange, onRemove, onValidate, validation, validations, isRoot = false, emptyNode }) {
   const [validating, setValidating] = useState(false);
   const handleField = (field, value) => onChange({ ...node, [field]: value });
   const dotted = Boolean(node.dotted);
   const autoTimer = useRef(null);
+  const makeEmptyNode = typeof emptyNode === 'function' ? emptyNode : () => ({ displayName: '', handle: '', orgGroup: '', responsibility: '', dotted: false, children: [] });
 
   useEffect(() => () => { if (autoTimer.current) clearTimeout(autoTimer.current); }, []);
 
@@ -86,6 +87,13 @@ export default function LeaderNodeForm({ node, path = 'root', depth, onChange, o
           )}
         </div>
       )}
+      {depth > 0 && (
+        <div style={{ marginTop: '8px' }}>
+          <button type="button" onClick={() => onChange({ ...node, children: [...(node.children || []), makeEmptyNode()] })} style={{ padding: '6px 12px', fontSize: '12px', borderRadius: '6px', border: '1px solid #d1d5db', background: '#fff', cursor: 'pointer' }}>
+            {node.displayName ? `Add report under ${node.displayName}` : 'Add report'}
+          </button>
+        </div>
+      )}
       {depth > 0 && node.children && node.children.length > 0 && (
         <div style={{ marginLeft: '16px', marginTop: '8px', borderLeft: '2px solid #e5e7eb', paddingLeft: '8px' }}>
           {node.children.map((ch, idx) => {
@@ -105,6 +113,7 @@ export default function LeaderNodeForm({ node, path = 'root', depth, onChange, o
                 onValidate={onValidate}
                 validations={validations}
                 validation={childValidation}
+                emptyNode={makeEmptyNode}
               />
             );
           })}
