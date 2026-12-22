@@ -1,7 +1,6 @@
 /**
  * Client date formatter — mirrors shared/src/utils/dateFormatter.ts (canonical source).
  * Keep in sync with shared/src/utils/dateFormatter.ts — single source of truth.
- * Product-agnostic, no hardcoded product strings.
  */
 
 export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
