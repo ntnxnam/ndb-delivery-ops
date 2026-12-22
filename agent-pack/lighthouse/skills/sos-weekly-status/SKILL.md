@@ -1,6 +1,6 @@
 ---
 name: sos-weekly-status
-description: Generate the SoS (System-of-Systems) weekly status report for VP audience from any saved filter — filter-generic standard (default NDB-All-SoS) — last 1 week window, full coverage including FEATs not updated in window, using Status Update + RAG + gates.
+description: Generates the SoS (System-of-Systems) weekly status report for a VP audience from any team SoS or base saved filter — last 1 week window, full coverage including Features not updated in the window, using Status Update, RAG and gate dates. Use when a TPM asks for a weekly SoS status, VP status report or Team-SOS roll-up.
 audience: vp, director, portfolio_mgr, tpm
 ---
 
