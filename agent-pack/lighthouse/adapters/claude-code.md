@@ -4,10 +4,13 @@ Claude Code is a **host**, not the cookbook home (D38).
 
 ## Skills discovery
 
-Project-level: `.claude/skills` → symlink to `agent-pack/lighthouse/skills`.
+Project-level: `.claude/skills/` is generated (git-ignored) by
+`agent-pack/harness/install.sh --harness claude` — one symlink per skill folder
+from `agent-pack/{shared,lighthouse,loom}/skills`.
 
-When adding a skill: create it under `agent-pack/lighthouse/skills/`, register in
-`manifest.json`. Do not author a Claude-only long-form copy under `.claude/`.
+When adding a skill: create it under the owning pack's `skills/`, register in
+`manifest.json`, and re-run `install.sh`. Do not author a Claude-only long-form
+copy under `.claude/`.
 
 ## Load order
 
