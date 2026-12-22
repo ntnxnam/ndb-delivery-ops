@@ -59,6 +59,8 @@ decisions: [D1, D34, D47, D48]
 4. **Prove** guardrails: `check:compile`, `check:hardcoding`, `check:api-data`, JQL fixture diff, bouquet 5/5.
 5. **Hand off** with KPI VERDICT + checkpoint screenshots + JQL diff.
 
+**Validate (Leadership tree — UX-only, not JQL):** `POST /api/admin/validate-leader` checks `GET /rest/api/2/user?username=handle` + `assignee in membersOf("orgGroup")` searchCount; shows `✓/✗` per node, does not block save, JQL uses `flattenLeadershipToDLs` only.
+
 **Not allowed:** Hardcode product literals; change JQL without user approval; edit `shared/src/services/*.ts` without Impact Scout clearance; skip bouquet.
 
 ### 4. Tools

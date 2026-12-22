@@ -78,7 +78,11 @@ export function useTeamAdmin() {
       const response = await authenticatedPost('/api/admin/validate-leader', { handle, orgGroup }, adminAuth());
       return response.data;
     } catch (err) {
-      return { success: false, error: adminErrorMessage(err, 'Validation failed') };
+      const status = err?.response?.status;
+      if (status === 401 || status === 403) {
+        return { success: false, error: 'Login again — admin token required', status };
+      }
+      return { success: false, error: adminErrorMessage(err, 'Validation failed'), status };
     }
   }, []);
 

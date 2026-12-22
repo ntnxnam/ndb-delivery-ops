@@ -277,7 +277,18 @@ router.post('/validate-leader', validateJiraTokenMiddleware, requireSuperAdmin, 
         const total = await jira.searchCount(jql);
         return { ok: true, memberTicketCount: total };
       } catch (e) {
-        return { ok: false, error: e.response?.data?.errorMessages?.join(', ') || e.message || 'invalid group' };
+        const status = e.response?.status || e.statusCode;
+        const jiraMsg = e.response?.data?.errorMessages?.join(', ') || e.message || 'invalid group';
+        if (status === 401 || status === 403) {
+          return { ok: false, error: `not authorized to query group: ${jiraMsg}` };
+        }
+        if (status === 400) {
+          if (/membersOf/i.test(jiraMsg) || /group/i.test(jiraMsg)) {
+            return { ok: false, error: `group not found or invalid: ${jiraMsg}` };
+          }
+          return { ok: false, error: `JQL error for group: ${jiraMsg}` };
+        }
+        return { ok: false, error: jiraMsg };
       }
     })();
     return res.json({ success: true, user: userResult, group: groupResult });

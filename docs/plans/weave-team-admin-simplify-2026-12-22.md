@@ -93,3 +93,6 @@ PM intent: 37-field TeamForm overkill — gates/roles/companions standard, leade
 | eval.overkill-cut | PM/Retro | 37→≤12 visible inputs | Count inputs in TeamForm.js collapsed | ≤12 |
 | guardrail.jql-approval | PM | JQL change needs explicit approval | WAIVED check — no approval = block | ok |
 | guardrail.isolation | 0 | One goal = one worktree | `git worktree list` has weave/team-admin-simplify | exists |
+
+## QA NOTE — Leadership Validate (2026-12-22)
+Validate under Leadership tree is UX-only for My Work roles / escalation — checks JIRA user exists via `GET /rest/api/2/user?username=handle` (fallback `user/search`) and Org group via `assignee in membersOf("group")` searchCount; does NOT block save, does NOT affect team JQL (JQL now uses flattened DLs via `flattenLeadershipToDLs`), no caching/no batch. Test: handle + orgGroup filled → auto-validate on blur (600 ms) or click Validate → shows `✓ User: Name (active)` + `✓ Group: N ticket(s)` or `✗` lines; 401/403 shows "Login again — admin token required".
