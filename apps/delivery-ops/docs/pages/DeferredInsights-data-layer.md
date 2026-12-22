@@ -1,11 +1,17 @@
 # Deferred Insights — Data Layer
 
+<<<<<<< HEAD
 **Hook:** `client/src/hooks/useDeferredInsights.js`
 **Service:** `server/services/deferredInsightsService.js`
+=======
+**Hook:** `client/src/hooks/useDeferredInsights.js`  
+**Service:** `server/services/deferredInsightsService.js`  
+>>>>>>> 13e0593 (feat(deferred-insights): Deferred Insights dashboard — KPI section (graph → heroes → by-release))
 **Route:** `server/routes/deferredInsights.js`
 
 ## API
 ```
+<<<<<<< HEAD
 GET /api/deferred-insights/insights?teamId=&releases=&priority=&component=&refresh=
 POST /api/deferred-insights/insights/refresh  (body: {teamId, releases, priority, component}, bypassCache=true)
 Alias: /api/jira/deferred-insights/insights and /api/jira/deferred-insights/ (same router, alias after generic /api/jira mount — Express fallthrough via next() when no sub-route matches)
@@ -34,12 +40,31 @@ Releases as CSV or repeated array (`parseReleases`). Priority allowlisted (`Bloc
 ## Caching / errors
 - `heroCache` 5m per `team:releases:priority:component`; `bypassCache=true` on force refresh or when `hasErrors` (partial fetch) avoids poison.
 - Per-release count/fetch errors captured as `entry.error`, not thrown; hero aggregates only successes.
+=======
+GET /api/deferred-insights/insights?teamId=&releases=&priority=&component=
+POST /api/deferred-insights/insights/refresh  (bypassCache)
+Alias: /api/jira/deferred-insights/insights
+```
+Releases as CSV or repeated array (`parseReleases`). Priority allowlisted, component free-text. Mount order: `/api/jira/deferred-insights` before generic `/api/jira`.
+
+## Service flow
+1. `getTeamMeta(teamId)` → labelPrefix/releasePrefix/projectKey from `teamBoardConfig` (fallback ndb-/NDB-/ERA).
+2. `discoverReleases(token, projectKey)` via `getProjectVersions` if no `releases` param; keep dotted versions, sort `compareReleases`, cap last 12.
+3. Per release: `labels = "<prefix>-<version>-deferred" AND issuetype = Bug` + extraFilter → `searchCount` + `searchPages` (max 200, 30s).
+4. Classify `isDoneStatus` (statusCategory Done || status closed/resolved/done) → fixed/pending, byFixVersion/byPriority/byComponent, sample.
+5. Hero: sum totals + union JQL (`OR`) + fixedJql/pendingJql (`AND statusCategory`); skip cache on partial errors.
+>>>>>>> 13e0593 (feat(deferred-insights): Deferred Insights dashboard — KPI section (graph → heroes → by-release))
 
 ## Client
 - `selectedReleases` seeded once from discovered list (no double-fetch); filter is client-side chip row (All + per-release toggles).
 - Chart `ComposedChart onClick` → scroll to `di-release-<name>` + expand.
+<<<<<<< HEAD
 - Heroes: count→drill (`onDrill` opens drawer with hero JQL), Open in JIRA→hero JQL (dual-action).
 - ReleaseCard: counts are buttons→drawer (not nested inside expand button), byFixVersion/byPriority/byComponent chips, expandable table with caption/scope cols.
 
 ## Mounting
 - `server/index.js:178-180` mounts `deferredInsightsRoutes` at `/api/deferred-insights` and alias `/api/jira/deferred-insights` after generic `/api/jira` — alias relies on Express fallthrough (generic router calls next() when no sub-route matches). Preferred order is before generic, but current works; see risk note in requirements P1-3.
+=======
+- Heroes: count→drill (`openHeroDrill`), Open in JIRA→hero JQL (dual-action).
+- ReleaseCard: counts are buttons→drawer, byFixVersion/byPriority/byComponent chips, expandable table.
+>>>>>>> 13e0593 (feat(deferred-insights): Deferred Insights dashboard — KPI section (graph → heroes → by-release))

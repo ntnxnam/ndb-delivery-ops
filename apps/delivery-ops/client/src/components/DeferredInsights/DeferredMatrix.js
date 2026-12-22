@@ -2,8 +2,8 @@ import React from 'react';
 
 /**
  * Deferred -> Fixed comparison matrix.
- * Rows = Deferred in release (2.8, 2.9 ...). Cols = Fixed in (2.9, 2.10 ...).
- * Cell = two chips: Closed (dev done) vs Pending QA (Resolved, QA pending).
+ * Rows = Deferred in release (2.8, 2.9 ...). Cols = Fixed in (2.9, 2.10 ... Pending).
+ * Cell = count of issues. Clickable drill.
  */
 export function DeferredMatrix({ matrix, onCellClick }) {
   if (!matrix?.rows?.length || !matrix?.cols?.length) {
@@ -16,24 +16,11 @@ export function DeferredMatrix({ matrix, onCellClick }) {
   }
   const { cols, rows } = matrix;
 
-  // Compute column totals for footer (sum across rows)
+  // Compute column totals for footer (sum across rows using counts)
   const colTotals = {};
-  cols.forEach((c) => { colTotals[c] = c === 'Total' ? { total: 0 } : { closed: 0, pendingQA: 0, devPending: 0 }; });
+  cols.forEach((c) => { colTotals[c] = 0; });
   rows.forEach((row) => {
-    cols.forEach((c) => {
-      const v = row.counts[c];
-      if (c === 'Total') {
-        colTotals[c].total += v?.total ?? row.total ?? 0;
-        return;
-      }
-      if (v && typeof v === 'object') {
-        colTotals[c].closed += v.closed ?? 0;
-        colTotals[c].pendingQA += v.pendingQA ?? v.pending ?? 0;
-        colTotals[c].devPending += v.devPending ?? 0;
-      } else {
-        colTotals[c].closed += v ?? 0;
-      }
-    });
+    cols.forEach((c) => { colTotals[c] += row.counts[c] ?? 0; });
   });
   const grandTotal = rows.reduce((s, r) => s + (r.total || 0), 0);
 
@@ -52,7 +39,7 @@ export function DeferredMatrix({ matrix, onCellClick }) {
             <tr>
               <th scope="col" className="di-matrix-corner">Deferred in \ Fixed in</th>
               {cols.map((c) => (
-                <th key={c} scope="col">{c}</th>
+                <th key={c} scope="col" className={c === 'Pending' ? 'di-matrix-col-pending' : ''}>{c}</th>
               ))}
             </tr>
           </thead>
@@ -63,70 +50,23 @@ export function DeferredMatrix({ matrix, onCellClick }) {
                   {row.deferredIn} <span className="di-matrix-total">({row.total})</span>
                 </th>
                 {cols.map((col) => {
-                  const raw = row.counts[col];
-                  const closed = typeof raw === 'object' ? (raw.closed ?? 0) : (raw ?? 0);
-                  const pendingQA = typeof raw === 'object' ? (raw.pendingQA ?? raw.pending ?? 0) : 0;
-                  const devPending = typeof raw === 'object' ? (raw.devPending ?? 0) : 0;
-                  const isTotal = col === 'Total';
-                  const jqls = row.jqls?.[col];
-                  const closedJql = jqls?.closed || jqls || row.jql;
-                  const pendingQAJql = jqls?.pendingQA || jqls?.pending || jqls || row.jql;
-                  const devPendingJql = jqls?.devPending || jqls || row.jql;
-                  const totalJql = jqls?.total || jqls || row.jql;
-                  const empty = isTotal ? (closed === 0 && pendingQA === 0 && devPending === 0 && (raw?.total ?? 0) === 0) : (closed === 0 && pendingQA === 0 && devPending === 0);
-                  if (isTotal) {
-                    const total = raw?.total ?? row.total ?? 0;
-                    return (
-                      <td key={col} className="di-matrix-cell di-matrix-total-cell">
-                        <span className="di-matrix-chips">
-                          {closed > 0 && <button type="button" className="di-chip di-chip-closed" onClick={() => onCellClick && onCellClick(row.deferredIn, col, closed, closedJql)} aria-label={`${row.deferredIn} total closed: ${closed}`} title={`${row.deferredIn} total closed: ${closed}`}>{closed} closed</button>}
-                          {pendingQA > 0 && <button type="button" className="di-chip di-chip-pending-qa" onClick={() => onCellClick && onCellClick(row.deferredIn, col, pendingQA, pendingQAJql)} aria-label={`${row.deferredIn} total pending QA: ${pendingQA}`} title={`${row.deferredIn} total pending QA: ${pendingQA}`}>{pendingQA} pending QA</button>}
-                          {devPending > 0 && <button type="button" className="di-chip di-chip-dev-pending" onClick={() => onCellClick && onCellClick(row.deferredIn, col, devPending, devPendingJql)} aria-label={`${row.deferredIn} total dev pending: ${devPending}`} title={`${row.deferredIn} total dev pending: ${devPending}`}>{devPending} dev pending</button>}
-                          {closed === 0 && pendingQA === 0 && devPending === 0 && <button type="button" className="di-chip di-chip-total" onClick={() => onCellClick && onCellClick(row.deferredIn, col, total, totalJql)} aria-label={`${row.deferredIn} total deferred: ${total}`} title={`${row.deferredIn} total: ${total} — issuetype in (Bug, Improvement) ORDER BY priority DESC`}>{total} total</button>}
-                        </span>
-                      </td>
-                    );
-                  }
+                  const v = row.counts[col] ?? 0;
+                  const jql = row.jqls?.[col] || row.jql;
+                  const empty = v === 0;
                   return (
                     <td key={col} className={empty ? 'di-matrix-empty' : 'di-matrix-cell'}>
                       {empty ? (
                         <span aria-hidden="true">—</span>
                       ) : (
-                        <span className="di-matrix-chips">
-                          {closed > 0 && (
-                            <button
-                              type="button"
-                              className="di-chip di-chip-closed"
-                              onClick={() => onCellClick && onCellClick(row.deferredIn, col, closed, closedJql)}
-                              aria-label={`${row.deferredIn} deferred, closed in ${col}: ${closed}`}
-                              title={`${row.deferredIn} → ${col} closed: ${closed} — click to view`}
-                            >
-                              {closed} closed
-                            </button>
-                          )}
-                          {pendingQA > 0 && (
-                            <button
-                              type="button"
-                              className="di-chip di-chip-pending-qa"
-                              onClick={() => onCellClick && onCellClick(row.deferredIn, col, pendingQA, pendingQAJql)}
-                              aria-label={`${row.deferredIn} deferred, pending QA for ${col}: ${pendingQA}`}
-                              title={`${row.deferredIn} → ${col} pending QA: ${pendingQA} — click to view`}
-                            >
-                              {pendingQA} pending QA
-                            </button>
-                          )}
-                          {devPending > 0 && (
-                            <button
-                              type="button"
-                              className="di-chip di-chip-dev-pending"
-                              onClick={() => onCellClick && onCellClick(row.deferredIn, col, devPending, devPendingJql)}
-                              aria-label={`${row.deferredIn} deferred, dev pending for ${col}: ${devPending}`}
-                              title={`${row.deferredIn} → ${col} dev pending: ${devPending} — click to view`}
-                            >
-                              {devPending} dev pending
-                            </button>
-                          )}
-                        </span>
+                        <button
+                          type="button"
+                          className="di-matrix-btn"
+                          onClick={() => onCellClick && onCellClick(row.deferredIn, col, v, jql)}
+                          aria-label={`${row.deferredIn} deferred, fixed in ${col}: ${v}`}
+                          title={`${row.deferredIn} → ${col}: ${v}  — click to view`}
+                        >
+                          {v}
+                        </button>
                       )}
                     </td>
                   );
@@ -137,23 +77,9 @@ export function DeferredMatrix({ matrix, onCellClick }) {
           <tfoot>
             <tr className="di-matrix-foot">
               <th scope="row">Total</th>
-              {cols.map((c) => {
-                const t = colTotals[c];
-                const total = typeof t === 'object' ? (t.closed ?? 0) + (t.pendingQA ?? t.pending ?? 0) + (t.devPending ?? 0) + (t.total ?? 0) : (t ?? 0);
-                const has = total > 0;
-                return (
-                  <td key={c} className={has ? 'di-matrix-foot-has' : 'di-matrix-empty'}>
-                    {has ? (
-                      <span className="di-matrix-chips">
-                        {t.closed > 0 && <span className="di-chip di-chip-closed">{t.closed} closed</span>}
-                        {(t.pendingQA ?? t.pending) > 0 && <span className="di-chip di-chip-pending-qa">{t.pendingQA ?? t.pending} pending QA</span>}
-                        {t.devPending > 0 && <span className="di-chip di-chip-dev-pending">{t.devPending} dev pending</span>}
-                        {t.total > 0 && <span className="di-chip di-chip-total">{t.total} total</span>}
-                      </span>
-                    ) : '—'}
-                  </td>
-                );
-              })}
+              {cols.map((c) => (
+                <td key={c} className={colTotals[c] ? 'di-matrix-foot-has' : 'di-matrix-empty'}>{colTotals[c] || '—'}</td>
+              ))}
             </tr>
           </tfoot>
         </table>
