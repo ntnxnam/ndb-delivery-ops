@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import JiraHandleAutocomplete from './JiraHandleAutocomplete';
 
 const input = { width: '100%', boxSizing: 'border-box', padding: '6px 10px', fontSize: '13px', border: '1px solid #d1d5db', borderRadius: '4px' };
 const label = { display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' };
@@ -43,7 +44,34 @@ export default function LeaderNodeForm({ node, path = 'root', depth, onChange, o
         </div>
         <div>
           <label style={label}>JIRA handle *</label>
-          <input style={input} value={node.handle || ''} onChange={(e) => handleField('handle', e.target.value)} onBlur={maybeAutoValidate} placeholder="ashish.mohindroo" />
+          <JiraHandleAutocomplete
+            value={node.handle || ''}
+            onChange={(v) => handleField('handle', v)}
+            placeholder="ashish.mohindroo"
+            ariaLabel="JIRA handle"
+            onBlur={maybeAutoValidate}
+            onSelectSuggestion={(s) => {
+              const prev = String(node.displayName || '').trim();
+              const handleLike = String(node.handle || '').trim().toLowerCase();
+              const shouldFill = !prev || prev.toLowerCase() === handleLike || prev.toLowerCase().replace(/\./g, ' ') === handleLike.replace(/\./g, ' ');
+              if (shouldFill && s.displayName) {
+                onChange({ ...node, handle: s.handle, displayName: s.displayName });
+                if (node.orgGroup?.trim() && onValidate) {
+                  if (autoTimer.current) clearTimeout(autoTimer.current);
+                  autoTimer.current = setTimeout(async () => {
+                    setValidating(true);
+                    try { await onValidate(path, { ...node, handle: s.handle, displayName: s.displayName }); } finally { setValidating(false); }
+                  }, 600);
+                }
+              } else if (node.orgGroup?.trim() && onValidate) {
+                if (autoTimer.current) clearTimeout(autoTimer.current);
+                autoTimer.current = setTimeout(async () => {
+                  setValidating(true);
+                  try { await onValidate(path, { ...node, handle: s.handle }); } finally { setValidating(false); }
+                }, 600);
+              }
+            }}
+          />
         </div>
       </div>
       <div style={rowStyle}>

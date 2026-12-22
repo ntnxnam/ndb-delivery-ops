@@ -305,6 +305,43 @@ router.post('/normalize-base-filter', validateJiraTokenMiddleware, requireTeamAd
   } catch (error) { return sendError(res, error, 'Failed to check base filter'); }
 });
 
+function normalizeUserResults(raw) {
+  const arr = Array.isArray(raw) ? raw : [];
+  return arr
+    .map((u) => ({
+      handle: String(u.name || u.key || '').trim(),
+      displayName: String(u.displayName || u.name || u.key || '').trim(),
+      email: u.emailAddress || u.email || null,
+      active: u.active !== false,
+    }))
+    .filter((u) => u.handle);
+}
+
+async function handleSearchUsers(req, res) {
+  try {
+    const rawQuery = req.method === 'GET' ? req.query?.query : req.body?.query ?? req.query?.query;
+    const query = String(rawQuery || '').trim();
+    if (query.length < 2) return res.json({ success: true, users: [] });
+    const jira = await getJira(req.jiraToken);
+    const r = await jira.get('/rest/api/2/user/search', {
+      params: { username: query, maxResults: 8, includeInactive: false },
+      timeout: 8000,
+    });
+    const users = normalizeUserResults(r.data).slice(0, 8);
+    return res.json({ success: true, users });
+  } catch (error) {
+    const status = error.response?.status || error.statusCode;
+    if (status === 401 || status === 403) {
+      return res.status(status).json({ success: false, users: [], error: 'not authorized' });
+    }
+    // Autocomplete should not throw — return empty
+    return res.json({ success: true, users: [] });
+  }
+}
+
+router.get('/search-users', validateJiraTokenMiddleware, requireTeamAdmin, handleSearchUsers);
+router.post('/search-users', validateJiraTokenMiddleware, requireTeamAdmin, handleSearchUsers);
+
 /**
  * Resolve a JIRA handle to display name, email, and Org DL.
  * POST /api/admin/resolve-person

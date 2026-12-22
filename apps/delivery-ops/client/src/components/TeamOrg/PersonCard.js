@@ -1,4 +1,5 @@
 import React from 'react';
+import JiraHandleAutocomplete from '../AdminPanel/JiraHandleAutocomplete';
 
 const fieldLabel = { display: 'block', fontSize: '12px', fontWeight: 500, marginBottom: '2px', color: '#374151' };
 const input = {
@@ -64,12 +65,18 @@ function PersonCard({
         </div>
         <div>
           <label style={fieldLabel}>JIRA handle*</label>
-          <input
-            style={input}
+          <JiraHandleAutocomplete
             value={person.jiraHandle}
-            onChange={(e) => onChange({ jiraHandle: e.target.value })}
+            onChange={(v) => onChange({ jiraHandle: v })}
             placeholder="first.last"
-            aria-label="JIRA handle"
+            ariaLabel="JIRA handle"
+            onSelectSuggestion={(s) => {
+              const prev = String(person.name || '').trim();
+              const handleLike = String(person.jiraHandle || '').trim().toLowerCase();
+              const shouldFill = !prev || prev.toLowerCase() === handleLike || prev.toLowerCase().replace(/\./g, ' ') === handleLike.replace(/\./g, ' ');
+              if (shouldFill && s.displayName) onChange({ name: s.displayName, jiraHandle: s.handle });
+              else onChange({ jiraHandle: s.handle });
+            }}
           />
           {person.email && (
             <div style={{ fontSize: '11px', color: '#6b7280', marginTop: '2px' }}>{person.email}</div>
