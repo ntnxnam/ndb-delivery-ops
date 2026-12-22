@@ -3,5 +3,11 @@
   "defaultModel": "muse-spark-816b",
   "maxTokens": 16384,
   "requestTimeoutMs": 120000,
-  "description": "Nutanix Enterprise AI (NuTokens) endpoint. API key is NOT stored here \u2014 set NAI_API_KEY in server/.env (NuToken from tokens.corp / LastPass)."
+  "modelAliases": {
+    "haiku": "claude-haiku-4-5",
+    "sonnet": "claude-sonnet-4-5",
+    "opus": "claude-opus-4-5",
+    "judge": "claude-sonnet-4-5"
+  },
+  "description": "Nutanix Enterprise AI (NuTokens) endpoint. API key is NOT stored here \u2014 set NAI_API_KEY in server/.env (NuToken from tokens.corp / LastPass). modelAliases maps short names to gateway model ids; override one with NAI_MODEL_<ALIAS> (e.g. NAI_MODEL_HAIKU)."
 }

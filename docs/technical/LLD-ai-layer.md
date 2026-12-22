@@ -334,6 +334,7 @@ Per-var resolution:
 Notes:
 - `||` for `baseUrl`/`model` so an empty-string env correctly falls through to `aiConfig.json`; `??` for `apiKey`/`maxTokens`/`timeoutMs` so an explicit `0` override is not swallowed.
 - `aiConnector` also rejects `NAI_API_BASE_URL` containing `localhost`/`127.0.0.1` when `NODE_ENV=production`.
+- `resolveModelAlias(name)` maps a short model name to a gateway id: `NAI_MODEL_<ALIAS>` env var, then `aiConfig.json:modelAliases`, else the name is used as the id. The skill evaluation runner (`npm run eval:skills`, see `agent-pack/README.md`) is its consumer.
 - Admin setup is in [ADMIN_GUIDE.md](../guides/ADMIN_GUIDE.md#ai--nai-configuration) and [NAI_API_SETUP.md](../guides/NAI_API_SETUP.md); env template in `apps/delivery-ops/server/.env.example`.
 
 ## 8. OnCalls V2 AI — Concern + Slice (CFD/CFI V2 mirrors this shape: `CFDCFI_CONCERN`/`CFDCFI_SLICE` in `naiService.js` with `breakdowns` + `boomerang` + top-5 `cfdcfiFields` sample → `POST /api/ai/cfdcfi-concern|slice` 400 on missing `NAI_API_KEY`; see [CFD/CFI feature](../pages/cfdcfi/feature.md) + [API](../api/cfdcfi.md) — MCP `buildCfdcfiPrompt` (Loom) → `generateCfdcfiBrief` (Lighthouse))
