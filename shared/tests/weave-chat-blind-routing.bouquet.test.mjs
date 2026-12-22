@@ -37,6 +37,20 @@ function readSkillFolder(repoRoot, skillPath) {
 }
 import os from 'node:os';
 
+/** SKILL.md plus every file under reference/, scripts/ and assets/, concatenated. */
+function readSkillFolder(repoRoot, skillPath) {
+  const skillDir = join(repoRoot, skillPath.replace(/\/SKILL\.md$/, ''));
+  let combined = readFileSync(join(repoRoot, skillPath), 'utf8') + '\n';
+  for (const sub of ['reference', 'scripts', 'assets']) {
+    const subDir = join(skillDir, sub);
+    if (!existsSync(subDir)) continue;
+    for (const entry of readdirSync(subDir, { recursive: true, withFileTypes: true })) {
+      if (entry.isFile()) combined += readFileSync(join(entry.parentPath, entry.name), 'utf8') + '\n';
+    }
+  }
+  return combined;
+}
+
 // ---------------------------------------------------------------------------
 // KPI-2 routing-gate
 // ---------------------------------------------------------------------------
