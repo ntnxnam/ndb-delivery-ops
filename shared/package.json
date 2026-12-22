@@ -38,6 +38,7 @@
     "clean": "rm -rf dist",
     "smoke:agent-pack": "node ./scripts/smoke-agent-pack.mjs",
     "smoke:skills": "npm run build && node ./scripts/smoke-skills.mjs",
+    "test:skill-anatomy": "node --test tests/lintSkillAnatomy.test.mjs",
     "smoke:agent-runtime": "node ./scripts/smoke-agent-runtime.mjs",
     "test:control-plane": "npm run build && node --experimental-strip-types --test tests/agentControlPlane.test.mjs tests/agentPackLoading.test.mjs",
     "smoke:risk": "node ./scripts/smoke-risk-indicator.mjs",
