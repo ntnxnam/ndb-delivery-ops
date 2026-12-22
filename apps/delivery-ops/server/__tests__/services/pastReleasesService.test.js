@@ -83,4 +83,43 @@ describe('pastReleasesService', () => {
     expect(data.releases.map((r) => r.name)).toEqual(['NDB-2.12']);
     expect(data.byRelease['NDB-2.12']).toBeDefined();
   });
+
+  test('manual cache: second call for same period returns cached without JIRA, refresh busts', async () => {
+    const mockJira = {
+      getProjectVersions: jest.fn().mockResolvedValue([{ name: 'NDB-2.11', released: true, releaseDate: '2026-06-15' }]),
+      searchAll: jest.fn().mockResolvedValue([]),
+    };
+    jest.doMock('../../utils/jiraClient', () => ({ getJira: jest.fn().mockResolvedValue(mockJira) }));
+    jest.resetModules();
+    // re-mock fs after reset
+    jest.mock('fs', () => {
+      const actual = jest.requireActual('fs');
+      return {
+        ...actual,
+        readFileSync: jest.fn((p, enc) => {
+          if (String(p).includes('releaseVersionsEmailConfig.json')) {
+            return JSON.stringify({ releaseGateDates: { 'NDB-2.11': { ga1: { label: 'GA1', date: '2026-06-15', style: 'solid' } } } });
+          }
+          return actual.readFileSync(p, enc);
+        }),
+        existsSync: jest.requireActual('fs').existsSync,
+        statSync: jest.requireActual('fs').statSync,
+      };
+    });
+    const svc = require('../../services/pastReleasesService');
+    const { getJira } = require('../../utils/jiraClient');
+    getJira.mockResolvedValue(mockJira);
+    if (svc._cache) svc._cache.clear();
+    const first = await svc.getPastReleases({ token: 'pat', period: 'overall', teamId: 'ndb' });
+    expect(mockJira.getProjectVersions).toHaveBeenCalledTimes(1);
+    expect(svc._cache.size).toBe(1);
+    const second = await svc.getPastReleases({ token: 'pat', period: 'overall', teamId: 'ndb' });
+    expect(mockJira.getProjectVersions).toHaveBeenCalledTimes(1); // cached
+    expect(second).toBe(first); // same cached object
+    const third = await svc.getPastReleases({ token: 'pat', period: 'overall', teamId: 'ndb', refresh: true });
+    expect(svc._cache.size).toBe(1);
+    expect(third).not.toBe(first); // refresh produces new object (busts cache)
+    expect(third.window).toEqual(first.window);
+    if (svc._cache) svc._cache.clear();
+  });
 });
