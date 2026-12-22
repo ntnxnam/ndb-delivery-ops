@@ -1,5 +1,18 @@
-# Handoff — 2026-12-21 @C10 C1-C10 done (no push)
-State now: main @C10 — C7 20×≤286 (eb036c0) + C8 13×≤251 (80d217a) + C9 11×≤261 (dfbc644) + C10 KPIPage 843→7×≤246 (max246) via 2-line shim; C1 13×≤289, C2 10×≤266, C3 11×≤273, C4 8×≤297, C5 9×≤272, C6 11×≤100 all done. Hardcoding 190 (MAX 190), check:compile PASS, shared 45 pass, ndb 7/49 baseline (7 suites/49 tests). ~146 ahead. SEC-1 hardening 2a40847 complete, 0929f09 checkpoint passed 2026-12-21T12:54Z.
-Next: S1 client/src/pages/TeamExecPage → pages/<page>/ (git mv + fix imports) → S2 ReleaseQualityPage → S3 DependencyViewPage → S4 remaining → G1-G2 → BOW. R BLOCKED until prod migrated. PARKED-1/2 stay parked.
-C-group LOCALHOST TEST CHECKPOINT (batch at C10): 1) http://localhost:8899 loads no console errors, 2) AI exec summary/release/SosTier still generate, 3) check:compile PASS ✓, 4) grep require.*naiService/dependencyViewService/releaseOutstandingDeferralService still resolves, 5) DependencyViewPage/ReleaseConfigPage/ReleaseOutstandingWorkPage/KPIPage render correctly via barrel shims.
-Files that matter: docs/refactor-queue.md, docs/handoff.md, docs/morning-checkpoints.md, docs/big-run-report.md
+# Handoff — 2026-12-23 squash release @ff79ada (ready to push)
+
+State now: main @ff79ada — single squashed commit covering 18 prior commits + gate/Gantt/team-admin fixes. Origin `988e62a` → `ff79ada` (152 files, +12640/-10403).
+
+**This commit merges:**
+- BIG RUN C1-C10 barrel splits (dependencyView 20×≤286, releaseConfig 13×≤251, outstandingWorkPage 11×≤261, KPIPage 7×≤246, tableCell 11×≤100, outstandingWorkbench 8×, releaseDataset 9×) @eb036c0..e12d640
+- Gate dates: NDB-3.0 6w slips (commitGate3 2027-02-18, promotionGate2 2027-04-06, GA7 2027-06-21 for ndb-2.12.1), NDB-2.12.1 EC 2026-12-16 / CC 2026-12-31 / CG 2027-01-28 / PG 2027-02-25 / GA 2027-03-15; deferral always derived GA-14d
+- Gantt: gate-sequence CC→Pre-EC→EC→CCM→CG→PG→Deferral→GA, staggered labels (anti-overlap), dotted lines half thickness
+- Team-admin simplify M1 (TeamForm 37→8, deliveryDefaults SoT, Leadership Validate holistic, Depth-3 add, dedup fix, JIRA handle autocomplete 401 bug parked, orgGroup hints) from weave/team-admin-simplify @c8c26c0
+- SEC-1 hardening + team-jql popup + productId 400 fix for NDB-3.0
+
+**PARKED from weave/team-admin-simplify to finish:**
+- P1: Fix autocomplete bug (search-users 401 / requireTeamAdmin gate / adminAuth token not sent)
+- P2: Verify localhost 8899/team-management Edit NDB single Leadership tree + depth-3 add + hints
+
+Next: merge remaining open branches one-by-one (this merge is #1: weave/team-admin-simplify). After all merges, push `main`.
+
+Files that matter: docs/refactor-queue.md, docs/handoff.md, docs/big-run-report.md, releaseVersionsEmailConfig.json, ganttService.js, ReleaseVersionGantt.js
