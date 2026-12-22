@@ -13,7 +13,7 @@ decisions: [D1, D3, D16, D26, D30, D40, D44]
 
 # Connector Dev — Bounded Agent Card (v1 — subsumes legacy connector-dev.md)
 
-> **Card replaces the legacy `connector-dev.md` (68-line specialist, 2026-12-15).** No duplicate retained per D47/D48. Template: `agent-pack/shared/BOUNDED_AGENT_CARD_TEMPLATE.md` v1. Host adapters via `agent-pack/harness/` are symlinks — never fork per host.
+> **Card replaces the legacy `connector-dev.md` (68-line specialist, 2026-12-15).** No duplicate retained per D47/D48. Template: `agent-pack/shared/templates/agent/BOUNDED_AGENT_CARD_TEMPLATE.md` v1. Host adapters via `agent-pack/harness/` are symlinks — never fork per host.
 
 ### 0. Meta
 

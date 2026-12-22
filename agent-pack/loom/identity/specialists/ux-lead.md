@@ -13,7 +13,7 @@ decisions: [D16, D44, D47]
 
 # UX Lead — Bounded Agent Card (v1 — net-new, no legacy to subsume)
 
-> **Net-new specialist — no legacy `ux-lead.md` to subsume.** Owns Loom Stage 4 UX verification, Final Acceptance 8.6 light sweep, and conditional re-verification after reviewer UI feedback. Template: `agent-pack/shared/BOUNDED_AGENT_CARD_TEMPLATE.md` v1 (12 slots, fixed menu, manifest wins, same audience for all products).
+> **Net-new specialist — no legacy `ux-lead.md` to subsume.** Owns Loom Stage 4 UX verification, Final Acceptance 8.6 light sweep, and conditional re-verification after reviewer UI feedback. Template: `agent-pack/shared/templates/agent/BOUNDED_AGENT_CARD_TEMPLATE.md` v1 (12 slots, fixed menu, manifest wins, same audience for all products).
 
 ## 0 — Meta
 

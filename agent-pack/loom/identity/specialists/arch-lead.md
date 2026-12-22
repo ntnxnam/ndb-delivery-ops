@@ -13,7 +13,7 @@ decisions: [D1, D3, D16, D34, D41, D44, D45, D47, D48, D49]
 
 # Arch Lead — Bounded Agent Card (v1 — subsumes legacy arch-lead.md)
 
-> **Card replaces the legacy `arch-lead.md` (17-line specialist, 2026-12-15).** No duplicate retained per D47/D48. Template: `agent-pack/shared/BOUNDED_AGENT_CARD_TEMPLATE.md` v1. Host adapters via `agent-pack/harness/` are symlinks — never fork per host.
+> **Card replaces the legacy `arch-lead.md` (17-line specialist, 2026-12-15).** No duplicate retained per D47/D48. Template: `agent-pack/shared/templates/agent/BOUNDED_AGENT_CARD_TEMPLATE.md` v1. Host adapters via `agent-pack/harness/` are symlinks — never fork per host.
 
 ### 0. Meta
 

@@ -1,6 +1,6 @@
 # Loom — Bounded Agent Card (v1 — subsumes legacy loom.md)
 
-> **Card replaces the legacy `loom.md` narrative (2026-12-15).** No duplicate retained per user rule Q3. Template: `agent-pack/shared/BOUNDED_AGENT_CARD_TEMPLATE.md` v1. Host adapters via `agent-pack/harness/` are symlinks — never fork per host.
+> **Card replaces the legacy `loom.md` narrative (2026-12-15).** No duplicate retained per user rule Q3. Template: `agent-pack/shared/templates/agent/BOUNDED_AGENT_CARD_TEMPLATE.md` v1. Host adapters via `agent-pack/harness/` are symlinks — never fork per host.
 
 ### 0. Meta
 

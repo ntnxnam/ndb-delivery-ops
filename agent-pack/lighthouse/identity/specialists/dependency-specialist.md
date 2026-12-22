@@ -13,7 +13,7 @@ decisions: [D1, D3, D6, D10, D11, D16, D18, D26, D38, D40, D41, D44, D45, D47, D
 
 # Dependency Specialist — Bounded Agent Card (v1)
 
-> **Card reworks and renames the legacy `dependency-tracker-specialist.md` narrative (164 lines, 2026-12-15).** Old file `identity/specialists/dependency-tracker-specialist.md` is retired on merge — new path drops "tracker" per new taxonomy. No duplicate retained per Q3. Template: `agent-pack/shared/BOUNDED_AGENT_CARD_TEMPLATE.md` v1. Graph math (BFS/teamGraph/criticalPath/untrackedSuggestions + truncation + cycle detection) belongs to `dependency-graph` workflow + `shared/src/services/dependencyService.ts` + `dependencyViewService.ts` — this card owns taxonomy interpretation, companion-vs-Blocks heuristic, misused-Blocks detector, and 3-bucket + all-issue-type + live-status wiring.
+> **Card reworks and renames the legacy `dependency-tracker-specialist.md` narrative (164 lines, 2026-12-15).** Old file `identity/specialists/dependency-tracker-specialist.md` is retired on merge — new path drops "tracker" per new taxonomy. No duplicate retained per Q3. Template: `agent-pack/shared/templates/agent/BOUNDED_AGENT_CARD_TEMPLATE.md` v1. Graph math (BFS/teamGraph/criticalPath/untrackedSuggestions + truncation + cycle detection) belongs to `dependency-graph` workflow + `shared/src/services/dependencyService.ts` + `dependencyViewService.ts` — this card owns taxonomy interpretation, companion-vs-Blocks heuristic, misused-Blocks detector, and 3-bucket + all-issue-type + live-status wiring.
 
 ### 0. Meta
 

@@ -13,7 +13,7 @@ decisions: [D1, D3, D6, D10, D11, D16, D26, D34, D38, D40, D41, D44, D45, D47, D
 
 # AI Summary Specialist — Bounded Agent Card (v1)
 
-> **New card — no legacy doc.** Per plan §8 3-mode design (one-feature tree → all-features+PSI/Epics/tickets → release+3 buckets Groups 1/2/3) clarified 2026-12-15. Mode picked by `ops-assistant` from page context, not user naming a mode. Distinct from `team-exec-briefing` (executive audience: RAG/risk register) — ai-summary serves Release Brief/Dashboard feature pages with PSI/Epics/work-items payload. Template: `agent-pack/shared/BOUNDED_AGENT_CARD_TEMPLATE.md` v1. Host adapters via `agent-pack/harness/` are symlinks — never fork per host.
+> **New card — no legacy doc.** Per plan §8 3-mode design (one-feature tree → all-features+PSI/Epics/tickets → release+3 buckets Groups 1/2/3) clarified 2026-12-15. Mode picked by `ops-assistant` from page context, not user naming a mode. Distinct from `team-exec-briefing` (executive audience: RAG/risk register) — ai-summary serves Release Brief/Dashboard feature pages with PSI/Epics/work-items payload. Template: `agent-pack/shared/templates/agent/BOUNDED_AGENT_CARD_TEMPLATE.md` v1. Host adapters via `agent-pack/harness/` are symlinks — never fork per host.
 
 ### 0. Meta
 

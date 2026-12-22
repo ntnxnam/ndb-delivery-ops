@@ -13,7 +13,7 @@ decisions: [D1, D3, D16, D26, D30, D34, D40, D44, D45, D47, D48, D49]
 
 # Backend Dev — Bounded Agent Card (v1 — subsumes legacy backend-dev.md)
 
-> **Card replaces the legacy `backend-dev.md` (65-line specialist, 2026-12-15).** No duplicate retained per D47/D48. Template: `agent-pack/shared/BOUNDED_AGENT_CARD_TEMPLATE.md` v1. Host adapters via `agent-pack/harness/` are symlinks — never fork per host.
+> **Card replaces the legacy `backend-dev.md` (65-line specialist, 2026-12-15).** No duplicate retained per D47/D48. Template: `agent-pack/shared/templates/agent/BOUNDED_AGENT_CARD_TEMPLATE.md` v1. Host adapters via `agent-pack/harness/` are symlinks — never fork per host.
 
 ### 0. Meta
 
