@@ -71,10 +71,13 @@ function PersonCard({
             placeholder="first.last"
             ariaLabel="JIRA handle"
             onSelectSuggestion={(s) => {
+              const candidateName = String(s.displayName || '').trim();
+              const isGroupCandidate = /^Team-.+-Org$/.test(candidateName);
               const prev = String(person.name || '').trim();
               const handleLike = String(person.jiraHandle || '').trim().toLowerCase();
               const shouldFill = !prev || prev.toLowerCase() === handleLike || prev.toLowerCase().replace(/\./g, ' ') === handleLike.replace(/\./g, ' ');
-              if (shouldFill && s.displayName) onChange({ name: s.displayName, jiraHandle: s.handle });
+              if (shouldFill && candidateName && !isGroupCandidate) onChange({ name: candidateName, jiraHandle: s.handle });
+              else if (candidateName && isGroupCandidate) onChange({ jiraHandle: s.handle });
               else onChange({ jiraHandle: s.handle });
             }}
           />

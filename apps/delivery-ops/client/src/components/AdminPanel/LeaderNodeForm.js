@@ -2,10 +2,18 @@ import React, { useState, useRef, useEffect } from 'react';
 import JiraHandleAutocomplete from './JiraHandleAutocomplete';
 
 const input = { width: '100%', boxSizing: 'border-box', padding: '6px 10px', fontSize: '13px', border: '1px solid #d1d5db', borderRadius: '4px' };
+const inputError = { ...input, borderColor: '#fca5a5', backgroundColor: '#fef2f2' };
 const label = { display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' };
 const rowStyle = { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '8px' };
+const fieldError = { fontSize: '11px', color: '#dc2626', marginTop: '4px' };
+const fieldWarn = { fontSize: '11px', color: '#b45309', marginTop: '4px' };
 
-export default function LeaderNodeForm({ node, path = 'root', depth, onChange, onRemove, onValidate, validation, validations, isRoot = false, emptyNode }) {
+const GROUP_LIKE_RE = /^Team-.+-Org$/;
+function isGroupLike(v) {
+  return GROUP_LIKE_RE.test(String(v || '').trim());
+}
+
+export default function LeaderNodeForm({ node, path = 'root', depth, onChange, onRemove, onValidate, validation, validations, isRoot = false, emptyNode, triedSave = false }) {
   const [validating, setValidating] = useState(false);
   const handleField = (field, value) => onChange({ ...node, [field]: value });
   const dotted = Boolean(node.dotted);
@@ -35,12 +43,18 @@ export default function LeaderNodeForm({ node, path = 'root', depth, onChange, o
   const isDisabled = validating || !node.handle?.trim() || !node.orgGroup?.trim();
   const disableTitle = !node.handle?.trim() || !node.orgGroup?.trim() ? 'Enter handle + orgGroup to validate' : undefined;
 
+  const groupLikeName = isGroupLike(node.displayName);
+  const orgGroupError = triedSave && !String(node.orgGroup || '').trim() ? 'Org group is required (e.g., Team-Adil-Gul-Org)' : '';
+
   return (
     <div style={{ border: dotted ? '1px dashed #9ca3af' : '1px solid #e5e7eb', borderRadius: '6px', padding: '10px', background: '#fff', marginBottom: '8px' }}>
       <div style={rowStyle}>
         <div>
           <label style={label}>Display Name *</label>
-          <input style={input} value={node.displayName || ''} onChange={(e) => handleField('displayName', e.target.value)} placeholder="Ashish Mohindroo" />
+          <input style={input} value={node.displayName || ''} onChange={(e) => handleField('displayName', e.target.value)} placeholder="Ashish Mohindroo" aria-label="Display name" />
+          {groupLikeName && (
+            <div style={fieldWarn} role="alert">Name looks like a group — is Org group swapped? Move it to Org group.</div>
+          )}
         </div>
         <div>
           <label style={label}>JIRA handle *</label>
@@ -51,16 +65,29 @@ export default function LeaderNodeForm({ node, path = 'root', depth, onChange, o
             ariaLabel="JIRA handle"
             onBlur={maybeAutoValidate}
             onSelectSuggestion={(s) => {
+              // Never fill displayName with a group-like string (e.g., Team-*-Org) — that belongs in Org group
+              const candidateName = String(s.displayName || '').trim();
+              const isGroupCandidate = isGroupLike(candidateName);
               const prev = String(node.displayName || '').trim();
               const handleLike = String(node.handle || '').trim().toLowerCase();
               const shouldFill = !prev || prev.toLowerCase() === handleLike || prev.toLowerCase().replace(/\./g, ' ') === handleLike.replace(/\./g, ' ');
-              if (shouldFill && s.displayName) {
-                onChange({ ...node, handle: s.handle, displayName: s.displayName });
+              if (shouldFill && candidateName && !isGroupCandidate) {
+                onChange({ ...node, handle: s.handle, displayName: candidateName });
                 if (node.orgGroup?.trim() && onValidate) {
                   if (autoTimer.current) clearTimeout(autoTimer.current);
                   autoTimer.current = setTimeout(async () => {
                     setValidating(true);
-                    try { await onValidate(path, { ...node, handle: s.handle, displayName: s.displayName }); } finally { setValidating(false); }
+                    try { await onValidate(path, { ...node, handle: s.handle, displayName: candidateName }); } finally { setValidating(false); }
+                  }, 600);
+                }
+              } else if (candidateName && isGroupCandidate) {
+                // If JIRA returned a group-like displayName (should not happen), only fill handle — never clobber name with group
+                onChange({ ...node, handle: s.handle });
+                if (node.orgGroup?.trim() && onValidate) {
+                  if (autoTimer.current) clearTimeout(autoTimer.current);
+                  autoTimer.current = setTimeout(async () => {
+                    setValidating(true);
+                    try { await onValidate(path, { ...node, handle: s.handle }); } finally { setValidating(false); }
                   }, 600);
                 }
               } else if (node.orgGroup?.trim() && onValidate) {
@@ -69,6 +96,9 @@ export default function LeaderNodeForm({ node, path = 'root', depth, onChange, o
                   setValidating(true);
                   try { await onValidate(path, { ...node, handle: s.handle }); } finally { setValidating(false); }
                 }, 600);
+              } else {
+                // Fallback: still update handle even if no auto-validate
+                if (!shouldFill || !candidateName) onChange({ ...node, handle: s.handle });
               }
             }}
           />
@@ -77,7 +107,11 @@ export default function LeaderNodeForm({ node, path = 'root', depth, onChange, o
       <div style={rowStyle}>
         <div>
           <label style={label}>Org group *</label>
-          <input style={input} value={node.orgGroup || ''} onChange={(e) => handleField('orgGroup', e.target.value)} onBlur={maybeAutoValidate} placeholder="Team-Ashish-Mohindroo-Org" />
+          <input style={orgGroupError ? inputError : input} value={node.orgGroup || ''} onChange={(e) => handleField('orgGroup', e.target.value)} onBlur={maybeAutoValidate} placeholder="Team-Ashish-Mohindroo-Org" aria-label="Org group" aria-invalid={Boolean(orgGroupError)} aria-describedby={orgGroupError ? `${path}-orgGroup-error` : undefined} />
+          {orgGroupError && <div id={`${path}-orgGroup-error`} style={fieldError}>{orgGroupError}</div>}
+          {groupLikeName && !String(node.orgGroup || '').trim() && (
+            <div style={fieldWarn}>Did you put Org group in Name field? Move &quot;{String(node.displayName).trim()}&quot; to Org group.</div>
+          )}
         </div>
         <div>
           <label style={label}>Responsibility</label>
@@ -142,6 +176,7 @@ export default function LeaderNodeForm({ node, path = 'root', depth, onChange, o
                 validations={validations}
                 validation={childValidation}
                 emptyNode={makeEmptyNode}
+                triedSave={triedSave}
               />
             );
           })}
