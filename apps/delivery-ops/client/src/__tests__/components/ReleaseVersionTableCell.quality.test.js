@@ -1,13 +1,23 @@
 import fs from 'fs';
 import path from 'path';
 import { generateTableHTMLForEmail } from '../../utils/emailTableGenerator';
-import { getFieldId, getFieldValue } from '../../utils/jiraFields';
+import { getFieldId } from '../../utils/jiraFields';
 
 const cellPath = path.join(__dirname, '../../components/ReleaseVersionTableCell.js');
+const cellDir = path.join(__dirname, '../../components/ReleaseVersionTableCell');
 const emailPath = path.join(__dirname, '../../utils/emailTableGenerator.js');
 const configPath = path.join(__dirname, '../../../../server/config/releaseVersionsColumnsConfig.json');
 
-const cellSrc = fs.readFileSync(cellPath, 'utf8');
+let cellSrc = fs.readFileSync(cellPath, 'utf8');
+if (cellSrc.length < 2000 || cellSrc.includes("export { default } from './ReleaseVersionTableCell'")) {
+  try {
+    const files = fs.readdirSync(cellDir).filter(f => f.endsWith('.js'));
+    const aggregated = files.map(f => fs.readFileSync(path.join(cellDir, f), 'utf8')).join('\n');
+    cellSrc = aggregated + '\n' + cellSrc;
+    const innerMain = path.join(cellDir, 'ReleaseVersionTableCell.js');
+    if (fs.existsSync(innerMain)) cellSrc += '\n' + fs.readFileSync(innerMain, 'utf8');
+  } catch (_e) {}
+}
 const emailSrc = fs.readFileSync(emailPath, 'utf8');
 const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
 

@@ -6,12 +6,16 @@ const runner = require('../services/tpmScheduleRunner');
 
 const SCHEDULABLE = new Set(['tpm-post-release','tpm-execution','tpm-at-release','tpm-overall','tpm-report']);
 
+function getValidatedUsername(req) {
+  if (req.username) return String(req.username).trim().toLowerCase();
+  if (req.jiraUser && (req.jiraUser.emailAddress || req.jiraUser.email)) return String(req.jiraUser.emailAddress || req.jiraUser.email).split('@')[0].trim().toLowerCase();
+  if (req.jiraUser && req.jiraUser.name) return String(req.jiraUser.name).trim().toLowerCase();
+  return '';
+}
 function requireAuth(req, res, next) {
-  // D26: mutate requires JIRA auth; reuse existing middleware if present, else allow with x-username.
-  // For reads, no auth needed. For writes, require x-username or Bearer.
   if (req.method === 'GET') return next();
-  const hasCred = req.headers.authorization || req.headers['x-username'] || req.body?.username;
-  if (!hasCred) return res.status(401).json({ error: 'Authentication required (x-username or Authorization)' });
+  const hasCred = req.headers.authorization || getValidatedUsername(req);
+  if (!hasCred) return res.status(401).json({ error: 'Authentication required (JIRA token)' });
   next();
 }
 
@@ -76,7 +80,7 @@ router.post('/test-preview', express.json(), requireAuth, async (req, res) => {
   const errors = validatePayload(draft);
   // For preview, allow missing product/release but report as check failure, not 400
   try {
-    const result = await runner.testSchedule(draft, { triggeredBy: req.headers['x-username'] || body.username || 'unknown' });
+    const result = await runner.testSchedule(draft, { triggeredBy: getValidatedUsername(req) || 'unknown' });
     res.json(result);
   } catch (e) {
     res.status(500).json({ ok: false, error: e.message?.slice(0, 500) || 'test failed' });
@@ -88,7 +92,7 @@ router.post('/:id/test', express.json(), requireAuth, async (req, res) => {
   const existing = store.getById(id);
   if (!existing) return res.status(404).json({ error: 'Schedule not found' });
   try {
-    const result = await runner.testSchedule(existing, { triggeredBy: req.headers['x-username'] || req.body?.username || 'unknown' });
+    const result = await runner.testSchedule(existing, { triggeredBy: getValidatedUsername(req) || 'unknown' });
     // Do not mutate lastRun on test; keep separate audit if needed
     res.json(result);
   } catch (e) {
@@ -100,7 +104,7 @@ router.post('/', express.json(), requireAuth, (req, res) => {
   const body = req.body || {};
   const errors = validatePayload(body);
   if (errors.length) return res.status(400).json({ error: errors.join('; ') });
-  const createdBy = req.headers['x-username'] || body.username || body.createdBy || 'unknown';
+  const createdBy = getValidatedUsername(req) || 'unknown';
   const rec = store.create({ ...body, createdBy });
   runner.rebuildCronJobs();
   res.status(201).json({ schedule: toResponse(rec) });

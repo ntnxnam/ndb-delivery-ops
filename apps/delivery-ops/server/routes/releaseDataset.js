@@ -1006,6 +1006,9 @@ router.get('/project-status', auth, jiraTimeout, async (req, res) => {
     if (!release) {
       return res.status(400).json({ success: false, error: 'release query parameter is required' });
     }
+    if (!productId) {
+      return res.status(400).json({ success: false, error: 'productId query parameter is required' });
+    }
 
     const shared = await getShared();
     const cache = buildCache(productId, shared);

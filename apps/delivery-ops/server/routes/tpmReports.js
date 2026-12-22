@@ -8,12 +8,14 @@ const { loadTeamBoardConfig } = require('../utils/teamConfig');
 const releaseVersionsEmailConfig = require('../config/releaseVersionsEmailConfig.json');
 
 function getUsername(req) {
-  return req.headers['x-username'] || req.body?.username || req.query?.username || '';
+  if (req.username) return String(req.username).trim().toLowerCase();
+  if (req.jiraUser && (req.jiraUser.emailAddress || req.jiraUser.email)) return String(req.jiraUser.emailAddress || req.jiraUser.email).split('@')[0].trim().toLowerCase();
+  if (req.jiraUser && req.jiraUser.name) return String(req.jiraUser.name).trim().toLowerCase();
+  return '';
 }
 
 function getUserEmail(req) {
-  const raw = req.headers['x-user-email'] || req.body?.userEmail || '';
-  if (raw && String(raw).includes('@')) return String(raw).toLowerCase();
+  if (req.jiraUser && (req.jiraUser.emailAddress || req.jiraUser.email)) return String(req.jiraUser.emailAddress || req.jiraUser.email).toLowerCase();
   const u = getUsername(req);
   return u ? usernameToEmail(normalizeToUsername(u)) : '';
 }
@@ -165,7 +167,7 @@ router.post('/send', validateJiraTokenMiddleware, express.json(), async (req, re
     let to = [];
     let cc = [];
     if (isTest) {
-      if (!requestorEmail) return res.status(400).json({ error: 'Requestor email missing (X-User-Email header required)' });
+      if (!requestorEmail) return res.status(400).json({ error: 'Requestor email missing (validated JIRA token required)' });
       to = [requestorEmail];
       cc = [];
     } else {

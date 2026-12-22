@@ -34,7 +34,11 @@ jest.mock('../../middleware/authMiddleware', () => ({
   requireAuth: () => (req, res, next) => {
     req.username = req.username || req.headers['x-username'] || req.body?.username || 'test-user';
     next();
-  }
+  },
+  requireEmailSend: (req, _res, next) => next(),
+  requireAiAccess: (req, _res, next) => next(),
+  getUsernameFromRequest: (req) => req.username || null,
+  getTeamIdFromRequest: () => null,
 }));
 
 // @portfolio-delivery-ops/shared is pure ESM ("type":"module") and cannot be

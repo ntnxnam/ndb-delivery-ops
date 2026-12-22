@@ -92,7 +92,7 @@ const {
 router.post('/validate', validateJiraTokenMiddleware, async (req, res) => {
   try {
     const { jiraKey } = req.body;
-    const username = req.username || req.body?.username;
+    const username = req.username || '';
 
     if (!jiraKey) {
       return res.status(400).json({ 

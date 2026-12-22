@@ -6,7 +6,6 @@ import { useTeamOrg } from '../../hooks/useTeamOrg';
 import TeamForm from './TeamForm';
 import TeamList from './TeamList';
 import OrgView from '../TeamOrg/OrgView';
-import LeadershipTree from '../TeamOrg/LeadershipTree';
 import { authenticatedGet, authenticatedPut } from '../../utils/api';
 import { adminAuth, adminErrorMessage } from '../../hooks/useTeamAdmin';
 import './AdminPanel.css';
@@ -166,17 +165,12 @@ function AdminPanel() {
 
       {activeView === 'org' && <OrgView org={org} teams={displayTeams} />}
 
-      {activeView === 'org' && <OrgView org={org} teams={teams} />}
-
       {activeView === 'teams' && (
         <TeamList teams={teams} onTest={testTeam} onCreateTeam={() => setActiveView('create')} onEditTeam={(team) => { setEditingTeam(team); setActiveView('edit'); }} />
       )}
       {activeView === 'create' && <TeamForm onSave={handleSave} onTest={testTeam} onCancel={closeForm} />}
       {activeView === 'edit' && editingTeam && (
-        <>
-          <TeamForm key={editingTeam.id} initialTeam={editingTeam} onSave={handleSave} onTest={testTeam} onCancel={closeForm} />
-          <LeadershipTree teamId={editingTeam.id} />
-        </>
+        <TeamForm key={editingTeam.id} initialTeam={editingTeam} onSave={handleSave} onTest={testTeam} onCancel={closeForm} />
       )}
       {(activeView === 'teams' || activeView === 'edit') && editingTeam && <ProductAdminsBox teamId={editingTeam.id} />}
       {activeView === 'teams' && !editingTeam && teams.length > 0 && <ProductAdminsBox teamId={teams[0].id} />}

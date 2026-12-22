@@ -65,13 +65,26 @@ function requireAuth(feature, options = {}) {
 }
 
 function requireEmailSend(req, res, next) {
-  // Preview stays open — single source of truth for preview bypass is req.body.previewOnly / req.previewOnly
+  // SEC-1: only previewOnly bypasses authz; all sends require validated identity + per-team allowlist
   if (req.previewOnly === true || req.body?.previewOnly === true) return next();
-  // If JIRA user missing, let downstream handler return 400 (NEG-EMAIL-001) instead of masking with 403
-  if (!req.jiraUser || (!req.jiraUser.emailAddress && !req.jiraUser.email)) return next();
+  if (!req.jiraUser || (!req.jiraUser.emailAddress && !req.jiraUser.email)) {
+    return res.status(400).json({ success: false, error: 'JIRA user email is required. Unable to extract email from JIRA token validation.' });
+  }
+  const username = getUsernameFromRequest(req);
+  if (!username) {
+    return res.status(403).json({ success: false, error: 'Access denied.' });
+  }
   return requireAuth('emailSend')(req, res, next);
 }
 function requireAiAccess(req, res, next) {
+  if (req.previewOnly === true || req.body?.previewOnly === true) return next();
+  if (!req.jiraUser || (!req.jiraUser.emailAddress && !req.jiraUser.email && !req.jiraUser.name)) {
+    return res.status(400).json({ success: false, error: 'JIRA user email is required. Unable to extract email from JIRA token validation.' });
+  }
+  const username = getUsernameFromRequest(req);
+  if (!username) {
+    return res.status(403).json({ success: false, error: 'Access denied.' });
+  }
   return requireAuth('aiAccess')(req, res, next);
 }
 

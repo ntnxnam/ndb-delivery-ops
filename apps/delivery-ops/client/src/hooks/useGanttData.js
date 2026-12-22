@@ -24,7 +24,7 @@ export function useGanttData({ ganttConfig, selectedVersion, items, checkpointHi
   }, [ganttConfig, gaDates]);
 
   const scaled = useMemo(()=>{
-    if (!timeline) return { scaledMarkerWidth:3, scaledECWidth:4, scaledThinMarkerWidth:2 };
+    if (!timeline) return { scaledMarkerWidth:3, scaledECWidth:4, scaledThinMarkerWidth:1 };
     return computeScaledWidths(timeline.timelineDuration, allVersionsConfig, ganttConfig);
   }, [timeline, allVersionsConfig, ganttConfig]);
 

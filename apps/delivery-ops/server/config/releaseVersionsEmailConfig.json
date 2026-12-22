@@ -351,9 +351,28 @@
       }
     },
     "NDB-2.12.1": {
+      "ecDate": "2026-12-16",
+      "ccm1Gate": {
+        "label": "Code Complete",
+        "date": "2026-12-31",
+        "color": "#de350b",
+        "style": "solid"
+      },
+      "commitGate1": {
+        "label": "Commit Gate",
+        "date": "2027-01-28",
+        "color": "#ff9800",
+        "style": "solid"
+      },
+      "promotionGate1": {
+        "label": "Promotion Gate",
+        "date": "2027-02-25",
+        "color": "#9c27b0",
+        "style": "solid"
+      },
       "ga1": {
         "label": "General Availability",
-        "date": "2027-01-19",
+        "date": "2027-03-15",
         "color": "#28a745",
         "style": "solid"
       }
@@ -413,10 +432,10 @@
       },
       "commitGate3": {
         "label": "Commit Gate 3",
-        "date": "2027-01-15",
+        "date": "2027-02-18",
         "color": "#ff9800",
         "style": "solid",
-        "reason": "NDB-2.11.1 impact and NDB-2.12 delay cascading to NDB-3.0 — RM-approved 1-month gate slip"
+        "reason": "accommodating a new release ndb-2.12.1 — 6w slip from 2027-01-15"
       },
       "promotionGate1": {
         "label": "Promotion Gate (old)",
@@ -426,16 +445,10 @@
       },
       "promotionGate2": {
         "label": "Promotion Gate 2",
-        "date": "2027-03-02",
+        "date": "2027-04-06",
         "color": "#9c27b0",
         "style": "solid",
-        "reason": "NDB-2.11.1 impact and NDB-2.12 delay cascading to NDB-3.0 — RM-approved 1-month gate slip"
-      },
-      "deferralComplete": {
-        "label": "Deferral Complete",
-        "date": "2027-02-23",
-        "color": "#6c757d",
-        "style": "dotted"
+        "reason": "accommodating a new release ndb-2.12.1 — 6w slip from 2027-03-02"
       },
       "ga1": {
         "label": "GA 1",
@@ -476,10 +489,10 @@
       },
       "ga7": {
         "label": "GA 7",
-        "date": "2027-05-15",
+        "date": "2027-06-21",
         "color": "#28a745",
         "style": "solid",
-        "reason": "Kronos.1 moved futher"
+        "reason": "accommodating a new release ndb-2.12.1 — 6w slip from 2027-05-15 (Monday buffer)"
       },
       "devDRIs": [
         "nkumar"

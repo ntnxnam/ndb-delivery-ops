@@ -15,7 +15,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { loadTeamBoardConfig, saveTeamBoardConfig, normalizeTeamId } = require('../utils/teamConfig');
+const { loadTeamBoardConfig, saveTeamBoardConfig, normalizeTeamId, getStandardCompanions, getStandardDisciplines, getStandardComponentProjects, loadDeliveryDefaults } = require('../utils/teamConfig');
 const { parseSprintCalendar } = require('../utils/sprintCalendar');
 const { sprintScopeFromBaseFilter, isUnreleasedVersion } = require('../utils/teamScope');
 const { normalizeLeadership } = require('../utils/leadershipTree');
@@ -159,6 +159,8 @@ function normalizeComponentOwnership(raw) {
 
 function normalizeReleaseProjects(raw) {
   if (raw == null) return null;
+  // empty = inherited from deliveryDefaults — store empty to inherit global
+  if (Array.isArray(raw) && raw.length === 0) return [];
   if (typeof raw !== 'object' || Array.isArray(raw)) {
     throw httpError(400, 'releaseProjects must be an object { primary, companions }');
   }
@@ -201,6 +203,8 @@ function normalizeHomeProjects(raw) {
 
 function normalizeCompanionDisciplines(raw) {
   if (raw == null) return null;
+  // empty = inherited from deliveryDefaults — store empty to inherit global
+  if (Array.isArray(raw) && raw.length === 0) return [];
   if (!Array.isArray(raw)) throw httpError(400, 'companionDisciplines must be an array of { projectKey, label, hardGate }');
   const out = [];
   const seen = new Set();
@@ -223,6 +227,8 @@ function normalizeCompanionDisciplines(raw) {
 
 function normalizeCompanionComponentProjects(raw) {
   if (raw == null) return null;
+  // empty = inherited from deliveryDefaults — store empty to inherit global
+  if (Array.isArray(raw) && raw.length === 0) return [];
   let list = [];
   if (Array.isArray(raw)) list = raw.map((v) => String(v || '').trim().toUpperCase()).filter(Boolean);
   else if (typeof raw === 'string') list = parseCommaList(String(raw)).map((v) => v.toUpperCase());
@@ -299,6 +305,41 @@ function normalizeTcms(raw) {
   }
   if (!out.baseUrl && !out.projectSegment) return null;
   if (!out.baseUrl || !out.projectSegment) throw httpError(400, 'tcms requires both baseUrl and projectSegment when set');
+  return out;
+}
+
+function normalizeSubTeams(raw) {
+  if (raw == null) return null;
+  if (!Array.isArray(raw)) throw httpError(400, 'subTeams must be an array of { id, name, lead, counts: { SWE, TL, QA } }');
+  // empty = inherited from deliveryDefaults — store empty to inherit global
+  if (raw.length === 0) return [];
+  const out = [];
+  const seen = new Set();
+  for (const entry of raw) {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) throw httpError(400, 'subTeams entry must be { id, name, lead, counts }');
+    const id = String(entry.id || '').trim().toLowerCase();
+    if (!id) throw httpError(400, 'subTeams.id is required');
+    if (!TEAM_ID_PATTERN.test(id)) throw httpError(400, `subTeams.id "${id}" must be slug (lowercase letters, digits, dash, max 40)`);
+    const key = id.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const name = String(entry.name || '').trim();
+    if (!name) throw httpError(400, `subTeams.name for ${id} is required`);
+    const leadRaw = String(entry.lead || entry.handle || '').trim();
+    if (!leadRaw) throw httpError(400, `subTeams.lead for ${id} is required`);
+    const lead = leadRaw.toLowerCase().replace(/@.*$/, '').replace(/\s+/g, '.').replace(/[^a-z0-9._-]/g, '');
+    if (!lead) throw httpError(400, `subTeams.lead for ${id} is invalid handle`);
+    const countsRaw = entry.counts || entry.count || {};
+    if (typeof countsRaw !== 'object' || Array.isArray(countsRaw)) throw httpError(400, `subTeams.counts for ${id} must be an object { SWE, TL, QA }`);
+    const counts = {};
+    for (const role of ['SWE', 'TL', 'QA']) {
+      const v = countsRaw[role] ?? countsRaw[role.toLowerCase()] ?? 0;
+      const n = Number(v);
+      if (!Number.isFinite(n) || !Number.isInteger(n) || n < 0) throw httpError(400, `subTeams.counts.${role} for ${id} must be integer >=0`);
+      counts[role] = n;
+    }
+    out.push({ id, name, lead, counts });
+  }
   return out;
 }
 
@@ -620,6 +661,11 @@ function pickManagedFields(body) {
     if (raw == null) fields.capacity = null;
     else fields.capacity = normalizeCapacityConfig(raw);
   }
+  if (body.subTeams !== undefined || body.sub_teams !== undefined) {
+    const raw = body.subTeams ?? body.sub_teams;
+    if (raw == null) fields.subTeams = null;
+    else fields.subTeams = normalizeSubTeams(raw);
+  }
   // Support legacy contacts shape from old admin: contacts as flat
   if (body.documentation_contacts !== undefined || body.devex_contacts !== undefined || body.serviceability_contacts !== undefined) {
     fields.contacts = fields.contacts || {};
@@ -833,6 +879,8 @@ function updateTeam(teamId, body = {}, opts = {}) {
   if (incomingFields.tcms === null) delete merged.tcms;
   if (body.capacity === undefined && existing.capacity) merged.capacity = existing.capacity;
   if (incomingFields.capacity === null) delete merged.capacity;
+  if (body.subTeams === undefined && body.sub_teams === undefined && existing.subTeams) merged.subTeams = existing.subTeams;
+  if (incomingFields.subTeams === null) delete merged.subTeams;
   if (body.contacts !== undefined) {
     const incomingRaw = body.contacts || {};
     const normalized = pickManagedFields(body).contacts || {};
@@ -905,6 +953,8 @@ async function updateTeamValidated(teamId, body = {}, jira) {
   if (incomingFields.tcms === null) delete merged.tcms;
   if (body.capacity === undefined && existing.capacity) merged.capacity = existing.capacity;
   if (incomingFields.capacity === null) delete merged.capacity;
+  if (body.subTeams === undefined && body.sub_teams === undefined && existing.subTeams) merged.subTeams = existing.subTeams;
+  if (incomingFields.subTeams === null) delete merged.subTeams;
   if (body.contacts !== undefined) {
     const incomingRaw = body.contacts || {};
     const normalized = pickManagedFields(body).contacts || {};
@@ -1033,6 +1083,10 @@ module.exports = {
   slugifyTeamId,
   normalizeFeatureComponents,
   normalizeComponentOwnership,
+  normalizeSubTeams,
+  normalizeReleaseProjects,
+  normalizeCompanionDisciplines,
+  normalizeCompanionComponentProjects,
   listTeams,
   createTeam,
   createTeamValidated,

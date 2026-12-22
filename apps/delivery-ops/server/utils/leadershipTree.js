@@ -31,6 +31,12 @@ function maxDepth(node, cur = 1) {
   return Math.max(...node.children.map((ch) => maxDepth(ch, cur + 1)));
 }
 
+const GROUP_LIKE_RE = /^Team-.+-Org$/;
+
+function isGroupLikeDisplayName(v) {
+  return GROUP_LIKE_RE.test(String(v || '').trim());
+}
+
 function normalizeLeadership(raw, depth) {
   if (raw == null) return null;
   if (typeof raw !== 'object') throw new Error('leadership must be an object');
@@ -42,7 +48,7 @@ function normalizeLeadership(raw, depth) {
   }
   const rootRaw = raw.root || raw;
   // support both {depth, root} and direct root for backwards compat
-  const root = normalizeNode(rootRaw, 1, d + 1);
+  const root = normalizeNode(rootRaw, 1, d + 1, 'root');
   const total = countNodes(root);
   if (total > 50) throw new Error('leadership tree exceeds 50 nodes');
   const actualDepth = maxDepth(root);
@@ -50,19 +56,25 @@ function normalizeLeadership(raw, depth) {
   return { depth: d, root: sortedRoot(root) };
 }
 
-function normalizeNode(raw, level, maxAllowed) {
-  if (level > maxAllowed) throw new Error(`leadership node at level ${level} exceeds allowed depth ${maxAllowed - 1}`);
-  if (!raw || typeof raw !== 'object') throw new Error('leadership node must be an object');
+function normalizeNode(raw, level, maxAllowed, path) {
+  const nodePath = path || (level === 1 ? 'root' : `level-${level}`);
+  if (level > maxAllowed) throw new Error(`leadership node at ${nodePath} exceeds allowed depth ${maxAllowed - 1}`);
+  if (!raw || typeof raw !== 'object') throw new Error(`leadership node at ${nodePath} must be an object`);
   const displayName = String(raw.displayName || raw.name || '').trim();
-  if (!displayName) throw new Error('leadership node displayName is required');
+  if (!displayName) throw new Error(`leadership node at ${nodePath} displayName is required`);
   const handle = normalizeToUsername(raw.handle || raw.username || '');
-  if (!handle) throw new Error(`leadership node "${displayName}" handle is required`);
+  if (!handle) throw new Error(`leadership node "${displayName}" at ${nodePath} handle is required — Fill JIRA handle (e.g., first.last) in Leadership tree at ${nodePath}`);
   const orgGroup = String(raw.orgGroup || raw.org_group || raw.group || '').trim();
-  if (!orgGroup) throw new Error(`leadership node "${displayName}" orgGroup is required`);
+  if (!orgGroup) {
+    const hint = isGroupLikeDisplayName(displayName)
+      ? ` Did you put Org group in Name field? Move "${displayName}" to Org group and enter the person's name in Name.`
+      : '';
+    throw new Error(`leadership node "${displayName}" at ${nodePath} orgGroup is required — Fill Org group (e.g., Team-First-Last-Org) in Leadership tree at ${nodePath}.${hint}`);
+  }
   const responsibility = String(raw.responsibility || raw.whatTheyDo || '').trim();
   const dotted = level > 1 ? Boolean(raw.dotted) : false;
   const childrenRaw = Array.isArray(raw.children) ? raw.children : [];
-  const children = childrenRaw.map((ch) => normalizeNode(ch, level + 1, maxAllowed));
+  const children = childrenRaw.map((ch, idx) => normalizeNode(ch, level + 1, maxAllowed, `${nodePath}.children[${idx}]`));
   return { displayName, handle, orgGroup, responsibility, dotted, children };
 }
 
@@ -105,4 +117,6 @@ module.exports = {
   flattenTree,
   countNodes,
   maxDepth,
+  isGroupLikeDisplayName,
+  GROUP_LIKE_RE,
 };

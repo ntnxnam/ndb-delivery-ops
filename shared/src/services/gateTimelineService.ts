@@ -157,13 +157,9 @@ export function parseReleaseGateTimeline(
     extractNumberedGate(cfg, 'ga', '', 'GA', gates, todayIso);
 
     // ── Soft / informational gates ──────────────────────────────────────
-    // These are milestones that inform the schedule but are not blocking
-    // release gates (e.g. Deferral Complete, Pre-CC, Concept Commit).
-    // Keys supported:
-    //   deferralComplete         — single object  { label, date, color?, style? }
-    //   conceptCommit{N}         — numbered objects (Pre-CC checkpoints)
-    //   preEc                    — single object
-    const SOFT_SINGLE_KEYS = ['deferralComplete', 'preEc'] as const;
+    // conceptCommit{N} (Pre-CC) and preEc are config-driven soft gates.
+    // deferralComplete is NEVER config-driven — always derived as 2W before binding GA.
+    const SOFT_SINGLE_KEYS = ['preEc'] as const;
     for (const key of SOFT_SINGLE_KEYS) {
       const raw = (cfg as Record<string, unknown>)[key];
       if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
@@ -173,6 +169,30 @@ export function parseReleaseGateTimeline(
     }
     // conceptCommit{N} — numbered, same pattern as commitGate{N}
     extractNumberedSoftGate(cfg, 'conceptCommit', '', gates, todayIso);
+    // ── Derived Deferral: 14 days before binding GA (solid GA, else latest GA) ──
+    {
+      const gaKeys = Object.keys(cfg).filter(k => k.startsWith('ga') && /^\d+$/.test(k.replace('ga','')));
+      const gaEntries: Array<{ key: string; raw: Record<string, unknown> }> = [];
+      for (const k of gaKeys) {
+        const raw = cfg[k];
+        if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+          const r = raw as Record<string, unknown>;
+          if (typeof r.date === 'string' && isIsoDate(r.date)) gaEntries.push({ key: k, raw: r });
+        }
+      }
+      if (gaEntries.length) {
+        const solids = gaEntries.filter(e => (String(e.raw.style||'solid').toLowerCase()==='solid'));
+        const pool = solids.length ? solids : gaEntries;
+        const binding = pool.reduce((latest, cur) => (cur.raw.date as string) > (latest.raw.date as string) ? cur : latest);
+        const gaIso = (binding.raw.date as string).slice(0,10);
+        const gaMs = isoToMs(gaIso);
+        if (Number.isFinite(gaMs)) {
+          const deferralMs = gaMs - 14 * DAY_MS;
+          const deferralIso = msToIso(deferralMs);
+          gates.push({ kind: 'SOFT', label: 'Deferral Complete', iso: deferralIso, color: CANONICAL_COLOR.SOFT, style: 'dotted', source: 'deferralComplete[derived:GA-14d]', past: deferralIso <= todayIso });
+        }
+      }
+    }
   }
 
   gates.sort((a, b) => (a.iso < b.iso ? -1 : a.iso > b.iso ? 1 : 0));
@@ -310,5 +330,19 @@ function isoDateOnly(d: Date): string {
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, '0');
   const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function isoToMs(iso: string): number {
+  return Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10)));
+}
+
+function msToIso(ms: number): string {
+  const d = new Date(ms);
+  const y = d.getUTCFullYear();
+  const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(d.getUTCDate()).padStart(2, '0');
   return `${y}-${m}-${day}`;
 }

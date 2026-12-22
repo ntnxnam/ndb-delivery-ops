@@ -46,7 +46,7 @@ export function computeScaledWidths(timelineDuration, allVersionsConfig, ganttCo
   return {
     scaledMarkerWidth: Math.max(2, Math.round(3*scale)),
     scaledECWidth: Math.max(3, Math.round(4*scale)),
-    scaledThinMarkerWidth: Math.max(1, Math.round(2*scale)),
+    scaledThinMarkerWidth: Math.max(1, Math.round(1*scale)),
   };
 }
 
@@ -132,11 +132,23 @@ export function computeGateMarkers(ganttConfig, timelineStart, timelineEnd) {
 export function buildGateDateRows(ganttConfig) {
   if (!ganttConfig) return [];
   const rows=[];
+  // ── Gate-sequence order: ConceptCommit → Pre-EC → EC → CCM → CG → PG → Deferral → GA
+  // EC→CCM→CG→PG→GA per user req; conceptCommit/preEc/deferralComplete included (NDB-3.0 uses them)
+  const pushConceptCommits = () => {
+    Object.keys(ganttConfig).filter(k=>k.startsWith('conceptCommit') && /^\d+$/.test(k.replace('conceptCommit',''))).sort((a,b)=>parseInt(a.replace('conceptCommit',''),10)-parseInt(b.replace('conceptCommit',''),10)).forEach(key=>{
+      const g=ganttConfig[key]; if (g && g.date) rows.push({ type:`CC${key.replace('conceptCommit','')}`, family:'ConceptCommit', fieldName:key, date:g.date, color:g.color||'#6c757d', style:(g.style||'solid').toLowerCase(), description:`Concept Commit ${key.replace('conceptCommit','')}` });
+    });
+  };
+  const pushPreEc = () => {
+    if (ganttConfig.preEc && ganttConfig.preEc.date) rows.push({ type:'Pre-EC', family:'PreEC', fieldName:'preEc', date:ganttConfig.preEc.date, color:ganttConfig.preEc.color||'#6c757d', style:(ganttConfig.preEc.style||'solid').toLowerCase(), description:'Pre-EC' });
+    // also handle preEc1/preEc2 variants
+    Object.keys(ganttConfig).filter(k=>k.startsWith('preEc') && /^\d+$/.test(k.replace('preEc',''))).sort((a,b)=>parseInt(a.replace('preEc',''),10)-parseInt(b.replace('preEc',''),10)).forEach(key=>{
+      const g=ganttConfig[key]; if (g && g.date) rows.push({ type:`Pre-EC${key.replace('preEc','')}`, family:'PreEC', fieldName:key, date:g.date, color:g.color||'#6c757d', style:(g.style||'solid').toLowerCase(), description:`Pre-EC ${key.replace('preEc','')}` });
+    });
+  };
+  pushConceptCommits();
+  pushPreEc();
   if (ganttConfig.ecDate) rows.push({ type:'EC Date', family:'EC', fieldName:'ecDate', date:ganttConfig.ecDate, color:'#0066cc', style:'solid', description:'Early Commitment (Release Start)' });
-  Object.keys(ganttConfig).filter(k=>k.startsWith('ga') && /^\d+$/.test(k.replace('ga',''))).sort((a,b)=>parseInt(a.replace('ga',''),10)-parseInt(b.replace('ga',''),10)).forEach(key=>{
-    const ga=ganttConfig[key];
-    if (ga && ga.date) rows.push({ type:`GA${key.replace('ga','')}`, family:'GA', fieldName:key, date:ga.date, color:ga.color||'#28a745', style:(ga.style||'solid').toLowerCase(), description:`General Availability ${key.replace('ga','')}` });
-  });
   Object.keys(ganttConfig).filter(k=>k.startsWith('ccm') && k.includes('Gate')).sort((a,b)=>parseInt(a.match(/\d+/)?.[0]||'1',10)-parseInt(b.match(/\d+/)?.[0]||'1',10)).forEach(key=>{
     const gate=ganttConfig[key];
     if (!gate) return;
@@ -149,6 +161,8 @@ export function buildGateDateRows(ganttConfig) {
       }
     });
   });
+  // legacy codeFreeze treated as CCM for display
+  if (ganttConfig.codeFreeze && ganttConfig.codeFreeze.date) rows.push({ type:'Code Freeze', family:'CCM', fieldName:'codeFreeze', date:ganttConfig.codeFreeze.date, color:ganttConfig.codeFreeze.color||'#de350b', style:(ganttConfig.codeFreeze.style||'solid').toLowerCase(), description:'Code Freeze' });
   Object.keys(ganttConfig).filter(k=>k.startsWith('commitGate') && /^\d+$/.test(k.replace('commitGate',''))).sort((a,b)=>parseInt(a.replace('commitGate',''),10)-parseInt(b.replace('commitGate',''),10)).forEach(key=>{
     const g=ganttConfig[key];
     if (g && g.date) rows.push({ type:`CG${key.replace('commitGate','')}`, family:'CG', fieldName:key, date:g.date, color:g.color||'#ffc400', style:(g.style||'solid').toLowerCase(), description:`Commit Gate ${key.replace('commitGate','')}` });
@@ -156,6 +170,25 @@ export function buildGateDateRows(ganttConfig) {
   Object.keys(ganttConfig).filter(k=>k.startsWith('promotionGate') && /^\d+$/.test(k.replace('promotionGate',''))).sort((a,b)=>parseInt(a.replace('promotionGate',''),10)-parseInt(b.replace('promotionGate',''),10)).forEach(key=>{
     const g=ganttConfig[key];
     if (g && g.date) rows.push({ type:`PG${key.replace('promotionGate','')}`, family:'PG', fieldName:key, date:g.date, color:g.color||'#ffd700', style:(g.style||'solid').toLowerCase(), description:`Promotion Gate ${key.replace('promotionGate','')}` });
+  });
+  // ── GA dates collected to derive Deferral (2W before binding GA) ──
+  const gaEntries = Object.keys(ganttConfig).filter(k=>k.startsWith('ga') && /^\d+$/.test(k.replace('ga',''))).sort((a,b)=>parseInt(a.replace('ga',''),10)-parseInt(b.replace('ga',''),10)).map(key=>({ key, ga: ganttConfig[key] })).filter(e=>e.ga && e.ga.date);
+  // Deferral is ALWAYS derived: 14 days before binding GA (solid GA, else latest GA). Never read from config.
+  let derivedDeferral = null;
+  if (gaEntries.length) {
+    const solids = gaEntries.filter(e => (e.ga.style||'solid').toLowerCase() === 'solid');
+    const pool = solids.length ? solids : gaEntries;
+    const bindingGA = pool.reduce((latest, cur) => new Date(cur.ga.date) > new Date(latest.ga.date) ? cur : latest);
+    const gaDate = new Date(bindingGA.ga.date);
+    if (!isNaN(gaDate.getTime())) {
+      const deferral = new Date(gaDate); deferral.setDate(deferral.getDate() - 14);
+      derivedDeferral = { type:'Deferral Complete', family:'Deferral', fieldName:'deferralComplete', date: deferral.toISOString().slice(0,10), color:'#6c757d', style:'dotted', description:'Deferral Complete (derived: 2W before GA)' };
+    }
+  }
+  // Push Deferral before GA per gate-sequence: EC → CCM → CG → PG → Deferral → GA
+  if (derivedDeferral) rows.push(derivedDeferral);
+  gaEntries.forEach(({key, ga})=>{
+    rows.push({ type:`GA${key.replace('ga','')}`, family:'GA', fieldName:key, date:ga.date, color:ga.color||'#28a745', style:(ga.style||'solid').toLowerCase(), description:`General Availability ${key.replace('ga','')}` });
   });
   if (!rows.length) return [];
   const groups=rows.reduce((acc,r)=>{ (acc[r.family]=acc[r.family]||[]).push(r); return acc; },{});

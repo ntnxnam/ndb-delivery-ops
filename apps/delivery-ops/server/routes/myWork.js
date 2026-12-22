@@ -29,7 +29,10 @@ function getTeam(teamId) {
 }
 
 function handleFromReq(req) {
-  return req.headers['x-username'] || req.query.handle || req.query.username || req.body?.handle || 'namratha.singh';
+  if (req.username) return String(req.username).trim().toLowerCase();
+  if (req.jiraUser && (req.jiraUser.emailAddress || req.jiraUser.email)) return String(req.jiraUser.emailAddress || req.jiraUser.email).split('@')[0].trim().toLowerCase();
+  if (req.jiraUser && req.jiraUser.name) return String(req.jiraUser.name).trim().toLowerCase();
+  return 'namratha.singh';
 }
 
 router.get('/resolve-role', async (req, res) => {

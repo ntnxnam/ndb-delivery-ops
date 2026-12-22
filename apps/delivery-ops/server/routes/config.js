@@ -192,6 +192,12 @@ function isStandardKpiLocked(config, kpiId) {
 }
 
 function getUsername(req) {
+  // Validated identity preferred; fallback to x-username for HITL preview audit (config routes not gated by JIRA token)
+  // SEC-1 strict validation applies to email/AI/admin; this is audit-only, not authz-bypass for sends
+  if (req.username) return String(req.username).trim().toLowerCase();
+  if (req.jiraUser && (req.jiraUser.emailAddress || req.jiraUser.email)) return String(req.jiraUser.emailAddress || req.jiraUser.email).split('@')[0].trim().toLowerCase();
+  if (req.jiraUser && req.jiraUser.name) return String(req.jiraUser.name).trim().toLowerCase();
+  // Fallback for config HITL audit when no JIRA token (test + unauthenticated preview)
   return req.headers['x-username'] || req.body?.username || req.query?.username || '';
 }
 

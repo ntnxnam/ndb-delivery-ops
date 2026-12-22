@@ -94,7 +94,7 @@ router.post('/search-by-jql', validateJiraTokenMiddleware, apiLimiter, async (re
  */
 router.get('/kpi/result', validateJiraTokenMiddleware, apiLimiter, async (req, res) => {
   try {
-    const username = req.username || req.headers['x-username'] || '';
+    const username = req.username || '';
     const { authorized } = checkKpiViewAuthorization(username);
     if (!authorized) return res.status(403).json({ error: 'Access denied. You are not authorized to view KPI results.' });
     const teamId = (req.query.teamId || '').trim();
@@ -194,7 +194,7 @@ router.get('/result', validateJiraTokenMiddleware, apiLimiter, async (req, res) 
  */
 router.post('/kpi-results', validateJiraTokenMiddleware, apiLimiter, async (req, res) => {
   try {
-    const username = req.username || req.headers['x-username'] || '';
+    const username = req.username || '';
     const { authorized } = checkKpiViewAuthorization(username);
     if (!authorized) {
       return res.status(403).json({ error: 'Access denied. You are not authorized to view KPI results.' });
@@ -241,7 +241,7 @@ router.post('/kpi-results', validateJiraTokenMiddleware, apiLimiter, async (req,
 
 router.post('/kpi-results-batch', validateJiraTokenMiddleware, apiLimiter, async (req, res) => {
   try {
-    const username = req.username || req.headers['x-username'] || '';
+    const username = req.username || '';
     const { authorized } = checkKpiViewAuthorization(username);
     if (!authorized) {
       return res.status(403).json({ error: 'Access denied. You are not authorized to view KPI results.' });
@@ -270,7 +270,7 @@ router.post('/kpi-results-batch', validateJiraTokenMiddleware, apiLimiter, async
 
 router.post('/release-kpi-results', validateJiraTokenMiddleware, apiLimiter, async (req, res) => {
   try {
-    const username = req.username || req.headers['x-username'] || '';
+    const username = req.username || '';
     const { authorized } = checkKpiViewAuthorization(username);
     if (!authorized) {
       return res.status(403).json({ error: 'Access denied. You are not authorized to view KPI results.' });
@@ -314,7 +314,7 @@ router.post('/release-kpi-results', validateJiraTokenMiddleware, apiLimiter, asy
 
 router.post('/release-kpi-results-batch', validateJiraTokenMiddleware, apiLimiter, async (req, res) => {
   try {
-    const username = req.username || req.headers['x-username'] || '';
+    const username = req.username || '';
     const { authorized } = checkKpiViewAuthorization(username);
     if (!authorized) {
       return res.status(403).json({ error: 'Access denied. You are not authorized to view KPI results.' });
@@ -347,7 +347,7 @@ router.post('/release-kpi-results-batch', validateJiraTokenMiddleware, apiLimite
 
 router.post('/release-kpi-breakdown-batch', validateJiraTokenMiddleware, apiLimiter, async (req, res) => {
   try {
-    const username = req.username || req.headers['x-username'] || '';
+    const username = req.username || '';
     const { authorized } = checkKpiViewAuthorization(username);
     if (!authorized) {
       return res.status(403).json({ error: 'Access denied. You are not authorized to view KPI results.' });

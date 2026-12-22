@@ -20,11 +20,13 @@ function rateLimitBody(message) {
   };
 }
 
-// One bucket per user when the client sent X-Username, still scoped to IP
-// so a shared office NAT does not exhaust the limit for everyone else.
+// One bucket per validated user + IP (prevents forgery bucket-hopping). Falls back to IP when unauthenticated.
 function clientKey(req) {
   const ip = ipKeyGenerator(req.ip || 'unknown');
-  const user = String(req.headers['x-username'] || '').trim().toLowerCase();
+  let user = '';
+  if (req.username) user = String(req.username).trim().toLowerCase();
+  else if (req.jiraUser && (req.jiraUser.emailAddress || req.jiraUser.email)) user = String(req.jiraUser.emailAddress || req.jiraUser.email).split('@')[0].trim().toLowerCase();
+  else if (req.jiraUser && req.jiraUser.name) user = String(req.jiraUser.name).trim().toLowerCase();
   return user ? `${user}|${ip}` : ip;
 }
 

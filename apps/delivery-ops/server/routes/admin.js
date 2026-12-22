@@ -60,10 +60,16 @@ function collectBlacklistedTeams(teams) {
 }
 
 /**
- * Require super admin authorization for all admin endpoints
+ * Require super admin authorization for all admin endpoints — validated identity only
  */
+function getValidatedUsername(req) {
+  if (req.username) return String(req.username).trim().toLowerCase();
+  if (req.jiraUser && (req.jiraUser.emailAddress || req.jiraUser.email)) return String(req.jiraUser.emailAddress || req.jiraUser.email).split('@')[0].trim().toLowerCase();
+  if (req.jiraUser && req.jiraUser.name) return String(req.jiraUser.name).trim().toLowerCase();
+  return '';
+}
 function requireTeamAdmin(req, res, next) {
-  const username = req.username || req.headers['x-username'] || '';
+  const username = getValidatedUsername(req);
   const teamId = req.params.teamId || (req.body || {}).teamId || req.query.teamId || req.query.productId || '';
   const { authorized, error } = checkFeatureAccess(username, 'teamAdmin', { teamId });
   if (!authorized) return res.status(403).json({ success: false, error: 'Team admin access required', message: error });
@@ -71,7 +77,7 @@ function requireTeamAdmin(req, res, next) {
 }
 
 function requireSuperAdmin(req, res, next) {
-  const username = req.username || req.headers['x-username'] || '';
+  const username = getValidatedUsername(req);
   const { authorized, error } = checkFeatureAccess(username, 'config');
 
   if (!authorized) {
@@ -100,7 +106,7 @@ function sendError(res, error, fallback) {
  * scrum board + sprint calendar, feature components.
  * POST /api/admin/inspect-base-filter
  */
-router.post('/inspect-base-filter', requireTeamAdmin, validateJiraTokenMiddleware, async (req, res) => {
+router.post('/inspect-base-filter', validateJiraTokenMiddleware, requireTeamAdmin, async (req, res) => {
   try {
     const { baseFilter, name, boardId } = req.body || {};
     const jira = await getJira(req.jiraToken);
@@ -119,7 +125,7 @@ router.post('/inspect-base-filter', requireTeamAdmin, validateJiraTokenMiddlewar
  * Versions and scrum boards for the project the admin selected.
  * POST /api/admin/project-scope
  */
-router.post('/project-scope', requireTeamAdmin, validateJiraTokenMiddleware, async (req, res) => {
+router.post('/project-scope', validateJiraTokenMiddleware, requireTeamAdmin, async (req, res) => {
   try {
     const { projectKey, name } = req.body || {};
     const jira = await getJira(req.jiraToken);
@@ -134,7 +140,7 @@ router.post('/project-scope', requireTeamAdmin, validateJiraTokenMiddleware, asy
  * Sprint calendar for a specific board (when the detected board is wrong).
  * POST /api/admin/board-calendar
  */
-router.post('/board-calendar', requireTeamAdmin, validateJiraTokenMiddleware, async (req, res) => {
+router.post('/board-calendar', validateJiraTokenMiddleware, requireTeamAdmin, async (req, res) => {
   try {
     const { boardId } = req.body || {};
     const jira = await getJira(req.jiraToken);
@@ -148,7 +154,7 @@ router.post('/board-calendar', requireTeamAdmin, validateJiraTokenMiddleware, as
 /**
  * GET /api/admin/teams
  */
-router.get('/teams', requireSuperAdmin, (req, res) => {
+router.get('/teams', validateJiraTokenMiddleware, requireSuperAdmin, (req, res) => {
   try {
     return res.json({ success: true, ...teamAdminService.listTeams() });
   } catch (error) {
@@ -159,10 +165,10 @@ router.get('/teams', requireSuperAdmin, (req, res) => {
 /**
  * POST /api/admin/teams — validates primary component options against JIRA when PAT is present
  */
-router.post('/teams', requireSuperAdmin, async (req, res) => {
+router.post('/teams', validateJiraTokenMiddleware, requireSuperAdmin, async (req, res) => {
   try {
     // If JIRA token is available, validate primary component options live before saving
-    const maybeJira = req.headers['x-jira-token'] || req.headers['jira-token'] || req.body?.jiraToken;
+    const maybeJira = req.jiraToken || req.headers['x-jira-token'] || req.headers['jira-token'] || req.body?.jiraToken;
     if (maybeJira) {
       try {
         const jira = await getJira(maybeJira);
@@ -184,9 +190,9 @@ router.post('/teams', requireSuperAdmin, async (req, res) => {
 /**
  * PUT /api/admin/teams/:teamId — validates primary component options against JIRA when PAT is present
  */
-router.put('/teams/:teamId', requireTeamAdmin, async (req, res) => {
+router.put('/teams/:teamId', validateJiraTokenMiddleware, requireTeamAdmin, async (req, res) => {
   try {
-    const maybeJira = req.headers['x-jira-token'] || req.headers['jira-token'] || req.body?.jiraToken;
+    const maybeJira = req.jiraToken || req.headers['x-jira-token'] || req.headers['jira-token'] || req.body?.jiraToken;
     if (maybeJira) {
       try {
         const jira = await getJira(maybeJira);
@@ -209,7 +215,7 @@ router.put('/teams/:teamId', requireTeamAdmin, async (req, res) => {
  * Body: { field: "component" | "primary component", values: string[] }
  * Requires JIRA PAT.
  */
-router.post('/validate-field-values', requireSuperAdmin, validateJiraTokenMiddleware, async (req, res) => {
+router.post('/validate-field-values', validateJiraTokenMiddleware, requireSuperAdmin, async (req, res) => {
   try {
     const { field, values } = req.body || {};
     if (!field || !Array.isArray(values)) {
@@ -228,7 +234,7 @@ router.post('/validate-field-values', requireSuperAdmin, validateJiraTokenMiddle
 /**
  * POST /api/admin/test-team-config
  */
-router.post('/test-team-config', requireTeamAdmin, validateJiraTokenMiddleware, async (req, res) => {
+router.post('/test-team-config', validateJiraTokenMiddleware, requireTeamAdmin, async (req, res) => {
   try {
     const { teamId, draft } = req.body || {};
     if (!teamId && !draft) return res.status(400).json({ success: false, error: 'teamId is required' });
@@ -244,7 +250,7 @@ router.post('/test-team-config', requireTeamAdmin, validateJiraTokenMiddleware, 
  * Body: { handle, orgGroup }
  * Validates JIRA user exists and Org group resolves via searchCount.
  */
-router.post('/validate-leader', requireSuperAdmin, validateJiraTokenMiddleware, async (req, res) => {
+router.post('/validate-leader', validateJiraTokenMiddleware, requireSuperAdmin, async (req, res) => {
   try {
     const handle = String(req.body?.handle || req.body?.username || '').trim();
     const orgGroup = String(req.body?.orgGroup || req.body?.org_group || req.body?.group || '').trim();
@@ -271,7 +277,18 @@ router.post('/validate-leader', requireSuperAdmin, validateJiraTokenMiddleware, 
         const total = await jira.searchCount(jql);
         return { ok: true, memberTicketCount: total };
       } catch (e) {
-        return { ok: false, error: e.response?.data?.errorMessages?.join(', ') || e.message || 'invalid group' };
+        const status = e.response?.status || e.statusCode;
+        const jiraMsg = e.response?.data?.errorMessages?.join(', ') || e.message || 'invalid group';
+        if (status === 401 || status === 403) {
+          return { ok: false, error: `not authorized to query group: ${jiraMsg}` };
+        }
+        if (status === 400) {
+          if (/membersOf/i.test(jiraMsg) || /group/i.test(jiraMsg)) {
+            return { ok: false, error: `group not found or invalid: ${jiraMsg}` };
+          }
+          return { ok: false, error: `JQL error for group: ${jiraMsg}` };
+        }
+        return { ok: false, error: jiraMsg };
       }
     })();
     return res.json({ success: true, user: userResult, group: groupResult });
@@ -280,7 +297,7 @@ router.post('/validate-leader', requireSuperAdmin, validateJiraTokenMiddleware, 
   }
 });
 
-router.post('/normalize-base-filter', requireTeamAdmin, validateJiraTokenMiddleware, async (req, res) => {
+router.post('/normalize-base-filter', validateJiraTokenMiddleware, requireTeamAdmin, async (req, res) => {
   try {
     const jira = await getJira(req.jiraToken);
     const out = await teamFilterNormalizeService.normalizeBaseFilter(jira, (req.body || {}).baseFilter);
@@ -288,11 +305,48 @@ router.post('/normalize-base-filter', requireTeamAdmin, validateJiraTokenMiddlew
   } catch (error) { return sendError(res, error, 'Failed to check base filter'); }
 });
 
+function normalizeUserResults(raw) {
+  const arr = Array.isArray(raw) ? raw : [];
+  return arr
+    .map((u) => ({
+      handle: String(u.name || u.key || '').trim(),
+      displayName: String(u.displayName || u.name || u.key || '').trim(),
+      email: u.emailAddress || u.email || null,
+      active: u.active !== false,
+    }))
+    .filter((u) => u.handle);
+}
+
+async function handleSearchUsers(req, res) {
+  try {
+    const rawQuery = req.method === 'GET' ? req.query?.query : req.body?.query ?? req.query?.query;
+    const query = String(rawQuery || '').trim();
+    if (query.length < 2) return res.json({ success: true, users: [] });
+    const jira = await getJira(req.jiraToken);
+    const r = await jira.get('/rest/api/2/user/search', {
+      params: { username: query, maxResults: 8, includeInactive: false },
+      timeout: 8000,
+    });
+    const users = normalizeUserResults(r.data).slice(0, 8);
+    return res.json({ success: true, users });
+  } catch (error) {
+    const status = error.response?.status || error.statusCode;
+    if (status === 401 || status === 403) {
+      return res.status(status).json({ success: false, users: [], error: 'not authorized' });
+    }
+    // Autocomplete should not throw — return empty
+    return res.json({ success: true, users: [] });
+  }
+}
+
+router.get('/search-users', validateJiraTokenMiddleware, requireTeamAdmin, handleSearchUsers);
+router.post('/search-users', validateJiraTokenMiddleware, requireTeamAdmin, handleSearchUsers);
+
 /**
  * Resolve a JIRA handle to display name, email, and Org DL.
  * POST /api/admin/resolve-person
  */
-router.post('/resolve-person', requireTeamAdmin, validateJiraTokenMiddleware, async (req, res) => {
+router.post('/resolve-person', validateJiraTokenMiddleware, requireTeamAdmin, async (req, res) => {
   try {
     const { jiraHandle, ic } = req.body || {};
     const jira = await getJira(req.jiraToken);
@@ -307,7 +361,7 @@ router.post('/resolve-person', requireTeamAdmin, validateJiraTokenMiddleware, as
  * Warn-only: selected FEAT components vs companion projects.
  * POST /api/admin/component-coverage
  */
-router.post('/component-coverage', requireTeamAdmin, validateJiraTokenMiddleware, async (req, res) => {
+router.post('/component-coverage', validateJiraTokenMiddleware, requireTeamAdmin, async (req, res) => {
   try {
     const { teamId, components } = req.body || {};
     if (!teamId) return res.status(400).json({ success: false, error: 'teamId is required' });
@@ -319,13 +373,13 @@ router.post('/component-coverage', requireTeamAdmin, validateJiraTokenMiddleware
   }
 });
 
-router.get('/product-admins', requireSuperAdmin, (req, res) => {
+router.get('/product-admins', validateJiraTokenMiddleware, requireSuperAdmin, (req, res) => {
   try {
     return res.json({ success: true, productAdminUsers: teamAdminService.getProductAdmins() });
   } catch (error) { return sendError(res, error, 'Failed to load product admins'); }
 });
 
-router.put('/product-admins', requireSuperAdmin, (req, res) => {
+router.put('/product-admins', validateJiraTokenMiddleware, requireSuperAdmin, (req, res) => {
   try {
     const { teamId, users } = req.body || {};
     const result = teamAdminService.setProductAdmins(teamId, users);
@@ -421,7 +475,7 @@ const configAdminService = require('../services/configAdminService');
 /**
  * GET /api/admin/configs — list allowlisted config files
  */
-router.get('/configs', requireSuperAdmin, (req, res) => {
+router.get('/configs', validateJiraTokenMiddleware, requireSuperAdmin, (req, res) => {
   try {
     return res.json({ success: true, configs: configAdminService.listConfigs() });
   } catch (error) {
@@ -432,7 +486,7 @@ router.get('/configs', requireSuperAdmin, (req, res) => {
 /**
  * GET /api/admin/configs/:key — read a single config
  */
-router.get('/configs/:key', requireSuperAdmin, (req, res) => {
+router.get('/configs/:key', validateJiraTokenMiddleware, requireSuperAdmin, (req, res) => {
   try {
     const result = configAdminService.getConfig(req.params.key);
     return res.json({ success: true, ...result });
@@ -448,7 +502,7 @@ router.get('/configs/:key', requireSuperAdmin, (req, res) => {
  * - with PAT (x-jira-token): live JIRA validation via filterValidPrimaryComponents/sanitizeBaseFilterJql; 400 with {invalid} if found
  * - without PAT: static grep for blacklisted "NDB Databases"/"NDB Service" in primary context and warn via X-Validation-Warning header
  */
-router.put('/configs/:key', requireSuperAdmin, async (req, res) => {
+router.put('/configs/:key', validateJiraTokenMiddleware, requireSuperAdmin, async (req, res) => {
   try {
     if (req.body?.data === undefined) {
       return res.status(400).json({ success: false, error: 'Body must be { data: <object> }' });
@@ -534,7 +588,7 @@ router.put('/configs/:key', requireSuperAdmin, async (req, res) => {
  * PATCH /api/admin/configs/:key/field — upsert a single dotted field
  * Body: { fieldPath: "rag.redOpenP0", value: 2 }
  */
-router.patch('/configs/:key/field', requireSuperAdmin, (req, res) => {
+router.patch('/configs/:key/field', validateJiraTokenMiddleware, requireSuperAdmin, (req, res) => {
   try {
     const { fieldPath, value } = req.body || {};
     const result = configAdminService.patchField(req.params.key, fieldPath, value);
@@ -548,7 +602,7 @@ router.patch('/configs/:key/field', requireSuperAdmin, (req, res) => {
  * DELETE /api/admin/configs/:key/field — remove a dotted field
  * Body: { fieldPath: "customFields.myNewField" }
  */
-router.delete('/configs/:key/field', requireSuperAdmin, (req, res) => {
+router.delete('/configs/:key/field', validateJiraTokenMiddleware, requireSuperAdmin, (req, res) => {
   try {
     const fieldPath = req.body?.fieldPath || req.query?.fieldPath;
     const result = configAdminService.deleteField(req.params.key, fieldPath);

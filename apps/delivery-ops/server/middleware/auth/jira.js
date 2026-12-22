@@ -250,10 +250,15 @@ const validateJiraTokenMiddleware = async (req, res, next) => {
       });
     }
 
-    // Attach validated token and user info to request
+    // Attach validated token and user info to request — identity from token, not client header
     req.jiraToken = jiraToken.trim();
     req.jiraUser = validationResult.userData;
-    req.username = normalizedUsername;
+    // Prefer email-derived username from validated userData; fallback to provided normalizedUsername only when skipUserValidation
+    const tokenEmail = validationResult.userData?.emailAddress || validationResult.userData?.email || '';
+    const tokenName = validationResult.userData?.name || '';
+    if (tokenEmail) req.username = normalizeToUsername(tokenEmail);
+    else if (tokenName && !validationResult.skipUserValidation) req.username = normalizeToUsername(tokenName);
+    else req.username = normalizedUsername;
     
     logger.auth.success(normalizedUsername, 'JIRA', {
       endpoint: validationResult.skipUserValidation ? JIRA_API_V2.SERVER_INFO : JIRA_API_V2.MYSELF,

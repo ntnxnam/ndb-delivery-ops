@@ -52,7 +52,7 @@ function ReleaseVersionGantt({ ganttConfig, selectedVersion, items, checkpointHi
               if(p>=0 && p<=ccPos){
                 const isCur=codeCompleteDate && h.toISOString().split('T')[0]===(codeCompleteDate instanceof Date?codeCompleteDate:new Date(codeCompleteDate)).toISOString().split('T')[0];
                 const style=isCur?'solid':'dotted';
-                return <div key={`hist-cc-${isLongTerm?'ltf-':''}${idx}`} style={{position:'absolute',left:`${p}%`,top:'10px',width:style==='dotted'?'0px':'4px',height:'18px',backgroundColor:style==='solid'?'#de350b':'transparent',borderLeft:style==='dotted'?'4px dashed #de350b':'none',zIndex:3,opacity:0.85,borderRadius:'1px',title:isCur?`Current Code Complete: ${formatDateLabel(h)}`:`Historical Code Complete: ${formatDateLabel(h)}`}} />;
+                return <div key={`hist-cc-${isLongTerm?'ltf-':''}${idx}`} style={{position:'absolute',left:`${p}%`,top:'10px',width:style==='dotted'?'0px':'4px',height:'18px',backgroundColor:style==='solid'?'#de350b':'transparent',borderLeft:style==='dotted'?'2px dashed #de350b':'none',zIndex:3,opacity:0.85,borderRadius:'1px',title:isCur?`Current Code Complete: ${formatDateLabel(h)}`:`Historical Code Complete: ${formatDateLabel(h)}`}} />;
               }
               return null;
             })}
@@ -145,7 +145,7 @@ function ReleaseVersionGantt({ ganttConfig, selectedVersion, items, checkpointHi
           <div style={{display:'flex',alignItems:'center',marginBottom:'5px'}}><span style={{display:'inline-block',width:'3px',height:'12px',backgroundColor:'#28a745',marginRight:'8px',borderRadius:'1px'}}></span><span style={{fontSize:'11px'}}>GA Date(s)</span></div>
         </div>
         <div><strong style={{display:'block',marginBottom:'6px',color:'#495057',fontSize:'11px',fontWeight:600}}>Code Complete Bar:</strong><div style={{marginBottom:'8px',padding:'6px',backgroundColor:'#f8f9fa',borderRadius:'3px',fontSize:'10px'}}><div style={{marginBottom:'4px'}}>Bar extends from EC date to current Code Complete date (from JIRA)</div><div>Mini markers show all historical date changes within the bar</div></div>
-          <div style={{display:'flex',alignItems:'center',marginBottom:'5px'}}><span style={{display:'inline-block',width:'4px',height:'18px',borderLeft:'4px dashed #de350b',marginRight:'8px'}}></span><span style={{fontSize:'11px'}}>Historical Code Complete (dotted)</span></div>
+          <div style={{display:'flex',alignItems:'center',marginBottom:'5px'}}><span style={{display:'inline-block',width:'2px',height:'18px',borderLeft:'2px dashed #de350b',marginRight:'8px'}}></span><span style={{fontSize:'11px'}}>Historical Code Complete (dotted)</span></div>
           <div style={{display:'flex',alignItems:'center',marginBottom:'5px'}}><span style={{display:'inline-block',width:'4px',height:'18px',backgroundColor:'#de350b',marginRight:'8px',borderRadius:'1px'}}></span><span style={{fontSize:'11px'}}>Current Code Complete (solid)</span></div>
         </div>
         <div><strong style={{display:'block',marginBottom:'6px',color:'#495057',fontSize:'11px',fontWeight:600}}>Status tick (✓):</strong><div style={{marginBottom:'6px',fontSize:'10px',color:'#6c757d'}}>Circle on the bar = JIRA status reached. Position = when met (or field date).</div>
@@ -156,7 +156,7 @@ function ReleaseVersionGantt({ ganttConfig, selectedVersion, items, checkpointHi
         </div>
         <div><strong style={{display:'block',marginBottom:'6px',color:'#495057',fontSize:'11px',fontWeight:600}}>Other:</strong>
           <div style={{display:'flex',alignItems:'center',marginBottom:'5px'}}><span style={{display:'inline-block',width:'2px',height:'12px',backgroundColor:'#9e9e9e',marginRight:'8px',borderRadius:'1px',opacity:0.8}}></span><span style={{fontSize:'11px'}}>Weekly Markers</span></div>
-          <div style={{display:'flex',alignItems:'center',marginBottom:'5px'}}><span style={{display:'inline-block',width:'2px',height:'12px',borderLeft:'2px dashed',borderColor:'#666',marginRight:'8px'}}></span><span style={{fontSize:'11px'}}>Old Gate (dotted)</span></div>
+          <div style={{display:'flex',alignItems:'center',marginBottom:'5px'}}><span style={{display:'inline-block',width:'1px',height:'12px',borderLeft:'1px dashed',borderColor:'#666',marginRight:'8px'}}></span><span style={{fontSize:'11px'}}>Old Gate (dotted)</span></div>
           <div style={{display:'flex',alignItems:'center',marginBottom:'5px'}}><span style={{display:'inline-block',width:'2px',height:'12px',borderLeft:'2px solid',borderColor:'#666',marginRight:'8px'}}></span><span style={{fontSize:'11px'}}>Current Gate (solid)</span></div>
         </div>
       </div>
@@ -174,10 +174,38 @@ function ReleaseVersionGantt({ ganttConfig, selectedVersion, items, checkpointHi
       {renderGateDatesTable()}
       {ganttLegendBlock}
       <div style={{'--gantt-label-w':'clamp(140px, 12vw, 220px)',position:'relative',marginLeft:'calc(var(--gantt-label-w) + 8px)',width:'calc(100% - var(--gantt-label-w) - 8px)',minWidth:'720px',boxSizing:'border-box',minHeight:'200px',overflow:'visible'}}>
-        <div style={{position:'absolute',left:'0%',top:'0px',fontSize:'12px',color:'#0066cc',fontWeight:600,whiteSpace:'nowrap',transform:'translateX(-50%)',backgroundColor:'#ffffff',padding:'3px 6px',borderRadius:'2px',border:'1px solid #0066cc',opacity:0.9,zIndex:8}}>EC</div>
-        <div style={{position:'absolute',left:'0%',top:'24px',fontSize:'11px',color:'#1a1a1a',fontWeight:500,whiteSpace:'nowrap',transform:'translateX(-50%)',backgroundColor:'#ffffff',padding:'2px 5px',borderRadius:'2px',zIndex:8}}>{formatDateLabel(ec)}</div>
-        {gaDates.map((g,i)=>{ const p=getPositionPercent(g.date); return <React.Fragment key={`ga-label-top-${i}`}><div style={{position:'absolute',left:`${p}%`,top:'0px',fontSize:'12px',color:g.color||'#28a745',fontWeight:600,whiteSpace:'nowrap',transform:'translateX(-50%)',backgroundColor:'#ffffff',padding:'3px 6px',borderRadius:'2px',border:`1px solid ${g.color||'#28a745'}`,opacity:0.9,zIndex:12}}>{g.label}</div><div style={{position:'absolute',left:`${p}%`,top:'24px',fontSize:'11px',color:'#1a1a1a',fontWeight:500,whiteSpace:'nowrap',transform:'translateX(-50%)',backgroundColor:'#ffffff',padding:'2px 5px',borderRadius:'2px',zIndex:12}}>{formatDateLabel(g.date)}</div></React.Fragment>; })}
-        {gateMarkers.map((gm,i)=>{ const p=getPositionPercent(gm.date); return <React.Fragment key={`gate-label-top-${i}`}><div style={{position:'absolute',left:`${p}%`,top:'0px',fontSize:'12px',color:gm.color,fontWeight:600,whiteSpace:'nowrap',transform:'translateX(-50%)',backgroundColor:'#ffffff',padding:'3px 6px',borderRadius:'2px',border:`1px solid ${gm.color}`,opacity:0.9,zIndex:12}}>{gm.label}</div><div style={{position:'absolute',left:`${p}%`,top:'24px',fontSize:'11px',color:'#1a1a1a',fontWeight:500,whiteSpace:'nowrap',transform:'translateX(-50%)',backgroundColor:'#ffffff',padding:'2px 5px',borderRadius:'2px',zIndex:12}}>{formatDateLabel(gm.date)}</div></React.Fragment>; })}
+        {(() => {
+          // Stagger gate/GA labels to avoid overlap — greedy above/below like GateTimeline
+          const MIN_GAP = 9; // pct
+          const all = [
+            { label: 'EC', date: ec, color: '#0066cc', kind: 'EC' },
+            ...gaDates.map(g => ({ label: g.label, date: g.date, color: g.color || '#28a745', kind: 'GA' })),
+            ...gateMarkers.map(gm => ({ label: gm.label, date: gm.date, color: gm.color, kind: gm.label })),
+          ].map(e => ({ ...e, pct: getPositionPercent(e.date) })).filter(e => e.pct != null).sort((a,b)=>a.pct-b.pct);
+          let lastAbove = -Infinity, lastBelow = -Infinity;
+          const staggered = all.map(e => {
+            const aboveOk = e.pct - lastAbove >= MIN_GAP;
+            const belowOk = e.pct - lastBelow >= MIN_GAP;
+            let track = 'above';
+            if (aboveOk && belowOk) track = 'above';
+            else if (aboveOk) track = 'above';
+            else if (belowOk) track = 'below';
+            else track = e.pct - lastAbove >= e.pct - lastBelow ? 'above' : 'below';
+            if (track === 'above') lastAbove = e.pct; else lastBelow = e.pct;
+            return { ...e, track };
+          });
+          return staggered.map((e, idx) => {
+            const isAbove = e.track === 'above';
+            const topLabel = isAbove ? '0px' : '46px';
+            const topDate = isAbove ? '24px' : '70px';
+            return (
+              <React.Fragment key={`stagger-${e.kind}-${idx}-${e.label}`}>
+                <div style={{position:'absolute',left:`${e.pct}%`,top:topLabel,fontSize:'11px',color:e.color,fontWeight:600,whiteSpace:'nowrap',transform:'translateX(-50%)',backgroundColor:'#ffffff',padding:'2px 5px',borderRadius:'2px',border:`1px solid ${e.color}`,opacity:0.95,zIndex:12,lineHeight:1.1}}>{e.label}</div>
+                <div style={{position:'absolute',left:`${e.pct}%`,top:topDate,fontSize:'10px',color:'#1a1a1a',fontWeight:500,whiteSpace:'nowrap',transform:'translateX(-50%)',backgroundColor:'#ffffff',padding:'1px 4px',borderRadius:'2px',zIndex:12}}>{formatDateLabel(e.date)}</div>
+              </React.Fragment>
+            );
+          });
+        })()}
         <div style={{position:'absolute',left:'0%',top:'0px',bottom:'0px',width:`${scaledECWidth}px`,backgroundColor:'#0066cc',zIndex:9,opacity:0.8,pointerEvents:'none',boxShadow:'0 0 2px rgba(0, 102, 204, 0.5)'}} />
         {gaDates.map((g,i)=>{ const p=getPositionPercent(g.date); const dotted=g.style==='dotted'; const before=p<=0.1; const eff=before?'dotted':(dotted?'dotted':'solid'); return <div key={`ga-line-${i}`} style={{position:'absolute',left:`${p}%`,top:'0px',bottom:'0px',width:eff==='dotted'?`${scaledThinMarkerWidth}px`:`${scaledMarkerWidth}px`,backgroundColor:eff==='dotted'?'transparent':g.color||'#28a745',borderLeft:eff==='dotted'?`${scaledThinMarkerWidth}px dashed ${g.color||'#28a745'}`:'none',zIndex:10,opacity:eff==='dotted'?0.5:0.6,pointerEvents:'none'}} />; })}
         {gateMarkers.map((gm,i)=>{ const p=getPositionPercent(gm.date); const dotted=gm.style==='dotted'; const before=p<=0.1; const eff=before?'dotted':(dotted?'dotted':'solid'); return <div key={`gate-line-${i}`} style={{position:'absolute',left:`${p}%`,top:'0px',bottom:'0px',width:eff==='dotted'?`${scaledThinMarkerWidth}px`:`${scaledMarkerWidth}px`,backgroundColor:eff==='dotted'?'transparent':gm.color,borderLeft:eff==='dotted'?`${scaledThinMarkerWidth}px dashed ${gm.color}`:'none',zIndex:10,opacity:eff==='dotted'?0.5:0.6,pointerEvents:'none'}} />; })}

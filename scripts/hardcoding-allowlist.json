@@ -60,11 +60,6 @@
     "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
   },
   {
-    "file": "apps/delivery-ops/client/src/components/DependencyViewPage/DependencySwimlanes.js",
-    "pattern": "\\bNDB\\b",
-    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
-  },
-  {
     "file": "apps/delivery-ops/client/src/components/DependencyViewPage/DirectionColumn.js",
     "pattern": "\\bNDB\\b",
     "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
@@ -86,21 +81,6 @@
   },
   {
     "file": "apps/delivery-ops/client/src/components/DependencyViewPage/hygiene.js",
-    "pattern": "nutanix\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
-  },
-  {
-    "file": "apps/delivery-ops/client/src/components/DependencyViewPage/index.js",
-    "pattern": "\\bERA\\b",
-    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
-  },
-  {
-    "file": "apps/delivery-ops/client/src/components/DependencyViewPage/index.js",
-    "pattern": "\\bNDB\\b",
-    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
-  },
-  {
-    "file": "apps/delivery-ops/client/src/components/DependencyViewPage/index.js",
     "pattern": "nutanix\\.com",
     "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
   },
@@ -135,9 +115,9 @@
     "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
   },
   {
-    "file": "apps/delivery-ops/client/src/components/KPIPage.js",
+    "file": "apps/delivery-ops/client/src/components/KPIPage",
     "pattern": "nutanix\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
+    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization; covers split from KPIPage.js"
   },
   {
     "file": "apps/delivery-ops/client/src/components/MyWorkDashboard/MyWorkDashboardPage.js",
@@ -195,24 +175,24 @@
     "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
   },
   {
-    "file": "apps/delivery-ops/client/src/components/ReleaseConfigPage.js",
+    "file": "apps/delivery-ops/client/src/components/ReleaseConfigPage",
     "pattern": "\\bERA\\b",
-    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
+    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config); covers split from ReleaseConfigPage.js"
   },
   {
-    "file": "apps/delivery-ops/client/src/components/ReleaseConfigPage.js",
+    "file": "apps/delivery-ops/client/src/components/ReleaseConfigPage",
     "pattern": "\\bNDB\\b",
-    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
+    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config); covers split from ReleaseConfigPage.js"
   },
   {
-    "file": "apps/delivery-ops/client/src/components/ReleaseConfigPage.js",
+    "file": "apps/delivery-ops/client/src/components/ReleaseConfigPage",
     "pattern": "nutanix\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
+    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization; covers split from ReleaseConfigPage.js"
   },
   {
-    "file": "apps/delivery-ops/client/src/components/ReleaseOutstandingWorkPage.js",
+    "file": "apps/delivery-ops/client/src/components/ReleaseOutstandingWorkPage",
     "pattern": "nutanix\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
+    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization; covers split from ReleaseOutstandingWorkPage.js"
   },
   {
     "file": "apps/delivery-ops/client/src/components/ReleaseSetup/CleanupFilters.js",
@@ -552,22 +532,72 @@
   {
     "file": "apps/delivery-ops/server/services/nai",
     "pattern": "\\bERA\\b",
-    "reason": "grandfathered product literal — example ticket keys in AI prompts (not config); covers all nai sub-modules after split from naiService.js"
+    "reason": "grandfathered product literal \u2014 example ticket keys in AI prompts (not config); covers all nai sub-modules after split from naiService.js"
   },
   {
     "file": "apps/delivery-ops/server/services/nai",
     "pattern": "\\bNDB\\b",
-    "reason": "grandfathered product literal — example bucket naming in AI prompts (not config); covers all nai sub-modules after split"
+    "reason": "grandfathered product literal \u2014 example bucket naming in AI prompts (not config); covers all nai sub-modules after split"
   },
   {
     "file": "apps/delivery-ops/server/services/dependencyView",
     "pattern": "\\bERA\\b",
-    "reason": "grandfathered product literal — NDB/ERA home project checks in dependency view (config-driven via teamBoardConfig); covers split from dependencyViewService.js"
+    "reason": "grandfathered product literal \u2014 NDB/ERA home project checks in dependency view (config-driven via teamBoardConfig); covers split from dependencyViewService.js"
   },
   {
     "file": "apps/delivery-ops/server/services/dependencyView",
     "pattern": "\\bNDB\\b",
-    "reason": "grandfathered product literal — NDB wishlist/train labels in dependency view (config-driven); covers split from dependencyViewService.js"
+    "reason": "grandfathered product literal \u2014 NDB wishlist/train labels in dependency view (config-driven); covers split from dependencyViewService.js"
+  },
+  {
+    "file": "apps/delivery-ops/server/services/releaseOutstandingDeferral",
+    "pattern": "\\bNDB\\b",
+    "reason": "grandfathered product literal \u2014 example release names in deferral comments/versioning (config-driven via teamBoardConfig); covers split from releaseOutstandingDeferralService.js"
+  },
+  {
+    "file": "apps/delivery-ops/server/services/releaseOutstandingDeferral",
+    "pattern": "\\bERA\\b",
+    "reason": "grandfathered product literal \u2014 example release names in deferral (config-driven); covers split from releaseOutstandingDeferralService.js"
+  },
+  {
+    "file": "apps/delivery-ops/server/services/outstandingWorkbench",
+    "pattern": "\\bNDB\\b",
+    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config); covers split from outstandingWorkbenchService.js"
+  },
+  {
+    "file": "apps/delivery-ops/server/services/outstandingWorkbench",
+    "pattern": "nutanix\\.com",
+    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization; covers split from outstandingWorkbenchService.js"
+  },
+  {
+    "file": "shared/src/services/releaseDataset",
+    "pattern": "customfield_\\\\d+",
+    "reason": "grandfathered customfield \u2014 jiraFieldsConfig migration; covers split from releaseDatasetService.ts"
+  },
+  {
+    "file": "shared/src/services/releaseDataset",
+    "pattern": "\\bNDB\\b",
+    "reason": "grandfathered product literal \u2014 example release names in fetch comments; covers split from releaseDatasetService.ts"
+  },
+  {
+    "file": "shared/src/services/releaseDataset",
+    "pattern": "\\bERA\\b",
+    "reason": "grandfathered product literal \u2014 ERA project example in release dataset; covers split from releaseDatasetService.ts"
+  },
+  {
+    "file": "apps/delivery-ops/client/src/components/ReleaseVersionTableCell",
+    "pattern": "\\bNDB\\b",
+    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config); covers split from ReleaseVersionTableCell.js"
+  },
+  {
+    "file": "apps/delivery-ops/client/src/components/ReleaseVersionTableCell",
+    "pattern": "\\bERA\\b",
+    "reason": "grandfathered product literal \u2014 pending A9-A13; covers split from ReleaseVersionTableCell.js"
+  },
+  {
+    "file": "apps/delivery-ops/client/src/components/ReleaseVersionTableCell",
+    "pattern": "nutanix\\.com",
+    "reason": "grandfathered hostname/email \u2014 pending organizationConfig; covers split from ReleaseVersionTableCell.js"
   },
   {
     "file": "apps/delivery-ops/server/services/oncallConfigResolve.js",
@@ -903,5 +933,20 @@
     "file": "shared/src/utils/teamProjectUtils.ts",
     "pattern": "customfield_\\\\d+",
     "reason": "grandfathered customfield \u2014 pending jiraFieldsConfig migration (warn-only in check-product-agnostic)"
+  },
+  {
+    "file": "apps/delivery-ops/client/src/components/DependencyViewPage",
+    "pattern": "\\bNDB\\b",
+    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config); covers split from DependencyViewPage/index.js + DependencySwimlanes.js"
+  },
+  {
+    "file": "apps/delivery-ops/client/src/components/DependencyViewPage",
+    "pattern": "\\bERA\\b",
+    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config); covers split from DependencyViewPage/index.js + DependencySwimlanes.js"
+  },
+  {
+    "file": "apps/delivery-ops/client/src/components/DependencyViewPage",
+    "pattern": "nutanix\\.com",
+    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization; covers split from DependencyViewPage/index.js"
   }
 ]
