@@ -567,7 +567,16 @@ export class ProductService {
   getOnCallProject(productId: string): string { return this.getOncallConfig(productId).onCallProject; }
   getReportDefaults(productId: string): { to: string[]; cc: string[] } { return this.getOncallConfig(productId).reportDefaults; }
 
-
+  // ── CFD/CFI per-team (A20) — teams map; thresholds/customfields/jiraBaseUrl org-wide stays global; missing→{}
+  getCfdcfiConfig(productId: string): { teams: Record<string, Record<string, unknown>> } {
+    const p = this.getProduct(productId) as unknown as { cfdcfi?: unknown };
+    const raw = p.cfdcfi;
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { teams: {} };
+    const teams = (raw as { teams?: unknown }).teams;
+    if (!teams || typeof teams !== 'object' || Array.isArray(teams)) return { teams: {} };
+    return { teams: { ...(teams as Record<string, Record<string, unknown>>) } };
+  }
+  getCfdcfiTeams(productId: string): Record<string, Record<string, unknown>> { return this.getCfdcfiConfig(productId).teams; }
 
   // ── Capacity Planning (§6, Inc 3) ─────────────────────────────────────────
   getCapacityConfig(productId: string): import('../types/product.js').CapacityConfig {

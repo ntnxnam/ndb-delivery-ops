@@ -57,7 +57,13 @@ function linkedOutJql(cfg) {
 function resolveRuntimeConfig(teamId) {
   const cfg = loadConfig();
   const requested = normalizeTeamId(teamId) || normalizeTeamId(cfg.defaultTeamId) || 'ndb';
-  const teamCfg = (cfg.teams && (cfg.teams[requested] || cfg.teams[normalizeTeamId(requested)])) || {};
+  let teamCfg = (cfg.teams && (cfg.teams[requested] || cfg.teams[normalizeTeamId(requested)])) || {};
+  try {
+    const { getCfdcfiTeams } = require('../utils/teamConfig');
+    const perTeam = getCfdcfiTeams(requested);
+    const perEntry = perTeam && (perTeam[requested] || perTeam[normalizeTeamId(requested)]);
+    if (perEntry && typeof perEntry === 'object') teamCfg = { ...teamCfg, ...perEntry };
+  } catch {}
 
   let baseScopeJql = String(teamCfg.baseScopeJql || cfg.baseScopeJql || '').trim();
   // Derive from kpiConfig CFD|CFI KPIs (clubbed baseQueries) + team baseFilter

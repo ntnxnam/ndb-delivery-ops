@@ -72,7 +72,7 @@ const GLOBAL_PENDING_FILES = {
   'apps/delivery-ops/server/config/dependencyViewConfig.json': { queue: 'A17', maxHits: 27, reason: 'Product-specific ERA/FEAT + NDB releases + ndb-* labels → teams[].dependencyView' },
   'apps/delivery-ops/server/config/releaseVersionsCCConfig.json': { queue: 'A18', maxHits: 15, reason: 'Product-specific ndb-* CC + NDB-x.y versionDRIs → teams[].releaseEmailCC' },
   'apps/delivery-ops/server/config/oncallConfig.json': { queue: 'A19', maxHits: 15, reason: 'Mixed: org-wide customfields/jiraBaseUrl but defaultTeamId+teams.ndb+reportDefaults product-specific → teams[].oncall' },
-  'apps/delivery-ops/server/config/cfdcfiConfig.json': { queue: 'A20', maxHits: 6, reason: 'Mixed: org-wide jiraBaseUrl+customfields but defaultTeamId/teams product-specific → teams[].cfdcfi' },
+  'apps/delivery-ops/server/config/cfdcfiConfig.json': { queue: 'A20', maxHits: 6, reason: 'A20 done: teams.* → teams[].cfdcfi {teams} per-team via Admin UI; jiraBaseUrl+customfields/thresholds org-wide stays global' },
   'apps/delivery-ops/server/config/qualityLoopConfig.json': { queue: 'A21', maxHits: 9, reason: 'Mixed: stage thresholds generic but products.ndb (ERA/NDB-) product-specific → teams[].qualityLoop' },
   'apps/delivery-ops/server/config/systemTestScaleConfig.json': { queue: 'A22', maxHits: 19, reason: 'Product-specific ERA project + ndb-system-* labels + NDB releases → teams[].systemTest' },
   'apps/delivery-ops/server/config/emailConfig.json': { queue: 'A23', maxHits: 5, reason: 'Product-specific ndb-* group emails + smtp.from → teams[].email' },
