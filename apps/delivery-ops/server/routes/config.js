@@ -11,8 +11,6 @@ const { JIRA_API_V2 } = require('../config/api');
 const { getJira } = require('../utils/jiraClient');
 const { formatDate } = require('../utils/dateFormatter');
 const jiraConfig = require('../config/jiraConfig.json');
-const releaseVersionsCCConfig = require('../config/releaseVersionsCCConfig.json');
-
 const {
   loadTeamBoardConfig,
   saveTeamBoardConfig,
@@ -21,6 +19,7 @@ const {
   KPI_CONFIG_PATH,
   ALLOWED_USERS_PATH,
 } = require('../utils/teamConfig');
+function getReleaseEmailCC(teamId) { try { const { getReleaseEmailCC: _g } = require('../utils/teamConfig'); return _g(teamId); } catch { return { defaultCC: [], versionDRIs: {} }; } }
 const {
   RELEASE_VERSIONS_COLUMNS_CONFIG_PATH,
   RELEASE_VERSIONS_EMAIL_CONFIG_PATH,
@@ -258,20 +257,16 @@ const RELEASE_VERSIONS_CC_CONFIG_PATH = process.env.RELEASE_VERSIONS_CC_CONFIG_P
 
 /** Keep email versionDRIs in sync with releaseGateDates.devDRIs (emails for CC). */
 function syncVersionDrisFromReleaseConfig(version, devDRIs) {
+  const emails = (devDRIs || []).map((u) => String(u).includes('@') ? String(u).toLowerCase() : `${String(u).toLowerCase()}@nutanix.com`);
+  try { const { loadTeamBoardConfig: _ltbc, saveTeamBoardConfig: _stbc } = require('../utils/teamConfig'); const cfg=_ltbc(); const team=(cfg.teams||[]).find(t=> String(version).startsWith(String(t.releasePrefix||'').trim()) && t.releaseEmailCC) || (cfg.teams||[]).find(t=>t.id==='ndb'); if(team && team.releaseEmailCC){ const m={...(team.releaseEmailCC.versionDRIs||{})}; if(emails.length) m[version]=emails; else delete m[version]; team.releaseEmailCC={...team.releaseEmailCC, versionDRIs:m}; _stbc(cfg); } } catch {}
   try {
     delete require.cache[require.resolve(RELEASE_VERSIONS_CC_CONFIG_PATH)];
     const raw = fs.readFileSync(RELEASE_VERSIONS_CC_CONFIG_PATH, 'utf8');
     const cc = raw && raw.trim() ? JSON.parse(raw) : { defaultCC: [], versionDRIs: {} };
     if (!cc.versionDRIs || typeof cc.versionDRIs !== 'object') cc.versionDRIs = {};
-    const emails = (devDRIs || []).map((u) =>
-      String(u).includes('@') ? String(u).toLowerCase() : `${String(u).toLowerCase()}@nutanix.com`
-    );
-    if (emails.length) cc.versionDRIs[version] = emails;
-    else delete cc.versionDRIs[version];
+    if (emails.length) cc.versionDRIs[version] = emails; else delete cc.versionDRIs[version];
     fs.writeFileSync(RELEASE_VERSIONS_CC_CONFIG_PATH, JSON.stringify(cc, null, 2), 'utf8');
-  } catch (e) {
-    console.warn('[config] syncVersionDrisFromReleaseConfig failed:', e.message);
-  }
+  } catch (e) { console.warn('[config] syncVersionDrisFromReleaseConfig failed:', e.message); }
 }
 
 /**
@@ -858,11 +853,12 @@ async function triggerGaJiraUpdate(version, newGaDate, explicitProductId) {
 /**
  * Send GA date change notification email.
  */
-async function sendGaChangedEmail({ version, oldGaDate, newGaDate, reason, changedBy }) {
+async function sendGaChangedEmail({ version, oldGaDate, newGaDate, reason, changedBy, teamId }) {
   try {
+    const _cc = getReleaseEmailCC(teamId || null);
     const recipients = [
-      ...(releaseVersionsCCConfig.defaultCC || []),
-      ...((releaseVersionsCCConfig.versionDRIs || {})[version] || []),
+      ...(_cc.defaultCC || []),
+      ...((_cc.versionDRIs || {})[version] || []),
     ].filter(Boolean);
 
     if (!recipients.length) return;
@@ -1191,6 +1187,7 @@ router.post('/release-dates/approve', express.json(), (req, res) => {
       delete config.releases[pending.version];
       saveReleaseDatesConfig(config);
       // Clean up DRI map entry for deleted version
+      try { const { loadTeamBoardConfig: _ltbc2, saveTeamBoardConfig: _stbc2 } = require('../utils/teamConfig'); const cfg2=_ltbc2(); for(const t of (cfg2.teams||[])){ if(t.releaseEmailCC?.versionDRIs?.[pending.version]){ delete t.releaseEmailCC.versionDRIs[pending.version]; }} _stbc2(cfg2); } catch {}
       try {
         const ccRaw = fs.readFileSync(RELEASE_VERSIONS_CC_CONFIG_PATH, 'utf8');
         const cc = ccRaw && ccRaw.trim() ? JSON.parse(ccRaw) : { defaultCC: [], versionDRIs: {} };

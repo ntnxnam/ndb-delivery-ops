@@ -116,7 +116,8 @@ function uniqEmails(list) {
   return [...new Set((list || []).map(toEmail).filter(Boolean))];
 }
 
-function leadershipCc() {
+function leadershipCc(teamId) {
+  try { const { getMustFixLeadershipCC } = require('../../utils/teamConfig'); const arr = getMustFixLeadershipCC(teamId||'ndb'); if (Array.isArray(arr) && arr.length) return uniqEmails(arr); } catch {}
   const cfg = loadCcConfig();
   if (Array.isArray(cfg.mustFixLeadershipCC) && cfg.mustFixLeadershipCC.length) {
     return uniqEmails(cfg.mustFixLeadershipCC);
@@ -124,9 +125,10 @@ function leadershipCc() {
   return uniqEmails(DEFAULT_LEADERSHIP_CC);
 }
 
-function currentReleaseDriCc(release) {
+function currentReleaseDriCc(release, teamId) {
   if (!release) return [];
   const gate = loadReleaseGateEntry(release);
+  try { const { getVersionDRIs } = require('../../utils/teamConfig'); const m=getVersionDRIs(teamId||'ndb'); if(m && Array.isArray(m[release]) && m[release].length) return uniqEmails([...(Array.isArray(gate?.devDRIs) ? gate.devDRIs : []), ...(Array.isArray(gate?.qaDRIs) ? gate.qaDRIs : []), ...m[release]]); } catch {}
   const cfg = loadCcConfig();
   return uniqEmails([
     ...(Array.isArray(gate?.devDRIs) ? gate.devDRIs : []),
@@ -135,10 +137,10 @@ function currentReleaseDriCc(release) {
   ]);
 }
 
-function defaultRecipients(release) {
+function defaultRecipients(release, teamId) {
   return {
     to: [DEFAULT_REPORT_TO],
-    cc: uniqEmails([...currentReleaseDriCc(release), ...leadershipCc()]),
+    cc: uniqEmails([...currentReleaseDriCc(release, teamId), ...leadershipCc(teamId)]),
   };
 }
 

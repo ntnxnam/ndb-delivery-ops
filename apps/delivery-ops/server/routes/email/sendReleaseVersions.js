@@ -3,8 +3,8 @@
  * Sends Release Versions consolidated email with table, notes, Gantt, legend.
  */
 
-const releaseVersionsCCConfig = require('../../config/releaseVersionsCCConfig.json');
 const logger = require('../../utils/logger');
+function getReleaseEmailCC(teamId) { try { const { getReleaseEmailCC: _g } = require('../../utils/teamConfig'); return _g(teamId); } catch { const cfg=require('../../config/releaseVersionsCCConfig.json'); return { defaultCC: cfg.defaultCC||[], versionDRIs: cfg.versionDRIs||{} }; } }
 const { emailLimiter } = require('../../middleware/security');
 const { validateJiraTokenMiddleware } = require('../../middleware/auth/jira');
 const { checkReleaseVersionsAuthorization } = require('./middleware');
@@ -77,9 +77,10 @@ function register(router) {
             toEmails.push(recipientEmail);
           }
           const toEmailList = toEmails.length > 0 ? toEmails.join(', ') : recipientEmail;
-          const ccEmails = new Set(releaseVersionsCCConfig.defaultCC || []);
-          if (selectedVersion && releaseVersionsCCConfig.versionDRIs && releaseVersionsCCConfig.versionDRIs[selectedVersion]) {
-            (releaseVersionsCCConfig.versionDRIs[selectedVersion] || []).forEach(dri => {
+          const _cc = getReleaseEmailCC(req.body?.teamId || req.body?.productId || req.query?.teamId || null);
+          const ccEmails = new Set(_cc.defaultCC || []);
+          if (selectedVersion && _cc.versionDRIs && _cc.versionDRIs[selectedVersion]) {
+            (_cc.versionDRIs[selectedVersion] || []).forEach(dri => {
               const driEmail = usernameToEmail(dri);
               if (driEmail) ccEmails.add(driEmail);
             });
@@ -168,9 +169,10 @@ const { getFieldId, getFieldValue } = require('../../utils/jiraFieldsConfig');
         }
         const toEmailList = toEmails.length > 0 ? toEmails.join(', ') : recipientEmail;
 
-        const ccEmails = new Set(releaseVersionsCCConfig.defaultCC || []);
-        if (selectedVersion && releaseVersionsCCConfig.versionDRIs && releaseVersionsCCConfig.versionDRIs[selectedVersion]) {
-          (releaseVersionsCCConfig.versionDRIs[selectedVersion] || []).forEach(dri => {
+        const _cc2 = getReleaseEmailCC(req.body?.teamId || req.body?.productId || req.query?.teamId || null);
+        const ccEmails = new Set(_cc2.defaultCC || []);
+        if (selectedVersion && _cc2.versionDRIs && _cc2.versionDRIs[selectedVersion]) {
+          (_cc2.versionDRIs[selectedVersion] || []).forEach(dri => {
             const driEmail = usernameToEmail(dri);
             if (driEmail) ccEmails.add(driEmail);
           });

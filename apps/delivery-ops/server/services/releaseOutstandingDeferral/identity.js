@@ -22,12 +22,12 @@ function authorKeys(author) {
  * Dev DRIs: main Release Config (releaseGateDates.devDRIs),
  * else versionDRIs email CC list.
  */
-function resolveDevDris(release) {
+function resolveDevDris(release, teamId) {
   const gate = loadReleaseGateEntry(release);
   if (Array.isArray(gate?.devDRIs) && gate.devDRIs.length) {
     return gate.devDRIs.map(identityKey).filter(Boolean);
   }
-  const cc = loadCcConfig();
+  const cc = loadCcConfig(teamId);
   const fromCc = cc.versionDRIs?.[release];
   if (Array.isArray(fromCc) && fromCc.length) {
     return fromCc.map(identityKey).filter(Boolean);

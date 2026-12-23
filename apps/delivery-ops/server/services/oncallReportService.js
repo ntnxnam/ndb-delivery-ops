@@ -45,7 +45,7 @@ function defaultRecipients(teamId) {
     const oc = resolveRuntimeConfig(tid);
     if (oc.reportDefaults?.to || oc.reportDefaults?.cc) {
       const to = oc.reportDefaults.to ? uniqEmails(Array.isArray(oc.reportDefaults.to) ? oc.reportDefaults.to : [oc.reportDefaults.to]) : [DEFAULT_REPORT_TO];
-      const cc = oc.reportDefaults.cc ? uniqEmails(Array.isArray(oc.reportDefaults.cc) ? oc.reportDefaults.cc : [oc.reportDefaults.cc]) : leadershipCc();
+      const cc = oc.reportDefaults.cc ? uniqEmails(Array.isArray(oc.reportDefaults.cc) ? oc.reportDefaults.cc : [oc.reportDefaults.cc]) : leadershipCc(tid);
       if (to.length) return { to, cc };
     }
   } catch {}
@@ -54,11 +54,11 @@ function defaultRecipients(teamId) {
     const oc = loadConfig();
     if (oc.reportDefaults?.to || oc.reportDefaults?.cc) {
       const to = oc.reportDefaults.to ? uniqEmails(Array.isArray(oc.reportDefaults.to) ? oc.reportDefaults.to : [oc.reportDefaults.to]) : [DEFAULT_REPORT_TO];
-      const cc = oc.reportDefaults.cc ? uniqEmails(Array.isArray(oc.reportDefaults.cc) ? oc.reportDefaults.cc : [oc.reportDefaults.cc]) : leadershipCc();
+      const cc = oc.reportDefaults.cc ? uniqEmails(Array.isArray(oc.reportDefaults.cc) ? oc.reportDefaults.cc : [oc.reportDefaults.cc]) : leadershipCc(tid);
       if (to.length) return { to, cc };
     }
   } catch {}
-  return { to: [DEFAULT_REPORT_TO], cc: leadershipCc() };
+  return { to: [DEFAULT_REPORT_TO], cc: leadershipCc(teamId) };
 }
 function escapeHtml(s) {
   return String(s || '')

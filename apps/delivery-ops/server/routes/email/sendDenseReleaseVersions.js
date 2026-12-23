@@ -9,8 +9,8 @@
  * separately via POST /api/ai/project-assessments exactly once per version (client single-flight guard).
  */
 
-const releaseVersionsCCConfig = require('../../config/releaseVersionsCCConfig.json');
 const logger = require('../../utils/logger');
+function getReleaseEmailCC(teamId) { try { const { getReleaseEmailCC: _g } = require('../../utils/teamConfig'); return _g(teamId); } catch { const cfg=require('../../config/releaseVersionsCCConfig.json'); return { defaultCC: cfg.defaultCC||[], versionDRIs: cfg.versionDRIs||{} }; } }
 const { emailLimiter } = require('../../middleware/security');
 const { validateJiraTokenMiddleware } = require('../../middleware/auth/jira');
 const { checkReleaseVersionsAuthorization } = require('./middleware');
@@ -70,9 +70,10 @@ function register(router) {
         const emailOnlyToSelf = req.body.emailOnlyToSelf !== false; // default true for safety
         const ccEmails = new Set();
         if (!emailOnlyToSelf) {
-          (releaseVersionsCCConfig.defaultCC || []).forEach(e => ccEmails.add(e));
-          if (selectedVersion && releaseVersionsCCConfig.versionDRIs && releaseVersionsCCConfig.versionDRIs[selectedVersion]) {
-            (releaseVersionsCCConfig.versionDRIs[selectedVersion] || []).forEach(dri => {
+          const _cc = getReleaseEmailCC(req.body?.teamId || req.body?.productId || req.query?.teamId || null);
+          (_cc.defaultCC || []).forEach(e => ccEmails.add(e));
+          if (selectedVersion && _cc.versionDRIs && _cc.versionDRIs[selectedVersion]) {
+            (_cc.versionDRIs[selectedVersion] || []).forEach(dri => {
               const driEmail = usernameToEmail(dri);
               if (driEmail) ccEmails.add(driEmail);
             });

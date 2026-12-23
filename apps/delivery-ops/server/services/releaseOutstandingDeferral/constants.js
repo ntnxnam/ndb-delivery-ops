@@ -48,7 +48,8 @@ function loadConfig() {
   return JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
 }
 
-function loadCcConfig() {
+function loadCcConfig(teamId) {
+  try { const { getReleaseEmailCC } = require('../../utils/teamConfig'); const c=getReleaseEmailCC(teamId||'ndb'); if(c && (c.defaultCC?.length || c.mustFixLeadershipCC?.length || Object.keys(c.versionDRIs||{}).length)) return c; } catch {}
   try {
     return JSON.parse(fs.readFileSync(CC_CONFIG_PATH, 'utf8'));
   } catch {
