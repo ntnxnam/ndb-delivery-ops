@@ -55,19 +55,7 @@ const chipStyle = {
 const chipRemove = { cursor: 'pointer', fontWeight: 700, marginLeft: '4px', padding: '2px 6px', minWidth: '24px', minHeight: '24px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '8px' };
 const readOnlyChip = { ...chipStyle, background: '#f3f4f6', color: '#374151', border: '1px solid #d1d5db' };
 
-// CONTACT_ROWS — deprecated legacy contacts for backward compat. Hidden behind Advanced;
-// NOT included in buildPreview / contacts payload unless user explicitly opens Advanced.
-// Default new payload: contacts: {} and leadership drives JQL.
-const CONTACT_ROWS = [
-  { key: 'team', label: 'Team' },
-  { key: 'serv_team', label: 'Serv team' },
-  { key: 'doc_team', label: 'Doc Team' },
-  { key: 'security_team', label: 'Security team' },
-  { key: 'legal', label: 'Legal' },
-  { key: 'documentation', label: 'Documentation' },
-  { key: 'trade_compliance', label: 'Trade Compliance' },
-  { key: 'others', label: 'Others' },
-];
+// Contacts retired — reporter/component covers; payload always contacts: {}. Leadership tree drives assignee JQL.
 
 function ChipInput({ value, onChange, placeholder, suggestions = [], error }) {
   const [inputVal, setInputVal] = useState('');
@@ -229,7 +217,7 @@ function formatJql(jql) {
 }
 
 // Leadership → DLs flattening: collects orgGroup from root + all children (directs + dotted once)
-// Single table drives JQL; CONTACT_ROWS no longer in preview.
+// Single table drives JQL.
 export function flattenLeadershipToDLs(leadership) {
   if (!leadership || !leadership.root) return [];
   const out = [];
@@ -272,9 +260,8 @@ function halfCapacityPreview(subTeams) {
   return sums;
 }
 
-// TeamForm.js:buildPreview — now leadership-driven. Accepts leadership object and flattens orgGroup DLs.
-// Backward compat: if contactRows/leaderDLs supplied (legacy tests), merge them for equivalence; default new path uses leadership only.
-export function buildPreview({ isShared, customKey, components, primaryComponents, leadership, contactRows, leaderDLs, validPrimaryComponents }) {
+// TeamForm.js:buildPreview — leadership-driven. Contacts retired (reporter/component covers).
+export function buildPreview({ isShared, customKey, components, primaryComponents, leadership, validPrimaryComponents }) {
   const comps = dedupeTrim((components || []).filter(Boolean));
   if (comps.length === 0) return '(add at least one component to preview)';
   const shared = 'ENG, FEAT, ONCALL, TH, SDL, TECHPUBS, SR, LEG, ACP, LBDR';
@@ -290,31 +277,9 @@ export function buildPreview({ isShared, customKey, components, primaryComponent
   if (primaryCandidates.length > 0) {
     innerParts.push(`"primary component" in (${primaryCandidates.map(c => `"${esc(c)}"`).join(', ')})`);
   }
-  const dl = [];
-  // Primary source: leadership tree orgGroups
-  if (leadership) {
-    dl.push(...flattenLeadershipToDLs(leadership));
-  }
-  // Backward compat for fixture parity: merge legacy leaderDLs + contactRows DLs if supplied
-  const legacyDLs = dedupeTrim(leaderDLs || []).map(v => String(v).trim()).filter(Boolean);
-  dl.push(...legacyDLs);
-  if (contactRows && typeof contactRows === 'object') {
-    for (const r of Object.values(contactRows)) {
-      if (!r || !r.entries || r.dotted) continue;
-      if (r.isDL) dl.push(...dedupeTrim(r.entries));
-    }
-  }
-  const handles = [];
-  if (contactRows && typeof contactRows === 'object') {
-    for (const r of Object.values(contactRows)) {
-      if (!r || !r.entries || r.dotted) continue;
-      if (!r.isDL) handles.push(...dedupeTrim(r.entries));
-    }
-  }
+  const dl = leadership ? flattenLeadershipToDLs(leadership) : [];
   const dlParts = dedupeTrim(dl).map(v => `membersOf("${esc(v)}")`);
-  const handleParts = dedupeTrim(handles);
-  const assignee = [...dlParts, ...handleParts];
-  if (assignee.length) innerParts.push(`assignee in (${assignee.join(', ')})`);
+  if (dlParts.length) innerParts.push(`assignee in (${dlParts.join(', ')})`);
   innerParts.push(`issuetype in ("Era Oncall", "ERA Oncall")`);
   const inner = innerParts.join(' OR ');
   if (isShared) return `project in (${shared}) AND (${inner})`;
@@ -374,20 +339,10 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
   });
   const [subTeams, setSubTeams] = useState(() => normalizeSubTeams(initialTeam?.subTeams || initialTeam?.sub_teams || []));
   const [advancedOpen, setAdvancedOpen] = useState(false);
-  const [contactsLegacyOpen, setContactsLegacyOpen] = useState(false);
   const suggestedList = useMemo(() => dedupeTrim(suggestedComponents), [suggestedComponents]);
   const dedicatedList = useMemo(() => dedupeTrim(dedicatedComponents), [dedicatedComponents]);
   const [baseFilter, setBaseFilter] = useState(initialTeam?.baseFilter || initialTeam?.base_jql || '');
   const [leadership, setLeadership] = useState(() => initialTeam?.leadership || null);
-  const [contactRows, setContactRows] = useState(() => {
-    const init = {};
-    for (const r of CONTACT_ROWS) {
-      const existing = initialTeam?.contacts?.[r.key];
-      if (existing) init[r.key] = { entries: existing.entries || [], isDL: Boolean(existing.isDL), dotted: Boolean(existing.dotted) };
-      else init[r.key] = { entries: [], isDL: false, dotted: false };
-    }
-    return init;
-  });
   const [selection, setSelection] = useState({
     projectKey: initialTeam?.projectKey || initialTeam?.custom_project_key?.split(',')[0]?.trim() || '',
     boardId: initialTeam?.boardId != null ? String(initialTeam.boardId) : '',
@@ -403,13 +358,6 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
   const handleName = (value) => {
     setName(value);
     if (!idTouched) setTeamId(slugifyTeamId(value));
-  };
-
-  const handleContactChange = (key, entries) => {
-    setContactRows(prev => ({ ...prev, [key]: { ...prev[key], entries } }));
-  };
-  const handleContactToggle = (key, field = 'isDL') => {
-    setContactRows(prev => ({ ...prev, [key]: { ...prev[key], [field]: !prev[key][field] } }));
   };
 
   const [validPrimaryComponents, setValidPrimaryComponents] = useState(null);
@@ -461,11 +409,8 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
     return primarySuggestions.filter(s => s.toLowerCase().includes(token));
   }, [primarySuggestions, primaryParentFilter]);
 
-  // Preview uses leadership-driven DLs; contactRows only for backward-compat fixture parity
   const leadershipDLs = useMemo(() => flattenLeadershipToDLs(leadership), [leadership]);
   const previewJql = buildPreview({ isShared, customKey, components, primaryComponents, leadership, validPrimaryComponents });
-  // For fixture equivalence check, also compute legacy-included preview (used only in comment/verification, not save)
-  // const _legacyParityPreview = buildPreview({ isShared, customKey, components, primaryComponents, leadership, contactRows, leaderDLs: [], validPrimaryComponents });
 
   const [baseFilterTouched, setBaseFilterTouched] = useState(false);
   React.useEffect(() => { if (!baseFilterTouched) setBaseFilter(previewJql); }, [previewJql]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -492,15 +437,6 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
     setBaseFilter(initialTeam?.baseFilter || initialTeam?.base_jql || '');
     setLeadership(initialTeam?.leadership || null);
     setBaseFilterTouched(false);
-    setContactRows(() => {
-      const init = {};
-      for (const r of CONTACT_ROWS) {
-        const existing = initialTeam?.contacts?.[r.key];
-        if (existing) init[r.key] = { entries: existing.entries || [], isDL: Boolean(existing.isDL), dotted: Boolean(existing.dotted) };
-        else init[r.key] = { entries: [], isDL: false, dotted: false };
-      }
-      return init;
-    });
     setSubTeams(normalizeSubTeams(initialTeam?.subTeams || initialTeam?.sub_teams || []));
     setSelection({
       projectKey: initialTeam?.projectKey || initialTeam?.custom_project_key?.split(',')[0]?.trim() || '',
@@ -553,15 +489,7 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
     }
     setSaving(true);
     setSaveError('');
-    // Contacts: default {} (leadership drives JQL). Only include if legacy section explicitly opened.
-    const contacts = contactsLegacyOpen ? (() => {
-      const out = {};
-      for (const r of CONTACT_ROWS) {
-        const row = contactRows[r.key];
-        if (row && row.entries && row.entries.length) out[r.key] = row;
-      }
-      return out;
-    })() : {};
+    const contacts = {}; // retired: reporter/component covers, leadership drives assignee JQL
     const boardIdNum = selection.boardId ? Number(String(selection.boardId).trim()) : null;
     // A30 universal delivery defaults — companions (release companions/gap/disciplines/componentProjects) are global SoT
     // (server/config/deliveryDefaults.json via GET /api/config/delivery-defaults). Per-team extra removed; send [] = inherited.
@@ -916,29 +844,6 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
                 </div>
               </div>
               {tcmsError && <div style={fieldError}>{tcmsError}</div>}
-            </div>
-
-            {/* Contacts legacy — deprecated read-only hidden behind Advanced */}
-            <div style={{ marginBottom: '12px', border: '1px dashed #fca5a5', borderRadius: '6px', padding: '10px', background: '#fef2f2' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <label style={{ fontSize: '13px', fontWeight: 600 }}>Contacts — deprecated (legacy)</label>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px' }}><input type="checkbox" checked={contactsLegacyOpen} onChange={e => setContactsLegacyOpen(e.target.checked)} /> Show legacy contacts</label>
-              </div>
-              <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>Deprecated — leadership drives JQL. Only visible when explicitly opened. Default <code>contacts: {`{}`}</code>.</p>
-              {contactsLegacyOpen && CONTACT_ROWS.map(row => (
-                <div key={row.key} style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center', marginBottom: '6px', marginTop: '6px' }}>
-                  <div style={{ flex: '1 1 220px', minWidth: '200px' }}>
-                    <label htmlFor={`contact-${row.key}`} style={{ fontSize: '12px', fontWeight: 500 }}>{row.label}</label>
-                    <ChipInput value={contactRows[row.key].entries} onChange={v => handleContactChange(row.key, v)} placeholder={`Add ${row.label} handles/DLs`} suggestions={[]} />
-                  </div>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '12px', flex: '0 0 100px' }}>
-                    <input id={`contact-${row.key}-dl`} type="checkbox" checked={contactRows[row.key].isDL} onChange={() => handleContactToggle(row.key, 'isDL')} /> DL
-                  </label>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '12px', flex: '0 0 80px' }}>
-                    <input id={`contact-${row.key}-dotted`} type="checkbox" checked={Boolean(contactRows[row.key].dotted)} onChange={() => handleContactToggle(row.key, 'dotted')} /> Dotted
-                  </label>
-                </div>
-              ))}
             </div>
 
             <div style={{ marginBottom: '12px', border: '1px solid #c7d2fe', borderRadius: '6px', padding: '10px', background: '#eef2ff' }}>

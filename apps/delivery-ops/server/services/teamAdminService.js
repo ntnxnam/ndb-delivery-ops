@@ -8,8 +8,7 @@
  *  - custom_project_key (comma-separated, e.g. "ERA,NDBECO")
  *  - components (string[])
  *  - leader_outlook_dls (string[])
- *  - contacts: { team, serv_team, doc_team, security_team, legal, documentation, trade_compliance, others }
- *    each { entries: string[], isDL: boolean, dotted?: boolean }  — DL + Dotted checkboxes per row
+ *  - contacts: retired — always {} (reporter/component covers, leadership drives assignee JQL)
  *  - base_jql + baseFilter (both set to generated JQL for downstream compat)
  */
 
@@ -33,15 +32,15 @@ function getAllowedUsersPath() { return process.env.ALLOWED_USERS_PATH || proces
 const TEAM_ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,39}$/;
 const PROJECT_KEY_PATTERN = /^[A-Z][A-Z0-9_]+$/;
 const LEGACY_FIELDS = ['projectType', 'versionPatterns', 'sprintBaseFilter'];
-const CONTACT_ROW_KEYS = ['team', 'serv_team', 'doc_team', 'security_team', 'legal', 'documentation', 'trade_compliance', 'others'];
+const CONTACT_ROW_KEYS = ['team', 'serv_team', 'doc_team', 'security_team', 'legal', 'documentation', 'trade_compliance', 'others']; // retired — kept for normalizeContacts backward compat
 
 // Shared projects — single source in teamBaseJqlService; mirrored here for CJS compat (keep in sync via CONSOLIDATION.md #B1)
 // ONCALL, TH, ACP, LBDR are active shared (not legacy) — shared is ENG+FEAT/ONCALL/TH/SDL/TECHPUBS/SR/LEG/ACP/LBDR (10)
 const SHARED_PROJECTS_ALL = ['ENG', 'FEAT', 'ONCALL', 'TH', 'SDL', 'TECHPUBS', 'SR', 'LEG', 'ACP', 'LBDR'];
 
 function shouldRegenerateJql(team) {
-  // teamAdminService.js:41 shouldRegenerateJql — also regenerates when primaryComponents changes (spec 2026-12-16)
-  if (team.is_shared_project !== undefined || team.components !== undefined || team.primaryComponents !== undefined || team.custom_project_key !== undefined || team.contacts !== undefined) return true;
+  // contacts retired — no longer triggers JQL regeneration (reporter/component covers, leadership drives assignee)
+  if (team.is_shared_project !== undefined || team.components !== undefined || team.primaryComponents !== undefined || team.custom_project_key !== undefined || team.leadership !== undefined || team.leader_outlook_dls !== undefined) return true;
   // Also regenerate if baseFilter/base_jql was provided verbatim and contains blacklisted/invalid primary values.
   // Prevents bypass via direct JQL injection when components not changed (P1 item 4).
   if (containsBlacklistedPrimaryInJql(team.baseFilter) || containsBlacklistedPrimaryInJql(team.base_jql)) return true;
@@ -106,26 +105,9 @@ function parseCommaList(v) {
 
 function esc(v) { return String(v).replace(/\\/g, '\\\\').replace(/"/g, '\\"'); }
 
-function normalizeContacts(raw) {
-  if (!raw || typeof raw !== 'object') return {};
-  const out = {};
-  for (const key of CONTACT_ROW_KEYS) {
-    const row = raw[key];
-    if (!row) continue;
-    if (Array.isArray(row)) {
-      // legacy array → treat as handles
-      out[key] = { entries: dedupeTrim(row), isDL: false, dotted: false };
-    } else if (typeof row === 'object') {
-      const entries = Array.isArray(row.entries) ? dedupeTrim(row.entries) : parseCommaList(row.entries || row.values || row.value);
-      const isDL = Boolean(row.isDL ?? row.is_dl ?? row.dl ?? false);
-      const dotted = Boolean(row.dotted ?? row.is_dotted ?? false);
-      if (entries.length) out[key] = { entries, isDL, dotted };
-    } else if (typeof row === 'string') {
-      const entries = parseCommaList(row);
-      if (entries.length) out[key] = { entries, isDL: false, dotted: false };
-    }
-  }
-  return out;
+// contacts retired — normalize to {} for backward compat (old data preserved but ignored in JQL)
+function normalizeContacts(_raw) {
+  return {};
 }
 
 function normalizeComponentOwnership(raw) {
@@ -442,8 +424,21 @@ function normalizeCapacityConfig(raw) {
   return out;
 }
 
+function flattenLeadershipToDLs(leadership) {
+  if (!leadership || !leadership.root) return [];
+  const out = [];
+  const visit = (node) => {
+    if (!node) return;
+    if (node.orgGroup && String(node.orgGroup).trim()) out.push(String(node.orgGroup).trim());
+    const children = Array.isArray(node.children) ? node.children : [];
+    for (const c of children) visit(c);
+  };
+  visit(leadership.root);
+  return dedupeTrim(out);
+}
+
 function buildBaseJqlFromTeam(team, opts = {}) {
-  // teamAdminService.js:157 buildBaseJqlFromTeam — respects primaryComponents (optional); only adds primary clause if non-empty (spec 2026-12-16)
+  // contacts retired — assignee JQL from leadership flattened DLs + leader_outlook_dls only (reporter/component covers)
   const comps = Array.isArray(team.components) ? dedupeTrim(team.components) : [];
   if (comps.length === 0) return null;
 
@@ -451,22 +446,11 @@ function buildBaseJqlFromTeam(team, opts = {}) {
   const customRaw = team.custom_project_key || team.customProjectKey || null;
   const customKeys = customRaw ? dedupeTrim(String(customRaw).split(/[,;]+/).map(s => s.trim().toUpperCase()).filter(Boolean)) : [];
 
-  // Collect DLs/handles from 8 contact rows + Leadership DLs (PM/Dev/QA) auto-included in JQL assignee
-  const contacts = team.contacts || {};
-  const dlList = [];
-  const handleList = [];
-  for (const key of CONTACT_ROW_KEYS) {
-    const row = contacts[key];
-    if (!row || !Array.isArray(row.entries) || row.dotted) continue; // dotted = not in team JQL
-    if (row.isDL) dlList.push(...row.entries);
-    else handleList.push(...row.entries);
-  }
-  // Leadership DLs (3) automatically become assignee DLs — no re-typing needed
   const leaderDLs = Array.isArray(team.leader_outlook_dls) ? team.leader_outlook_dls : [];
+  const leadershipDLs = flattenLeadershipToDLs(team.leadership);
 
-  const dlParts = dedupeTrim([...leaderDLs, ...dlList]).map(dl => `membersOf("${esc(dl)}")`);
-  const handleParts = dedupeTrim(handleList);
-  const assigneeParts = [...dlParts, ...handleParts];
+  const dlParts = dedupeTrim([...leaderDLs, ...leadershipDLs]).map(dl => `membersOf("${esc(dl)}")`);
+  const assigneeParts = [...dlParts];
 
   const componentClause = `component in (${comps.map(c => /\s/.test(c) || c.includes('"') ? `"${esc(c)}"` : c).join(', ')})`;
   // Primary component: optional — only if primaryComponents non-empty. If opts.validPrimaryComponents allowlist supplied (from live JIRA validation), use it; otherwise use team.primaryComponents.
@@ -690,12 +674,9 @@ function pickManagedFields(body) {
     if (raw == null) fields.subTeams = null;
     else fields.subTeams = normalizeSubTeams(raw);
   }
-  // Support legacy contacts shape from old admin: contacts as flat
+  // contacts retired — legacy flat contacts ignored (always {}), kept for backward compat read
   if (body.documentation_contacts !== undefined || body.devex_contacts !== undefined || body.serviceability_contacts !== undefined) {
-    fields.contacts = fields.contacts || {};
-    if (body.documentation_contacts) fields.contacts.documentation = { entries: parseCommaList(body.documentation_contacts), isDL: false };
-    if (body.devex_contacts) fields.contacts.documentation = { entries: parseCommaList(body.documentation_contacts), isDL: false };
-    if (body.serviceability_contacts) fields.contacts.others = { entries: parseCommaList(body.serviceability_contacts), isDL: false };
+    fields.contacts = {};
   }
   return fields;
 }
@@ -925,22 +906,9 @@ function updateTeam(teamId, body = {}, opts = {}) {
   if (incomingFields.capacity === null) delete merged.capacity;
   if (body.subTeams === undefined && body.sub_teams === undefined && existing.subTeams) merged.subTeams = existing.subTeams;
   if (incomingFields.subTeams === null) delete merged.subTeams;
-  if (body.contacts !== undefined) {
-    const incomingRaw = body.contacts || {};
-    const normalized = pickManagedFields(body).contacts || {};
-    const nextContacts = { ...(existing.contacts || {}) };
-    for (const k of CONTACT_ROW_KEYS) {
-      if (Object.prototype.hasOwnProperty.call(incomingRaw, k)) {
-        if (normalized[k]) nextContacts[k] = normalized[k];
-        else delete nextContacts[k];
-      } else if (normalized[k]) {
-        nextContacts[k] = normalized[k];
-      }
-    }
-    merged.contacts = nextContacts;
-  } else if (existing.contacts) {
-    merged.contacts = existing.contacts;
-  }
+  // contacts retired — always {} on write, preserve existing on read for backward compat
+  if (body.contacts !== undefined) merged.contacts = {};
+  else if (existing.contacts) merged.contacts = existing.contacts;
   let team = stripLegacy(merged);
   team = enrichTeamWithJql(team, opts);
   assertValidTeam(team);
@@ -999,22 +967,8 @@ async function updateTeamValidated(teamId, body = {}, jira) {
   if (incomingFields.capacity === null) delete merged.capacity;
   if (body.subTeams === undefined && body.sub_teams === undefined && existing.subTeams) merged.subTeams = existing.subTeams;
   if (incomingFields.subTeams === null) delete merged.subTeams;
-  if (body.contacts !== undefined) {
-    const incomingRaw = body.contacts || {};
-    const normalized = pickManagedFields(body).contacts || {};
-    const nextContacts = { ...(existing.contacts || {}) };
-    for (const k of CONTACT_ROW_KEYS) {
-      if (Object.prototype.hasOwnProperty.call(incomingRaw, k)) {
-        if (normalized[k]) nextContacts[k] = normalized[k];
-        else delete nextContacts[k];
-      } else if (normalized[k]) {
-        nextContacts[k] = normalized[k];
-      }
-    }
-    merged.contacts = nextContacts;
-  } else if (existing.contacts) {
-    merged.contacts = existing.contacts;
-  }
+  if (body.contacts !== undefined) merged.contacts = {};
+  else if (existing.contacts) merged.contacts = existing.contacts;
   let team = stripLegacy(merged);
   team = await enrichTeamWithJqlValidated(team, jira);
   assertValidTeam(team);

@@ -29,10 +29,10 @@ export interface BuildBaseJqlParams {
   isSharedProject: boolean;
   customProjectKey: string | null; // comma-separated e.g. "ERA,NDBECO" or null
   components: string[]; // required, at least 1
-  // Aggregated assignee DLs/Handles across 8 contact rows — caller merges them
-  assigneeDLs: string[]; // DL names → membersOf("...")
-  assigneeHandles: string[]; // Jira handles → direct
-  // Leadership DLs (PM, Dev, QA) — 3 Outlook DLs that automatically become assignee DLs (membersOf) for JQL
+  // contacts retired — assignee now from leadership DLs only (reporter/component covers)
+  assigneeDLs?: string[]; // deprecated: always [] (contacts ignored)
+  assigneeHandles?: string[]; // deprecated: always [] (contacts ignored)
+  // Leadership DLs (flattened orgGroup from leadership tree + legacy leader_outlook_dls) → membersOf for JQL
   leaderOutlookDLs?: string[];
   // Optional: include legacy projects in shared set (default false to keep JQL minimal)
   includeLegacy?: boolean;
@@ -96,10 +96,10 @@ function buildInnerOr(params: BuildBaseJqlParams): string {
     parts.push(`"primary component" in (${primaryCandidates.map(c => `"${esc(c)}"`).join(', ')})`);
   }
 
-  // assignee in (...) — membersOf for DLs + direct handles + Leadership DLs (PM/Dev/QA auto-included)
+  // assignee in (...) — leadership flattened DLs only (contacts retired, reporter/component covers)
   const leaderDLs = dedupeAndTrim(params.leaderOutlookDLs || []);
-  const dlParts = dedupeAndTrim([...leaderDLs, ...params.assigneeDLs]).map(dl => `membersOf("${esc(dl)}")`);
-  const handleParts = dedupeAndTrim(params.assigneeHandles);
+  const dlParts = dedupeAndTrim([...leaderDLs, ...(params.assigneeDLs || [])]).map(dl => `membersOf("${esc(dl)}")`);
+  const handleParts = dedupeAndTrim(params.assigneeHandles || []);
   const allAssignee = [...dlParts, ...handleParts];
   if (allAssignee.length > 0) {
     parts.push(`assignee in (${allAssignee.join(', ')})`);
