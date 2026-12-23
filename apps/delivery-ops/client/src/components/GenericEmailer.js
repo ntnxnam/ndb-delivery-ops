@@ -241,7 +241,9 @@ function GenericEmailer() {
     const selectedCCRecipients = (genericEmailerConfig.optionalCCRecipients || [])
       .filter((_, i) => optionalCCChecked[String(i)]);
     try {
+      const teamId2 = (()=>{ try { return localStorage.getItem('selectedTeamId') || localStorage.getItem('teamId') || ''; } catch { return ''; } })();
       await authenticatedPost('/api/email/schedules', {
+        teamId: teamId2 || undefined,
         name: scheduleName.trim() || jql.slice(0, 40),
         jql: jql.trim(),
         selectedFieldIds: selectedFieldIdsInOrder,
@@ -314,7 +316,9 @@ function GenericEmailer() {
     const optionalCCRecipients = (genericEmailerConfig.optionalCCRecipients || [])
       .filter((_, i) => optionalCCChecked[String(i)]);
     try {
+      const teamId = (()=>{ try { return localStorage.getItem('selectedTeamId') || localStorage.getItem('teamId') || ''; } catch { return ''; } })();
       await authenticatedPost('/api/email/send-generic-reminder', {
+        teamId: teamId || undefined,
         selectedFieldIdsInOrder,
         issuesPayload: issues,
         toRecipients: toRecipients.trim() || undefined,

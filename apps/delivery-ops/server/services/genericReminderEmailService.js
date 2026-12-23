@@ -4,8 +4,8 @@
 const { sendEmailDirect, parseEmailRecipients, formatDateForEmail } = require('./emailService');
 const { usernameToEmail, extractEmailFromJiraUser, extractEmailsFromJiraUserArray } = require('./userService');
 const { formatGenericEmailerCellValue } = require('../utils/emailFormatter');
-const genericEmailerCCConfig = require('../config/genericEmailerCCConfig.json');
 const { JIRA_BASE_URL } = require('../config/api');
+function getGenericEmailerCCForTeam(teamId) { try { const { getGenericEmailerCC } = require('../utils/teamConfig'); return getGenericEmailerCC(teamId); } catch { return { defaultCC: [], optionalCCRecipients: [] }; } }
 
 /**
  * Send a generic reminder email with the given payload.
@@ -35,6 +35,7 @@ async function sendGenericReminderEmail(options) {
     subject: subjectInput,
     notes: notesInput,
     isTest = false
+    teamId = null,
   } = options;
 
   const toEmails = toRecipients && String(toRecipients).trim()
@@ -48,7 +49,8 @@ async function sendGenericReminderEmail(options) {
   }
   const toEmailList = toEmails.length > 0 ? toEmails.join(', ') : fromEmail;
 
-  const defaultCCNormalized = parseEmailRecipients((Array.isArray(genericEmailerCCConfig.defaultCC) ? genericEmailerCCConfig.defaultCC : []).join(', '));
+  const _cc = getGenericEmailerCCForTeam(teamId);
+  const defaultCCNormalized = parseEmailRecipients((Array.isArray(_cc.defaultCC) ? _cc.defaultCC : []).join(', '));
   const ccEmails = new Set(defaultCCNormalized.filter(Boolean));
   if (senderEmailForCC) ccEmails.add(senderEmailForCC);
   if (Array.isArray(selectedCCRecipients) && selectedCCRecipients.length > 0) {

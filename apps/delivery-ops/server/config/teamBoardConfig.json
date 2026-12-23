@@ -781,6 +781,21 @@
         "smtp": {
           "from": "smtp.ndb.team@nutanix.com"
         }
+      },
+      "genericEmailerCC": {
+        "defaultCC": [
+          "namratha.singh@nutanix.com"
+        ],
+        "optionalCCRecipients": [
+          "namratha.singh",
+          "bharath",
+          "ashish.kumar",
+          "ashish.mohindroo",
+          "nkumar",
+          "anil.madan",
+          "jovan.cukalovic",
+          "karan.singh"
+        ]
       }
     },
     {

@@ -552,6 +552,22 @@ function getDependencyView(teamId) {
   if (!n.ndbProjects.length && Array.isArray(team.homeProjects) && team.homeProjects.length) n.ndbProjects = team.homeProjects.map((v) => String(v).trim().toUpperCase()).filter(Boolean);
   return n;
 }
+function normalizeLeaderOrg(raw) {
+  if (raw == null) return null;
+  if (typeof raw !== 'object' || Array.isArray(raw)) return { root: '', rootChain: [], leaders: [] };
+  const out = {};
+  if (raw.root !== undefined) out.root = String(raw.root || '').trim();
+  if (raw.rootChain !== undefined) out.rootChain = Array.isArray(raw.rootChain) ? raw.rootChain : [];
+  if (raw.leaders !== undefined) out.leaders = Array.isArray(raw.leaders) ? raw.leaders : [];
+  if (!Object.keys(out).length) return null;
+  return out;
+}
+function getLeaderOrg(teamId) {
+  const team = getTeamById(teamId);
+  if (!team || !team.leaderOrg || typeof team.leaderOrg !== 'object') return null;
+  return team.leaderOrg;
+}
+
 function normalizeCfdcfi(raw) {
   if (raw == null) return null;
   if (typeof raw !== 'object' || Array.isArray(raw)) return { teams: {} };
@@ -594,6 +610,47 @@ function getEmailDefaultCC(teamId) { return getEmailConfig(teamId).defaultCC; }
 function getEmailDefaultTo(teamId) { return getEmailConfig(teamId).defaultTo; }
 function getEmailSmtpFrom(teamId) { return getEmailConfig(teamId).smtp.from; }
 function getSmtpHost() { try { const raw = require('fs').readFileSync(EMAIL_CONFIG_PATH, 'utf8'); const cfg = raw && raw.trim() ? JSON.parse(raw) : {}; return cfg?.smtp?.host || ''; } catch { return ''; } }
+
+// ── Generic Emailer CC per-team (A25) — defaultCC/optionalCCRecipients; projectTeamFields org-wide stays global ──
+const GENERIC_EMAILER_CC_CONFIG_PATH = process.env.GENERIC_EMAILER_CC_CONFIG_PATH || path.join(__dirname, '..', 'config', 'genericEmailerCCConfig.json');
+function normalizeGenericEmailerCC(raw) {
+  if (raw == null) return null;
+  if (typeof raw !== 'object' || Array.isArray(raw)) return { defaultCC: [], optionalCCRecipients: [] };
+  const out = {};
+  if (raw.defaultCC !== undefined) out.defaultCC = Array.isArray(raw.defaultCC) ? dedupeEmails(raw.defaultCC) : dedupeEmails(String(raw.defaultCC).split(/[,;\n]+/));
+  if (raw.optionalCCRecipients !== undefined) out.optionalCCRecipients = Array.isArray(raw.optionalCCRecipients) ? dedupeEmails(raw.optionalCCRecipients) : dedupeEmails(String(raw.optionalCCRecipients).split(/[,;\n]+/));
+  if (Object.keys(out).length === 0) return null;
+  return out;
+}
+function getGenericEmailerCC(teamId) {
+  const team = getTeamById(teamId);
+  if (team && team.genericEmailerCC && typeof team.genericEmailerCC === 'object' && !Array.isArray(team.genericEmailerCC)) {
+    const g = team.genericEmailerCC;
+    return { defaultCC: Array.isArray(g.defaultCC) ? [...g.defaultCC] : [], optionalCCRecipients: Array.isArray(g.optionalCCRecipients) ? [...g.optionalCCRecipients] : [] };
+  }
+  try { const raw = fs.readFileSync(GENERIC_EMAILER_CC_CONFIG_PATH, 'utf8'); const cfg = raw && raw.trim() ? JSON.parse(raw) : {}; return { defaultCC: Array.isArray(cfg.defaultCC) ? [...cfg.defaultCC] : [], optionalCCRecipients: Array.isArray(cfg.optionalCCRecipients) ? [...cfg.optionalCCRecipients] : [] }; } catch { return { defaultCC: [], optionalCCRecipients: [] }; }
+}
+function getGenericEmailerProjectTeamFields() { try { const raw = fs.readFileSync(GENERIC_EMAILER_CC_CONFIG_PATH, 'utf8'); const cfg = raw && raw.trim() ? JSON.parse(raw) : {}; return Array.isArray(cfg.projectTeamFields) ? cfg.projectTeamFields : []; } catch { return []; } }
+
+// ── Email Sender CC per-team (A24) — defaultCC; projectTeamFields org-wide stays global ──
+const EMAIL_SENDER_CC_CONFIG_PATH = process.env.EMAIL_SENDER_CC_CONFIG_PATH || path.join(__dirname, '..', 'config', 'emailSenderCCConfig.json');
+function normalizeEmailSenderCC(raw) {
+  if (raw == null) return null;
+  if (typeof raw !== 'object' || Array.isArray(raw)) return { defaultCC: [] };
+  const out = {};
+  if (raw.defaultCC !== undefined) out.defaultCC = Array.isArray(raw.defaultCC) ? dedupeEmails(raw.defaultCC) : dedupeEmails(String(raw.defaultCC).split(/[,;\n]+/));
+  if (Object.keys(out).length === 0) return null;
+  return out;
+}
+function getEmailSenderCC(teamId) {
+  const team = getTeamById(teamId);
+  if (team && team.emailSenderCC && typeof team.emailSenderCC === 'object' && !Array.isArray(team.emailSenderCC)) {
+    const e = team.emailSenderCC;
+    return { defaultCC: Array.isArray(e.defaultCC) ? [...e.defaultCC] : [] };
+  }
+  try { const raw = fs.readFileSync(EMAIL_SENDER_CC_CONFIG_PATH, 'utf8'); const cfg = raw && raw.trim() ? JSON.parse(raw) : {}; return { defaultCC: Array.isArray(cfg.defaultCC) ? [...cfg.defaultCC] : [] }; } catch { return { defaultCC: [] }; }
+}
+function getEmailSenderDefaultCC(teamId) { return getEmailSenderCC(teamId).defaultCC; }
 
 // ── OnCall per-team (A19) — onCallProject + reportDefaults; global customfield_/jiraBaseUrl stay in oncallConfig.json ──
 function normalizeOncall(raw) {
@@ -740,12 +797,22 @@ module.exports = {
   getEmailDefaultTo,
   getEmailSmtpFrom,
   getSmtpHost,
+  GENERIC_EMAILER_CC_CONFIG_PATH,
+  normalizeGenericEmailerCC,
+  getGenericEmailerCC,
+  getGenericEmailerProjectTeamFields,
+  EMAIL_SENDER_CC_CONFIG_PATH,
+  normalizeEmailSenderCC,
+  getEmailSenderCC,
+  getEmailSenderDefaultCC,
   normalizeOncall,
   getOncallConfig,
   getOnCallProject,
   getReportDefaults,
   normalizeDependencyView,
   getDependencyView,
+  normalizeLeaderOrg,
+  getLeaderOrg,
   normalizeCfdcfi,
   getCfdcfiConfig,
   getCfdcfiTeams,

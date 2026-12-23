@@ -3,7 +3,8 @@
  * Sends Generic Emailer (JQL results as table) email.
  */
 
-const genericEmailerCCConfig = require('../../config/genericEmailerCCConfig.json');
+let _genericEmailerCCFields = []; try { _genericEmailerCCFields = require('../../config/genericEmailerCCConfig.json').projectTeamFields || []; } catch {} // projectTeamFields org-wide stays global
+function getProjectTeamFieldsGlobal() { try { return require('../../config/genericEmailerCCConfig.json').projectTeamFields || []; } catch { return _genericEmailerCCFields; } }
 const logger = require('../../utils/logger');
 const { emailLimiter } = require('../../middleware/security');
 const { validateJiraTokenMiddleware } = require('../../middleware/auth/jira');
@@ -55,10 +56,11 @@ function register(router) {
         return res.status(400).json({ success: false, error: 'issuesPayload is required and must be an array of issues' });
       }
 
+      const _ptf = getProjectTeamFieldsGlobal();
       const projectTeamFieldIds = Array.isArray(includeProjectTeam)
         ? includeProjectTeam
-        : (includeProjectTeam === true && genericEmailerCCConfig.projectTeamFields)
-          ? (genericEmailerCCConfig.projectTeamFields.map(f => f.id))
+        : (includeProjectTeam === true && _ptf)
+          ? (_ptf.map(f => f.id))
           : [];
 
       const subjectForLog = (subjectInput && String(subjectInput).trim() ? subjectInput : 'NDB Reminder') + ' – ' + formatDateForEmail();
@@ -71,6 +73,7 @@ function register(router) {
         { username, ip: userIp, userAgent, type: 'generic-reminder' }
       );
 
+      const teamIdForCC = req.body?.teamId || req.body?.productId || req.query?.teamId || req.headers['x-team-id'] || null;
       const result = await sendGenericReminderEmail({
         fromEmail: userEmail,
         fromUsername: req.username,
@@ -82,7 +85,8 @@ function register(router) {
         selectedCCRecipients,
         subject: subjectInput,
         notes: notesInput,
-        isTest: isTest === true
+        isTest: isTest === true,
+        teamId: teamIdForCC
       });
 
       logger.email.sent(

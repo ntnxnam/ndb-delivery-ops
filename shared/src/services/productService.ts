@@ -553,6 +553,16 @@ export class ProductService {
   getMustFixLeadershipCC(productId: string): string[] { return this.getReleaseEmailCC(productId).mustFixLeadershipCC; }
   getVersionDRIs(productId: string): Record<string, string[]> { return this.getReleaseEmailCC(productId).versionDRIs; }
 
+  // ── Email Sender CC per-team (A24) — defaultCC; projectTeamFields org-wide stays global ──
+  getEmailSenderCC(productId: string): { defaultCC: string[] } {
+    const p = this.getProduct(productId) as unknown as { emailSenderCC?: { defaultCC?: unknown } };
+    const raw = p.emailSenderCC;
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { defaultCC: [] };
+    const defaultCC = Array.isArray(raw.defaultCC) ? (raw.defaultCC as string[]).map((s) => String(s).trim()).filter(Boolean) : [];
+    return { defaultCC };
+  }
+  getEmailSenderDefaultCC(productId: string): string[] { return this.getEmailSenderCC(productId).defaultCC; }
+
   // ── OnCall per-team (A19) — onCallProject + reportDefaults; missing→defaults, never throw ──
   getOncallConfig(productId: string): { onCallProject: string; reportDefaults: { to: string[]; cc: string[] } } {
     const p = this.getProduct(productId) as unknown as { oncall?: { onCallProject?: unknown; reportDefaults?: unknown } };
@@ -618,6 +628,26 @@ export class ProductService {
   getJiraProjectsForVersions(productId: string, loopProductId?: string): string[] { const pid = loopProductId ? String(loopProductId).trim().toLowerCase() : String(productId).trim().toLowerCase(); const m = this.getQualityLoopProducts(productId); return (m[pid]?.jiraProjectsForVersions || []); }
   getQualityLoopReleasePrefix(productId: string, loopProductId?: string): string { const pid = loopProductId ? String(loopProductId).trim().toLowerCase() : String(productId).trim().toLowerCase(); const m = this.getQualityLoopProducts(productId); return m[pid]?.releasePrefix || ''; }
   getQualityLoopLabelPrefix(productId: string, loopProductId?: string): string { const pid = loopProductId ? String(loopProductId).trim().toLowerCase() : String(productId).trim().toLowerCase(); const m = this.getQualityLoopProducts(productId); return m[pid]?.labelPrefix || ''; }
+
+  // ── A26 leaderOrg per-team (banner when missing) ──────────────────────────
+  getLeaderOrg(productId: string): { root?: string; rootChain?: unknown[]; leaders?: unknown[] } | null {
+    const p = this.getProduct(productId) as unknown as { leaderOrg?: unknown };
+    const v = p.leaderOrg;
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+    return v as { root?: string; rootChain?: unknown[]; leaders?: unknown[] };
+  }
+
+  // ── Generic Emailer CC per-team (A25) — defaultCC/optionalCCRecipients; projectTeamFields org-wide stays global ──
+  getGenericEmailerCC(productId: string): { defaultCC: string[]; optionalCCRecipients: string[] } {
+    const p = this.getProduct(productId) as unknown as { genericEmailerCC?: { defaultCC?: unknown; optionalCCRecipients?: unknown } };
+    const raw = p.genericEmailerCC;
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { defaultCC: [], optionalCCRecipients: [] };
+    const defaultCC = Array.isArray(raw.defaultCC) ? (raw.defaultCC as string[]).map(s=>String(s).trim()).filter(Boolean) : [];
+    const optionalCCRecipients = Array.isArray(raw.optionalCCRecipients) ? (raw.optionalCCRecipients as string[]).map(s=>String(s).trim()).filter(Boolean) : [];
+    return { defaultCC, optionalCCRecipients };
+  }
+  getGenericEmailerDefaultCC(productId: string): string[] { return this.getGenericEmailerCC(productId).defaultCC; }
+  getGenericEmailerOptionalCC(productId: string): string[] { return this.getGenericEmailerCC(productId).optionalCCRecipients; }
 
   // ── Capacity Planning (§6, Inc 3) ─────────────────────────────────────────
   getCapacityConfig(productId: string): import('../types/product.js').CapacityConfig {

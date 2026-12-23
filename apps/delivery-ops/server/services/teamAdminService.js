@@ -516,6 +516,22 @@ function normalizeCfdcfi(raw) {
   if (!Object.keys(out).length) return null;
   return out;
 }
+function normalizeLeaderOrg(raw) {
+  if (raw == null) return null;
+  if (typeof raw !== 'object' || Array.isArray(raw)) throw httpError(400, 'leaderOrg must be { root, rootChain, leaders }');
+  const out = {};
+  if (raw.root !== undefined) out.root = String(raw.root || '').trim();
+  if (raw.rootChain !== undefined) {
+    if (!Array.isArray(raw.rootChain)) throw httpError(400, 'leaderOrg.rootChain must be an array');
+    out.rootChain = raw.rootChain;
+  }
+  if (raw.leaders !== undefined) {
+    if (!Array.isArray(raw.leaders)) throw httpError(400, 'leaderOrg.leaders must be an array');
+    out.leaders = raw.leaders;
+  }
+  if (!Object.keys(out).length) return null;
+  return out;
+}
 function normalizeQualityLoop(raw) {
   if (raw == null) return null;
   if (typeof raw !== 'object' || Array.isArray(raw)) throw httpError(400, 'qualityLoop must be { products: { ndb: { jiraProjectsForVersions, releasePrefix, labelPrefix } } }');
@@ -543,6 +559,24 @@ function normalizeQualityLoop(raw) {
   if (!Object.keys(out).length) return null;
   return out;
 }
+function normalizeEmailSenderCC(raw) {
+  if (raw == null) return null;
+  if (typeof raw !== 'object' || Array.isArray(raw)) throw httpError(400, 'emailSenderCC must be an object { defaultCC }');
+  const out = {};
+  if (raw.defaultCC !== undefined) out.defaultCC = Array.isArray(raw.defaultCC) ? dedupeTrim(raw.defaultCC.map((v) => String(v || '').trim()).filter(Boolean)) : dedupeTrim(String(raw.defaultCC).split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean));
+  if (Object.keys(out).length === 0) return null;
+  return out;
+}
+function normalizeGenericEmailerCC(raw) {
+  if (raw == null) return null;
+  if (typeof raw !== 'object' || Array.isArray(raw)) throw httpError(400, 'genericEmailerCC must be an object { defaultCC, optionalCCRecipients }');
+  const out = {};
+  if (raw.defaultCC !== undefined) out.defaultCC = Array.isArray(raw.defaultCC) ? dedupeTrim(raw.defaultCC.map((v) => String(v || '').trim()).filter(Boolean)) : dedupeTrim(String(raw.defaultCC).split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean));
+  if (raw.optionalCCRecipients !== undefined) out.optionalCCRecipients = Array.isArray(raw.optionalCCRecipients) ? dedupeTrim(raw.optionalCCRecipients.map((v) => String(v || '').trim()).filter(Boolean)) : dedupeTrim(String(raw.optionalCCRecipients).split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean));
+  if (Object.keys(out).length === 0) return null;
+  return out;
+}
+
 function normalizeSystemTest(raw) {
   if (raw == null) return null;
   if (typeof raw !== 'object' || Array.isArray(raw)) throw httpError(400, 'systemTest must be { releases, carryPairs, teamCode, stPulse }');
@@ -836,6 +870,16 @@ function pickManagedFields(body) {
     if (raw == null) fields.releaseEmailCC = null;
     else fields.releaseEmailCC = normalizeReleaseEmailCC(raw);
   }
+  if (body.emailSenderCC !== undefined || body.email_sender_cc !== undefined) {
+    const raw = body.emailSenderCC ?? body.email_sender_cc;
+    if (raw == null) fields.emailSenderCC = null;
+    else fields.emailSenderCC = normalizeEmailSenderCC(raw);
+  }
+  if (body.genericEmailerCC !== undefined || body.generic_emailer_cc !== undefined) {
+    const raw = body.genericEmailerCC ?? body.generic_emailer_cc;
+    if (raw == null) fields.genericEmailerCC = null;
+    else fields.genericEmailerCC = normalizeGenericEmailerCC(raw);
+  }
   if (body.oncall !== undefined) {
     const raw = body.oncall;
     if (raw == null) fields.oncall = null;
@@ -855,6 +899,11 @@ function pickManagedFields(body) {
     const raw = body.qualityLoop ?? body.quality_loop;
     if (raw == null) fields.qualityLoop = null;
     else fields.qualityLoop = normalizeQualityLoop(raw);
+  }
+  if (body.leaderOrg !== undefined || body.leader_org !== undefined) {
+    const raw = body.leaderOrg ?? body.leader_org;
+    if (raw == null) fields.leaderOrg = null;
+    else fields.leaderOrg = normalizeLeaderOrg(raw);
   }
   // contacts retired — legacy flat contacts ignored (always {}), kept for backward compat read
   if (body.documentation_contacts !== undefined || body.devex_contacts !== undefined || body.serviceability_contacts !== undefined) {
@@ -1102,6 +1151,8 @@ function updateTeam(teamId, body = {}, opts = {}) {
   if (incomingFields.systemTest === null) delete merged.systemTest;
   if (body.qualityLoop === undefined && body.quality_loop === undefined && existing.qualityLoop) merged.qualityLoop = existing.qualityLoop;
   if (incomingFields.qualityLoop === null) delete merged.qualityLoop;
+  if (body.leaderOrg === undefined && body.leader_org === undefined && existing.leaderOrg) merged.leaderOrg = existing.leaderOrg;
+  if (incomingFields.leaderOrg === null) delete merged.leaderOrg;
   // contacts retired — always {} on write, preserve existing on read for backward compat
   if (body.contacts !== undefined) merged.contacts = {};
   else if (existing.contacts) merged.contacts = existing.contacts;
@@ -1179,6 +1230,8 @@ async function updateTeamValidated(teamId, body = {}, jira) {
   if (incomingFields.systemTest === null) delete merged.systemTest;
   if (body.qualityLoop === undefined && body.quality_loop === undefined && existing.qualityLoop) merged.qualityLoop = existing.qualityLoop;
   if (incomingFields.qualityLoop === null) delete merged.qualityLoop;
+  if (body.leaderOrg === undefined && body.leader_org === undefined && existing.leaderOrg) merged.leaderOrg = existing.leaderOrg;
+  if (incomingFields.leaderOrg === null) delete merged.leaderOrg;
   if (body.contacts !== undefined) merged.contacts = {};
   else if (existing.contacts) merged.contacts = existing.contacts;
   if (body.releaseColumns === undefined && body.release_columns === undefined && existing.releaseColumns) merged.releaseColumns = existing.releaseColumns;

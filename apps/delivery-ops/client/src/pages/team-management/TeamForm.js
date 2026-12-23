@@ -363,14 +363,18 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
   const [releaseEmailCCDefault, setReleaseEmailCCDefault] = useState(() => (initialTeam?.releaseEmailCC?.defaultCC || []).map((v) => String(v).trim()).filter(Boolean));
   const [releaseEmailCCMustFix, setReleaseEmailCCMustFix] = useState(() => (initialTeam?.releaseEmailCC?.mustFixLeadershipCC || []).map((v) => String(v).trim()).filter(Boolean));
   const [releaseEmailCCVersionDRIs, setReleaseEmailCCVersionDRIs] = useState(() => { const r = initialTeam?.releaseEmailCC?.versionDRIs||{}; return Object.entries(r).map(([version, list])=>({ version, emails: Array.isArray(list)? list.map((s)=>String(s).trim()).filter(Boolean):[] })); });
+  const [emailSenderCC, setEmailSenderCC] = useState(() => (initialTeam?.emailSenderCC?.defaultCC || []).map((v) => String(v).trim()).filter(Boolean));
   const [emailCC, setEmailCC] = useState(() => (initialTeam?.email?.defaultCC || []).map((v) => String(v).trim()).filter(Boolean));
   const [emailTo, setEmailTo] = useState(() => (initialTeam?.email?.defaultTo || []).map((v) => String(v).trim()).filter(Boolean));
   const [emailFrom, setEmailFrom] = useState(() => String(initialTeam?.email?.smtp?.from || '').trim());
+  const [genericEmailerCCDefault, setGenericEmailerCCDefault] = useState(() => (initialTeam?.genericEmailerCC?.defaultCC || []).map((v)=>String(v).trim()).filter(Boolean));
+  const [genericEmailerCCOptional, setGenericEmailerCCOptional] = useState(() => (initialTeam?.genericEmailerCC?.optionalCCRecipients || []).map((v)=>String(v).trim()).filter(Boolean));
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const suggestedList = useMemo(() => dedupeTrim(suggestedComponents), [suggestedComponents]);
   const dedicatedList = useMemo(() => dedupeTrim(dedicatedComponents), [dedicatedComponents]);
   const [baseFilter, setBaseFilter] = useState(initialTeam?.baseFilter || initialTeam?.base_jql || '');
   const [leadership, setLeadership] = useState(() => initialTeam?.leadership || null);
+  const [leaderOrgJson, setLeaderOrgJson] = useState(() => { try { const v=initialTeam?.leaderOrg; return v && typeof v==='object' && Object.keys(v).length ? JSON.stringify(v,null,2) : ''; } catch { return ''; } });
   const [selection, setSelection] = useState({
     projectKey: initialTeam?.projectKey || initialTeam?.custom_project_key?.split(',')[0]?.trim() || '',
     boardId: initialTeam?.boardId != null ? String(initialTeam.boardId) : '',
@@ -466,6 +470,7 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
     { const r=initialTeam?.releaseColumns?.releaseBaseFilters||{}; setReleaseBaseFilters(Object.entries(r).map(([k,v])=>({version:k,filter:String(v)}))); }
     setBaseFilter(initialTeam?.baseFilter || initialTeam?.base_jql || '');
     setLeadership(initialTeam?.leadership || null);
+    try { const v=initialTeam?.leaderOrg; setLeaderOrgJson(v && typeof v==='object' && Object.keys(v).length ? JSON.stringify(v,null,2) : ''); } catch { setLeaderOrgJson(''); }
     setBaseFilterTouched(false);
     setSubTeams(normalizeSubTeams(initialTeam?.subTeams || initialTeam?.sub_teams || []));
     setOnCallProject(String(initialTeam?.oncall?.onCallProject || '').trim().toUpperCase());
@@ -494,9 +499,12 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
     setReleaseEmailCCDefault((initialTeam?.releaseEmailCC?.defaultCC||[]).map((v)=>String(v).trim()).filter(Boolean));
     setReleaseEmailCCMustFix((initialTeam?.releaseEmailCC?.mustFixLeadershipCC||[]).map((v)=>String(v).trim()).filter(Boolean));
     { const r=initialTeam?.releaseEmailCC?.versionDRIs||{}; setReleaseEmailCCVersionDRIs(Object.entries(r).map(([version, list])=>({ version, emails: Array.isArray(list)? list.map((s)=>String(s).trim()).filter(Boolean):[] })) ); }
+    setEmailSenderCC((initialTeam?.emailSenderCC?.defaultCC||[]).map((v)=>String(v).trim()).filter(Boolean));
     setEmailCC((initialTeam?.email?.defaultCC||[]).map((v)=>String(v).trim()).filter(Boolean));
     setEmailTo((initialTeam?.email?.defaultTo||[]).map((v)=>String(v).trim()).filter(Boolean));
     setEmailFrom(String(initialTeam?.email?.smtp?.from||'').trim());
+    setGenericEmailerCCDefault((initialTeam?.genericEmailerCC?.defaultCC||[]).map((v)=>String(v).trim()).filter(Boolean));
+    setGenericEmailerCCOptional((initialTeam?.genericEmailerCC?.optionalCCRecipients||[]).map((v)=>String(v).trim()).filter(Boolean));
     try { const t=initialTeam?.cfdcfi?.teams; setCfdcfiTeamsJson(t && typeof t==='object' && Object.keys(t).length ? JSON.stringify(t,null,2) : ''); } catch { setCfdcfiTeamsJson(''); }
   }, [initialTeam?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -552,6 +560,7 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
       leader_outlook_dls: [],
       contacts,
       leadership,
+      leaderOrg: (()=>{ const t=leaderOrgJson.trim(); if(!t) return null; try{ const p=JSON.parse(t); if(p && typeof p==='object' && !Array.isArray(p) && Object.keys(p).length) return p; }catch{} return null; })(),
       subTeams: subTeams.length ? subTeams : undefined,
       // Universal — companions empty means inherited from deliveryDefaults (global)
       releaseProjects: releasePrimary.trim() ? { primary: releasePrimary.trim().toUpperCase(), companions: [] } : null,
@@ -609,7 +618,9 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
       releaseColumns: (() => { const m={}; for(const r of releaseBaseFilters){ const k=String(r.version||'').trim(); const v=String(r.filter||'').trim(); if(k&&v) m[k]=v; } const d=String(releaseDefaultVersion||'').trim(); const out={}; if(Object.keys(m).length) out.releaseBaseFilters=m; if(d) out.defaultReleaseVersion=d; return Object.keys(out).length?out:null; })(),
       releaseGateDates: (() => { const out={}; for(const r of releaseGateDates){ const v=String(r.version||'').trim(); if(!v||!/^[A-Z0-9][A-Z0-9.\- ]*$/i.test(v)) continue; const g={}; if(r.ecDate) g.ecDate=r.ecDate; if(r.ccDate) g.ccm1Gate={label:'Code Complete',date:r.ccDate,color:'#de350b',style:'solid'}; if(r.cgDate) g.commitGate1={label:'Commit Gate',date:r.cgDate,color:'#ff9800',style:'solid'}; if(r.pgDate) g.promotionGate1={label:'Promotion Gate',date:r.pgDate,color:'#9c27b0',style:'solid'}; if(r.gaDate) g.ga1={label:'GA',date:r.gaDate,color:'#28a745',style:'solid'}; if(Object.keys(g).length) out[v]=g; } return Object.keys(out).length?out:{}; })(),
       releaseEmailCC: (()=>{ const out={}; const d=dedupeTrim(releaseEmailCCDefault), m=dedupeTrim(releaseEmailCCMustFix); if(d.length) out.defaultCC=d; if(m.length) out.mustFixLeadershipCC=m; const v={}; for(const r of releaseEmailCCVersionDRIs){ const k=String(r.version||'').trim(); if(!k) continue; const emails=dedupeTrim((r.emails||[]).map((s)=>String(s).trim()).filter(Boolean)); if(emails.length) v[k]=emails; } if(Object.keys(v).length) out.versionDRIs=v; return Object.keys(out).length?out:null; })(),
+      emailSenderCC: (()=>{ const out={}; const cc=dedupeTrim(emailSenderCC); if(cc.length) out.defaultCC=cc; return Object.keys(out).length?out:null; })(),
       email: (()=>{ const out={}; const cc=dedupeTrim(emailCC), to=dedupeTrim(emailTo); if(cc.length) out.defaultCC=cc; if(to.length) out.defaultTo=to; const f=String(emailFrom||'').trim(); if(f) out.smtp={from:f}; return Object.keys(out).length?out:null; })(),
+      genericEmailerCC: (()=>{ const out={}; const d=dedupeTrim(genericEmailerCCDefault), o=dedupeTrim(genericEmailerCCOptional); if(d.length) out.defaultCC=d; if(o.length) out.optionalCCRecipients=o; return Object.keys(out).length?out:null; })(),
       boardId: Number.isInteger(boardIdNum) && boardIdNum > 0 ? boardIdNum : null,
       sprintCalendar: selection.sprintCalendar,
       baseFilter: baseFilter.trim() || previewJql,
@@ -1029,11 +1040,25 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
             </div>
 
             <div style={{ marginBottom: '12px', border: '1px solid #bae6fd', borderRadius: '6px', padding: '10px', background: '#f0f9ff' }}>
+              <label style={fieldLabel}>Email Sender CC — per-team (A24)</label>
+              <p style={{ fontSize: '11px', color: '#6b7280', margin: '0 0 8px' }}>Saved as teams[].emailSenderCC. projectTeamFields org-wide stays global.</p>
+              <ChipInput value={emailSenderCC} onChange={setEmailSenderCC} placeholder="Add leadership email" suggestions={[]} />
+            </div>
+
+            <div style={{ marginBottom: '12px', border: '1px solid #bae6fd', borderRadius: '6px', padding: '10px', background: '#f0f9ff' }}>
               <label style={fieldLabel}>Email — per-team (A23)</label>
               <p style={{ fontSize: '11px', color: '#6b7280', margin: '0 0 8px' }}>Saved as teams[].email. smtp.host global stays. defaultCC/defaultTo/smtp.from per-team.</p>
               <div style={{ marginBottom: '8px' }}><label style={{ fontSize: '12px', fontWeight: 500 }}>Default CC</label><ChipInput value={emailCC} onChange={setEmailCC} placeholder="Add CC email" suggestions={[]} /></div>
               <div style={{ marginBottom: '8px' }}><label style={{ fontSize: '12px', fontWeight: 500 }}>Default To</label><ChipInput value={emailTo} onChange={setEmailTo} placeholder="Add To email" suggestions={[]} /></div>
               <div><label style={{ fontSize: '12px', fontWeight: 500 }}>SMTP From</label><input style={input} value={emailFrom} onChange={e=>setEmailFrom(e.target.value)} placeholder="smtp.ndb.team@nutanix.com" /></div>
+            </div>
+
+            <div style={{ marginBottom: '12px', border: '1px solid #fed7aa', borderRadius: '6px', padding: '10px', background: '#fff7ed' }}>
+              <label style={fieldLabel}>Generic Emailer CC — per-team (A25)</label>
+              <p style={{ fontSize: '11px', color: '#6b7280', margin: '0 0 8px' }}>Saved as teams[].genericEmailerCC. Missing→banner. defaultCC + optionalCCRecipients. projectTeamFields org-wide stays in genericEmailerCCConfig.json.</p>
+              <div style={{ marginBottom: '8px' }}><label style={{ fontSize: '12px', fontWeight: 500 }}>Default CC</label><ChipInput value={genericEmailerCCDefault} onChange={setGenericEmailerCCDefault} placeholder="Add email e.g. namratha.singh@nutanix.com" suggestions={[]} /></div>
+              <div><label style={{ fontSize: '12px', fontWeight: 500 }}>Optional CC Recipients (chips)</label><ChipInput value={genericEmailerCCOptional} onChange={setGenericEmailerCCOptional} placeholder="Add username e.g. bharath" suggestions={[]} /></div>
+              {genericEmailerCCDefault.length===0 && genericEmailerCCOptional.length===0 && <div style={{ fontSize: '11px', color: '#92400e', background:'#fffbeb', padding:'4px 8px', borderRadius:'4px', marginTop:'6px' }}>No Generic Emailer CC configured — banner “Generic Emailer CC not configured — set in Admin”.</div>}
             </div>
 
             <div style={{ marginBottom: '12px', border: '1px solid #c7d2fe', borderRadius: '6px', padding: '10px', background: '#eef2ff' }}>
@@ -1048,6 +1073,13 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
                 <ChipInput value={aiUsers} onChange={setAiUsers} placeholder="Add AI user" suggestions={[]} />
               </div>
             </div>
+            <div style={{ marginBottom: '12px', border: '1px solid #a7f3d0', borderRadius: '6px', padding: '10px', background: '#ecfdf5' }}>
+              <label style={fieldLabel}>Leader Org — per-team (A26)</label>
+              <p style={{ fontSize: '11px', color: '#6b7280', margin: '0 0 8px' }}>Org tree for SoS by Leader: {`{root, rootChain, leaders:[{id, displayName, matchNames, managers:[{displayName, reports:[]}]}]}`}. Saved as teams[].leaderOrg. Missing → banner “Leader org not configured — set in Admin”.</p>
+              <textarea rows={6} style={{ ...input, fontFamily: 'monospace', fontSize: '12px' }} value={leaderOrgJson} onChange={(e)=>setLeaderOrgJson(e.target.value)} placeholder='{"root":"Ashish Mohindroo","rootChain":[],"leaders":[]}' />
+              {leaderOrgJson.trim() && (()=>{ try{ JSON.parse(leaderOrgJson); return null; } catch(e){ return <div style={fieldError}>Invalid JSON: {String(e.message)}</div>; }})()}
+            </div>
+
             <div style={{ marginBottom: '12px', border: '1px solid #e5e7eb', borderRadius: '6px', padding: '10px', background: 'white' }}>
               <label style={fieldLabel}>Component Ownership (pattern → owner)</label>
               <p style={{ fontSize: '11px', color: '#6b7280', margin: '0 0 8px' }}>Regex or exact component → owner handle. Saved as teams[].componentOwnership.</p>

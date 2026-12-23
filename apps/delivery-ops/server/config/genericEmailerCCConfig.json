@@ -1,17 +1,4 @@
 {
-  "defaultCC": [
-    "namratha.singh@nutanix.com"
-  ],
-  "optionalCCRecipients": [
-    "namratha.singh",
-    "bharath",
-    "ashish.kumar",
-    "ashish.mohindroo",
-    "nkumar",
-    "anil.madan",
-    "jovan.cukalovic",
-    "karan.singh"
-  ],
   "projectTeamFields": [
     { "id": "assignee", "label": "Assignee" },
     { "id": "customfield_10860", "label": "QA Contact" },

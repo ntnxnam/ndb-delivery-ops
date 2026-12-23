@@ -456,10 +456,13 @@ const { getFieldId, getFieldValue } = require('../utils/jiraFieldsConfig');
  */
 router.get('/generic-emailer', (req, res) => {
   try {
-    const configPath = path.join(__dirname, '../config/genericEmailerCCConfig.json');
-    delete require.cache[require.resolve(configPath)];
-    const config = require(configPath);
-    res.json(config);
+    const teamId = req.query.teamId || req.query.productId || req.headers['x-team-id'] || null;
+    let projectTeamFields = [];
+    try { const cfg = require('../config/genericEmailerCCConfig.json'); projectTeamFields = Array.isArray(cfg.projectTeamFields) ? cfg.projectTeamFields : []; } catch {}
+    let cc = { defaultCC: [], optionalCCRecipients: [] };
+    if (teamId) { try { const { getGenericEmailerCC } = require('../utils/teamConfig'); cc = getGenericEmailerCC(teamId); } catch {} }
+    else { try { const cfg = require('../config/genericEmailerCCConfig.json'); cc = { defaultCC: Array.isArray(cfg.defaultCC) ? cfg.defaultCC : [], optionalCCRecipients: Array.isArray(cfg.optionalCCRecipients) ? cfg.optionalCCRecipients : [] }; } catch {} }
+    res.json({ projectTeamFields, defaultCC: cc.defaultCC || [], optionalCCRecipients: cc.optionalCCRecipients || [] });
   } catch (error) {
     console.error('Error loading JIRA emailer config:', error);
     res.status(500).json({ error: 'Failed to load JIRA emailer configuration' });
@@ -475,8 +478,10 @@ router.get('/email-sender', (req, res) => {
     const configPath = path.join(__dirname, '../config/emailSenderCCConfig.json');
     delete require.cache[require.resolve(configPath)];
     const config = require(configPath);
+    let defaultCC = Array.isArray(config.defaultCC) ? config.defaultCC : [];
+    try { const teamId = req.query.teamId || req.query.team_id || req.headers['x-team-id']; if (teamId) { const { getEmailSenderCC } = require('../utils/teamConfig'); const t = getEmailSenderCC(teamId); if (t && Array.isArray(t.defaultCC) && t.defaultCC.length) defaultCC = t.defaultCC; } } catch {}
     res.json({
-      defaultCC: Array.isArray(config.defaultCC) ? config.defaultCC : [],
+      defaultCC,
       defaultTO: Array.isArray(config.defaultTO) ? config.defaultTO : [],
       projectTeamFields: Array.isArray(config.projectTeamFields) ? config.projectTeamFields : []
     });
@@ -511,13 +516,32 @@ router.get('/delivery-defaults', (req, res) => res.json(loadDeliveryDefaults()))
 
 /**
  * NDB engineering leader org map (Assignee Manager → SoS leader sections)
- * GET /api/config/ndb-leader-org
+ * GET /api/config/ndb-leader-org?teamId=ndb — per-team teams[].leaderOrg with ndbLeaderOrgConfig fallback for NDB (D1)
  */
 router.get('/ndb-leader-org', (req, res) => {
   try {
+    const teamId = String(req.query.teamId || req.query.team || '').trim().toLowerCase();
+    if (teamId) {
+      try {
+        const t = getTeamById(teamId);
+        if (t && t.leaderOrg && typeof t.leaderOrg === 'object' && Object.keys(t.leaderOrg).length) return res.json(t.leaderOrg);
+      } catch {}
+    } else {
+      // no team param — try defaultTeamId's leaderOrg
+      try {
+        const cfg = loadTeamBoardConfig();
+        const def = cfg.defaultTeamId ? getTeamById(cfg.defaultTeamId) : (cfg.teams && cfg.teams[0] ? cfg.teams[0] : null);
+        if (def && def.leaderOrg && typeof def.leaderOrg === 'object' && Object.keys(def.leaderOrg).length) return res.json(def.leaderOrg);
+      } catch {}
+    }
+    // fallback: legacy file (keep for NDB compat; pending A26 migration)
     const configPath = path.join(__dirname, '../config/ndbLeaderOrgConfig.json');
     delete require.cache[require.resolve(configPath)];
     const config = require(configPath);
+    // if leaderOrg was empty, surface banner hint
+    if (!config || !Array.isArray(config.leaders) || !config.leaders.length) {
+      return res.json({ root: config?.root || null, rootChain: config?.rootChain || [], leaders: [], banner: 'Leader org not configured — set in Admin' });
+    }
     res.json(config);
   } catch (error) {
     console.error('Error loading NDB leader org config:', error);

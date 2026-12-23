@@ -15,7 +15,8 @@ export function useGenericEmailerConfig() {
   useEffect(() => {
     let cancelled = false;
 
-    fetch('/api/config/generic-emailer')
+    const teamId = (()=>{ try { return localStorage.getItem('selectedTeamId') || localStorage.getItem('teamId') || ''; } catch { return ''; } })();
+    fetch(teamId ? `/api/config/generic-emailer?teamId=${encodeURIComponent(teamId)}` : '/api/config/generic-emailer')
       .then(res => {
         if (!res.ok) throw new Error(`Config fetch failed: ${res.status}`);
         return res.json();

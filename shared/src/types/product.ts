@@ -229,12 +229,18 @@ export interface ProductConfig {
   releaseGateDates?: Record<string, Record<string, unknown>>;
   /** Release email CC — per-team A18: defaultCC, mustFixLeadershipCC, versionDRIs. Missing → banner. */
   releaseEmailCC?: ReleaseEmailCC;
+  /** Email Sender CC — per-team A24: defaultCC; projectTeamFields org-wide stays global. */
+  emailSenderCC?: { defaultCC?: string[] };
+  /** Generic Emailer CC — per-team A25: defaultCC, optionalCCRecipients; projectTeamFields org-wide stays global. */
+  genericEmailerCC?: { defaultCC?: string[]; optionalCCRecipients?: string[] };
   /** OnCall per-team (A19) — onCallProject + reportDefaults; customfield ids + jiraBaseUrl stay global in oncallConfig.json */
   oncall?: { onCallProject?: string; reportDefaults?: { to?: string[]; cc?: string[] } };
   /** Quality Loop per-team (A21) — products.* {jiraProjectsForVersions/releasePrefix/labelPrefix}; stages thresholds org-wide stay global */
   qualityLoop?: QualityLoopConfig;
   /** System-Test scale per-team (A22) — releases, carryPairs, stPulse.labels, teamCode; anyRegressionJql stays global */
   systemTest?: { releases?: string[]; carryPairs?: string[][]; teamCode?: string; stPulse?: { labels?: string[] }; defaultCurrentRelease?: string; defaultCompareRelease?: string; componentReleases?: string[] };
+  /** Leader org tree per-team (A26) — root/rootChain/leaders with managers→reports for SoS-by-Leader; leadership stays separate for hierarchy gating */
+  leaderOrg?: { root?: string; rootChain?: unknown[]; leaders?: unknown[] };
 }
 
 export interface QualityLoopConfig {
