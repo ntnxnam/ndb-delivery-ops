@@ -61,5 +61,6 @@ docs/guides/*.html
 logs/
 apps/delivery-ops/server/data/*
 !apps/delivery-ops/server/data/.gitkeep
+apps/delivery-ops/server/JIRA-fields-history-*.json
 apps/delivery-ops/server/logs/*
 _inputs/
