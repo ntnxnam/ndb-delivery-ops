@@ -1,6 +1,6 @@
 {
   "_schema_version": "2.0-team-agnostic",
-  "_description": "Multi-team registry. Each Admin-onboarded team is one entry (NDB, Prism-Infra, \u2026). NDB remains the default tenant. ProductService reads this file. D43 \u2014 the 2026-05-20 NDB-only freeze is lifted.",
+  "_description": "Multi-team registry. Each Admin-onboarded team is one entry (NDB, Prism-Infra, …). NDB remains the default tenant. ProductService reads this file. D43 — the 2026-05-20 NDB-only freeze is lifted.",
   "sprintFieldId": "customfield_10360",
   "storyPointsFieldId": "customfield_10002",
   "completedStatusName": "Closed",
@@ -286,7 +286,7 @@
                   "dotted": false,
                   "children": [
                     {
-                      "displayName": "Boban Petkovi\u0107",
+                      "displayName": "Boban Petković",
                       "handle": "boban.petkovic",
                       "orgGroup": "Team-Boban-Petkovic-Org",
                       "responsibility": "Sr EM",
@@ -294,7 +294,7 @@
                       "children": []
                     },
                     {
-                      "displayName": "Mihailo Jelesijevi\u0107",
+                      "displayName": "Mihailo Jelesijević",
                       "handle": "mihailo.jelesijevic",
                       "orgGroup": "Team-Mihailo-Jelesijevic-Org",
                       "responsibility": "Team Lead",
@@ -620,19 +620,19 @@
           "NDB-2.11": {
             "train": "Janus",
             "trainSlug": "janus",
-            "displayName": "Janus \u2014 platform partner train (historical)",
+            "displayName": "Janus — platform partner train (historical)",
             "status": "aligned",
             "statusLabel": "Historically aligned",
-            "notes": "Past NDB-2.11 \u2194 Janus pairing. Ask labels used ndb-janus-ask / ndb-janus-dependency.",
+            "notes": "Past NDB-2.11 ↔ Janus pairing. Ask labels used ndb-janus-ask / ndb-janus-dependency.",
             "partnerVersions": [],
             "confluenceUrl": null
           },
           "NDB-2.12": {
             "train": "Kronos",
             "trainSlug": "kronos",
-            "displayName": "Kronos \u2014 platform partner train (alignment broken)",
+            "displayName": "Kronos — platform partner train (alignment broken)",
             "status": "broken",
-            "statusLabel": "Alignment broken \u2014 reassess",
+            "statusLabel": "Alignment broken — reassess",
             "notes": "NDB-2.12 was intended to ship with Kronos; the train slipped. Do not treat Kronos ask labels as locked to this release until re-aligned. Labels: ndb-kronos-ask / ndb-kronos-dependency.",
             "partnerVersions": [],
             "confluenceUrl": null
@@ -640,19 +640,19 @@
           "NDB-3.0": {
             "train": "Kronos.1",
             "trainSlug": "kronos.1",
-            "displayName": "Kronos.1 \u2014 current platform partner train",
+            "displayName": "Kronos.1 — current platform partner train",
             "status": "aligned",
             "statusLabel": "Currently aligned",
-            "notes": "Active NDB-3.0 \u2194 Kronos.1 alignment for Dependency links and train asks. Partner ask labels: ndb-kronos.1-ask / ndb-kronos.1-dependency. Our wishlist: ndb-3.0-wishlist.",
+            "notes": "Active NDB-3.0 ↔ Kronos.1 alignment for Dependency links and train asks. Partner ask labels: ndb-kronos.1-ask / ndb-kronos.1-dependency. Our wishlist: ndb-3.0-wishlist.",
             "partnerVersions": [],
             "confluenceUrl": null
           },
           "NDB-3.1": {
             "train": "Leto",
             "trainSlug": "leto",
-            "displayName": "Leto \u2014 next platform partner train (early calls)",
+            "displayName": "Leto — next platform partner train (early calls)",
             "status": "planned",
-            "statusLabel": "Planned \u2014 early calls only (pre-CC/EC)",
+            "statusLabel": "Planned — early calls only (pre-CC/EC)",
             "notes": "Not yet in fixVersion partnership mode. Use Early calls for label-based asks (ndb-leto-ask / ndb-leto-dependency) and wishlist (ndb-3.1-wishlist) before CC/EC.",
             "partnerVersions": [],
             "confluenceUrl": null
@@ -677,7 +677,7 @@
             "PRISM"
           ],
           "global": [],
-          "notes": "ERA/FEAT = NDB home. ENG, NCN, or any other project on an epic or its children \u2192 nutanix-ew."
+          "notes": "ERA/FEAT = NDB home. ENG, NCN, or any other project on an epic or its children → nutanix-ew."
         }
       },
       "cfdcfi": {
@@ -795,6 +795,156 @@
           "anil.madan",
           "jovan.cukalovic",
           "karan.singh"
+        ]
+      },
+      "emailSenderCC": {
+        "defaultCC": [
+          "namratha.singh@nutanix.com",
+          "bharath@nutanix.com",
+          "ashish.kumar@nutanix.com",
+          "ashish.mohindroo@nutanix.com",
+          "karan.singh@nutanix.com"
+        ]
+      },
+      "leaderOrg": {
+        "root": "Ashish Mohindroo",
+        "rootChain": [
+          {
+            "displayName": "Ashish Mohindroo",
+            "role": "svp",
+            "note": "Top of chain. No SoS section — Assignee Manager tickets on him are unexpected and stay Unmapped."
+          }
+        ],
+        "leaders": [
+          {
+            "id": "anil",
+            "displayName": "Anil",
+            "role": "dev_senior_director",
+            "matchNames": [
+              "Anil Madan",
+              "Anil"
+            ],
+            "managers": [
+              {
+                "displayName": "Pranay Ega",
+                "role": "dev_director"
+              },
+              {
+                "displayName": "Adil Gul Rather",
+                "role": "manager",
+                "note": "DBE"
+              }
+            ]
+          },
+          {
+            "id": "naveen",
+            "displayName": "Naveen",
+            "role": "dev_senior_director",
+            "matchNames": [
+              "Naveen Kumar",
+              "Naveen",
+              "nkumar",
+              "naveen"
+            ],
+            "managers": [
+              {
+                "displayName": "Akshay Chandak",
+                "role": "dev_director",
+                "reports": [
+                  {
+                    "displayName": "Balram Parmar",
+                    "role": "manager"
+                  },
+                  {
+                    "displayName": "Shurya Kumar N S",
+                    "role": "manager",
+                    "matchNames": [
+                      "Shurya Kumar N S",
+                      "Shurya Kumar"
+                    ],
+                    "reportsTo": "Akshay Chandak"
+                  },
+                  {
+                    "displayName": "Aditya Sinha",
+                    "role": "manager",
+                    "reportsTo": "Akshay Chandak"
+                  }
+                ]
+              },
+              {
+                "displayName": "Tarun Mehta",
+                "role": "manager",
+                "reports": [
+                  {
+                    "displayName": "Tinku Kumar",
+                    "role": "manager",
+                    "reportsTo": "Tarun Mehta"
+                  }
+                ]
+              },
+              {
+                "displayName": "Suseendran Babu N",
+                "role": "manager",
+                "matchNames": [
+                  "Suseendran Babu N",
+                  "Susee"
+                ],
+                "reportsTo": "Naveen Kumar"
+              }
+            ]
+          },
+          {
+            "id": "jovan",
+            "displayName": "Jovan",
+            "role": "dev_senior_director",
+            "matchNames": [
+              "Jovan Cukalovic",
+              "Jovan"
+            ],
+            "reportsTo": "Ashish Mohindroo",
+            "managers": [
+              {
+                "displayName": "Mihailo Jelesijević",
+                "role": "manager",
+                "matchNames": [
+                  "Mihailo Jelesijević",
+                  "Mihailo Jelesijevic"
+                ]
+              },
+              {
+                "displayName": "Boban Petković",
+                "role": "manager",
+                "matchNames": [
+                  "Boban Petković",
+                  "Boban Petkovic"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "ashish",
+            "displayName": "Ashish",
+            "role": "qa_director",
+            "matchNames": [
+              "Ashish Kumar"
+            ],
+            "reportsTo": "Ramesh Velureunni",
+            "note": "NDB charter. All NDB/DR QA SoS rows roll up here.",
+            "managers": [
+              {
+                "displayName": "Srikant CG",
+                "role": "manager",
+                "matchNames": [
+                  "Srikant CG",
+                  "Srikanth CG"
+                ]
+              },
+              {
+                "displayName": "Saurabh Srivastava",
+                "role": "manager"
+              }
+            ]
+          }
         ]
       }
     },

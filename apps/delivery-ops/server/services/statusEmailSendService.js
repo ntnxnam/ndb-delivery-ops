@@ -42,7 +42,7 @@ function resolveToList(emailRecipients, userEmail, teamId) {
   return toList;
 }
 
-function resolveCcEmails({ userEmail, selectedCCRecipients, jiraData }) {
+function resolveCcEmails({ userEmail, selectedCCRecipients, jiraData, teamId }) {
   const ccEmails = new Set();
   const addNutanixCC = (email) => {
     const normalized = String(email || '').trim().toLowerCase();
@@ -52,7 +52,7 @@ function resolveCcEmails({ userEmail, selectedCCRecipients, jiraData }) {
     ccEmails.add(userEmail.toLowerCase());
   }
   const allowedCC = new Set(
-    (Array.isArray(emailSenderCCConfig.defaultCC) ? emailSenderCCConfig.defaultCC : [])
+    (()=>{ let d=Array.isArray(emailSenderCCConfig.defaultCC)?emailSenderCCConfig.defaultCC:[]; try{ if(teamId){ const {getEmailSenderDefaultCC}=require('../utils/teamConfig'); const t=getEmailSenderDefaultCC(teamId); if(t&&t.length) d=t; }}catch{} return d; })()
       .map((a) => String(a || '').trim().toLowerCase())
       .filter((a) => a.endsWith('@nutanix.com'))
   );

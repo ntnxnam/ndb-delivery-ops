@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { getFieldValue, getFieldId } from '../utils/jiraFields';
+import { getFieldId } from '../utils/jiraFields';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import { authenticatedPost, authenticatedGet, authenticatedPut, authenticatedDelete } from '../shared/services/apiService';

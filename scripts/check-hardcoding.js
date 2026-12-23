@@ -76,7 +76,7 @@ const GLOBAL_PENDING_FILES = {
   'apps/delivery-ops/server/config/qualityLoopConfig.json': { queue: 'A21', maxHits: 9, reason: 'Mixed: stage thresholds generic but products.ndb (ERA/NDB-) product-specific → teams[].qualityLoop' },
   'apps/delivery-ops/server/config/systemTestScaleConfig.json': { queue: 'A22', maxHits: 1, reason: 'A22 done: trimmed to org-wide (anyRegressionJql + stPulse sourceFilters); releases/carryPairs/stPulse.labels/teamCode → teams[].systemTest' },
   'apps/delivery-ops/server/config/emailConfig.json': { queue: 'A23', maxHits: 2, reason: 'A23 done: smtp.host org-wide stays global; defaultCC/defaultTo/smtp.from → teams[].email' },
-  'apps/delivery-ops/server/config/emailSenderCCConfig.json': { queue: 'A24', maxHits: 14, reason: 'Mixed: customfields org-wide but defaultCC NDB leaders → teams[].emailSenderCC' },
+  'apps/delivery-ops/server/config/emailSenderCCConfig.json': { queue: 'A24', maxHits: 8, reason: 'A24 done: trimmed to projectTeamFields only (customfields org-wide stays global); defaultCC → teams[].emailSenderCC' },
   'apps/delivery-ops/server/config/genericEmailerCCConfig.json': { queue: 'A25', maxHits: 3, reason: 'A25 done: trimmed to projectTeamFields only (customfields org-wide stay); defaultCC/optionalCCRecipients → teams[].genericEmailerCC' },
   'apps/delivery-ops/server/config/ndbLeaderOrgConfig.json': { queue: 'A26', maxHits: 5, reason: 'Product-specific NDB leader org tree → teams[].leaderOrg' },
   'apps/delivery-ops/server/config/tcmsQiFallback.json': { queue: 'A27', maxHits: 20, reason: 'Product-specific NDB-x.y QI values → teams[].tcmsQiFallback or drop (dev-only)' },
