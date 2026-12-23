@@ -150,29 +150,29 @@
     "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
   },
   {
-    "file": "apps/delivery-ops/client/src/components/QualityLoop/PastReleasesSection.jsx",
+    "file": "apps/delivery-ops/client/src/pages/release-quality/PastReleasesSection.jsx",
     "pattern": "\\bERA\\b",
-    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
+    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config); covers move from QualityLoop"
   },
   {
-    "file": "apps/delivery-ops/client/src/components/QualityLoop/PastReleasesSection.jsx",
+    "file": "apps/delivery-ops/client/src/pages/release-quality/PastReleasesSection.jsx",
     "pattern": "nutanix\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
+    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization; covers move from QualityLoop"
   },
   {
-    "file": "apps/delivery-ops/client/src/components/QualityLoop/StageDrill.jsx",
+    "file": "apps/delivery-ops/client/src/pages/release-quality/StageDrill.jsx",
     "pattern": "nutanix\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
+    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization; covers move from QualityLoop"
   },
   {
-    "file": "apps/delivery-ops/client/src/components/QualityLoop/SvpPulse/ServiceabilityImage.jsx",
+    "file": "apps/delivery-ops/client/src/pages/release-quality/SvpPulse/ServiceabilityImage.jsx",
     "pattern": "\\bNDB\\b",
-    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
+    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config); covers move from QualityLoop"
   },
   {
-    "file": "apps/delivery-ops/client/src/components/QualityLoop/SvpPulse/SvpExpandPanel.jsx",
+    "file": "apps/delivery-ops/client/src/pages/release-quality/SvpPulse/SvpExpandPanel.jsx",
     "pattern": "nutanix\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
+    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization; covers move from QualityLoop"
   },
   {
     "file": "apps/delivery-ops/client/src/components/ReleaseConfigPage",

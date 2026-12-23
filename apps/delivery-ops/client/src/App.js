@@ -44,7 +44,7 @@ import SchedulePage from './components/SchedulePage';
 import TpmPulsePage from './components/tpm/TpmPulsePage';
 import JqlBuilder from './components/tpm/JqlBuilder';
 import TpmDailyBriefPage from './components/TpmDailyBrief/TpmDailyBriefPage';
-import QualityLoopPage from './components/QualityLoop/QualityLoopPage';
+import QualityLoopPage from './pages/release-quality/QualityLoopPage';
 import MyWorkDashboardPage from './components/MyWorkDashboard/MyWorkDashboardPage';
 import CapacityPlanningPage from './pages/capacity-planning/CapacityPlanningPage';
 
