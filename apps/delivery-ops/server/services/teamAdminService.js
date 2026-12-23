@@ -347,6 +347,22 @@ function normalizeReleaseColumns(raw) {
   return out;
 }
 
+function normalizeReleaseEmailCC(raw) {
+  if (raw == null) return null;
+  if (typeof raw !== 'object' || Array.isArray(raw)) throw httpError(400, 'releaseEmailCC must be an object { defaultCC, mustFixLeadershipCC, versionDRIs }');
+  const out = {};
+  if (raw.defaultCC !== undefined) out.defaultCC = Array.isArray(raw.defaultCC) ? dedupeTrim(raw.defaultCC.map((v) => String(v || '').trim()).filter(Boolean)) : dedupeTrim(String(raw.defaultCC).split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean));
+  if (raw.mustFixLeadershipCC !== undefined) out.mustFixLeadershipCC = Array.isArray(raw.mustFixLeadershipCC) ? dedupeTrim(raw.mustFixLeadershipCC.map((v) => String(v || '').trim()).filter(Boolean)) : dedupeTrim(String(raw.mustFixLeadershipCC).split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean));
+  if (raw.versionDRIs !== undefined) {
+    const m = raw.versionDRIs;
+    if (m == null) out.versionDRIs = {};
+    else if (m && typeof m === 'object' && !Array.isArray(m)) { const norm = {}; for (const [k, v] of Object.entries(m)) { const kk = String(k || '').trim(); if (!kk) continue; const arr = Array.isArray(v) ? v : String(v || '').split(/[,;\n]+/); const emails = dedupeTrim(arr.map((e) => String(e || '').trim()).filter(Boolean)); if (emails.length) norm[kk] = emails; } out.versionDRIs = norm; }
+    else throw httpError(400, 'releaseEmailCC.versionDRIs must be an object');
+  }
+  if (Object.keys(out).length === 0) return null;
+  return out;
+}
+
 function normalizeCapacityConfig(raw) {
   if (raw == null) return null;
   if (typeof raw !== 'object' || Array.isArray(raw)) throw httpError(400, 'capacity must be an object');
@@ -469,6 +485,35 @@ function normalizeDependencyView(raw) {
     else if (typeof raw.projectSpanHints === 'object' && !Array.isArray(raw.projectSpanHints)) out.projectSpanHints = raw.projectSpanHints;
     else throw httpError(400, 'dependencyView.projectSpanHints must be an object');
   }
+  return out;
+}
+
+function normalizeOncall(raw) {
+  if (raw == null) return null;
+  if (typeof raw !== 'object' || Array.isArray(raw)) throw httpError(400, 'oncall must be an object { onCallProject, reportDefaults }');
+  const out = {};
+  if (raw.onCallProject !== undefined) {
+    const v = String(raw.onCallProject || '').trim();
+    if (v) { if (!/^[A-Z][A-Z0-9_]+$/i.test(v)) throw httpError(400, `oncall.onCallProject "${v}" is not a valid JIRA project key`); out.onCallProject = v; }
+  }
+  if (raw.reportDefaults !== undefined) {
+    if (raw.reportDefaults == null) out.reportDefaults = { to: [], cc: [] };
+    else if (typeof raw.reportDefaults !== 'object' || Array.isArray(raw.reportDefaults)) throw httpError(400, 'oncall.reportDefaults must be { to, cc }');
+    else { const to = Array.isArray(raw.reportDefaults.to) ? raw.reportDefaults.to.map((s)=>String(s).trim()).filter(Boolean) : []; const cc = Array.isArray(raw.reportDefaults.cc) ? raw.reportDefaults.cc.map((s)=>String(s).trim()).filter(Boolean) : []; out.reportDefaults = { to, cc }; }
+  }
+  if (!Object.keys(out).length) return null;
+  return out;
+}
+function normalizeCfdcfi(raw) {
+  if (raw == null) return null;
+  if (typeof raw !== 'object' || Array.isArray(raw)) throw httpError(400, 'cfdcfi must be { teams }');
+  const out = {};
+  if (raw.teams !== undefined) {
+    if (raw.teams == null) out.teams = {};
+    else if (typeof raw.teams === 'object' && !Array.isArray(raw.teams)) { const norm={}; for(const [k,v] of Object.entries(raw.teams)){ const kk=String(k||'').trim(); if(!kk) continue; norm[kk]= v && typeof v==='object' && !Array.isArray(v) ? v : {}; } out.teams=norm; }
+    else throw httpError(400, 'cfdcfi.teams must be an object');
+  }
+  if (!Object.keys(out).length) return null;
   return out;
 }
 
@@ -737,6 +782,21 @@ function pickManagedFields(body) {
     if (raw == null) fields.releaseGateDates = null;
     else fields.releaseGateDates = normalizeReleaseGateDates(raw);
   }
+  if (body.releaseEmailCC !== undefined || body.release_email_cc !== undefined) {
+    const raw = body.releaseEmailCC ?? body.release_email_cc;
+    if (raw == null) fields.releaseEmailCC = null;
+    else fields.releaseEmailCC = normalizeReleaseEmailCC(raw);
+  }
+  if (body.oncall !== undefined) {
+    const raw = body.oncall;
+    if (raw == null) fields.oncall = null;
+    else fields.oncall = normalizeOncall(raw);
+  }
+  if (body.cfdcfi !== undefined) {
+    const raw = body.cfdcfi;
+    if (raw == null) fields.cfdcfi = null;
+    else fields.cfdcfi = normalizeCfdcfi(raw);
+  }
   // contacts retired — legacy flat contacts ignored (always {}), kept for backward compat read
   if (body.documentation_contacts !== undefined || body.devex_contacts !== undefined || body.serviceability_contacts !== undefined) {
     fields.contacts = {};
@@ -973,6 +1033,12 @@ function updateTeam(teamId, body = {}, opts = {}) {
   if (incomingFields.subTeams === null) delete merged.subTeams;
   if (body.releaseGateDates === undefined && body.release_gate_dates === undefined && existing.releaseGateDates) merged.releaseGateDates = existing.releaseGateDates;
   if (incomingFields.releaseGateDates === null) delete merged.releaseGateDates;
+  if (body.releaseEmailCC === undefined && body.release_email_cc === undefined && existing.releaseEmailCC) merged.releaseEmailCC = existing.releaseEmailCC;
+  if (incomingFields.releaseEmailCC === null) delete merged.releaseEmailCC;
+  if (body.oncall === undefined && existing.oncall) merged.oncall = existing.oncall;
+  if (incomingFields.oncall === null) delete merged.oncall;
+  if (body.cfdcfi === undefined && existing.cfdcfi) merged.cfdcfi = existing.cfdcfi;
+  if (incomingFields.cfdcfi === null) delete merged.cfdcfi;
   // contacts retired — always {} on write, preserve existing on read for backward compat
   if (body.contacts !== undefined) merged.contacts = {};
   else if (existing.contacts) merged.contacts = existing.contacts;
@@ -1040,6 +1106,12 @@ async function updateTeamValidated(teamId, body = {}, jira) {
   if (incomingFields.subTeams === null) delete merged.subTeams;
   if (body.releaseGateDates === undefined && body.release_gate_dates === undefined && existing.releaseGateDates) merged.releaseGateDates = existing.releaseGateDates;
   if (incomingFields.releaseGateDates === null) delete merged.releaseGateDates;
+  if (body.releaseEmailCC === undefined && body.release_email_cc === undefined && existing.releaseEmailCC) merged.releaseEmailCC = existing.releaseEmailCC;
+  if (incomingFields.releaseEmailCC === null) delete merged.releaseEmailCC;
+  if (body.oncall === undefined && existing.oncall) merged.oncall = existing.oncall;
+  if (incomingFields.oncall === null) delete merged.oncall;
+  if (body.cfdcfi === undefined && existing.cfdcfi) merged.cfdcfi = existing.cfdcfi;
+  if (incomingFields.cfdcfi === null) delete merged.cfdcfi;
   if (body.contacts !== undefined) merged.contacts = {};
   else if (existing.contacts) merged.contacts = existing.contacts;
   if (body.releaseColumns === undefined && body.release_columns === undefined && existing.releaseColumns) merged.releaseColumns = existing.releaseColumns;

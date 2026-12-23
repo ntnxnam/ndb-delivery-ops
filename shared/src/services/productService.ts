@@ -537,6 +537,38 @@ export class ProductService {
   getReleaseBaseFilters(productId: string): Record<string, string> { return this.getReleaseColumns(productId).releaseBaseFilters; }
   getDefaultReleaseVersion(productId: string): string { return this.getReleaseColumns(productId).defaultReleaseVersion; }
 
+  // ── Release email CC (A18: per-team releaseEmailCC) ───────────────────────
+  getReleaseEmailCC(productId: string): { defaultCC: string[]; mustFixLeadershipCC: string[]; versionDRIs: Record<string, string[]> } {
+    const p = this.getProduct(productId) as unknown as { releaseEmailCC?: { defaultCC?: unknown; mustFixLeadershipCC?: unknown; versionDRIs?: unknown } };
+    const raw = p.releaseEmailCC;
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { defaultCC: [], mustFixLeadershipCC: [], versionDRIs: {} };
+    const defaultCC = Array.isArray(raw.defaultCC) ? (raw.defaultCC as string[]).map((s) => String(s).trim()).filter(Boolean) : [];
+    const mustFixLeadershipCC = Array.isArray(raw.mustFixLeadershipCC) ? (raw.mustFixLeadershipCC as string[]).map((s) => String(s).trim()).filter(Boolean) : [];
+    const vdr = raw.versionDRIs && typeof raw.versionDRIs === 'object' && !Array.isArray(raw.versionDRIs) ? raw.versionDRIs as Record<string, unknown> : {};
+    const versionDRIs: Record<string, string[]> = {};
+    for (const [k, v] of Object.entries(vdr)) { const kk = String(k).trim(); if (!kk || !Array.isArray(v)) continue; versionDRIs[kk] = (v as unknown[]).map((s) => String(s).trim()).filter(Boolean); }
+    return { defaultCC, mustFixLeadershipCC, versionDRIs };
+  }
+  getDefaultCC(productId: string): string[] { return this.getReleaseEmailCC(productId).defaultCC; }
+  getMustFixLeadershipCC(productId: string): string[] { return this.getReleaseEmailCC(productId).mustFixLeadershipCC; }
+  getVersionDRIs(productId: string): Record<string, string[]> { return this.getReleaseEmailCC(productId).versionDRIs; }
+
+  // ── OnCall per-team (A19) — onCallProject + reportDefaults; missing→defaults, never throw ──
+  getOncallConfig(productId: string): { onCallProject: string; reportDefaults: { to: string[]; cc: string[] } } {
+    const p = this.getProduct(productId) as unknown as { oncall?: { onCallProject?: unknown; reportDefaults?: unknown } };
+    const raw = p.oncall;
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { onCallProject: 'OnCall', reportDefaults: { to: [], cc: [] } };
+    const onCallProject = typeof raw.onCallProject === 'string' && raw.onCallProject.trim() ? String(raw.onCallProject).trim() : 'OnCall';
+    const rd = raw.reportDefaults && typeof raw.reportDefaults === 'object' && !Array.isArray(raw.reportDefaults) ? raw.reportDefaults as { to?: unknown; cc?: unknown } : {};
+    const to = Array.isArray(rd.to) ? (rd.to as unknown[]).map((s) => String(s).trim()).filter(Boolean) : [];
+    const cc = Array.isArray(rd.cc) ? (rd.cc as unknown[]).map((s) => String(s).trim()).filter(Boolean) : [];
+    return { onCallProject, reportDefaults: { to, cc } };
+  }
+  getOnCallProject(productId: string): string { return this.getOncallConfig(productId).onCallProject; }
+  getReportDefaults(productId: string): { to: string[]; cc: string[] } { return this.getOncallConfig(productId).reportDefaults; }
+
+
+
   // ── Capacity Planning (§6, Inc 3) ─────────────────────────────────────────
   getCapacityConfig(productId: string): import('../types/product.js').CapacityConfig {
     const p = this.getProduct(productId);

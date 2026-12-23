@@ -500,6 +500,41 @@ function getReleaseGateDates(teamId) {
 function getCheckpointDates() {
   try { const raw = fs.readFileSync(RELEASE_VERSIONS_EMAIL_CONFIG_PATH, 'utf8'); return (raw && raw.trim() ? JSON.parse(raw) : {}).checkpointDates || {}; } catch { return {}; }
 }
+// ── Release email CC (A18: per-team releaseEmailCC) ───────────────────────────
+function normalizeReleaseEmailCC(raw) {
+  if (raw == null) return null;
+  if (typeof raw !== 'object' || Array.isArray(raw)) return { defaultCC: [], mustFixLeadershipCC: [], versionDRIs: {} };
+  const out = {};
+  if (raw.defaultCC !== undefined) out.defaultCC = Array.isArray(raw.defaultCC) ? dedupeEmails(raw.defaultCC) : dedupeEmails(String(raw.defaultCC).split(/[,;\n]+/));
+  if (raw.mustFixLeadershipCC !== undefined) out.mustFixLeadershipCC = Array.isArray(raw.mustFixLeadershipCC) ? dedupeEmails(raw.mustFixLeadershipCC) : dedupeEmails(String(raw.mustFixLeadershipCC).split(/[,;\n]+/));
+  if (raw.versionDRIs !== undefined) {
+    const m = raw.versionDRIs;
+    if (m && typeof m === 'object' && !Array.isArray(m)) {
+      const norm = {};
+      for (const [k, v] of Object.entries(m)) { const kk = String(k || '').trim(); if (!kk) continue; const arr = Array.isArray(v) ? v : String(v || '').split(/[,;\n]+/); const emails = dedupeEmails(arr.map((e) => String(e || '').trim()).filter(Boolean)); if (emails.length) norm[kk] = emails; }
+      out.versionDRIs = norm;
+    } else out.versionDRIs = {};
+  }
+  if (Object.keys(out).length === 0) return null;
+  return out;
+}
+function dedupeEmails(arr) {
+  const seen = new Set(); const out = [];
+  for (const v of arr) { const s = String(v || '').trim(); if (!s) continue; const k = s.toLowerCase(); if (seen.has(k)) continue; seen.add(k); out.push(s); }
+  return out;
+}
+function getReleaseEmailCC(teamId) {
+  const team = getTeamById(teamId);
+  if (team && team.releaseEmailCC && typeof team.releaseEmailCC === 'object' && !Array.isArray(team.releaseEmailCC)) {
+    const r = team.releaseEmailCC;
+    return { defaultCC: Array.isArray(r.defaultCC) ? [...r.defaultCC] : [], mustFixLeadershipCC: Array.isArray(r.mustFixLeadershipCC) ? [...r.mustFixLeadershipCC] : [], versionDRIs: r.versionDRIs && typeof r.versionDRIs === 'object' && !Array.isArray(r.versionDRIs) ? { ...r.versionDRIs } : {} };
+  }
+  // fallback to legacy file (trimmed -> empty)
+  try { const raw = fs.readFileSync(RELEASE_VERSIONS_CC_CONFIG_PATH, 'utf8'); const cfg = raw && raw.trim() ? JSON.parse(raw) : {}; return { defaultCC: Array.isArray(cfg.defaultCC) ? [...cfg.defaultCC] : [], mustFixLeadershipCC: Array.isArray(cfg.mustFixLeadershipCC) ? [...cfg.mustFixLeadershipCC] : [], versionDRIs: cfg.versionDRIs && typeof cfg.versionDRIs === 'object' ? { ...cfg.versionDRIs } : {} }; } catch { return { defaultCC: [], mustFixLeadershipCC: [], versionDRIs: {} }; }
+}
+function getDefaultCC(teamId) { return getReleaseEmailCC(teamId).defaultCC; }
+function getMustFixLeadershipCC(teamId) { return getReleaseEmailCC(teamId).mustFixLeadershipCC; }
+function getVersionDRIs(teamId) { return getReleaseEmailCC(teamId).versionDRIs; }
 function normalizeDependencyView(raw) {
   if (raw == null) return null;
   if (typeof raw !== 'object' || Array.isArray(raw)) return { ndbProjects: [], releases: [], alignedTrains: {}, projectSpanHints: {} };
@@ -517,6 +552,57 @@ function getDependencyView(teamId) {
   if (!n.ndbProjects.length && Array.isArray(team.homeProjects) && team.homeProjects.length) n.ndbProjects = team.homeProjects.map((v) => String(v).trim().toUpperCase()).filter(Boolean);
   return n;
 }
+function normalizeCfdcfi(raw) {
+  if (raw == null) return null;
+  if (typeof raw !== 'object' || Array.isArray(raw)) return { teams: {} };
+  const teams = raw.teams && typeof raw.teams === 'object' && !Array.isArray(raw.teams) ? raw.teams : {};
+  const norm = {};
+  for (const [k, v] of Object.entries(teams)) { const kk = String(k||'').trim(); if (!kk) continue; norm[kk] = v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
+  return { teams: norm };
+}
+function getCfdcfiConfig(teamId) {
+  const team = getTeamById(teamId);
+  if (!team || !team.cfdcfi || typeof team.cfdcfi !== 'object' || Array.isArray(team.cfdcfi)) return { teams: {} };
+  return normalizeCfdcfi(team.cfdcfi) || { teams: {} };
+}
+function getCfdcfiTeams(teamId) { return getCfdcfiConfig(teamId).teams; }
+
+// ── OnCall per-team (A19) — onCallProject + reportDefaults; global customfield_/jiraBaseUrl stay in oncallConfig.json ──
+function normalizeOncall(raw) {
+  if (raw == null) return null;
+  if (typeof raw !== 'object' || Array.isArray(raw)) throw new Error('oncall must be an object { onCallProject, reportDefaults }');
+  const out = {};
+  if (raw.onCallProject !== undefined) {
+    const v = String(raw.onCallProject || '').trim();
+    if (v) {
+      if (!/^[A-Z][A-Z0-9_]+$/i.test(v)) throw new Error(`oncall.onCallProject "${v}" must be JIRA project key`);
+      out.onCallProject = v;
+    }
+  }
+  if (raw.reportDefaults !== undefined) {
+    if (raw.reportDefaults == null) out.reportDefaults = { to: [], cc: [] };
+    else if (typeof raw.reportDefaults !== 'object' || Array.isArray(raw.reportDefaults)) throw new Error('oncall.reportDefaults must be { to, cc }');
+    else {
+      const to = Array.isArray(raw.reportDefaults.to) ? raw.reportDefaults.to.map((s)=>String(s).trim()).filter(Boolean) : [];
+      const cc = Array.isArray(raw.reportDefaults.cc) ? raw.reportDefaults.cc.map((s)=>String(s).trim()).filter(Boolean) : [];
+      out.reportDefaults = { to, cc };
+    }
+  }
+  if (Object.keys(out).length===0) return null;
+  return out;
+}
+function getOncallConfig(teamId) {
+  const team = getTeamById(teamId);
+  if (!team || !team.oncall || typeof team.oncall !== 'object') return { onCallProject: 'OnCall', reportDefaults: { to: [], cc: [] } };
+  const o = team.oncall;
+  const onCallProject = typeof o.onCallProject === 'string' && o.onCallProject.trim() ? String(o.onCallProject).trim() : 'OnCall';
+  const rd = o.reportDefaults && typeof o.reportDefaults === 'object' ? o.reportDefaults : {};
+  const to = Array.isArray(rd.to) ? rd.to.map((s)=>String(s).trim()).filter(Boolean) : [];
+  const cc = Array.isArray(rd.cc) ? rd.cc.map((s)=>String(s).trim()).filter(Boolean) : [];
+  return { onCallProject, reportDefaults: { to, cc } };
+}
+function getOnCallProject(teamId) { return getOncallConfig(teamId).onCallProject; }
+function getReportDefaults(teamId) { return getOncallConfig(teamId).reportDefaults; }
 
 // ── Team JQL Configs — separate per-team store (popup) ──────────────────────
 // Shape: { teams: { [teamId]: Array<{id,label,jql,createdAt,updatedAt,createdBy}> } }
@@ -614,8 +700,20 @@ module.exports = {
   getDefaultReleaseVersion,
   getReleaseGateDates,
   getCheckpointDates,
+  normalizeReleaseEmailCC,
+  getReleaseEmailCC,
+  getDefaultCC,
+  getMustFixLeadershipCC,
+  getVersionDRIs,
+  normalizeOncall,
+  getOncallConfig,
+  getOnCallProject,
+  getReportDefaults,
   normalizeDependencyView,
   getDependencyView,
+  normalizeCfdcfi,
+  getCfdcfiConfig,
+  getCfdcfiTeams,
   loadTeamJqlConfigs,
   saveTeamJqlConfigs,
   getTeamJqlConfigs,

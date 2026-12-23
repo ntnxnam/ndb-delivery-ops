@@ -198,6 +198,8 @@ export interface ProductConfig {
   homeProjects?: string[];
   /** Per-team dependency view (A17) — ndbProjects, releases, alignedTrains, projectSpanHints; missing→ [] hide */
   dependencyView?: DependencyViewConfig;
+  /** Per-team CFD/CFI config (A20) — teams map; org-wide thresholds/customFields/jiraBaseUrl stay global */
+  cfdcfi?: { teams?: Record<string, Record<string, unknown>> };
   /**
    * Suggested component values for TeamForm autocomplete (replaces
    * client/src/config/teamComponentsConfig DEFAULT_KNOWN_COMPONENTS).
@@ -225,6 +227,16 @@ export interface ProductConfig {
    * Missing → {} (banner), never throw.
    */
   releaseGateDates?: Record<string, Record<string, unknown>>;
+  /** Release email CC — per-team A18: defaultCC, mustFixLeadershipCC, versionDRIs. Missing → banner. */
+  releaseEmailCC?: ReleaseEmailCC;
+  /** OnCall per-team (A19) — onCallProject + reportDefaults; customfield ids + jiraBaseUrl stay global in oncallConfig.json */
+  oncall?: { onCallProject?: string; reportDefaults?: { to?: string[]; cc?: string[] } };
+}
+
+export interface ReleaseEmailCC {
+  defaultCC?: string[];
+  mustFixLeadershipCC?: string[];
+  versionDRIs?: Record<string, string[]>;
 }
 
 export interface CapacityRole {

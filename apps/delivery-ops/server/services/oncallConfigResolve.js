@@ -90,8 +90,10 @@ function resolveRuntimeConfig(teamId) {
   const cfg = loadConfig();
   const requested = normalizeTeamId(teamId) || normalizeTeamId(cfg.defaultTeamId) || 'ndb';
   const teamCfg = (cfg.teams && (cfg.teams[requested] || cfg.teams[normalizeTeamId(requested)])) || {};
-
-  let onCallProject = teamCfg.onCallProject || cfg.onCallProject || 'OnCall';
+  // Per-team oncall (A19) — prefer teamBoardConfig oncall.onCallProject, fallback to oncallConfig
+  let perTeamOncall = null;
+  try { const { getOncallConfig } = require('../utils/teamConfig'); perTeamOncall = getOncallConfig(requested); } catch {}
+  let onCallProject = (perTeamOncall && perTeamOncall.onCallProject) || teamCfg.onCallProject || cfg.onCallProject || 'OnCall';
   // Scope from kpiConfig OnCalls KPI baseQuery + team baseFilter (AND) — never hard-code filter names here
   let baseScopeJql = String(teamCfg.baseScopeJql || cfg.baseScopeJql || '').trim();
   try {
@@ -130,9 +132,13 @@ function resolveRuntimeConfig(teamId) {
 
   const esc = { ...(cfg.escalation || {}), ...(teamCfg.escalation || {}) };
 
+  // Prefer per-team reportDefaults when non-empty
+  const perTeamReportDefaults = perTeamOncall && perTeamOncall.reportDefaults && (perTeamOncall.reportDefaults.to?.length || perTeamOncall.reportDefaults.cc?.length) ? perTeamOncall.reportDefaults : null;
   return {
     ...cfg,
     ...teamCfg,
+    ...(perTeamReportDefaults ? { reportDefaults: perTeamReportDefaults } : {}),
+    ...(perTeamOncall && perTeamOncall.onCallProject ? { onCallProject: perTeamOncall.onCallProject } : {}),
     teamId: requested,
     onCallProject,
     baseScopeJql,

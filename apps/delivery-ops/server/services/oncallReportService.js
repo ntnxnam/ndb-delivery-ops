@@ -37,8 +37,18 @@ function leadershipCc() {
   if (ccCache.data) return ccCache.data;
   return uniqEmails(DEFAULT_LEADERSHIP_CC);
 }
-function defaultRecipients() {
-  // Prefer oncallConfig.reportDefaults when present; fall back to NDB tenant defaults above.
+function defaultRecipients(teamId) {
+  // Prefer per-team oncall.reportDefaults via oncallConfigResolve (teamBoardConfig), fallback to global then NDB tenant defaults
+  try {
+    const tid = String(teamId || '').trim() || 'ndb';
+    const { resolveRuntimeConfig } = require('./oncallConfigResolve');
+    const oc = resolveRuntimeConfig(tid);
+    if (oc.reportDefaults?.to || oc.reportDefaults?.cc) {
+      const to = oc.reportDefaults.to ? uniqEmails(Array.isArray(oc.reportDefaults.to) ? oc.reportDefaults.to : [oc.reportDefaults.to]) : [DEFAULT_REPORT_TO];
+      const cc = oc.reportDefaults.cc ? uniqEmails(Array.isArray(oc.reportDefaults.cc) ? oc.reportDefaults.cc : [oc.reportDefaults.cc]) : leadershipCc();
+      if (to.length) return { to, cc };
+    }
+  } catch {}
   try {
     const { loadConfig } = require('./oncallConfigResolve');
     const oc = loadConfig();
@@ -154,7 +164,7 @@ async function previewOrSendOncallReport({ token, teamId, timeframe, to, cc, pre
   if (!dash || !dash.hero) {
     dash = await getDashboard({ token, teamId: tid, timeframe: tf });
   }
-  const defaults = defaultRecipients();
+  const defaults = defaultRecipients(tid);
   const toList = Array.isArray(to) && to.length ? uniqEmails(to) : defaults.to;
   // CC is server-owned like Outstanding — ignore client cc to prevent injection
   const ccList = defaults.cc;
