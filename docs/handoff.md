@@ -1,14 +1,13 @@
-# Handoff — 2026-12-23 @ce9fc0f (consolidated — all open sessions, chronological)
+# Handoff — 2026-12-23 @c834b6b (pushed 184f844, consolidated — all open sessions, chronological)
 
-> **Purpose:** No discussion lost. This file is SoT for all open sessions/worktrees/branches/stashes as of 2026-12-23 09:36 +0530. Solve one at a time in chronological order (oldest → newest). Each entry preserves original handoff verbatim + PARKED/NEXT.
+> **Purpose:** No discussion lost. This file is SoT for all open sessions/worktrees/branches/stashes as of 2026-12-23 14:00 +0530. Solve one at a time in chronological order (oldest → newest). Each entry preserves original handoff verbatim + PARKED/NEXT.
 
 ## 0 — State now
 
-- `main` @`ce9fc0f` (ahead of `origin/main` @`df788d3` by 1 — workflow restore). Squash `ff79ada` covers 18 prior commits (152 files, +12640/-10403) over `origin 988e62a`.
-- Merges landed 2026-12-23 00:14–00:18: `weave/team-admin-simplify`, `loom-team-config-popup`, `weave/note-text-distro`, `weave/past-releases-perf`, `weave/team-setup-sos-scrum`, `weave/fix-ai-canonical-keys`, `chore/copy-cleanup`, `weave/deferred-insights`, `cursor/swap-qa-dris-2-11-2-12`, `skill-anatomy-phase0..6` (full chain).
-- `npm run check:compile` = PASS (hardcoding 190 allowlisted + 109 exempt + 212 pending, MAX 190). Shared 2/2 PASS, ndb 7/49 baseline unchanged. Ports fixed 8899/8001.
-- Staged now (not yet committed): `apps/bin-packing/AGENTS.md` + `apps/delivery-ops/AGENTS.md` → `_archive/…` (move, not delete). `AGENTS.md` modified (staged hunk pending).
-- Worktrees: 2 — `main` @`ce9fc0f`, `weave-jql-clubbed` detached @`81727c0`. Previous `weave/team-admin-simplify` worktree already merged & removed.
+- `origin/main` @`184f844` pushed 2026-12-23 14:00 (df788d3 → 184f844, 4 commits: fd40079 deferredInsights conflict fix + 3f03006 handoff + 43c99b0 client markers + 184f844 exclude workflows for push). Local `main` @`c834b6b` (1 ahead origin, restores `checks.yml` + `skill-evals.yml` locally; needs `workflow` scope to push workflows). Squash `ff79ada` covers 18 prior commits (152 files, +12640/-10403) over `origin 988e62a`.
+- Merges landed 2026-12-23 00:14–00:18: `weave/team-admin-simplify`, `loom-team-config-popup`, `weave/note-text-distro`, `weave/past-releases-perf`, `weave/team-setup-sos-scrum`, `weave/fix-ai-canonical-keys`, `chore/copy-cleanup`, `weave/deferred-insights`, `cursor/swap-qa-dris-2-11-2-12`, `skill-anatomy-phase0..6` (full chain). Latest fixes: deferredInsights 20 conflict blocks resolved (HEAD matrix variant), `jiraBaseUrl→getJiraBaseUrl()`, `getTeamMeta` no ERA/NDB, `teamAdminService` errors generic, AGENTS archive.
+- `npm run check:compile` = PASS (hardcoding 190 + 109 exempt + 210 pending), `check:no-localhost PASS`, `check:product-agnostic PASS`, `client build PASS` 925.6 kB. Shared 2/2 PASS, ndb 7/49 baseline unchanged. Ports fixed 8899/8001.
+- Worktrees: 2 — `main` @`c834b6b`, `weave-jql-clubbed` detached @`81727c0`. Previous `weave/team-admin-simplify` worktree merged & removed.
 - Git stash: 43 entries (0 = temp stash other splits 2026-12-21 22:10, oldest 2026-11-19). Tags: `team-admin-simplify-m1`, `backup/capacity-pre-*`, `v3.0.0`.
 
 ---
@@ -269,7 +268,8 @@
 
 ## 9 — Log (append-only)
 
-- 2026-12-23 10:05 @fd40079 — fix latest merges: resolve deferredInsights <<<<<<< HEAD markers (keep HEAD matrix variant), jiraBaseUrl→getJiraBaseUrl(), getTeamMeta no hardcoded ERA/NDB, teamAdminService error examples generic (TEAM-All-SoS/example.com), archive AGENTS.md apps→_archive, AGENTS.md refresh. check:compile PASS (190 allowlisted), check:no-localhost PASS, check:product-agnostic PASS. Latest changes now clean, ready to push (origin/main df788d3 → fd40079, 2 ahead).
+- 2026-12-23 14:00 @184f844 pushed — latest merges pushed (df788d3→184f844: fd40079 deferredInsights 20 blocks + 3f03006 handoff + 43c99b0 client markers + 184f844 exclude workflows for push — workflow scope required for checks.yml/skill-evals.yml, restored locally @c834b6b). Client build ERROR fixed (was 8:1 <<<<<<< HEAD in DeferredInsightsPage.js). check:compile PASS, client build PASS 925.6 kB. Next: P1/S1.
+- 2026-12-23 10:05 @fd40079 — fix latest merges: resolve deferredInsights <<<<<<< HEAD markers (keep HEAD matrix variant), jiraBaseUrl→getJiraBaseUrl(), getTeamMeta no hardcoded ERA/NDB, teamAdminService error examples generic (TEAM-All-SoS/example.com), archive AGENTS.md apps→_archive, AGENTS.md refresh. check:compile PASS (190 allowlisted), check:no-localhost PASS, check:product-agnostic PASS. Ready to push.
 - 2026-12-23 09:36 @ce9fc0f — consolidated handoff from all open sessions chronological (main ff79ada squash + 18 merges + skill-anatomy 0-6 + capacity Inc7 + jql-clubbed + 50+ open weaves/fixes + 43 stashes). No discussion lost. Next: P1 autocomplete bug (oldest PARKED).
 - 2026-12-23 00:14 @ff79ada — squash 18 commits + gate/Gantt/team-admin fixes into single release (prev `988e62a` → `ff79ada`, 152 files, +12640/-10403). Team-admin-simplify M1 merged as #1.
 - 2026-12-23 00:18–09:36 — merges skill-anatomy 0-6 + deferred-insights + copy-cleanup + fix-ai-canonical-keys + team-setup-sos-scrum + past-releases-perf + note-text-distro + loom-team-config-popup + swap-qa-dris + wip/main-uncommitted → main, workflow files restored `ce9fc0f`.
