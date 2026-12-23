@@ -1,23 +1,23 @@
 [
   {
-    "file": "apps/delivery-ops/client/src/components/AdminPanel/TeamForm.js",
+    "file": "apps/delivery-ops/client/src/pages/team-management/TeamForm.js",
     "pattern": "\\bEra\\b",
-    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
+    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config); covers move from AdminPanel"
   },
   {
-    "file": "apps/delivery-ops/client/src/components/AdminPanel/TeamForm.js",
+    "file": "apps/delivery-ops/client/src/pages/team-management/TeamForm.js",
     "pattern": "\\bERA\\b",
-    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
+    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config); covers move from AdminPanel"
   },
   {
-    "file": "apps/delivery-ops/client/src/components/AdminPanel/TeamForm.js",
+    "file": "apps/delivery-ops/client/src/pages/team-management/TeamForm.js",
     "pattern": "\\bNDB\\b",
-    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
+    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config); covers move from AdminPanel"
   },
   {
-    "file": "apps/delivery-ops/client/src/components/AdminPanel/TeamForm.js",
+    "file": "apps/delivery-ops/client/src/pages/team-management/TeamForm.js",
     "pattern": "nutanix\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
+    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization; covers move from AdminPanel"
   },
   {
     "file": "apps/delivery-ops/client/src/components/CfdCfi/OpenTicketsDrill.js",
