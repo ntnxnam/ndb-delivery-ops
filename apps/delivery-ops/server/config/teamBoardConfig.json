@@ -539,6 +539,10 @@
         "ktloJql": "",
         "workstreams": []
       },
+      "releaseGateDates": {
+        "NDB-3.0": { "ecDate": "2026-08-11", "ccm1Gate": { "label": "Code Complete", "date": "2026-12-17", "color": "#de350b", "style": "solid" }, "commitGate1": { "label": "Commit Gate", "date": "2027-02-18", "color": "#ff9800", "style": "solid" }, "promotionGate1": { "label": "Promotion Gate", "date": "2027-04-06", "color": "#9c27b0", "style": "solid" }, "ga1": { "label": "GA", "date": "2027-06-21", "color": "#28a745", "style": "solid" } },
+        "NDB-3.1": { "ecDate": "2027-02-05", "ccm1Gate": { "label": "Code Complete", "date": "2027-04-30", "color": "#de350b", "style": "solid" }, "commitGate1": { "label": "Commit Gate", "date": "2027-06-11", "color": "#ff9800", "style": "solid" }, "promotionGate1": { "label": "Promotion Gate", "date": "2027-08-06", "color": "#9c27b0", "style": "solid" }, "ga1": { "label": "GA", "date": "2027-10-15", "color": "#28a745", "style": "solid" } }
+      },
       "confluenceWeeklyBasePageId": "577849390",
       "confluenceSpaceKey": "ED"
     },

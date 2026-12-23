@@ -11,7 +11,14 @@ const { RELEASE_VERSIONS_EMAIL_CONFIG_PATH: GATE_CONFIG_PATH } = require('./team
 let cache = null;
 let cacheMtime = 0;
 
-function loadGateDates() {
+function loadGateDates(teamId) {
+  if (teamId) {
+    try {
+      const { getReleaseGateDates } = require('./teamConfig');
+      const perTeam = getReleaseGateDates(teamId);
+      if (perTeam && Object.keys(perTeam).length) return perTeam;
+    } catch {}
+  }
   try {
     const stat = fs.statSync(GATE_CONFIG_PATH);
     if (cache && stat.mtimeMs === cacheMtime) return cache;
@@ -30,9 +37,9 @@ function loadGateDates() {
  * @param {string} versionName e.g. "NDB-2.12"
  * @returns {string|null} ISO date YYYY-MM-DD or null
  */
-function getGateGaDate(versionName) {
+function getGateGaDate(versionName, teamId) {
   if (!versionName || typeof versionName !== 'string') return null;
-  const gates = loadGateDates()[versionName];
+  const gates = loadGateDates(teamId)[versionName];
   if (!gates || typeof gates !== 'object') return null;
   const gaEntries = Object.entries(gates)
     .filter(([k, v]) => k.toLowerCase().startsWith('ga') && v && typeof v.date === 'string')

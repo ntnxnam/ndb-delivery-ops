@@ -457,6 +457,14 @@ function getCapacityConfig(teamId) {
 function getDefaultCapacityConfig() {
   return cloneDefaultCapacity();
 }
+function getReleaseGateDates(teamId) {
+  const team = getTeamById(teamId);
+  if (!team || !team.releaseGateDates || typeof team.releaseGateDates !== 'object' || Array.isArray(team.releaseGateDates)) return {};
+  return team.releaseGateDates;
+}
+function getCheckpointDates() {
+  try { const raw = fs.readFileSync(RELEASE_VERSIONS_EMAIL_CONFIG_PATH, 'utf8'); return (raw && raw.trim() ? JSON.parse(raw) : {}).checkpointDates || {}; } catch { return {}; }
+}
 
 // ── Team JQL Configs — separate per-team store (popup) ──────────────────────
 // Shape: { teams: { [teamId]: Array<{id,label,jql,createdAt,updatedAt,createdBy}> } }
@@ -548,6 +556,8 @@ module.exports = {
   getCapacityConfigRaw,
   getDefaultCapacityConfig,
   normalizeCapacityConfig,
+  getReleaseGateDates,
+  getCheckpointDates,
   loadTeamJqlConfigs,
   saveTeamJqlConfigs,
   getTeamJqlConfigs,

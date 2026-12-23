@@ -106,6 +106,11 @@ export interface ProductConfig {
   audienceOverrides?: Partial<Record<AudienceId, AudienceOverrides>>;
   /** Confluence space key for product-scoped page operations */
   confluenceSpaceKey?: string;
+  /** Per-team release base filters + default version (A16: moved from releaseVersionsColumnsConfig.json) */
+  releaseColumns?: {
+    releaseBaseFilters?: Record<string, string>;
+    defaultReleaseVersion?: string;
+  };
   /** GitHub org/repo names for the githubConnector (Phase D2+) */
   githubOrgs?: string[];
   githubRepos?: string[];
@@ -191,6 +196,8 @@ export interface ProductConfig {
    * Per-product; never falls back to hardcoded NDB literals.
    */
   homeProjects?: string[];
+  /** Per-team dependency view (A17) — ndbProjects, releases, alignedTrains, projectSpanHints; missing→ [] hide */
+  dependencyView?: DependencyViewConfig;
   /**
    * Suggested component values for TeamForm autocomplete (replaces
    * client/src/config/teamComponentsConfig DEFAULT_KNOWN_COMPONENTS).
@@ -210,6 +217,14 @@ export interface ProductConfig {
    * → defaults or [], never throw, never fall back to any product's values.
    */
   capacity?: CapacityConfig;
+  /**
+   * Release gate dates — per-team A15. Key = release version (e.g. NDB-3.0),
+   * value = gate map { ecDate, ccm1Gate, commitGate1, promotionGate1, ga1, … }
+   * plus optional devDRIs/qaDRIs/released metadata. Global checkpointDates
+   * (customfield IDs) stays org-wide in releaseVersionsEmailConfig.json.
+   * Missing → {} (banner), never throw.
+   */
+  releaseGateDates?: Record<string, Record<string, unknown>>;
 }
 
 export interface CapacityRole {
@@ -243,6 +258,13 @@ export interface CapacityConfig {
   ktloAvgEffortDays?: number;
   doneRules?: { dev?: Array<{ types?: string[]; statuses?: string[] }>; qa?: Array<{ types?: string[]; statuses?: string[] }> };
   workstreams?: string[];
+}
+
+export interface DependencyViewConfig {
+  ndbProjects?: string[];
+  releases?: string[];
+  alignedTrains?: Record<string, { train?: string; trainSlug?: string; displayName?: string; status?: string; statusLabel?: string; notes?: string; partnerVersions?: string[]; confluenceUrl?: string | null }>;
+  projectSpanHints?: { ndb?: string[]; nutanix?: string[]; global?: string[]; notes?: string };
 }
 
 export interface LeadershipNode {

@@ -480,6 +480,22 @@ export class ProductService {
     return p.dedicatedComponents.map((v) => String(v).trim()).filter(Boolean);
   }
 
+  /** Per-team dependencyView — ndbProjects/releases/alignedTrains/projectSpanHints; missing→ []/{} hide */
+  getDependencyView(productId: string): { ndbProjects: string[]; releases: string[]; alignedTrains: Record<string, any>; projectSpanHints: Record<string, any> } {
+    const p = this.getProduct(productId) as any;
+    const dv = p.dependencyView && typeof p.dependencyView === 'object' && !Array.isArray(p.dependencyView) ? p.dependencyView : {};
+    const ndbProjects = Array.isArray(dv.ndbProjects) ? dv.ndbProjects.map((v: string) => String(v).trim().toUpperCase()).filter(Boolean) : [];
+    const resolvedNdb = ndbProjects.length ? ndbProjects : this.getHomeProjects(productId);
+    const releases = Array.isArray(dv.releases) ? dv.releases.map((v: string) => String(v).trim()).filter(Boolean) : [];
+    const alignedTrains = dv.alignedTrains && typeof dv.alignedTrains === 'object' && !Array.isArray(dv.alignedTrains) ? dv.alignedTrains : {};
+    const projectSpanHints = dv.projectSpanHints && typeof dv.projectSpanHints === 'object' && !Array.isArray(dv.projectSpanHints) ? dv.projectSpanHints : {};
+    return { ndbProjects: resolvedNdb, releases, alignedTrains, projectSpanHints };
+  }
+  getNdbProjects(productId: string): string[] { return this.getDependencyView(productId).ndbProjects; }
+  getDependencyReleases(productId: string): string[] { return this.getDependencyView(productId).releases; }
+  getAlignedTrains(productId: string): Record<string, any> { return this.getDependencyView(productId).alignedTrains; }
+  getProjectSpanHints(productId: string): Record<string, any> { return this.getDependencyView(productId).projectSpanHints; }
+
   /**
    * TCMS config for a product — per-team only. Returns null when the
    * product has no TCMS integration (missing tcms.baseUrl or
@@ -492,6 +508,21 @@ export class ProductService {
     const projectSegment = t?.projectSegment ? String(t.projectSegment).trim() : '';
     if (!baseUrl || !projectSegment) return null;
     return { baseUrl, projectSegment };
+  }
+
+  // ── A15: Release gate dates per-team (banner when missing) ───────────────
+  getReleaseGateDates(productId: string): Record<string, Record<string, unknown>> {
+    const p = this.getProduct(productId);
+    const raw = (p as unknown as { releaseGateDates?: unknown }).releaseGateDates;
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+    return raw as Record<string, Record<string, unknown>>;
+  }
+  getCheckpointDates(): Record<string, { label: string; customField: string; include: boolean; order: number; isCheckpoint: boolean }> {
+    try {
+      const cfgPath = defaultConfigPath().replace('teamBoardConfig.json', 'releaseVersionsEmailConfig.json');
+      const raw = JSON.parse(readFileSync(cfgPath, 'utf8'));
+      return raw.checkpointDates || {};
+    } catch { return {}; }
   }
 
   // ── Capacity Planning (§6, Inc 3) ─────────────────────────────────────────

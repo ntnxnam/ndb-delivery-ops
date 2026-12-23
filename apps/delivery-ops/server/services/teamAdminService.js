@@ -424,6 +424,33 @@ function normalizeCapacityConfig(raw) {
   return out;
 }
 
+function normalizeDependencyView(raw) {
+  if (raw == null) return null;
+  if (typeof raw !== 'object' || Array.isArray(raw)) throw httpError(400, 'dependencyView must be an object { ndbProjects, releases, alignedTrains, projectSpanHints }');
+  const out = {};
+  if (raw.ndbProjects !== undefined) {
+    if (raw.ndbProjects == null) out.ndbProjects = [];
+    else if (Array.isArray(raw.ndbProjects)) out.ndbProjects = dedupeTrim(raw.ndbProjects.map((v) => String(v || '').trim().toUpperCase()).filter(Boolean));
+    else throw httpError(400, 'dependencyView.ndbProjects must be an array');
+  }
+  if (raw.releases !== undefined) {
+    if (raw.releases == null) out.releases = [];
+    else if (Array.isArray(raw.releases)) out.releases = dedupeTrim(raw.releases.map((v) => String(v || '').trim()).filter(Boolean));
+    else throw httpError(400, 'dependencyView.releases must be an array');
+  }
+  if (raw.alignedTrains !== undefined) {
+    if (raw.alignedTrains == null) out.alignedTrains = {};
+    else if (typeof raw.alignedTrains === 'object' && !Array.isArray(raw.alignedTrains)) out.alignedTrains = raw.alignedTrains;
+    else throw httpError(400, 'dependencyView.alignedTrains must be an object');
+  }
+  if (raw.projectSpanHints !== undefined) {
+    if (raw.projectSpanHints == null) out.projectSpanHints = {};
+    else if (typeof raw.projectSpanHints === 'object' && !Array.isArray(raw.projectSpanHints)) out.projectSpanHints = raw.projectSpanHints;
+    else throw httpError(400, 'dependencyView.projectSpanHints must be an object');
+  }
+  return out;
+}
+
 function flattenLeadershipToDLs(leadership) {
   if (!leadership || !leadership.root) return [];
   const out = [];
@@ -629,6 +656,11 @@ function pickManagedFields(body) {
     if (raw == null) fields.companionComponentProjects = null;
     else fields.companionComponentProjects = normalizeCompanionComponentProjects(raw);
   }
+  if (body.dependencyView !== undefined || body.dependency_view !== undefined) {
+    const raw = body.dependencyView ?? body.dependency_view;
+    if (raw == null) fields.dependencyView = null;
+    else fields.dependencyView = normalizeDependencyView(raw);
+  }
   if (body.featureProjectKey !== undefined || body.feature_project_key !== undefined || body.featureProject !== undefined) {
     const raw = body.featureProjectKey ?? body.feature_project_key ?? body.featureProject;
     if (raw == null || String(raw).trim() === '') fields.featureProjectKey = null;
@@ -673,6 +705,11 @@ function pickManagedFields(body) {
     const raw = body.subTeams ?? body.sub_teams;
     if (raw == null) fields.subTeams = null;
     else fields.subTeams = normalizeSubTeams(raw);
+  }
+  if (body.releaseGateDates !== undefined || body.release_gate_dates !== undefined) {
+    const raw = body.releaseGateDates ?? body.release_gate_dates;
+    if (raw == null) fields.releaseGateDates = null;
+    else fields.releaseGateDates = normalizeReleaseGateDates(raw);
   }
   // contacts retired — legacy flat contacts ignored (always {}), kept for backward compat read
   if (body.documentation_contacts !== undefined || body.devex_contacts !== undefined || body.serviceability_contacts !== undefined) {
@@ -882,6 +919,8 @@ function updateTeam(teamId, body = {}, opts = {}) {
   if (incomingFields.companionDisciplines === null) delete merged.companionDisciplines;
   if (body.companionComponentProjects === undefined && body.companion_component_projects === undefined && body.companionProjects === undefined && existing.companionComponentProjects) merged.companionComponentProjects = existing.companionComponentProjects;
   if (incomingFields.companionComponentProjects === null) delete merged.companionComponentProjects;
+  if (body.dependencyView === undefined && body.dependency_view === undefined && existing.dependencyView) merged.dependencyView = existing.dependencyView;
+  if (incomingFields.dependencyView === null) delete merged.dependencyView;
   if (body.featureProjectKey === undefined && body.feature_project_key === undefined && body.featureProject === undefined && existing.featureProjectKey) merged.featureProjectKey = existing.featureProjectKey;
   if (incomingFields.featureProjectKey === null) delete merged.featureProjectKey;
   if (body.labelPrefix === undefined && body.label_prefix === undefined && existing.labelPrefix) merged.labelPrefix = existing.labelPrefix;
@@ -906,6 +945,8 @@ function updateTeam(teamId, body = {}, opts = {}) {
   if (incomingFields.capacity === null) delete merged.capacity;
   if (body.subTeams === undefined && body.sub_teams === undefined && existing.subTeams) merged.subTeams = existing.subTeams;
   if (incomingFields.subTeams === null) delete merged.subTeams;
+  if (body.releaseGateDates === undefined && body.release_gate_dates === undefined && existing.releaseGateDates) merged.releaseGateDates = existing.releaseGateDates;
+  if (incomingFields.releaseGateDates === null) delete merged.releaseGateDates;
   // contacts retired — always {} on write, preserve existing on read for backward compat
   if (body.contacts !== undefined) merged.contacts = {};
   else if (existing.contacts) merged.contacts = existing.contacts;
@@ -943,6 +984,8 @@ async function updateTeamValidated(teamId, body = {}, jira) {
   if (incomingFields.companionDisciplines === null) delete merged.companionDisciplines;
   if (body.companionComponentProjects === undefined && body.companion_component_projects === undefined && body.companionProjects === undefined && existing.companionComponentProjects) merged.companionComponentProjects = existing.companionComponentProjects;
   if (incomingFields.companionComponentProjects === null) delete merged.companionComponentProjects;
+  if (body.dependencyView === undefined && body.dependency_view === undefined && existing.dependencyView) merged.dependencyView = existing.dependencyView;
+  if (incomingFields.dependencyView === null) delete merged.dependencyView;
   if (body.featureProjectKey === undefined && body.feature_project_key === undefined && body.featureProject === undefined && existing.featureProjectKey) merged.featureProjectKey = existing.featureProjectKey;
   if (incomingFields.featureProjectKey === null) delete merged.featureProjectKey;
   if (body.labelPrefix === undefined && body.label_prefix === undefined && existing.labelPrefix) merged.labelPrefix = existing.labelPrefix;
@@ -967,6 +1010,8 @@ async function updateTeamValidated(teamId, body = {}, jira) {
   if (incomingFields.capacity === null) delete merged.capacity;
   if (body.subTeams === undefined && body.sub_teams === undefined && existing.subTeams) merged.subTeams = existing.subTeams;
   if (incomingFields.subTeams === null) delete merged.subTeams;
+  if (body.releaseGateDates === undefined && body.release_gate_dates === undefined && existing.releaseGateDates) merged.releaseGateDates = existing.releaseGateDates;
+  if (incomingFields.releaseGateDates === null) delete merged.releaseGateDates;
   if (body.contacts !== undefined) merged.contacts = {};
   else if (existing.contacts) merged.contacts = existing.contacts;
   let team = stripLegacy(merged);

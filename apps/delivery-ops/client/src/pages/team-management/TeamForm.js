@@ -338,6 +338,19 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
     return Array.isArray(w) ? w.map((v)=>String(v).trim()).filter(Boolean) : [];
   });
   const [subTeams, setSubTeams] = useState(() => normalizeSubTeams(initialTeam?.subTeams || initialTeam?.sub_teams || []));
+  const [dependencyViewNdbProjects, setDependencyViewNdbProjects] = useState(() => (initialTeam?.dependencyView?.ndbProjects || []).map((v) => String(v).trim().toUpperCase()).filter(Boolean));
+  const [dependencyViewReleases, setDependencyViewReleases] = useState(() => (initialTeam?.dependencyView?.releases || []).map((v) => String(v).trim()).filter(Boolean));
+  const [dependencyViewAlignedTrains, setDependencyViewAlignedTrains] = useState(() => { try { const a = initialTeam?.dependencyView?.alignedTrains; return a && typeof a==='object' && Object.keys(a).length ? JSON.stringify(a,null,2) : ''; } catch { return ''; } });
+  const [dependencyViewProjectSpanHints, setDependencyViewProjectSpanHints] = useState(() => { try { const h = initialTeam?.dependencyView?.projectSpanHints; return h && typeof h==='object' && Object.keys(h).length ? JSON.stringify(h,null,2) : ''; } catch { return ''; } });
+  const [releaseGateDates, setReleaseGateDates] = useState(() => {
+    const raw = initialTeam?.releaseGateDates || {};
+    return Object.entries(raw).map(([version, g]) => ({ version, ecDate: g.ecDate || '', cgDate: g.commitGate1?.date || g.cgDate || '', ccDate: g.ccm1Gate?.date || g.ccDate || '', pgDate: g.promotionGate1?.date || g.pgDate || '', gaDate: g.ga1?.date || '' }));
+  });
+  const [releaseDefaultVersion, setReleaseDefaultVersion] = useState(() => String(initialTeam?.releaseColumns?.defaultReleaseVersion || initialTeam?.defaultReleaseVersion || ''));
+  const [releaseBaseFilters, setReleaseBaseFilters] = useState(() => {
+    const raw = initialTeam?.releaseColumns?.releaseBaseFilters || {};
+    return Object.entries(raw).map(([k, v]) => ({ version: k, filter: String(v) }));
+  });
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const suggestedList = useMemo(() => dedupeTrim(suggestedComponents), [suggestedComponents]);
   const dedicatedList = useMemo(() => dedupeTrim(dedicatedComponents), [dedicatedComponents]);
@@ -434,10 +447,16 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
     setAiUsers((initialTeam?.aiUsers || []).map(v => String(v).trim()).filter(Boolean));
     setTcmsBaseUrl(String(initialTeam?.tcms?.baseUrl || '').trim());
     setTcmsProjectSegment(String(initialTeam?.tcms?.projectSegment || '').trim());
+    setReleaseDefaultVersion(String(initialTeam?.releaseColumns?.defaultReleaseVersion || initialTeam?.defaultReleaseVersion || ''));
+    { const r=initialTeam?.releaseColumns?.releaseBaseFilters||{}; setReleaseBaseFilters(Object.entries(r).map(([k,v])=>({version:k,filter:String(v)}))); }
     setBaseFilter(initialTeam?.baseFilter || initialTeam?.base_jql || '');
     setLeadership(initialTeam?.leadership || null);
     setBaseFilterTouched(false);
     setSubTeams(normalizeSubTeams(initialTeam?.subTeams || initialTeam?.sub_teams || []));
+    setDependencyViewNdbProjects((initialTeam?.dependencyView?.ndbProjects || []).map((v) => String(v).trim().toUpperCase()).filter(Boolean));
+    setDependencyViewReleases((initialTeam?.dependencyView?.releases || []).map((v) => String(v).trim()).filter(Boolean));
+    try { const a=initialTeam?.dependencyView?.alignedTrains; setDependencyViewAlignedTrains(a && typeof a==='object' && Object.keys(a).length ? JSON.stringify(a,null,2) : ''); } catch { setDependencyViewAlignedTrains(''); }
+    try { const h=initialTeam?.dependencyView?.projectSpanHints; setDependencyViewProjectSpanHints(h && typeof h==='object' && Object.keys(h).length ? JSON.stringify(h,null,2) : ''); } catch { setDependencyViewProjectSpanHints(''); }
     setSelection({
       projectKey: initialTeam?.projectKey || initialTeam?.custom_project_key?.split(',')[0]?.trim() || '',
       boardId: initialTeam?.boardId != null ? String(initialTeam.boardId) : '',
@@ -451,6 +470,8 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
     setCapacityKtloJql(String(cap.ktloJql||''));
     setCapacityKtloAvgEffortDays(Number.isFinite(cap.ktloAvgEffortDays) ? Number(cap.ktloAvgEffortDays) : 0);
     setCapacityWorkstreams(Array.isArray(cap.workstreams) ? cap.workstreams.map((v)=>String(v).trim()).filter(Boolean) : []);
+    const rg = initialTeam?.releaseGateDates || {};
+    setReleaseGateDates(Object.entries(rg).map(([version, g]) => ({ version, ecDate: g.ecDate||'', cgDate: g.commitGate1?.date||g.cgDate||'', ccDate: g.ccm1Gate?.date||g.ccDate||'', pgDate: g.promotionGate1?.date||g.pgDate||'', gaDate: g.ga1?.date||'' })));
   }, [initialTeam?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const nameError = triedSave && !name.trim() ? 'Team name is required' : '';
@@ -529,6 +550,16 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
         }
         return Object.keys(out).length ? out : null;
       })(),
+      dependencyView: (() => {
+        const out = {};
+        const ndb = dedupeTrim(dependencyViewNdbProjects.map((v)=>String(v).trim().toUpperCase()).filter(Boolean));
+        const rel = dedupeTrim(dependencyViewReleases.map((v)=>String(v).trim()).filter(Boolean));
+        if (ndb.length) out.ndbProjects = ndb;
+        if (rel.length) out.releases = rel;
+        if (dependencyViewAlignedTrains.trim()) { try { const p=JSON.parse(dependencyViewAlignedTrains); if (p && typeof p==='object' && Object.keys(p).length) out.alignedTrains=p; } catch {} }
+        if (dependencyViewProjectSpanHints.trim()) { try { const p=JSON.parse(dependencyViewProjectSpanHints); if (p && typeof p==='object' && Object.keys(p).length) out.projectSpanHints=p; } catch {} }
+        return Object.keys(out).length ? out : null;
+      })(),
       capacity: (() => {
         const fields = {};
         if (capacityFields.size.trim()) fields.size = capacityFields.size.trim();
@@ -543,6 +574,8 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
           workstreams: dedupeTrim(capacityWorkstreams || []),
         };
       })(),
+      releaseColumns: (() => { const m={}; for(const r of releaseBaseFilters){ const k=String(r.version||'').trim(); const v=String(r.filter||'').trim(); if(k&&v) m[k]=v; } const d=String(releaseDefaultVersion||'').trim(); const out={}; if(Object.keys(m).length) out.releaseBaseFilters=m; if(d) out.defaultReleaseVersion=d; return Object.keys(out).length?out:null; })(),
+      releaseGateDates: (() => { const out={}; for(const r of releaseGateDates){ const v=String(r.version||'').trim(); if(!v||!/^[A-Z0-9][A-Z0-9.\- ]*$/i.test(v)) continue; const g={}; if(r.ecDate) g.ecDate=r.ecDate; if(r.ccDate) g.ccm1Gate={label:'Code Complete',date:r.ccDate,color:'#de350b',style:'solid'}; if(r.cgDate) g.commitGate1={label:'Commit Gate',date:r.cgDate,color:'#ff9800',style:'solid'}; if(r.pgDate) g.promotionGate1={label:'Promotion Gate',date:r.pgDate,color:'#9c27b0',style:'solid'}; if(r.gaDate) g.ga1={label:'GA',date:r.gaDate,color:'#28a745',style:'solid'}; if(Object.keys(g).length) out[v]=g; } return Object.keys(out).length?out:{}; })(),
       boardId: Number.isInteger(boardIdNum) && boardIdNum > 0 ? boardIdNum : null,
       sprintCalendar: selection.sprintCalendar,
       baseFilter: baseFilter.trim() || previewJql,
@@ -759,6 +792,25 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
               <div><strong style={{ fontSize: '12px' }}>Companion Disciplines:</strong> <span style={{ display: 'inline-flex', flexWrap: 'wrap', gap: '4px', marginLeft: '6px' }}>{STANDARD_COMPANION_DISCIPLINES.map(d => <span key={d.projectKey} style={readOnlyChip}>{d.projectKey} ({d.hardGate})</span>)}</span></div>
             </div>
 
+            {/* A15: Release gate dates — per-team date grid */}
+            <div style={{ marginBottom: '12px', border: '1px solid #f59e0b', borderRadius: '6px', padding: '10px', background: 'white' }}>
+              <label style={fieldLabel}>Release Gate Dates — per-team (A15)</label>
+              <p style={{ fontSize: '11px', color: '#6b7280', margin: '0 0 8px' }}>Each {`version: NDB-x.y`} + EC/CG/CC/PG/GA dates. Saved as teams[].releaseGateDates. Empty → banner “Release gate dates not configured — set them in Admin”.</p>
+              {releaseGateDates.length===0 && <div style={{fontSize:'12px',color:'#92400e',background:'#fffbeb',border:'1px solid #fde68a',padding:'6px',borderRadius:'4px',marginBottom:'8px'}}>No gate dates configured — add a release version below.</div>}
+              {releaseGateDates.map((r,i)=>(
+                <div key={i} style={{display:'flex',gap:'6px',alignItems:'center',marginBottom:'6px',flexWrap:'wrap'}}>
+                  <input aria-label={`Gate ${i} version`} style={{...input,flex:'0 0 120px'}} value={r.version} onChange={e=>setReleaseGateDates(p=>p.map((x,j)=>j===i?{...x,version:e.target.value}:x))} placeholder="NDB-3.0" />
+                  <input type="date" aria-label={`Gate ${i} EC`} style={{...input,flex:'0 0 140px'}} value={r.ecDate} onChange={e=>setReleaseGateDates(p=>p.map((x,j)=>j===i?{...x,ecDate:e.target.value}:x))} placeholder="EC" title="EC" />
+                  <input type="date" aria-label={`Gate ${i} CC`} style={{...input,flex:'0 0 140px'}} value={r.ccDate} onChange={e=>setReleaseGateDates(p=>p.map((x,j)=>j===i?{...x,ccDate:e.target.value}:x))} placeholder="CC" title="CC" />
+                  <input type="date" aria-label={`Gate ${i} CG`} style={{...input,flex:'0 0 140px'}} value={r.cgDate} onChange={e=>setReleaseGateDates(p=>p.map((x,j)=>j===i?{...x,cgDate:e.target.value}:x))} placeholder="CG" title="CG" />
+                  <input type="date" aria-label={`Gate ${i} PG`} style={{...input,flex:'0 0 140px'}} value={r.pgDate} onChange={e=>setReleaseGateDates(p=>p.map((x,j)=>j===i?{...x,pgDate:e.target.value}:x))} placeholder="PG" title="PG" />
+                  <input type="date" aria-label={`Gate ${i} GA`} style={{...input,flex:'0 0 140px'}} value={r.gaDate} onChange={e=>setReleaseGateDates(p=>p.map((x,j)=>j===i?{...x,gaDate:e.target.value}:x))} placeholder="GA" title="GA" />
+                  <button type="button" onClick={()=>setReleaseGateDates(p=>p.filter((_,j)=>j!==i))} style={button('#fee2e2','#991b1b')} aria-label={`Remove gate ${r.version}`}>×</button>
+                </div>
+              ))}
+              <button type="button" onClick={()=>setReleaseGateDates(p=>[...p,{version:'',ecDate:'',ccDate:'',cgDate:'',pgDate:'',gaDate:''}])} style={button('#e0e7ff','#3730a3')}>+ Add release version</button>
+            </div>
+
             {/* Release additional */}
             <div style={{ marginBottom: '12px' }}>
               <label style={fieldLabel}>Suggested Components (autocomplete)</label>
@@ -794,6 +846,16 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
               <label htmlFor="confluence-space" style={fieldLabel}>Confluence Space Key</label>
               <input id="confluence-space" aria-invalid={Boolean(confluenceSpaceKeyError)} style={confluenceSpaceKeyError ? inputError : input} value={confluenceSpaceKey} onChange={(e) => setConfluenceSpaceKey(e.target.value.toUpperCase())} placeholder="NDB" />
               {confluenceSpaceKeyError && <div style={fieldError}>{confluenceSpaceKeyError}</div>}
+            </div>
+
+            {/* Dependency View (A17) — per-team */}
+            <div style={{ marginBottom: '12px', border: '1px solid #fde68a', borderRadius: '6px', padding: '10px', background: '#fffbeb' }}>
+              <label style={fieldLabel}>Dependency View — per-team (A17)</label>
+              <p style={{ fontSize: '11px', color: '#6b7280', margin: '0 0 8px' }}>Missing → [] hide. ndbProjects defaults to homeProjects if empty. Saved as teams[].dependencyView.</p>
+              <div style={{ marginBottom: '8px' }}><label style={{ fontSize: '12px', fontWeight: 500 }}>NDB Projects (home for span)</label><ChipInput value={dependencyViewNdbProjects} onChange={setDependencyViewNdbProjects} placeholder="Add project e.g. ERA" suggestions={[]} /></div>
+              <div style={{ marginBottom: '8px' }}><label style={{ fontSize: '12px', fontWeight: 500 }}>Releases</label><ChipInput value={dependencyViewReleases} onChange={setDependencyViewReleases} placeholder="Add release e.g. NDB-3.0" suggestions={[]} /></div>
+              <div style={{ marginBottom: '8px' }}><label style={{ fontSize: '12px', fontWeight: 500 }}>Aligned Trains JSON</label><textarea rows={3} style={{ ...input, fontFamily: 'monospace', fontSize: '12px' }} value={dependencyViewAlignedTrains} onChange={(e)=>setDependencyViewAlignedTrains(e.target.value)} placeholder='{"NDB-3.0":{"train":"Kronos.1","trainSlug":"kronos.1"}}' /></div>
+              <div><label style={{ fontSize: '12px', fontWeight: 500 }}>Project Span Hints JSON</label><textarea rows={3} style={{ ...input, fontFamily: 'monospace', fontSize: '12px' }} value={dependencyViewProjectSpanHints} onChange={(e)=>setDependencyViewProjectSpanHints(e.target.value)} placeholder='{"ndb":["ERA"],"nutanix":["ENG"],"global":[]}' /></div>
             </div>
 
             {/* Capacity (Advanced) — hierarchy-gated (flag + leadership); gates/roles global */}
@@ -844,6 +906,27 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
                 </div>
               </div>
               {tcmsError && <div style={fieldError}>{tcmsError}</div>}
+            </div>
+
+            <div style={{ marginBottom: '12px', border: '1px solid #dbeafe', borderRadius: '6px', padding: '10px', background: 'white' }}>
+              <label style={fieldLabel}>Release Columns — per-team (A16)</label>
+              <p style={{ fontSize: '11px', color: '#6b7280', margin: '0 0 8px' }}>Saved as teams[].releaseColumns. Banner shown when empty.</p>
+              <div style={{ marginBottom: '8px' }}>
+                <label htmlFor="release-default-version" style={{ fontSize: '12px', fontWeight: 500 }}>Default Release Version</label>
+                <input id="release-default-version" list="release-version-opts" style={input} value={releaseDefaultVersion} onChange={(e) => setReleaseDefaultVersion(e.target.value)} placeholder="NDB-3.0" />
+                <datalist id="release-version-opts">{releaseBaseFilters.map(r => <option key={r.version} value={r.version} />)}{releaseDefaultVersion && !releaseBaseFilters.some(r=>r.version===releaseDefaultVersion) ? <option value={releaseDefaultVersion} /> : null}</datalist>
+              </div>
+              <div style={{ marginBottom: '6px' }}><label style={{ fontSize: '12px', fontWeight: 500 }}>Release Base Filters (version → JQL)</label>
+                {releaseBaseFilters.map((r, idx) => (
+                  <div key={idx} style={{ display: 'flex', gap: '6px', alignItems: 'center', marginBottom: '6px' }}>
+                    <input aria-label={`Release filter ${idx} version`} style={{ ...input, flex: '0 0 140px' }} value={r.version} onChange={(e) => setReleaseBaseFilters(prev => prev.map((x,i)=>i===idx?{...x,version:e.target.value}:x))} placeholder="NDB-3.0" />
+                    <input aria-label={`Release filter ${idx} jql`} style={{ ...input, flex: '1 1 200px' }} value={r.filter} onChange={(e) => setReleaseBaseFilters(prev => prev.map((x,i)=>i===idx?{...x,filter:e.target.value}:x))} placeholder='filter=NDB-3.0-All' />
+                    <button type="button" onClick={() => setReleaseBaseFilters(prev => prev.filter((_,i)=>i!==idx))} style={button('#fee2e2','#991b1b')}>×</button>
+                  </div>
+                ))}
+                <button type="button" onClick={() => setReleaseBaseFilters(prev => [...prev, { version:'', filter:'' }])} style={button('#e0e7ff','#3730a3')}>+ Add filter</button>
+              </div>
+              {!releaseBaseFilters.length && !releaseDefaultVersion && <div style={{ fontSize: '11px', color: '#92400e', background:'#fffbeb', padding:'4px 8px', borderRadius:'4px', marginTop:'6px' }}>No release filters configured — release table will show banner and use default pattern.</div>}
             </div>
 
             <div style={{ marginBottom: '12px', border: '1px solid #c7d2fe', borderRadius: '6px', padding: '10px', background: '#eef2ff' }}>
