@@ -390,7 +390,6 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
   const [aiUsers, setAiUsers] = useState(() => (initialTeam?.aiUsers || []).map(v => String(v).trim()).filter(Boolean));
   const [tcmsBaseUrl, setTcmsBaseUrl] = useState(() => String(initialTeam?.tcms?.baseUrl || '').trim());
   const [tcmsProjectSegment, setTcmsProjectSegment] = useState(() => String(initialTeam?.tcms?.projectSegment || '').trim());
-  const [capacityEnabled, setCapacityEnabled] = useState(() => Boolean(initialTeam?.capacity?.enabled));
   const [capacityDemandJql, setCapacityDemandJql] = useState(() => String(initialTeam?.capacity?.demandJql || ''));
   const [capacityFields, setCapacityFields] = useState(() => {
     const f = initialTeam?.capacity?.fields;
@@ -548,7 +547,6 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
       calendarManual: false,
     });
     const cap = initialTeam?.capacity || {};
-    setCapacityEnabled(Boolean(cap.enabled));
     setCapacityDemandJql(String(cap.demandJql||''));
     setCapacityFields(cap.fields && typeof cap.fields==='object' && !Array.isArray(cap.fields) ? { size: String(cap.fields.size||''), priority: String(cap.fields.priority||''), workstream: String(cap.fields.workstream||''), qaEffort: String(cap.fields.qaEffort||cap.fields.qaEffortDays||'') } : { size: '', priority: '', workstream: '', qaEffort: '' });
     setCapacityKtloJql(String(cap.ktloJql||''));
@@ -651,7 +649,6 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
         if (capacityFields.workstream.trim()) fields.workstream = capacityFields.workstream.trim();
         if (capacityFields.qaEffort.trim()) fields.qaEffort = capacityFields.qaEffort.trim();
         return {
-          enabled: Boolean(capacityEnabled),
           demandJql: String(capacityDemandJql||'').trim(),
           fields: Object.keys(fields).length ? fields : {},
           ktloJql: String(capacityKtloJql||'').trim(),
@@ -951,15 +948,13 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
               {confluenceSpaceKeyError && <div style={fieldError}>{confluenceSpaceKeyError}</div>}
             </div>
 
-            {/* Capacity (Advanced) — only enabled + demandJql etc; gates/roles global */}
-            <div style={{ marginBottom: '12px', border: capacityEnabled ? '1px solid #a5b4fc' : '1px solid #e5e7eb', borderRadius: '6px', padding: '12px', background: capacityEnabled ? '#eef2ff' : '#f9fafb' }}>
+            {/* Capacity (Advanced) — hierarchy-gated (flag + leadership); gates/roles global */}
+            <div style={{ marginBottom: '12px', border: '1px solid #a5b4fc', borderRadius: '6px', padding: '12px', background: '#eef2ff' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-                <span style={{ fontSize: '13px', fontWeight: 600 }}>Capacity Planning {capacityEnabled ? '· enabled' : '· off'}</span>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 600 }}><input type="checkbox" checked={capacityEnabled} onChange={(e)=>setCapacityEnabled(e.target.checked)} /> Enable for this team</label>
+                <span style={{ fontSize: '13px', fontWeight: 600 }}>Capacity Planning — per-team settings</span>
               </div>
-              <p style={{ fontSize: '11px', color: '#6b7280', margin: '6px 0 0' }}>Standard — managed in Delivery Defaults (global): FY start, Roles, T-shirt, Gates, Reserve %. Only demand/fields/KTLO/workstreams editable per-team.</p>
-              {capacityEnabled && (
-                <div style={{ marginTop: '10px' }}>
+              <p style={{ fontSize: '11px', color: '#6b7280', margin: '6px 0 0' }}>Hierarchy-gated (flag + leadership). Standard — managed in Delivery Defaults (global): FY start, Roles, T-shirt, Gates, Reserve %. Only demand/fields/KTLO/workstreams editable per-team.</p>
+              <div style={{ marginTop: '10px' }}>
                   <div style={{ marginBottom: '12px' }}>
                     <label htmlFor="capacity-demand" style={fieldLabel}>Demand JQL (optional)</label>
                     <textarea id="capacity-demand" rows={2} style={{ ...input, fontFamily: 'monospace', fontSize: '12px' }} value={capacityDemandJql} onChange={(e)=>setCapacityDemandJql(e.target.value)} placeholder='project = ENG AND fixVersion = "Release A"' />
@@ -983,7 +978,6 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
                     <ChipInput value={capacityWorkstreams} onChange={setCapacityWorkstreams} placeholder="Add workstream and press Enter" suggestions={[]} />
                   </div>
                 </div>
-              )}
             </div>
 
             {/* TCMS */}

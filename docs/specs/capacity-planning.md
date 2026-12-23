@@ -104,7 +104,6 @@ New optional section `teamBoardConfig.capacity`, edited in **TeamForm**, read vi
 
 | Field | Type | Default |
 |---|---|---|
-| `enabled` | bool | false |
 | `fyStartMonth` | 1–12 | 8 |
 | `roles` | `[{key, label, pct, kind:'dev'|'qa'|'lead'}]` | SWE .8 dev, TL .4 dev, QA .8 qa |
 | `tshirt` | `[{size, minWeeks, maxWeeks}]` | XS 0–1, S 1–3, M 3–5, L 5–8, XL 8–13, XXL 13–26, XXXL 26–52 |
@@ -123,7 +122,7 @@ New optional section `teamBoardConfig.capacity`, edited in **TeamForm**, read vi
 - Jira sync cache: `<teamId>/jira-cache.json` (TTL 15 min).
 
 ## 8. Server API (Express, `apps/delivery-ops/server`)
-Base: `/api/capacity/:teamId` · all return 404 if flag off or `capacity.enabled` false.
+Base: `/api/capacity/:teamId` · all return 404 if flag off or `team has no leadership hierarchy.
 
 | Method | Path | Purpose |
 |---|---|---|

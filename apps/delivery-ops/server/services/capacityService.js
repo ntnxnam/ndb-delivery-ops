@@ -38,18 +38,14 @@ function isFlagEnabled() {
   return v === 'true' || v === '1' || v === 'TRUE' || v === 'True';
 }
 
-function getCapacityConfig(teamId) {
-  const team = teamConfig.getTeamById(teamId);
-  if (!team) return null;
-  const cap = team.capacity || (team.teamBoardConfig && team.teamBoardConfig.capacity) || null;
-  return cap;
+function hasLeadership(teamId) {
+  const leadership = teamConfig.getTeamLeadership(teamId);
+  return Boolean(leadership && leadership.root);
 }
 
 function isCapacityEnabledForTeam(teamId) {
   if (!isFlagEnabled()) return false;
-  const cap = getCapacityConfig(teamId);
-  if (!cap) return false;
-  return cap.enabled === true;
+  return hasLeadership(teamId);
 }
 
 // For tests/dev: allow bypass via env ALLOW_ANY_TEAM when flag on but no team config

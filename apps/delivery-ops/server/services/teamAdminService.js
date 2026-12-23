@@ -347,8 +347,7 @@ function normalizeCapacityConfig(raw) {
   if (raw == null) return null;
   if (typeof raw !== 'object' || Array.isArray(raw)) throw httpError(400, 'capacity must be an object');
   const out = {};
-  // enabled
-  out.enabled = raw.enabled === true;
+  // enabled deprecated — per-team toggle retired; hierarchy gating via leadership + global flag (no-op, stripped on next save)
   // fyStartMonth
   const fy = Number(raw.fyStartMonth ?? raw.fy_start_month ?? 8);
   out.fyStartMonth = Number.isFinite(fy) && fy >= 1 && fy <= 12 ? Math.round(fy) : 8;

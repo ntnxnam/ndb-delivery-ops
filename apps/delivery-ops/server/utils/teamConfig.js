@@ -363,6 +363,7 @@ function getStandardComponentProjects() {
 // teamBoardConfig.capacity — optional per-team, edited in TeamForm, read via
 // teamConfig loader. Missing fields → defaults or [], never throw, never
 // fall back to any product's values. Product-agnostic, flag-gated (§10).
+// enabled is deprecated — hierarchy gating via leadership + global flag; kept for backwards compat.
 const DEFAULT_CAPACITY_CONFIG = {
   enabled: false,
   fyStartMonth: 8,
@@ -418,7 +419,8 @@ function normalizeCapacityConfig(raw) {
   const def = cloneDefaultCapacity();
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return def;
   return {
-    enabled: raw.enabled === true,
+    // enabled deprecated — hierarchy gating (leadership + global flag); retained as no-op for backwards compat
+    enabled: true,
     fyStartMonth: Number.isFinite(raw.fyStartMonth) && raw.fyStartMonth >= 1 && raw.fyStartMonth <= 12 ? raw.fyStartMonth : def.fyStartMonth,
     roles: Array.isArray(raw.roles) && raw.roles.length ? raw.roles : def.roles,
     tshirt: Array.isArray(raw.tshirt) && raw.tshirt.length ? raw.tshirt : def.tshirt,
