@@ -47,7 +47,7 @@ describe('oncallConfigResolve — flatline regression', () => {
     const { buildOncallTeamClause } = require('../../services/oncallConfigResolve');
     const team = {
       components: ['NDB', 'Era'],
-      leader_outlook_dls: ['Team-Karan-Singh-Org', 'Team-BharatKumar-Beedu-Org'],
+      leader_outlook_dls: ['Team-Karan-Singh-Org', 'Team-Ramesh-Velureunni-Org'],
     };
     const clause = buildOncallTeamClause(team);
     expect(clause).toContain('component in (');
