@@ -744,23 +744,23 @@ function assertValidTeam(team) {
   }
   // New 2026-12-15: every team must provide SoS filter + main scrum page (board) + Confluence weekly base page
   if (!team.boardId || !Number.isInteger(team.boardId) || team.boardId <= 0) {
-    throw httpError(400, 'boardId is required', 'Team must provide their main board number (e.g. NDB 2888)');
+    throw httpError(400, 'boardId is required', 'Team must provide their main board number (e.g. 2888)');
   }
   if (!team.sosBaseFilter || !String(team.sosBaseFilter).trim()) {
-    throw httpError(400, 'sosBaseFilter is required', 'Team must provide SoS filter — e.g. filter = "NDB-All-SoS" (quoted, case-sensitive)');
+    throw httpError(400, 'sosBaseFilter is required', 'Team must provide SoS filter — e.g. filter = "TEAM-All-SoS" (quoted, case-sensitive)');
   }
   // Validate SoS filter format: filter = "NAME" (quoted, spaces optional) — case-sensitive per JIRA saved-filter name
   if (!/^filter\s*=\s*".+"$/i.test(String(team.sosBaseFilter).trim())) {
-    throw httpError(400, 'sosBaseFilter must be filter = "NAME"', 'Use quoted saved-filter name, e.g. filter = "NDB-All-SoS" (not ndb-all-sos)');
+    throw httpError(400, 'sosBaseFilter must be filter = "NAME"', 'Use quoted saved-filter name, e.g. filter = "TEAM-All-SoS"');
   }
   if (!team.confluenceWeeklyBasePageId || !String(team.confluenceWeeklyBasePageId).trim()) {
-    throw httpError(400, 'confluenceWeeklyBasePageId is required', 'We provide main Confluence page where weekly status base pages are created — paste page URL or numeric pageId (e.g. https://confluence.eng.nutanix.com:8443/...?pageId=577849390 or 577849390)');
+    throw httpError(400, 'confluenceWeeklyBasePageId is required', 'We provide main Confluence page where weekly status base pages are created — paste page URL or numeric pageId (e.g. https://confluence.example.com/...?pageId=577849390 or 577849390)');
   }
   if (!/^\d+$/.test(String(team.confluenceWeeklyBasePageId).trim())) {
-    throw httpError(400, 'confluenceWeeklyBasePageId must be numeric pageId', 'Paste Confluence page URL or numeric pageId — e.g. https://confluence.../viewpage.action?pageId=577849390 or 577849390');
+    throw httpError(400, 'confluenceWeeklyBasePageId must be numeric pageId', 'Paste Confluence page URL or numeric pageId — e.g. https://confluence.example.com/viewpage.action?pageId=577849390 or 577849390');
   }
   if (!team.confluenceSpaceKey || !String(team.confluenceSpaceKey).trim()) {
-    throw httpError(400, 'confluenceSpaceKey is required', 'Provide Confluence base space — e.g. ED for NDB (or paste space URL https://confluence.eng.nutanix.com:8443/spaces/ED/overview)');
+    throw httpError(400, 'confluenceSpaceKey is required', 'Provide Confluence base space — e.g. ED (or paste space URL https://confluence.example.com/spaces/ED/overview)');
   }
 }
 
