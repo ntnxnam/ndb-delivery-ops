@@ -28,39 +28,17 @@ For end-user usage see [USER_GUIDE.md](USER_GUIDE.md). For architecture decision
 
 ## 0 — TL;DR: Run in 5 Minutes
 
-**Fixed ports — no fallback** ([AGENTS.md](../../AGENTS.md#project-defaults)): React **8899**, Express **8001**. `8899 → 8001` proxy is `apps/delivery-ops/client/src/setupProxy.js` (dev-only). Do not reintroduce `8888` or auto-detect.
+> Canonical install/run/env steps live in [SETUP.md](SETUP.md) — this section is a pointer, not a second copy.
+
+**Fixed ports — no fallback** ([AGENTS.md](../../AGENTS.md#project-defaults)): React **8899**, Express **8001**. `8899 → 8001` proxy is `apps/delivery-ops/client/src/setupProxy.js` (dev-only).
+
+See [SETUP.md](SETUP.md) for prerequisites (Node ≥ 20), `npm install` (user-initiated only), env (`apps/delivery-ops/server/.env` canonical for `NAI_API_KEY`/SMTP plus `jiraConfig.json`/`confluenceConfig.json` injection), `npm run delivery-ops:dev` (client :8899 + server :8001), `npm run mcp:build` (shared → lighthouse → loom), and `npm run check` (9 checks).
+
+Verify after setup:
 
 ```bash
-# 1. Install (from repo root)
-npm install
-
-# 2. Configure server env (copy and fill secrets — never commit)
-cp apps/delivery-ops/server/.env.example apps/delivery-ops/server/.env
-# Required: JIRA_PAT (or JIRA_TOKEN) — Data Center PAT, sent as Authorization: Bearer
-# Recommended: JIRA_BASE_URL (default https://jira.nutanix.com)
-
-# 3. Run delivery-ops
-npm run delivery-ops:dev          # from repo root (runs server + client via concurrently)
-# — or — if you have the helper:
-# cd apps/delivery-ops && ./restart
-
-# 4. Open
-# React app:  same origin as server in prod; in dev use the React dev server port 8899
-# Express:    port 8001 — serves /api/* and docs at /docs/*
-# Docs hub:   /docs/  (served from docs/ via server/index.js docsRoot)
-```
-
-Verify:
-
-```bash
-# Docs hub and guides render
-node scripts/docs-build.js && bash scripts/docs-verify.sh
-# No hardcoded localhost in shipped code
+node scripts/lighthouse/docs/docs-build.js && bash scripts/lighthouse/docs/docs-verify.sh
 npm run check:no-localhost && npm run check:product-agnostic && npm run check:mcp && npm run check:compile && npm run check:api-data
-# Shared build
-npm --workspace @portfolio-delivery-ops/shared run build 2>/dev/null || echo "shared: no build step — consumed as source"
-# MCP builds
-npm run mcp:build
 ```
 
 **What you get:** the full delivery-ops React app (release versions, sprint reports, KPIs, exec dashboards, chatbot, email sender), the docs hub at `/docs/`, and the MCP surfaces if your host is wired (see §6). Bin-packing is served at `/bin-packing/` (new tab).

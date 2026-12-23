@@ -7,7 +7,7 @@ Build: `node scripts/lighthouse/docs/docs-build.js` regenerates `docs/guides/*.h
 
 | Path | Contents | Render |
 |------|----------|--------|
-| `guides/` | 16 how-to/ops guides (USER_GUIDE, ADMIN_GUIDE, DEVELOPER_GUIDE, DEPLOYMENT_GUIDE, etc.) | `.md` + generated `.html` |
+| `guides/` | 17 how-to/ops guides (SETUP, USER_GUIDE, ADMIN_GUIDE, DEVELOPER_GUIDE, DEPLOYMENT_GUIDE, etc.) | `.md` + generated `.html` |
 | `technical/` | HLD, TECH_DESIGN, 4 LLDs, ARCHITECTURE, DECISIONS, ARCHITECTURE_TARGET, JIRA_STATUS_MAPPINGS, RBAC_GUIDE | `.md` |
 | `product/` | PRD, REQUIREMENTS, DeliveryOps-full-capabilities | `.md` |
 | `api/` | 23 per-resource API contracts (jira, ai, email, release-dataset, …) | `.md` |
