@@ -3,8 +3,8 @@
 > SoT: solve oldest→newest. Full history: `_archive/handoffs/handoff-2026-12-23-282lines-a0e5894.md`.
 
 ## State now
-- `main @2abf769` == `origin/main` (0 ahead): S1-S4 page folders + G1 SETUP.md + G2 USER_GUIDE.md landed. BOW closing.
-- Checks: `check:compile PASS` (incl. `check-hardcoding` 190 allowlisted + 109 exempt + 209 pending A15-A29 + `check-team-config` PASS), `no-localhost PASS`, build OK.
+- `main @2abf769` + R skeleton (prod migrated): `teamBoardConfig.json` → skeleton { defaultTeamId:"", teams:[] } + `teamBoardConfig.example.json` (redacted NDB), `TEAM_BOARD_CONFIG_PATH` outside repo still honoured, `productService` allows empty (banner), `check-team-config` skeleton guard added.
+- Checks: `check:compile PASS` (incl. `check-hardcoding` 190 allowlisted + 109 exempt + 136 pending A15-A28 + `check-team-config` PASS skeleton empty), `no-localhost PASS`, build OK (shared typecheck PASS).
 - Dupe check: single canonical `AGENTS.md` (41 lines ≤80); `.cursor/AGENTS.md` is adapter; `_archive/**/AGENTS.md` already archived.
 
 ## What shipped (token-diet-step3)
@@ -17,7 +17,7 @@
 ## PARKED — A14-A29 (per-product config, low urgency)
 - A14: `ndbLeaderOrgConfig.json` flagged — needs productService abstraction.
 - A15-A29: 15 global configs (dependencyView, releaseVersions*, oncall, cfdcfi, etc.) → `teams[].*` per `global-config-classification.md`. Guards ensure no growth.
-- R: blocked until prod migrated — empty `teamBoardConfig.json` skeleton + guard.
+- R: done — prod migrated skeleton + example + guard (see State now); real data via `TEAM_BOARD_CONFIG_PATH` outside repo.
 
 ## Next
 - `PARKED` until explicit go-ahead or checklist FAIL. No deploy/push without ask. See `docs/refactor-queue.md` BOW + A14-A29.

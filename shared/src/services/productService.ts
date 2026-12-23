@@ -679,10 +679,14 @@ export class ProductService {
   // ── internals ─────────────────────────────────────────────────────────────
 
   private normalise(parsed: ProductRegistry): ProductRegistry {
-    // The legacy file has minimal validation. Apply small sanity checks
-    // here so downstream code can assume a clean shape.
-    if (!Array.isArray(parsed.teams) || parsed.teams.length === 0) {
-      throw new Error('ProductService: registry has no teams/products.');
+    // Minimal validation — allow skeleton with empty teams (R guard: prod data outside repo via TEAM_BOARD_CONFIG_PATH).
+    // Server must start with empty teams and show "Home projects not configured" banners; Admin UI creates first team.
+    if (!Array.isArray(parsed.teams)) {
+      throw new Error('ProductService: registry teams must be an array.');
+    }
+    if (parsed.teams.length === 0) {
+      if (!parsed.defaultTeamId) parsed.defaultTeamId = '';
+      return parsed;
     }
     if (!parsed.defaultTeamId) {
       parsed.defaultTeamId = parsed.teams[0]!.id;

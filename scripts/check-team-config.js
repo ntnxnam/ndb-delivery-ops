@@ -101,16 +101,48 @@ function scanDir(dir, results) {
 const hits = [];
 for (const dir of SCAN_DIRS) scanDir(dir, hits);
 
-if (hits.length === 0) {
-  console.log('check-team-config: OK — no direct teamBoardConfig.json reads outside teamConfig.js/productService');
+// ── R guard: skeleton must stay empty (prod data lives outside repo via TEAM_BOARD_CONFIG_PATH) ──
+const SKELETON_PATH = path.join(REPO_ROOT, 'apps/delivery-ops/server/config/teamBoardConfig.json');
+let skeletonFail = null;
+try {
+  if (!fs.existsSync(SKELETON_PATH)) {
+    skeletonFail = `skeleton file missing at ${path.relative(REPO_ROOT, SKELETON_PATH)}`;
+  } else {
+    const raw = fs.readFileSync(SKELETON_PATH, 'utf8');
+    let parsed;
+    try { parsed = JSON.parse(raw); } catch (e) { skeletonFail = `skeleton JSON parse failed: ${e.message}`; }
+    if (!skeletonFail) {
+      const teams = Array.isArray(parsed.teams) ? parsed.teams : (parsed.teams == null ? [] : null);
+      if (teams === null) skeletonFail = 'skeleton teams must be an array (got non-array)';
+      else if (teams.length > 0) skeletonFail = `skeleton must have empty teams [] (got ${teams.length} team(s): ${teams.map(t=>t.id||'?').join(', ')}) — real data lives outside repo via TEAM_BOARD_CONFIG_PATH`;
+      else {
+        const lower = raw.toLowerCase();
+        const banned = ['"ndb"', 'prism-infra', '"ncn"', 'cerebro-dr', 'team-karan-singh-org'];
+        const hit = banned.find(s => lower.includes(s));
+        if (hit) skeletonFail = `skeleton contains real team data fragment "${hit}" — real data lives outside repo via TEAM_BOARD_CONFIG_PATH (use teamBoardConfig.example.json for local dev)`;
+        else if (parsed.defaultTeamId && String(parsed.defaultTeamId).trim()) skeletonFail = `skeleton defaultTeamId must be "" (empty) when teams is [] (got "${parsed.defaultTeamId}")`;
+      }
+    }
+  }
+} catch (e) { skeletonFail = `skeleton check failed: ${e.message}`; }
+
+if (hits.length === 0 && !skeletonFail) {
+  console.log('check-team-config: OK — no direct teamBoardConfig.json reads outside teamConfig.js/productService; skeleton empty (teams [])');
   process.exit(0);
 }
 
-console.error('check-team-config: FAIL — direct teamBoardConfig.json reads outside canonical shim (see T-GUARD)\n');
-hits.forEach(({ file, line, content, msg, pattern }) => {
-  console.error(`  ${file}:${line}  ${content}`);
-  console.error(`    → ${msg}  /${pattern}/\n`);
-});
-console.error(`Total: ${hits.length} hits`);
-console.error('Fix: replace require/readFileSync/PRODUCT_CONFIG_PATH/loadJson(teamBoardConfig.json) with loadTeamBoardConfig() from server/utils/teamConfig.js or TEAM_CONFIG_PATH + productService');
+if (skeletonFail) {
+  console.error('check-team-config: FAIL — skeleton teamBoardConfig.json must be empty (prod migrated, real data outside repo)\n');
+  console.error(`  ${path.relative(REPO_ROOT, SKELETON_PATH)}: ${skeletonFail}`);
+  console.error('  Fix: restore skeleton to { "defaultTeamId": "", "teams": [] } + global fields; keep real data in teamBoardConfig.example.json or $TEAM_BOARD_CONFIG_PATH outside repo\n');
+}
+if (hits.length) {
+  console.error('check-team-config: FAIL — direct teamBoardConfig.json reads outside canonical shim (see T-GUARD)\n');
+  hits.forEach(({ file, line, content, msg, pattern }) => {
+    console.error(`  ${file}:${line}  ${content}`);
+    console.error(`    → ${msg}  /${pattern}/\n`);
+  });
+  console.error(`Total: ${hits.length} hits`);
+  console.error('Fix: replace require/readFileSync/PRODUCT_CONFIG_PATH/loadJson(teamBoardConfig.json) with loadTeamBoardConfig() from server/utils/teamConfig.js or TEAM_CONFIG_PATH + productService');
+}
 process.exit(1);

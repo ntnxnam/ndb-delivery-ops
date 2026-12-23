@@ -1,0 +1,98 @@
+{
+  "_comment": "Example — copy to $TEAM_BOARD_CONFIG_PATH outside repo for local dev (e.g. /opt/ndb-delivery-ops-config/teamBoardConfig.json or apps/delivery-ops/server/data/teamBoardConfig.local.json via TEAM_BOARD_CONFIG_PATH env). Real prod data migrated outside repo (D53/P1); this is a redacted snapshot of the pre-migration NDB roster for reference. Do not commit real team data to teamBoardConfig.json — skeleton must stay empty (guarded by check-team-config). Create additional teams via Admin UI (Teams → Create). Full history of the 4-team prod file (ndb, prism-infra, ncn, cerebro-dr with A15-A29 fields) remains in git history — see main@2abf769:apps/delivery-ops/server/config/teamBoardConfig.json for verbatim copy.",
+  "_schema_version": "2.0-team-agnostic",
+  "_description": "Example team registry — 1-team NDB excerpt (redacted). Each Admin-onboarded team is one entry. ProductService + teamConfig honour TEAM_BOARD_CONFIG_PATH and reload on mtime. See teamBoardConfig.json skeleton for empty starter.",
+  "sprintFieldId": "customfield_10360",
+  "storyPointsFieldId": "customfield_10002",
+  "completedStatusName": "Closed",
+  "pendingQAStatusName": "Resolved",
+  "teams": [
+    {
+      "id": "ndb",
+      "name": "NDB",
+      "boardId": 2888,
+      "projectKey": "ERA",
+      "featureProjectKey": "FEAT",
+      "baseFilter": "(project in (ERA, NDBECO) OR (project in (ENG, FEAT, ONCALL, TH, SDL, TECHPUBS, SR, LEG, ACP, LBDR) AND (component in (NDB, Era) OR \"primary component\" in (\"NDB\", \"Era\") OR assignee in (membersOf(\"Team-Karan-Singh-Org\"), membersOf(\"Team-Ramesh-Velureunni-Org\")) OR issuetype in (\"Era Oncall\", \"ERA Oncall\"))))",
+      "sosBaseFilter": "filter = \"NDB-All-SoS\"",
+      "labelPrefix": "ndb-",
+      "releasePrefix": "NDB-",
+      "sprintCalendar": {
+        "s1StartIso": "2022-12-06",
+        "sprintDays": 21
+      },
+      "homeProjects": ["NDB", "ERA", "FEAT"],
+      "suggestedComponents": ["NDB", "Era", "NDB-API-Infra", "Platform"],
+      "dedicatedComponents": ["NDB", "Era", "NDB-API-Infra", "Platform"],
+      "releaseProjects": {
+        "primary": "ERA",
+        "companions": ["FEAT", "SDL", "LBDR", "TECHPUBS", "LEG", "SR"]
+      },
+      "gapProjectPrefixes": ["NDB", "NDB-", "ERA"],
+      "companionDisciplines": [
+        { "projectKey": "TECHPUBS", "label": "TechPubs / Docs", "hardGate": "GA" },
+        { "projectKey": "SDL", "label": "Security (SDL)", "hardGate": "GA" }
+      ],
+      "companionComponentProjects": ["ENG", "ONCALL", "TH", "SDL", "TECHPUBS", "SR", "LEG", "ACP", "LBDR", "PAT"],
+      "confluenceSpaceKey": "ED",
+      "confluenceWeeklyBasePageId": "577849390",
+      "releaseColumns": {
+        "releaseBaseFilters": {
+          "NDB-2.11": "filter=NDB-2.11-All",
+          "NDB-2.12": "filter=NDB-2.12-All",
+          "NDB-3.0": "filter=NDB-3.0-All"
+        },
+        "defaultReleaseVersion": "NDB-3.0"
+      },
+      "releaseGateDates": {
+        "NDB-3.0": {
+          "ecDate": "2026-08-11",
+          "ga1": { "label": "GA", "date": "2027-06-21", "color": "#28a745", "style": "solid" }
+        }
+      },
+      "releaseEmailCC": {
+        "defaultCC": ["ndb-exec-updates@nutanix.com"],
+        "mustFixLeadershipCC": ["ndb-tech-leads@nutanix.com"],
+        "versionDRIs": { "NDB-3.0": ["nkumar@nutanix.com"] }
+      },
+      "leadership": {
+        "depth": 2,
+        "root": {
+          "displayName": "Ashish Mohindroo",
+          "handle": "ashish.mohindroo",
+          "orgGroup": "Team-Ashish-Mohindroo-Org",
+          "responsibility": "SVP, Engineering",
+          "children": [
+            {
+              "displayName": "Ramesh Velureunni",
+              "handle": "ramesh.velureunni",
+              "orgGroup": "Team-Ramesh-Velureunni-Org",
+              "responsibility": "VP, Engineering - NDB",
+              "children": []
+            }
+          ]
+        }
+      },
+      "capacity": {
+        "fyStartMonth": 8,
+        "reservePct": 20,
+        "roles": [{ "key": "SWE", "label": "SWE", "pct": 0.8, "kind": "dev" }],
+        "gates": [{ "key": "allocationStart", "label": "EC" }, { "key": "codeComplete", "label": "CC" }]
+      },
+      "is_shared_project": false,
+      "custom_project_key": "ERA, NDBECO",
+      "components": ["NDB", "Era"],
+      "primaryComponents": ["NDB", "Era"],
+      "leader_outlook_dls": ["Team-Karan-Singh-Org"],
+      "emailSenders": ["namratha.singh"],
+      "aiUsers": [],
+      "notificationEmails": {
+        "exec": "ndb-exec-updates@nutanix.com",
+        "techLeads": "ndb-tech-leads@nutanix.com",
+        "managers": "ndb-managers@nutanix.com"
+      },
+      "branding": { "displayName": "NDB", "shortName": "NDB" }
+    }
+  ],
+  "defaultTeamId": "ndb"
+}

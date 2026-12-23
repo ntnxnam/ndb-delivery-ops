@@ -49,6 +49,7 @@
 
 | D52 | Per-product config via `productService` + `teamBoardConfig.json:teams[]` | Sole source; `getX()` throws (required) or `[]` (optional+UI banner); `deliveryDefaults.json` universal fallback |
 | D53 | Runtime config storage outside repo (21 paths via env) | 10 configs + 11 data/transient excluded from deploy; `TEAM_BOARD_CONFIG_PATH` env; backup/zip/rsync honour |
-| D54 | Hardcoding + team-config guards wired into `check:compile` | `check-hardcoding` (190 allowlisted, 109 exempt, 209 pending→A15-A29) + `check-team-config` (no direct `teamBoardConfig` reads) |
+| D54 | Hardcoding + team-config guards wired into `check:compile` | `check-hardcoding` (190 allowlisted, 109 exempt, 136 pending→A15-A28) + `check-team-config` (no direct reads + skeleton guard) |
+| D55 | Skeleton `teamBoardConfig.json` in repo (prod migrated) | Real data via `TEAM_BOARD_CONFIG_PATH` outside repo; skeleton {`defaultTeamId:""`, `teams:[]`} + `teamBoardConfig.example.json` for local dev; guard fails if teams return |
 
-Superseded/retired: D27, D28, D29. Open (not yet decided): D31, D32, D35. Pending per-product: A14-A29 (D52/D54 guard pending shrink).
+Superseded/retired: D27, D28, D29. Open (not yet decided): D31, D32, D35. Pending per-product: A14-A29 (D52/D54 guard pending shrink) — R done via D55 skeleton (prod migrated).
