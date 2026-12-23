@@ -74,13 +74,13 @@
 - [x] C8 | client ReleaseConfigPage.js (949) → split ≤300 lines, barrel re-export — done (13 files: ReleaseConfigPage 251 + ReleaseTable 162 + styles 154 + gateColumns 124 + ReleaseConfigLayout 86 + ReleaseModals 74 + InfoNotesModal 64 + useAnnounce 56 + useReleaseConfirm 41 + ReasonModal 35 + QuickDateInput 39 + utils 20 + index 12; max 251 <300, shim 12 lines, barrel preserves default+8 named exports, hardcoding dir prefix 190, check:compile PASS, ndb 7/49 baseline)
 - [x] C9 | client ReleaseOutstandingWorkPage.js (932) → split ≤300 lines, barrel re-export — done (11 files: ReleaseOutstandingWorkPage 261 + IssueCards 208 + MustFixPanel 122 + MovePanel 98 + DeferPanel 92 + JustifyPanel 91 + DeferralProcessStrip 51 + CfdCfiBar 46 + constants 39 + helpers 35 + index 10; max 261 <300, shim 10 lines, barrel preserves default+9 named exports, hardcoding dir prefix 190, check:compile PASS, ndb 7/49 baseline)
 - [x] C10 | client KPIPage.js (841→843) → split ≤300 lines, barrel re-export — done (7 files: KPIPage 246 + KPIWidgetCard 207 + KpiTables 48 + constants 86 + KpiWidgets 16 + KpiForm 13 + index 7; max 246 <300, shim 2 lines, barrel preserves default+re-exports, hardcoding dir prefix 190, check:compile PASS, ndb 7/49 baseline)
-- [ ] S1 | client/src/pages/TeamExecPage → client/src/pages/<page>/ (git mv + fix imports)
-- [ ] S2 | client/src/pages/ReleaseQualityPage → one folder per page
-- [ ] S3 | client/src/pages/DependencyViewPage → shared bits → client/src/shared/
-- [ ] S4 | client/src/pages/AdminPage + remaining pages → one page per item until structure complete
-- [ ] G1 | docs/guides/SETUP.md — install/run/env (update DEVELOPER_GUIDE.md instead of duplicating)
-- [ ] G2 | docs/guides/USER_GUIDE.md — product-agnostic usage, linked only from AGENTS.md "read when needed" table
-- [ ] BOW | /decide entries for: per-product config, runtime config storage outside repo, hardcoding/team-config guards; refresh AGENTS.md (≤80 lines), docs/decisions-active.md, docs/handoff.md; write final summary ≤30 lines to /Users/namratha.singh/Desktop/NutanixDeliveryOps/final-summary.txt
+- [x] S1 | client/src/pages/TeamExecPage → client/src/pages/team-overall-report (git mv + shim, ≤300; 62f00ca)
+- [x] S2 | client/src/pages/ReleaseQualityPage → client/src/pages/release-quality (git mv + shim, ≤300; 25cab4d)
+- [x] S3 | client/src/pages/DependencyViewPage → client/src/pages/dependency-view shared bits (hygiene+TicketChip, ≤300; 6f108bd)
+- [x] S4 | client/src/pages/AdminPage → client/src/pages/team-management (git mv + shim, ≤300; 9504737)
+- [x] G1 | docs/guides/SETUP.md — install/run/env (DEVELOPER_GUIDE.md thin wrapper; 2abf769)
+- [x] G2 | docs/guides/USER_GUIDE.md — product-agnostic usage, linked from AGENTS.md (a807afd)
+- [x] BOW | /decide D52-D54, AGENTS.md ≤80, handoff refresh, final-summary.txt — done (this commit; check:compile PASS)
 - [ ] A14 | ndbLeaderOrgConfig.json per-product treatment — flagged (do not change now; leadership/org tree is NDB-specific, needs productService abstraction later)
 - [ ] A15 | releaseVersionsEmailConfig.json mixed (29 hits) → per-team `teams[].releaseGateDates` (each NDB-x.y with gates) via Admin UI date grid; `checkpointDates` (customfield IDs) stays global org-wide; read via productService missing→ banner no fallback
 - [ ] A16 | releaseVersionsColumnsConfig.json mixed (40 hits) → per-team `teams[].releaseColumns:{releaseBaseFilters, defaultReleaseVersion}` via Admin UI; `customfield_*` columns stay global

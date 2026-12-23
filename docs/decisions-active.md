@@ -47,4 +47,8 @@
 | D50 | Past Releases on /release-quality, period-filtered | History alongside quality KPIs |
 | D51 | Component Report = component-as-company, 3 buckets, KPI per component | Ownership via Jira lead + overrides |
 
-Superseded/retired: D27, D28, D29. Open (not yet decided): D31, D32, D35.
+| D52 | Per-product config via `productService` + `teamBoardConfig.json:teams[]` | Sole source; `getX()` throws (required) or `[]` (optional+UI banner); `deliveryDefaults.json` universal fallback |
+| D53 | Runtime config storage outside repo (21 paths via env) | 10 configs + 11 data/transient excluded from deploy; `TEAM_BOARD_CONFIG_PATH` env; backup/zip/rsync honour |
+| D54 | Hardcoding + team-config guards wired into `check:compile` | `check-hardcoding` (190 allowlisted, 109 exempt, 209 pending→A15-A29) + `check-team-config` (no direct `teamBoardConfig` reads) |
+
+Superseded/retired: D27, D28, D29. Open (not yet decided): D31, D32, D35. Pending per-product: A14-A29 (D52/D54 guard pending shrink).
