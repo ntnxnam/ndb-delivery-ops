@@ -74,7 +74,7 @@ const GLOBAL_PENDING_FILES = {
   'apps/delivery-ops/server/config/oncallConfig.json': { queue: 'A19', maxHits: 15, reason: 'Mixed: org-wide customfields/jiraBaseUrl but defaultTeamId+teams.ndb+reportDefaults product-specific → teams[].oncall' },
   'apps/delivery-ops/server/config/cfdcfiConfig.json': { queue: 'A20', maxHits: 6, reason: 'A20 done: teams.* → teams[].cfdcfi {teams} per-team via Admin UI; jiraBaseUrl+customfields/thresholds org-wide stays global' },
   'apps/delivery-ops/server/config/qualityLoopConfig.json': { queue: 'A21', maxHits: 9, reason: 'Mixed: stage thresholds generic but products.ndb (ERA/NDB-) product-specific → teams[].qualityLoop' },
-  'apps/delivery-ops/server/config/systemTestScaleConfig.json': { queue: 'A22', maxHits: 19, reason: 'Product-specific ERA project + ndb-system-* labels + NDB releases → teams[].systemTest' },
+  'apps/delivery-ops/server/config/systemTestScaleConfig.json': { queue: 'A22', maxHits: 1, reason: 'A22 done: trimmed to org-wide (anyRegressionJql + stPulse sourceFilters); releases/carryPairs/stPulse.labels/teamCode → teams[].systemTest' },
   'apps/delivery-ops/server/config/emailConfig.json': { queue: 'A23', maxHits: 2, reason: 'A23 done: smtp.host org-wide stays global; defaultCC/defaultTo/smtp.from → teams[].email' },
   'apps/delivery-ops/server/config/emailSenderCCConfig.json': { queue: 'A24', maxHits: 14, reason: 'Mixed: customfields org-wide but defaultCC NDB leaders → teams[].emailSenderCC' },
   'apps/delivery-ops/server/config/genericEmailerCCConfig.json': { queue: 'A25', maxHits: 4, reason: 'Mixed: customfields org-wide but defaultCC NDB leaders → teams[].genericEmailerCC' },

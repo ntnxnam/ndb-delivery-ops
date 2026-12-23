@@ -80,24 +80,21 @@ function resolveRuntimeConfig(teamId) {
   const team = getTeamById(requested) || getTeamById(cfg.defaultTeamId) || getTeamById(board.defaultTeamId);
   const effectiveTeamId = (team && team.id) || requested;
   const teamKey = normalizeTeamId(effectiveTeamId);
-  const teamCfg = (cfg.teams && (cfg.teams[effectiveTeamId] || cfg.teams[teamKey] || cfg.teams.ndb)) || {};
-  const teamCode = resolveTeamCode(team, teamCfg);
+  const legacyTeamCfg = (cfg.teams && (cfg.teams[effectiveTeamId] || cfg.teams[teamKey] || cfg.teams.ndb)) || {};
+  let perTeam = { releases: [], carryPairs: [], teamCode: '', stPulse: { labels: [] }, defaultCurrentRelease: '', defaultCompareRelease: '', componentReleases: [] };
+  try { const { getSystemTestConfig } = require('../utils/teamConfig'); perTeam = getSystemTestConfig(effectiveTeamId); } catch {}
+  const teamCfg = { ...legacyTeamCfg, releases: perTeam.releases?.length ? perTeam.releases : legacyTeamCfg.releases, carryPairs: perTeam.carryPairs?.length ? perTeam.carryPairs : legacyTeamCfg.carryPairs, teamCode: perTeam.teamCode || legacyTeamCfg.teamCode, stPulse: perTeam.stPulse?.labels?.length ? perTeam.stPulse : legacyTeamCfg.stPulse, defaultCurrentRelease: perTeam.defaultCurrentRelease || legacyTeamCfg.defaultCurrentRelease, defaultCompareRelease: perTeam.defaultCompareRelease || legacyTeamCfg.defaultCompareRelease, componentReleases: perTeam.componentReleases?.length ? perTeam.componentReleases : legacyTeamCfg.componentReleases };
+  const teamCode = perTeam.teamCode || resolveTeamCode(team, teamCfg);
   const kpiFilter = buildKpiFilter(cfg, teamCode);
   const components = flattenTeamComponents(team, teamCfg);
-  // Prefer per-team releases; fall back to legacy top-level cfg.releases.
-  // Always coerce to a real array — a map-shaped `releases` object (from older
-  // dashboard snapshots) would throw "cfg.releases is not iterable" later.
   let releases = [];
-  if (Array.isArray(teamCfg.releases) && teamCfg.releases.length) {
-    releases = teamCfg.releases.slice();
-  } else if (Array.isArray(cfg.releases) && cfg.releases.length) {
-    releases = cfg.releases.slice();
-  } else if (team?.defaultReleaseVersion) {
-    releases = [team.defaultReleaseVersion];
-  }
-
+  if (Array.isArray(teamCfg.releases) && teamCfg.releases.length) releases = teamCfg.releases.slice();
+  else if (Array.isArray(cfg.releases) && cfg.releases.length) releases = cfg.releases.slice();
+  else if (team?.defaultReleaseVersion) releases = [team.defaultReleaseVersion];
+  const stPulse = { ...(cfg.stPulse||{}), ...(teamCfg.stPulse||{}), labels: (teamCfg.stPulse?.labels?.length ? teamCfg.stPulse.labels : (cfg.stPulse?.labels||[])) };
   return {
     ...cfg,
+    stPulse,
     teamId: effectiveTeamId,
     teamName: team?.name || effectiveTeamId,
     teamCode,
@@ -105,14 +102,8 @@ function resolveRuntimeConfig(teamId) {
     releases: Array.isArray(releases) ? releases : [],
     defaultCurrentRelease: teamCfg.defaultCurrentRelease || cfg.defaultCurrentRelease || releases[releases.length - 1] || null,
     defaultCompareRelease: teamCfg.defaultCompareRelease || cfg.defaultCompareRelease || releases[0] || null,
-    carryPairs: Array.isArray(teamCfg.carryPairs)
-      ? teamCfg.carryPairs
-      : (Array.isArray(cfg.carryPairs) ? cfg.carryPairs : []),
-    componentReleases: Array.isArray(teamCfg.componentReleases) && teamCfg.componentReleases.length
-      ? teamCfg.componentReleases
-      : (Array.isArray(cfg.componentReleases) && cfg.componentReleases.length
-        ? cfg.componentReleases
-        : releases.slice(-2)),
+    carryPairs: Array.isArray(teamCfg.carryPairs) ? teamCfg.carryPairs : (Array.isArray(cfg.carryPairs) ? cfg.carryPairs : []),
+    componentReleases: Array.isArray(teamCfg.componentReleases) && teamCfg.componentReleases.length ? teamCfg.componentReleases : (Array.isArray(cfg.componentReleases) && cfg.componentReleases.length ? cfg.componentReleases : releases.slice(-2)),
     components,
     teamConfigured: releases.length > 0,
   };
