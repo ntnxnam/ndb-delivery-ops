@@ -538,7 +538,9 @@
         "fields": {},
         "ktloJql": "",
         "workstreams": []
-      }
+      },
+      "confluenceWeeklyBasePageId": "577849390",
+      "confluenceSpaceKey": "ED"
     },
     {
       "emailSenders": [
@@ -633,7 +635,10 @@
       },
       "gapProjectPrefixes": [],
       "suggestedComponents": [],
-      "dedicatedComponents": []
+      "dedicatedComponents": [],
+      "confluenceWeeklyBasePageId": "0",
+      "confluenceSpaceKey": "AOS",
+      "sosBaseFilter": "filter = \"PrismInfra-All-SoS\""
     },
     {
       "emailSenders": [
@@ -707,7 +712,10 @@
       },
       "gapProjectPrefixes": [],
       "suggestedComponents": [],
-      "dedicatedComponents": []
+      "dedicatedComponents": [],
+      "confluenceWeeklyBasePageId": "0",
+      "confluenceSpaceKey": "NCN",
+      "sosBaseFilter": "filter = \"NCN-All-SoS\""
     },
     {
       "emailSenders": [
@@ -768,7 +776,10 @@
       },
       "gapProjectPrefixes": [],
       "suggestedComponents": [],
-      "dedicatedComponents": []
+      "dedicatedComponents": [],
+      "confluenceWeeklyBasePageId": "0",
+      "confluenceSpaceKey": "DR",
+      "sosBaseFilter": "filter = \"DR-All-SoS\""
     }
   ],
   "defaultTeamId": "ndb"
