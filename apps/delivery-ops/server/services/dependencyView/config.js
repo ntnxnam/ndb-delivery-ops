@@ -3,6 +3,18 @@ const { fs, path, CONFIG_PATH, getTeamById, loadTeamBoardConfig } = require('./c
 function loadConfig() {
   return JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
 }
+function loadConfigForTeam(teamId) {
+  try {
+    const { getDependencyView } = require('../../utils/teamConfig');
+    if (teamId) {
+      const dv = getDependencyView(teamId);
+      const global = loadConfig();
+      const hasAny = dv && (dv.ndbProjects.length || dv.releases.length || Object.keys(dv.alignedTrains).length || Object.keys(dv.projectSpanHints).length);
+      if (hasAny) return { ...global, ...(dv.ndbProjects.length ? { ndbProjects: dv.ndbProjects } : {}), ...(dv.releases.length ? { releases: dv.releases } : {}), ...(Object.keys(dv.alignedTrains).length ? { alignedTrains: dv.alignedTrains } : {}), projectSpanHints: Object.keys(dv.projectSpanHints).length ? dv.projectSpanHints : global.projectSpanHints };
+    }
+  } catch {}
+  return loadConfig();
+}
 
 function writeConfig(cfg) {
   fs.writeFileSync(CONFIG_PATH, `${JSON.stringify(cfg, null, 2)}\n`, 'utf8');
@@ -98,6 +110,6 @@ function jiraSearchUrl(base, jql) {
 
 
 module.exports = {
-  loadConfig, writeConfig, normalizeWishlistConfig, saveWishlistConfig, getWishlistConfig,
+  loadConfig, loadConfigForTeam, writeConfig, normalizeWishlistConfig, saveWishlistConfig, getWishlistConfig,
   loadReleaseGates, jiraSearchUrl,
 };

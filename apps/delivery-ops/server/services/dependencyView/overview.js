@@ -12,8 +12,10 @@ const { fetchPreviouslyLinked } = require('../../utils/previouslyLinkedDeps');
  * @param {{ token: string, teamId?: string, release?: string }} opts
  */
 async function getOverview({ token, teamId, release } = {}) {
-  const cfg = loadConfig();
+  const { loadConfigForTeam } = require('./config');
   const board = loadTeamBoardConfig();
+  const preTeamId = normalizeTeamId(teamId) || normalizeTeamId(board.defaultTeamId) || 'ndb';
+  const cfg = loadConfigForTeam(preTeamId);
   const requested =
     normalizeTeamId(teamId) ||
     normalizeTeamId(cfg.defaultTeamId) ||
