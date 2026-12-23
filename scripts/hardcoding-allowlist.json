@@ -265,9 +265,9 @@
     "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
   },
   {
-    "file": "apps/delivery-ops/client/src/components/TeamOverallReportPage.js",
+    "file": "apps/delivery-ops/client/src/pages/team-overall-report",
     "pattern": "nutanix\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
+    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization; covers move from TeamOverallReportPage.js"
   },
   {
     "file": "apps/delivery-ops/client/src/components/tpm/JqlBuilder.js",

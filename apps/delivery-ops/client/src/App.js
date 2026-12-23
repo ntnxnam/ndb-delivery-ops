@@ -39,7 +39,7 @@ import SosSummaryPage from './components/SosSummaryPage';
 import SosLeaderSummaryPage from './components/SosLeaderSummaryPage';
 import DependencyViewPage from './components/DependencyViewPage';
 import ReleaseOutstandingWorkPage from './components/ReleaseOutstandingWorkPage';
-import TeamOverallReportPage from './components/TeamOverallReportPage';
+import TeamOverallReportPage from './pages/team-overall-report/TeamOverallReportPage';
 import SchedulePage from './components/SchedulePage';
 import TpmPulsePage from './components/tpm/TpmPulsePage';
 import JqlBuilder from './components/tpm/JqlBuilder';
