@@ -339,8 +339,8 @@ async function handleSearchUsers(req, res) {
   }
 }
 
-router.get('/search-users', validateJiraTokenMiddleware, requireTeamAdmin, handleSearchUsers);
-router.post('/search-users', validateJiraTokenMiddleware, requireTeamAdmin, handleSearchUsers);
+router.get('/search-users', validateJiraTokenMiddleware, handleSearchUsers);
+router.post('/search-users', validateJiraTokenMiddleware, handleSearchUsers);
 
 /**
  * Resolve a JIRA handle to display name, email, and Org DL.

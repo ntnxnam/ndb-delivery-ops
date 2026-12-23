@@ -13,7 +13,7 @@ function isGroupLike(v) {
   return GROUP_LIKE_RE.test(String(v || '').trim());
 }
 
-export default function LeaderNodeForm({ node, path = 'root', depth, onChange, onRemove, onValidate, validation, validations, isRoot = false, emptyNode, triedSave = false }) {
+export default function LeaderNodeForm({ node, path = 'root', depth, onChange, onRemove, onValidate, validation, validations, isRoot = false, emptyNode, triedSave = false, teamId }) {
   const [validating, setValidating] = useState(false);
   const handleField = (field, value) => onChange({ ...node, [field]: value });
   const dotted = Boolean(node.dotted);
@@ -63,6 +63,7 @@ export default function LeaderNodeForm({ node, path = 'root', depth, onChange, o
             onChange={(v) => handleField('handle', v)}
             placeholder="ashish.mohindroo"
             ariaLabel="JIRA handle"
+            teamId={teamId}
             onBlur={maybeAutoValidate}
             onSelectSuggestion={(s) => {
               // Never fill displayName with a group-like string (e.g., Team-*-Org) — that belongs in Org group
@@ -168,6 +169,7 @@ export default function LeaderNodeForm({ node, path = 'root', depth, onChange, o
                 path={childPath}
                 depth={depth - 1}
                 isRoot={false}
+                teamId={teamId}
                 onChange={(next) => {
                   const nextChildren = [...node.children]; nextChildren[idx] = next; onChange({ ...node, children: nextChildren });
                 }}

@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { authenticatedGet } from '../../shared/services/apiService';
 import { adminAuth } from '../../hooks/useTeamAdmin';
 
-export default function JiraHandleAutocomplete({ value, onChange, onSelectSuggestion, placeholder, ariaLabel, onBlur: onBlurProp }) {
+export default function JiraHandleAutocomplete({ value, onChange, onSelectSuggestion, placeholder, ariaLabel, onBlur: onBlurProp, teamId }) {
   const [suggestions, setSuggestions] = useState([]);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -41,8 +41,10 @@ export default function JiraHandleAutocomplete({ value, onChange, onSelectSugges
     setLoading(true);
     setQueried(false);
     try {
+      const tid = teamId;
+      const qp = tid ? `&teamId=${encodeURIComponent(tid)}` : '';
       const res = await authenticatedGet(
-        `/api/admin/search-users?query=${encodeURIComponent(trimmed)}`,
+        `/api/admin/search-users?query=${encodeURIComponent(trimmed)}${qp}`,
         {},
         adminAuth()
       );
@@ -62,7 +64,7 @@ export default function JiraHandleAutocomplete({ value, onChange, onSelectSugges
     } finally {
       if (seq === abortRef.current) setLoading(false);
     }
-  }, []);
+  }, [teamId]);
 
   const onInputChange = (e) => {
     const v = e.target.value;

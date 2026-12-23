@@ -796,7 +796,7 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
 
       {/* ── Core: Leadership — single table ── */}
       <div style={{ marginBottom: '12px' }}>
-        <LeadershipTree value={leadership} onChange={setLeadership} validateLeader={validateLeader} triedSave={triedSave} />
+        <LeadershipTree value={leadership} onChange={setLeadership} validateLeader={validateLeader} triedSave={triedSave} teamId={initialTeam?.id || teamId} />
         <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>Leaders and their directs + dotted once — single table. DLs auto → <code>assignee in (membersOf(...))</code> via orgGroup.</p>
         {leadershipDLs.length > 0 && <p style={{ fontSize: '11px', color: '#065f46', margin: '4px 0 0' }}>Flattened DLs: {leadershipDLs.join(', ')}</p>}
       </div>

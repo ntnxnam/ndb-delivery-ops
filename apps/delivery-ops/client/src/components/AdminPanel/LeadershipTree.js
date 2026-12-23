@@ -17,7 +17,7 @@ function collectAllPaths(leadership) {
   return nodes;
 }
 
-export default function LeadershipTree({ value, onChange, validateLeader, triedSave = false }) {
+export default function LeadershipTree({ value, onChange, validateLeader, triedSave = false, teamId }) {
   const depth = value?.depth || 1;
   const root = value?.root || emptyNode();
 
@@ -74,7 +74,7 @@ export default function LeadershipTree({ value, onChange, validateLeader, triedS
         </select>
         <span style={{ fontSize: '11px', color: '#6b7280' }}>1–3 levels below top leader (ending ~Sr Dir.)</span>
       </div>
-      <LeaderNodeForm node={root} path="root" depth={depth} isRoot onChange={updateRoot} onValidate={onValidateNode} validations={validations} validation={validations['root']} emptyNode={emptyNode} triedSave={triedSave} />
+      <LeaderNodeForm node={root} path="root" depth={depth} isRoot onChange={updateRoot} onValidate={onValidateNode} validations={validations} validation={validations['root']} emptyNode={emptyNode} triedSave={triedSave} teamId={teamId} />
       {depth > 0 && (
         <div style={{ marginTop: '8px' }}>
           <button type="button" onClick={addChild} style={{ padding: '6px 12px', fontSize: '12px', borderRadius: '6px', border: '1px solid #d1d5db', background: '#fff', cursor: 'pointer' }}>Add direct report</button>
