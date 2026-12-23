@@ -41,7 +41,7 @@ function normalizeLeadership(raw, depth) {
   if (raw == null) return null;
   if (typeof raw !== 'object') throw new Error('leadership must be an object');
   const d = Number(raw.depth);
-  if (![1, 2, 3].includes(d)) throw new Error('leadership.depth must be 1, 2, or 3');
+  if (![1, 2, 3, 4, 5].includes(d)) throw new Error('leadership.depth must be 1, 2, 3, 4, or 5 (L5 = depth 4)');
   if (depth != null && d !== depth) {
     // allow caller to enforce depth; if mismatch throw
     // if caller didn't pass depth, accept d

@@ -71,8 +71,10 @@ export default function LeadershipTree({ value, onChange, validateLeader, triedS
           <option value={1}>1</option>
           <option value={2}>2</option>
           <option value={3}>3</option>
+          <option value={4}>4 — L5 (Ashish→Ramesh→Dir→Mgr→Lead)</option>
+          <option value={5}>5 — L6</option>
         </select>
-        <span style={{ fontSize: '11px', color: '#6b7280' }}>1–3 levels below top leader (ending ~Sr Dir.)</span>
+        <span style={{ fontSize: '11px', color: '#6b7280' }}>1–5 levels below top (L5 = Ashish→Ramesh→Dir→Mgr→Lead/Shurya)</span>
       </div>
       <LeaderNodeForm node={root} path="root" depth={depth} isRoot onChange={updateRoot} onValidate={onValidateNode} validations={validations} validation={validations['root']} emptyNode={emptyNode} triedSave={triedSave} teamId={teamId} />
       {depth > 0 && (
