@@ -34,6 +34,8 @@
 |---|---|
 | Decisions in force | `docs/decisions-active.md` (history `DECISIONS.md`) |
 | Architecture (5 layers, payload Eng vs Release D36) | `ARCHITECTURE.md` |
+| Setup (install/run/env, fixed ports :8899/:8001) | `docs/guides/SETUP.md` (canonical; `DEVELOPER_GUIDE.md §0` is thin wrapper) |
+| User guide (product-agnostic usage) | `docs/guides/USER_GUIDE.md` |
 | Page/skill brief | `agent-pack/lighthouse/context/pages/*.md`, `agent-pack/*/skills/*/SKILL.md` |
 | Builder pipeline | `agent-pack/loom/rules/weave.mdc`, `agent-pack/loom/context/plan-mode.md` |
 | Current handoff | `docs/handoff.md` |
