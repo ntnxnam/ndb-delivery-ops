@@ -225,7 +225,16 @@
               "orgGroup": "Team-Karan-Singh-Org",
               "responsibility": "TBD - add Karan's team",
               "dotted": false,
-              "children": []
+              "children": [
+                {
+                  "displayName": "Anand Chandak",
+                  "handle": "anand.chandak",
+                  "orgGroup": "Team-Anand-Chandak-Org",
+                  "responsibility": "Director, Engineering - NDB",
+                  "dotted": false,
+                  "children": []
+                }
+              ]
             },
             {
               "displayName": "Ramesh Velureunni",
