@@ -54,7 +54,7 @@
 | `tcmsQiFallback.json` | product-specific | 20 | All keys `NDB-2.9.0.6..NDB-3.1` with QI values — NDB historical data | **pending A28** |
 | `teamBoardConfig.json` | per-team | 0 | Canonical per-team registry (all teams), D43 | scan excluded |
 | `teamJqlConfigs.json` | runtime | 0 | Per-team Text+JQL popup store `{teams:{[teamId]:[{id,label,jql}]}}` via `TEAM_JQL_CONFIG_PATH` env — separate config | scan excluded (runtime, like `teamBoardConfig`) |
-| `teamConfigurations.json` | product-specific | 2 | Legacy narrative configs keyed by `NDB/AOS/Files/Objects` product names | **pending A29** |
+| `teamConfigurations.json` | product-specific | 0 | Legacy narrative configs keyed by `NDB/AOS/Files/Objects` product names — archived `_archive/.../teamConfigurations.json` (A29 low impact, consumers generic fallback) | **done A29 — archived** |
 | `teamOrgConfig.json` | org-wide | 0 | Empty `orgs:[]` placeholder, generic | exempt (zero hits) |
 
 ## Pending queue — A15+ ordered by user impact
@@ -77,7 +77,7 @@
 | A26 | `ndbLeaderOrgConfig.json` | 5 | `teams[].leaderOrg:{root, rootChain, leaders}`; Admin UI org tree editor; banner when missing |
 | A27 | `tcmsQiFallback.json` | 20 | `teams[].tcmsQiFallback:{NDB-x.y→QI}` or drop (dev-only offline); hide when absent |
 | A28 | `companionTicketsConfig.json` | 2 | `teams[].companionTemplates[]` with `{{version}}` interpolation; Admin UI template editor |
-| A29 | `teamConfigurations.json` | 2 | Archive or `teams[].narrative:{teamName, productArea, qualityThresholds}`; lowest impact |
+| A29 | `teamConfigurations.json` | 0 | Archived to `_archive/.../teamConfigurations.json` (2 hits → 0); consumers `voodooService.getTeamConfiguration`→generic fallback, `GET /api/jira/team-configurations`→archived notice; alternative `teams[].narrative:{teamName,productArea,qualityThresholds}` not needed (lowest impact) |
 
 > `releaseReadinessState.json` (2 hits) is **not pending** — runtime-written gate state, stays via `RELEASE_STATE_PATH` env (P1). Adding a team-scoped runtime file is a later R-item.
 

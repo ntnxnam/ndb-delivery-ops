@@ -221,22 +221,9 @@ async function validateAPIKey(apiKey) {
  * Get team configuration based on version or team name
  * @param {string} identifier - Version string or team name
  * @returns {Object|null} Team configuration or null if not found
+ * Archived A29: teamConfigurations.json moved to _archive (legacy NDB/AOS/Files/Objects narrative). No file read — return null so callers use generic fallback; lowest impact per queue.
  */
-function getTeamConfiguration(identifier) {
-  const teamConfigurations = require('../config/teamConfigurations.json');
-  
-  // Direct team name lookup
-  if (teamConfigurations[identifier]) {
-    return teamConfigurations[identifier];
-  }
-  
-  // Auto-detect from version pattern
-  const versionUpper = identifier.toUpperCase();
-  if (versionUpper.includes('NDB')) return teamConfigurations.NDB;
-  if (versionUpper.includes('AOS')) return teamConfigurations.AOS;
-  if (versionUpper.includes('FILES')) return teamConfigurations.Files;
-  if (versionUpper.includes('OBJECTS')) return teamConfigurations.Objects;
-  
+function getTeamConfiguration(_identifier) {
   return null;
 }
 

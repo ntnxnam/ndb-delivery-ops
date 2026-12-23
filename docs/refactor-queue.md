@@ -96,7 +96,7 @@
 - [x] A26 | ndbLeaderOrgConfig.json product-specific (5 hits) → per-team `teams[].leaderOrg:{root, rootChain, leaders}` via Admin UI org tree editor; banner when missing — *replaces A14 flag* — done (teams[].leaderOrg via productService/teamConfig/teamAdminService + TeamForm JSON, consumers orgChain/config/MCP + SoS banner, fallback to file for NDB, check:compile PASS 2556f23)
 - [ ] A27 | tcmsQiFallback.json product-specific (20 hits) → per-team `teams[].tcmsQiFallback:{NDB-x.y→QI}` or drop (dev-only offline fallback); hide when absent
 - [ ] A28 | companionTicketsConfig.json product-specific (2 hits) → per-team `teams[].companionTemplates[]` with `{{version}}` interpolation via Admin UI template editor
-- [ ] A29 | teamConfigurations.json product-specific (2 hits) → archive or per-team `teams[].narrative:{teamName, productArea, qualityThresholds}`; lowest impact
+- [x] A29 | teamConfigurations.json product-specific (2 hits) → archive or per-team `teams[].narrative:{teamName, productArea, qualityThresholds}`; lowest impact — done (archived to `_archive/apps/delivery-ops/server/config/teamConfigurations.json`, consumers `voodooService→null fallback` + `misc.js→archived notice`, docs + allowlist updated, check:compile PASS)
 - [ ] R | BLOCKED until "prod migrated": empty repo's teamBoardConfig.json to skeleton + example file, add guard that fails if team data comes back (check-team-config or new guard)
 
 ## PARKED — resume only on checklist FAIL or explicit user go-ahead

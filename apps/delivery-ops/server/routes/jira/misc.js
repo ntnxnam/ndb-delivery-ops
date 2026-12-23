@@ -90,41 +90,15 @@ const {
  * Simple diagnostic endpoint to test basic JIRA connectivity
  */
 router.get('/team-configurations', requireAuth('releaseVersions'), async (req, res) => {
-  // TEMPORARILY DISABLED FOR DEBUGGING
+  // A29 archived: teamConfigurations.json → _archive (legacy NDB/AOS/Files/Objects). Lowest impact — endpoint returns archived notice.
   return res.json({
     success: true,
     data: {
       availableTeams: [],
       configurations: {},
-      platformCapabilities: { message: 'Temporarily disabled for debugging' }
+      platformCapabilities: { message: 'Archived A29 — teamConfigurations.json moved to _archive; legacy narrative replaced by generic fallback' }
     }
   });
-  try {
-    const voodooService = require('../../services/voodooService');
-    const teamConfigurations = require('../../config/teamConfigurations.json');
-    
-    return res.json({
-      success: true,
-      data: {
-        availableTeams: Object.keys(teamConfigurations),
-        configurations: teamConfigurations,
-        platformCapabilities: {
-          supportedTeams: ["NDB", "AOS", "Files", "Objects"],
-          autoDetection: true,
-          customConfigurable: true,
-          universalPromptFramework: true
-        }
-      }
-    });
-
-  } catch (error) {
-    console.error('Error in /api/jira/team-configurations:', error.message);
-    return res.status(500).json({
-      success: false,
-      error: 'Failed to retrieve team configurations',
-      message: error.message
-    });
-  }
 });
 
 /**

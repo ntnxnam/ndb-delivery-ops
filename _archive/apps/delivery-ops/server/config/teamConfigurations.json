@@ -1,12 +1,20 @@
 {
+  "_archived": "2026-12-23 A29 \u2014 legacy narrative configs keyed by NDB/AOS/Files/Objects; product-specific (2 hits). Lowest-impact: archived; consumers updated to not read. Alternative was teams[].narrative:{teamName,productArea,qualityThresholds} per-team. No active consumers \u2014 endpoint disabled, voodooService now generic fallback.",
   "NDB": {
     "teamName": "NDB Team",
-    "productArea": "Database Services", 
+    "productArea": "Database Services",
     "strategicWorkLabel": "FEAT Projects",
     "operationalWorkLabel": "Non-FEAT Work",
-    "projectTypes": ["Release", "Initiative"],
+    "projectTypes": [
+      "Release",
+      "Initiative"
+    ],
     "communicationStyle": "DISC-optimized (concise for D-types, detailed for C-types)",
-    "gateTypes": ["Code Complete", "Commit Gate", "Promotion Gate"],
+    "gateTypes": [
+      "Code Complete",
+      "Commit Gate",
+      "Promotion Gate"
+    ],
     "jqlFilters": {
       "strategicWork": "filter = GetNDB-{version}ChildIssues OR filter = GetNDB{versionNoHyphen}ChildIssues",
       "allWork": "filter = \"{version}\"",
@@ -28,11 +36,18 @@
   "AOS": {
     "teamName": "AOS Team",
     "productArea": "Hyperconverged Infrastructure",
-    "strategicWorkLabel": "Feature Projects", 
+    "strategicWorkLabel": "Feature Projects",
     "operationalWorkLabel": "Operational Work",
-    "projectTypes": ["Release", "Update"],
+    "projectTypes": [
+      "Release",
+      "Update"
+    ],
     "communicationStyle": "Technical executive briefing with architectural focus",
-    "gateTypes": ["Feature Complete", "Integration Gate", "Release Gate"],
+    "gateTypes": [
+      "Feature Complete",
+      "Integration Gate",
+      "Release Gate"
+    ],
     "jqlFilters": {
       "strategicWork": "filter = GetAOS-{version}Features OR filter = GetAOS{versionNoHyphen}Features",
       "allWork": "filter = \"{version}\"",
@@ -55,10 +70,17 @@
     "teamName": "Files Team",
     "productArea": "File Services",
     "strategicWorkLabel": "Core Features",
-    "operationalWorkLabel": "Support Items", 
-    "projectTypes": ["Release", "Service Pack"],
+    "operationalWorkLabel": "Support Items",
+    "projectTypes": [
+      "Release",
+      "Service Pack"
+    ],
     "communicationStyle": "Service-oriented executive summary with customer impact focus",
-    "gateTypes": ["Development Complete", "Service Gate", "Deployment Gate"],
+    "gateTypes": [
+      "Development Complete",
+      "Service Gate",
+      "Deployment Gate"
+    ],
     "jqlFilters": {
       "strategicWork": "filter = GetFiles-{version}Core OR filter = GetFiles{versionNoHyphen}Core",
       "allWork": "filter = \"{version}\"",
@@ -78,13 +100,20 @@
     }
   },
   "Objects": {
-    "teamName": "Objects Team", 
+    "teamName": "Objects Team",
     "productArea": "Object Storage Services",
     "strategicWorkLabel": "Platform Features",
     "operationalWorkLabel": "Maintenance Work",
-    "projectTypes": ["Release", "Platform Update"],
+    "projectTypes": [
+      "Release",
+      "Platform Update"
+    ],
     "communicationStyle": "Platform-focused executive briefing with scalability metrics",
-    "gateTypes": ["Platform Ready", "Scale Gate", "Production Gate"],
+    "gateTypes": [
+      "Platform Ready",
+      "Scale Gate",
+      "Production Gate"
+    ],
     "jqlFilters": {
       "strategicWork": "filter = GetObjects-{version}Platform OR filter = GetObjects{versionNoHyphen}Platform",
       "allWork": "filter = \"{version}\"",
