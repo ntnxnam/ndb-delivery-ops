@@ -94,10 +94,13 @@ export function registerOrgResponsibilityChain(server: McpServer): void {
           }
         }
 
-        // ndbLeaderOrg fallback for ndb only
-        if (teamId === 'ndb') {
-          ndbLeaderOrg = loadJsonSafe(defaultNdbLeaderOrgPath());
-        }
+        // per-team leaderOrg first, fallback to file for NDB (A26)
+        try {
+          const ps2 = getProductService();
+          const prod2 = (ps2 as unknown as { getLeaderOrg?: (id:string)=>unknown }).getLeaderOrg?.(teamId);
+          if (prod2 && typeof prod2 === 'object') ndbLeaderOrg = prod2;
+        } catch {}
+        if (!ndbLeaderOrg && teamId === 'ndb') ndbLeaderOrg = loadJsonSafe(defaultNdbLeaderOrgPath());
 
         const result = getOrgResponsibilityChain({
           component: component || null,

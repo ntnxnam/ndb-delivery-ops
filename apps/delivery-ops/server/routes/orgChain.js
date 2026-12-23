@@ -52,7 +52,7 @@ router.get('/chain', apiLimiter, validateJiraTokenMiddleware, requireAuth('relea
 
     const teamLeadership = team.leadership || null;
     const componentOwnership = team.componentOwnership || {};
-    const ndbLeaderOrg = teamId.toLowerCase() === 'ndb' ? loadNdbLeaderOrg() : null;
+    const ndbLeaderOrg = team.leaderOrg || (teamId.toLowerCase() === 'ndb' ? loadNdbLeaderOrg() : null);
 
     // Try to resolve jiraLead from session cache if component provided (componentReportService cache)
     let jiraLead = null;

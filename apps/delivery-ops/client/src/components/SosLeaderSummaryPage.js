@@ -267,9 +267,14 @@ export default function SosLeaderSummaryPage() {
     setOrgError(null);
     const jiraToken = localStorage.getItem('jiraToken') || '';
     const username = localStorage.getItem('username') || localStorage.getItem('userEmail') || '';
-    authenticatedGet('/api/config/ndb-leader-org', {}, { jiraToken, username })
+    const teamQs = selectedTeamId ? `?teamId=${encodeURIComponent(selectedTeamId)}` : '';
+    authenticatedGet(`/api/config/ndb-leader-org${teamQs}`, {}, { jiraToken, username })
       .then((resp) => {
-        if (!cancelled) setOrgConfig(resp.data);
+        if (!cancelled) {
+          const cfg = resp.data;
+          if (cfg && cfg.banner && (!cfg.leaders || !cfg.leaders.length)) setOrgConfig({ leaders: [], root: cfg.root || '', rootChain: cfg.rootChain || [], _banner: cfg.banner });
+          else setOrgConfig(cfg);
+        }
       })
       .catch((err) => {
         if (!cancelled) setOrgError(err.response?.data?.error || err.message || 'Failed to load org config');
@@ -278,7 +283,7 @@ export default function SosLeaderSummaryPage() {
         if (!cancelled) setOrgLoading(false);
       });
     return () => { cancelled = true; };
-  }, []);
+  }, [selectedTeamId]);
 
   useEffect(() => {
     if (!selectedTeamId) return;
@@ -615,6 +620,9 @@ export default function SosLeaderSummaryPage() {
         </div>
       )}
 
+      {orgConfig && (!orgConfig.leaders || orgConfig.leaders.length === 0) && (
+        <div style={{ background: '#fff3e0', border: '1px solid #ffcc80', borderRadius: 6, padding: '10px 14px', marginBottom: 14, fontSize: 13, color: '#e65100' }}>Leader org not configured — set in Admin</div>
+      )}
       {(loading || orgLoading) && !grouped && (
         <PageLoading message="Loading SoS items and org map…" />
       )}

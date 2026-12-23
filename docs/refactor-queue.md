@@ -81,7 +81,7 @@
 - [x] G1 | docs/guides/SETUP.md — install/run/env (DEVELOPER_GUIDE.md thin wrapper; 2abf769)
 - [x] G2 | docs/guides/USER_GUIDE.md — product-agnostic usage, linked from AGENTS.md (a807afd)
 - [x] BOW | /decide D52-D54, AGENTS.md ≤80, handoff refresh, final-summary.txt — done (this commit; check:compile PASS)
-- [ ] A14 | ndbLeaderOrgConfig.json per-product treatment — flagged (do not change now; leadership/org tree is NDB-specific, needs productService abstraction later)
+- [x] A14 | ndbLeaderOrgConfig.json per-product treatment — flagged (do not change now; leadership/org tree is NDB-specific, needs productService abstraction later) — superseded by A26 (2556f23)
 - [ ] A15 | releaseVersionsEmailConfig.json mixed (29 hits) → per-team `teams[].releaseGateDates` (each NDB-x.y with gates) via Admin UI date grid; `checkpointDates` (customfield IDs) stays global org-wide; read via productService missing→ banner no fallback
 - [ ] A16 | releaseVersionsColumnsConfig.json mixed (40 hits) → per-team `teams[].releaseColumns:{releaseBaseFilters, defaultReleaseVersion}` via Admin UI; `customfield_*` columns stay global
 - [ ] A17 | dependencyViewConfig.json product-specific (27 hits) → per-team `teams[].dependencyView:{ndbProjects, releases, alignedTrains, projectSpanHints}` via `productService.getHomeProjects()/getReleaseProjects()`, missing→ [] hide
@@ -93,7 +93,7 @@
 - [ ] A23 | emailConfig.json product-specific (5 hits) → per-team `teams[].email:{defaultCC, defaultTo, smtp.from}` via Admin UI; `smtp.host` (`secure-mailrelay.corp.nutanix.com`) org-wide stays global
 - [ ] A24 | emailSenderCCConfig.json mixed (14 hits) → per-team `teams[].emailSenderCC:{defaultCC}` via Admin UI; `projectTeamFields` (`customfield_*`) org-wide stays global
 - [ ] A25 | genericEmailerCCConfig.json mixed (4 hits) → per-team `teams[].genericEmailerCC:{defaultCC, optionalCCRecipients}`; `projectTeamFields` org-wide stays global
-- [ ] A26 | ndbLeaderOrgConfig.json product-specific (5 hits) → per-team `teams[].leaderOrg:{root, rootChain, leaders}` via Admin UI org tree editor; banner when missing — *replaces A14 flag*
+- [x] A26 | ndbLeaderOrgConfig.json product-specific (5 hits) → per-team `teams[].leaderOrg:{root, rootChain, leaders}` via Admin UI org tree editor; banner when missing — *replaces A14 flag* — done (teams[].leaderOrg via productService/teamConfig/teamAdminService + TeamForm JSON, consumers orgChain/config/MCP + SoS banner, fallback to file for NDB, check:compile PASS 2556f23)
 - [ ] A27 | tcmsQiFallback.json product-specific (20 hits) → per-team `teams[].tcmsQiFallback:{NDB-x.y→QI}` or drop (dev-only offline fallback); hide when absent
 - [ ] A28 | companionTicketsConfig.json product-specific (2 hits) → per-team `teams[].companionTemplates[]` with `{{version}}` interpolation via Admin UI template editor
 - [ ] A29 | teamConfigurations.json product-specific (2 hits) → archive or per-team `teams[].narrative:{teamName, productArea, qualityThresholds}`; lowest impact
