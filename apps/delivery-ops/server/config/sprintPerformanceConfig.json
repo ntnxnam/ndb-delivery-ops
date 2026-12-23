@@ -21,7 +21,7 @@
     "ndb": {
       "cadenceLabelAnchor": { "startIso": "2026-10-07", "number": 60 },
       "managerLeaderOverrides": {},
-      "scopeGroups": ["Team-BharatKumar-Beedu-Org", "Team-Ashish-Kumar-Org"]
+      "scopeGroups": ["Team-Ashish-Kumar-Org"]
     }
   }
 }

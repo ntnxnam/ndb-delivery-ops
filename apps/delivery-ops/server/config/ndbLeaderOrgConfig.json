@@ -6,24 +6,11 @@
       "displayName": "Ashish Mohindroo",
       "role": "svp",
       "note": "Top of chain. No SoS section — Assignee Manager tickets on him are unexpected and stay Unmapped."
-    },
-    {
-      "displayName": "Bharat",
-      "role": "eng_leader",
-      "matchNames": [
-        "Bharat Kumar Beedu",
-        "Bharath Kumar Beedu",
-        "Bharat Beedu",
-        "Bharath Beedu",
-        "Bharat",
-        "Bharath"
-      ],
-      "note": "Above Anil / Naveen / Jovan / Ashish Kumar. Not a SoS section — stays Unmapped unless added later."
     }
   ],
   "_notes": [
     "Ashish Mohindroo = SVP (root). Ideal: zero tickets with him as Assignee Manager.",
-    "Bharat = Bharat Kumar Beedu / Bharath. Above the four SoS section leaders.",
+    "Former eng_leader Bharat Kumar Beedu removed 2026-12-23 (moved org) — archived; if role refilled, add new entry to rootChain above leaders.",
     "Narayan Rajaram owns NDB + DR QA. Ashish Kumar owns NDB charter and reports to Narayan.",
     "All QA work (Narayan, Ashish Kumar, Sam Hopkins, Srikanth/Srikant, Saurabh, …) attributes to the Ashish SoS section.",
     "Sam Hopkins: solid line to Narayan Rajaram; dotted into Ashish Kumar — SoS attribution uses Ashish."
@@ -87,7 +74,7 @@
       "displayName": "Jovan",
       "role": "dev_senior_director",
       "matchNames": ["Jovan Cukalovic", "Jovan"],
-      "reportsTo": "Bharat Kumar Beedu",
+      "reportsTo": "Ashish Mohindroo",
       "managers": [
         {
           "displayName": "Mihailo Jelesijević",

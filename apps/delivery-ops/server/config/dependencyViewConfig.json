@@ -5,7 +5,6 @@
   "defaultRelease": "",
   "jiraBaseUrlDefault": "https://jira.nutanix.com",
   "scopeGroups": [
-    "Team-BharatKumar-Beedu-Org",
     "Team-Ashish-Kumar-Org"
   ],
   "ndbProjects": [
