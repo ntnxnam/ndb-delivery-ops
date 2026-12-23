@@ -269,6 +269,7 @@
 
 ## 9 — Log (append-only)
 
+- 2026-12-23 10:05 @fd40079 — fix latest merges: resolve deferredInsights <<<<<<< HEAD markers (keep HEAD matrix variant), jiraBaseUrl→getJiraBaseUrl(), getTeamMeta no hardcoded ERA/NDB, teamAdminService error examples generic (TEAM-All-SoS/example.com), archive AGENTS.md apps→_archive, AGENTS.md refresh. check:compile PASS (190 allowlisted), check:no-localhost PASS, check:product-agnostic PASS. Latest changes now clean, ready to push (origin/main df788d3 → fd40079, 2 ahead).
 - 2026-12-23 09:36 @ce9fc0f — consolidated handoff from all open sessions chronological (main ff79ada squash + 18 merges + skill-anatomy 0-6 + capacity Inc7 + jql-clubbed + 50+ open weaves/fixes + 43 stashes). No discussion lost. Next: P1 autocomplete bug (oldest PARKED).
 - 2026-12-23 00:14 @ff79ada — squash 18 commits + gate/Gantt/team-admin fixes into single release (prev `988e62a` → `ff79ada`, 152 files, +12640/-10403). Team-admin-simplify M1 merged as #1.
 - 2026-12-23 00:18–09:36 — merges skill-anatomy 0-6 + deferred-insights + copy-cleanup + fix-ai-canonical-keys + team-setup-sos-scrum + past-releases-perf + note-text-distro + loom-team-config-popup + swap-qa-dris + wip/main-uncommitted → main, workflow files restored `ce9fc0f`.
