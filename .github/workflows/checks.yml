@@ -17,6 +17,7 @@ jobs:
       - run: bash scripts/loom/harness/smoke-harness.sh
       - run: bash scripts/loom/checks/check-d26.sh
       - run: bash scripts/loom/checks/check-visual.sh --ci-gate || echo "visual gate flag-gated — manual checkpoint required if Playwright absent"
+      - run: npm run eval:skills -- --lint --require-min 3
       - run: node scripts/loom/checks/check-mcp-bins-unique.js
       - run: bash scripts/loom/checks/check-compile.sh
       - run: bash scripts/loom/docs/docs-hygiene.sh
