@@ -29,11 +29,12 @@ function validateHighlights(additionalDetails) {
   return null;
 }
 
-function resolveToList(emailRecipients, userEmail) {
+function resolveToList(emailRecipients, userEmail, teamId) {
   const toEmails = emailRecipients && emailRecipients.trim()
     ? parseEmailRecipients(emailRecipients)
     : [];
-  const defaultTo = Array.isArray(emailConfig.defaultTo) ? emailConfig.defaultTo : [];
+  let defaultTo = Array.isArray(emailConfig.defaultTo) ? emailConfig.defaultTo : [];
+  try { if (teamId) { const { getEmailDefaultTo } = require('../utils/teamConfig'); const t = getEmailDefaultTo(teamId); if (t && t.length) defaultTo = t; } } catch {}
   const toList = [...defaultTo, ...toEmails].filter(Boolean);
   if (userEmail && userEmail.endsWith('@nutanix.com') && !toList.includes(userEmail.toLowerCase())) {
     toList.push(userEmail.toLowerCase());
@@ -98,9 +99,10 @@ function buildMailOptions(params) {
     selectedCCRecipients,
     userEmail,
     isTestMode,
+    teamId,
   } = params;
 
-  const toList = resolveToList(emailRecipients, userEmail);
+  const toList = resolveToList(emailRecipients, userEmail, teamId);
   const emailHtml = buildStatusEmailHtml({
     additionalDetails,
     aiSummary,

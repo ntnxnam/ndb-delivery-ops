@@ -1,6 +1,6 @@
 {
   "_schema_version": "2.0-team-agnostic",
-  "_description": "Multi-team registry. Each Admin-onboarded team is one entry (NDB, Prism-Infra, \u2026). NDB remains the default tenant. ProductService reads this file. D43 \u2014 the 2026-05-20 NDB-only freeze is lifted.",
+  "_description": "Multi-team registry. Each Admin-onboarded team is one entry (NDB, Prism-Infra, …). NDB remains the default tenant. ProductService reads this file. D43 — the 2026-05-20 NDB-only freeze is lifted.",
   "sprintFieldId": "customfield_10360",
   "storyPointsFieldId": "customfield_10002",
   "completedStatusName": "Closed",
@@ -286,7 +286,7 @@
                   "dotted": false,
                   "children": [
                     {
-                      "displayName": "Boban Petkovi\u0107",
+                      "displayName": "Boban Petković",
                       "handle": "boban.petkovic",
                       "orgGroup": "Team-Boban-Petkovic-Org",
                       "responsibility": "Sr EM",
@@ -294,7 +294,7 @@
                       "children": []
                     },
                     {
-                      "displayName": "Mihailo Jelesijevi\u0107",
+                      "displayName": "Mihailo Jelesijević",
                       "handle": "mihailo.jelesijevic",
                       "orgGroup": "Team-Mihailo-Jelesijevic-Org",
                       "responsibility": "Team Lead",
@@ -620,19 +620,19 @@
           "NDB-2.11": {
             "train": "Janus",
             "trainSlug": "janus",
-            "displayName": "Janus \u2014 platform partner train (historical)",
+            "displayName": "Janus — platform partner train (historical)",
             "status": "aligned",
             "statusLabel": "Historically aligned",
-            "notes": "Past NDB-2.11 \u2194 Janus pairing. Ask labels used ndb-janus-ask / ndb-janus-dependency.",
+            "notes": "Past NDB-2.11 ↔ Janus pairing. Ask labels used ndb-janus-ask / ndb-janus-dependency.",
             "partnerVersions": [],
             "confluenceUrl": null
           },
           "NDB-2.12": {
             "train": "Kronos",
             "trainSlug": "kronos",
-            "displayName": "Kronos \u2014 platform partner train (alignment broken)",
+            "displayName": "Kronos — platform partner train (alignment broken)",
             "status": "broken",
-            "statusLabel": "Alignment broken \u2014 reassess",
+            "statusLabel": "Alignment broken — reassess",
             "notes": "NDB-2.12 was intended to ship with Kronos; the train slipped. Do not treat Kronos ask labels as locked to this release until re-aligned. Labels: ndb-kronos-ask / ndb-kronos-dependency.",
             "partnerVersions": [],
             "confluenceUrl": null
@@ -640,19 +640,19 @@
           "NDB-3.0": {
             "train": "Kronos.1",
             "trainSlug": "kronos.1",
-            "displayName": "Kronos.1 \u2014 current platform partner train",
+            "displayName": "Kronos.1 — current platform partner train",
             "status": "aligned",
             "statusLabel": "Currently aligned",
-            "notes": "Active NDB-3.0 \u2194 Kronos.1 alignment for Dependency links and train asks. Partner ask labels: ndb-kronos.1-ask / ndb-kronos.1-dependency. Our wishlist: ndb-3.0-wishlist.",
+            "notes": "Active NDB-3.0 ↔ Kronos.1 alignment for Dependency links and train asks. Partner ask labels: ndb-kronos.1-ask / ndb-kronos.1-dependency. Our wishlist: ndb-3.0-wishlist.",
             "partnerVersions": [],
             "confluenceUrl": null
           },
           "NDB-3.1": {
             "train": "Leto",
             "trainSlug": "leto",
-            "displayName": "Leto \u2014 next platform partner train (early calls)",
+            "displayName": "Leto — next platform partner train (early calls)",
             "status": "planned",
-            "statusLabel": "Planned \u2014 early calls only (pre-CC/EC)",
+            "statusLabel": "Planned — early calls only (pre-CC/EC)",
             "notes": "Not yet in fixVersion partnership mode. Use Early calls for label-based asks (ndb-leto-ask / ndb-leto-dependency) and wishlist (ndb-3.1-wishlist) before CC/EC.",
             "partnerVersions": [],
             "confluenceUrl": null
@@ -677,13 +677,22 @@
             "PRISM"
           ],
           "global": [],
-          "notes": "ERA/FEAT = NDB home. ENG, NCN, or any other project on an epic or its children \u2192 nutanix-ew."
+          "notes": "ERA/FEAT = NDB home. ENG, NCN, or any other project on an epic or its children → nutanix-ew."
         }
       },
       "cfdcfi": {
         "teams": {
           "ndb": {}
         }
+      },
+      "systemTest": {
+        "releases": ["NDB-2.10", "NDB-2.10.1", "NDB-2.11", "NDB-2.12"],
+        "carryPairs": [["NDB-2.10", "NDB-2.11"], ["NDB-2.11", "NDB-2.12"], ["NDB-2.10", "NDB-2.10.1"], ["NDB-2.10.1", "NDB-2.11"]],
+        "teamCode": "NDB",
+        "stPulse": { "labels": ["system-test", "system-test-ndb", "longevity", "ndb-scale", "ndb-system-smoke-test", "ndb-systest-found-functional-bug"] },
+        "defaultCurrentRelease": "NDB-2.11",
+        "defaultCompareRelease": "NDB-2.10",
+        "componentReleases": ["NDB-2.11", "NDB-2.12"]
       },
       "oncall": {
         "onCallProject": "ONCALL",
@@ -724,6 +733,19 @@
           "NDB-3.1": [
             "pranay.ega@nutanix.com"
           ]
+        }
+      },
+      "email": {
+        "defaultCC": [
+          "ndb-techleads@nutanix.com",
+          "ndb-projects-updates@nutanix.com",
+          "ndb-managers@nutanix.com"
+        ],
+        "defaultTo": [
+          "ndb-projects-updates@nutanix.com"
+        ],
+        "smtp": {
+          "from": "smtp.ndb.team@nutanix.com"
         }
       }
     },

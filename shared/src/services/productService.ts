@@ -578,6 +578,47 @@ export class ProductService {
   }
   getCfdcfiTeams(productId: string): Record<string, Record<string, unknown>> { return this.getCfdcfiConfig(productId).teams; }
 
+  // ── System-Test scale per-team (A22) — releases, carryPairs, stPulse.labels, teamCode; missing→defaults never throw ──
+  getSystemTestConfig(productId: string): { releases: string[]; carryPairs: string[][]; teamCode: string; stPulse: { labels: string[] }; defaultCurrentRelease: string; defaultCompareRelease: string; componentReleases: string[] } {
+    const p = this.getProduct(productId) as unknown as { systemTest?: Record<string, unknown> };
+    const raw = p.systemTest;
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { releases: [], carryPairs: [], teamCode: '', stPulse: { labels: [] }, defaultCurrentRelease: '', defaultCompareRelease: '', componentReleases: [] };
+    const releases = Array.isArray((raw as { releases?: unknown }).releases) ? (raw as { releases: unknown[] }).releases.map(s=>String(s).trim()).filter(Boolean) : [];
+    const carryPairs = Array.isArray((raw as { carryPairs?: unknown }).carryPairs) ? (raw as { carryPairs: unknown[] }).carryPairs.filter(a=>Array.isArray(a)&&a.length>=2).map(a=> (a as unknown[]).map(s=>String(s).trim()).filter(Boolean).slice(0,2) as string[]).filter(a=>a.length===2) : [];
+    const teamCode = typeof (raw as { teamCode?: unknown }).teamCode === 'string' ? String((raw as { teamCode: string }).teamCode).trim() : '';
+    const stRaw = (raw as { stPulse?: unknown }).stPulse;
+    const labels = stRaw && typeof stRaw === 'object' && !Array.isArray(stRaw) && Array.isArray((stRaw as { labels?: unknown }).labels) ? (stRaw as { labels: unknown[] }).labels.map(s=>String(s).trim()).filter(Boolean) : [];
+    const defaultCurrentRelease = typeof (raw as { defaultCurrentRelease?: unknown }).defaultCurrentRelease === 'string' ? String((raw as { defaultCurrentRelease: string }).defaultCurrentRelease).trim() : '';
+    const defaultCompareRelease = typeof (raw as { defaultCompareRelease?: unknown }).defaultCompareRelease === 'string' ? String((raw as { defaultCompareRelease: string }).defaultCompareRelease).trim() : '';
+    const componentReleases = Array.isArray((raw as { componentReleases?: unknown }).componentReleases) ? (raw as { componentReleases: unknown[] }).componentReleases.map(s=>String(s).trim()).filter(Boolean) : [];
+    return { releases, carryPairs, teamCode, stPulse: { labels }, defaultCurrentRelease, defaultCompareRelease, componentReleases };
+  }
+  getSystemTestReleases(productId: string): string[] { return this.getSystemTestConfig(productId).releases; }
+  getSystemTestCarryPairs(productId: string): string[][] { return this.getSystemTestConfig(productId).carryPairs; }
+  getSystemTestStPulseLabels(productId: string): string[] { return this.getSystemTestConfig(productId).stPulse.labels; }
+  getSystemTestTeamCode(productId: string): string { return this.getSystemTestConfig(productId).teamCode; }
+
+  // ── Quality Loop per-team (A21) — products.* {jiraProjectsForVersions/releasePrefix/labelPrefix}; stages org-wide stays global; missing→{}
+  getQualityLoopConfig(productId: string): { products: Record<string, { jiraProjectsForVersions: string[]; releasePrefix: string; labelPrefix: string; displayName?: string }> } {
+    const p = this.getProduct(productId) as unknown as { qualityLoop?: unknown };
+    const raw = p.qualityLoop;
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { products: {} };
+    const productsRaw = (raw as { products?: unknown }).products;
+    if (!productsRaw || typeof productsRaw !== 'object' || Array.isArray(productsRaw)) return { products: {} };
+    const out: Record<string, { jiraProjectsForVersions: string[]; releasePrefix: string; labelPrefix: string; displayName?: string }> = {};
+    for (const [k, v] of Object.entries(productsRaw as Record<string, unknown>)) {
+      const kk = String(k).trim().toLowerCase(); if (!kk) continue;
+      if (!v || typeof v !== 'object' || Array.isArray(v)) continue;
+      const e = v as Record<string, unknown>;
+      out[kk] = { jiraProjectsForVersions: Array.isArray(e.jiraProjectsForVersions) ? (e.jiraProjectsForVersions as unknown[]).map(s=>String(s).trim().toUpperCase()).filter(Boolean) : [], releasePrefix: typeof e.releasePrefix === 'string' ? String(e.releasePrefix).trim() : '', labelPrefix: typeof e.labelPrefix === 'string' ? String(e.labelPrefix).trim().toLowerCase() : '', ...(typeof e.displayName === 'string' && e.displayName.trim() ? { displayName: String(e.displayName).trim() } : {}) };
+    }
+    return { products: out };
+  }
+  getQualityLoopProducts(productId: string): Record<string, { jiraProjectsForVersions: string[]; releasePrefix: string; labelPrefix: string; displayName?: string }> { return this.getQualityLoopConfig(productId).products; }
+  getJiraProjectsForVersions(productId: string, loopProductId?: string): string[] { const pid = loopProductId ? String(loopProductId).trim().toLowerCase() : String(productId).trim().toLowerCase(); const m = this.getQualityLoopProducts(productId); return (m[pid]?.jiraProjectsForVersions || []); }
+  getQualityLoopReleasePrefix(productId: string, loopProductId?: string): string { const pid = loopProductId ? String(loopProductId).trim().toLowerCase() : String(productId).trim().toLowerCase(); const m = this.getQualityLoopProducts(productId); return m[pid]?.releasePrefix || ''; }
+  getQualityLoopLabelPrefix(productId: string, loopProductId?: string): string { const pid = loopProductId ? String(loopProductId).trim().toLowerCase() : String(productId).trim().toLowerCase(); const m = this.getQualityLoopProducts(productId); return m[pid]?.labelPrefix || ''; }
+
   // ── Capacity Planning (§6, Inc 3) ─────────────────────────────────────────
   getCapacityConfig(productId: string): import('../types/product.js').CapacityConfig {
     const p = this.getProduct(productId);

@@ -342,6 +342,11 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
   const [oncallReportTo, setOncallReportTo] = useState(() => (initialTeam?.oncall?.reportDefaults?.to || []).map((v)=>String(v).trim()).filter(Boolean));
   const [oncallReportCc, setOncallReportCc] = useState(() => (initialTeam?.oncall?.reportDefaults?.cc || []).map((v)=>String(v).trim()).filter(Boolean));
   const [cfdcfiTeamsJson, setCfdcfiTeamsJson] = useState(() => { try { const t=initialTeam?.cfdcfi?.teams; return t && typeof t==='object' && Object.keys(t).length ? JSON.stringify(t,null,2) : ''; } catch { return ''; } });
+  const [qualityLoopProducts, setQualityLoopProducts] = useState(() => { const p=initialTeam?.qualityLoop?.products; if(!p||typeof p!=='object'||Array.isArray(p)) return []; return Object.entries(p).map(([k,v])=>({ key:String(k).trim().toLowerCase(), jiraProjectsForVersions: Array.isArray(v?.jiraProjectsForVersions)? v.jiraProjectsForVersions.map(s=>String(s).trim().toUpperCase()).filter(Boolean):[], releasePrefix: String(v?.releasePrefix||'').trim(), labelPrefix: String(v?.labelPrefix||'').trim(), displayName: String(v?.displayName||'').trim() })).filter(r=>r.key); });
+  const [systemTestReleases, setSystemTestReleases] = useState(() => (initialTeam?.systemTest?.releases || []).map(v=>String(v).trim()).filter(Boolean));
+  const [systemTestTeamCode, setSystemTestTeamCode] = useState(() => String(initialTeam?.systemTest?.teamCode||'').trim().toUpperCase());
+  const [systemTestStPulseLabels, setSystemTestStPulseLabels] = useState(() => (initialTeam?.systemTest?.stPulse?.labels || []).map(v=>String(v).trim()).filter(Boolean));
+  const [systemTestCarryPairsJson, setSystemTestCarryPairsJson] = useState(() => { try { const p=initialTeam?.systemTest?.carryPairs; return Array.isArray(p)&&p.length?JSON.stringify(p,null,2):''; } catch { return ''; }});
   const [dependencyViewNdbProjects, setDependencyViewNdbProjects] = useState(() => (initialTeam?.dependencyView?.ndbProjects || []).map((v) => String(v).trim().toUpperCase()).filter(Boolean));
   const [dependencyViewReleases, setDependencyViewReleases] = useState(() => (initialTeam?.dependencyView?.releases || []).map((v) => String(v).trim()).filter(Boolean));
   const [dependencyViewAlignedTrains, setDependencyViewAlignedTrains] = useState(() => { try { const a = initialTeam?.dependencyView?.alignedTrains; return a && typeof a==='object' && Object.keys(a).length ? JSON.stringify(a,null,2) : ''; } catch { return ''; } });
@@ -358,6 +363,9 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
   const [releaseEmailCCDefault, setReleaseEmailCCDefault] = useState(() => (initialTeam?.releaseEmailCC?.defaultCC || []).map((v) => String(v).trim()).filter(Boolean));
   const [releaseEmailCCMustFix, setReleaseEmailCCMustFix] = useState(() => (initialTeam?.releaseEmailCC?.mustFixLeadershipCC || []).map((v) => String(v).trim()).filter(Boolean));
   const [releaseEmailCCVersionDRIs, setReleaseEmailCCVersionDRIs] = useState(() => { const r = initialTeam?.releaseEmailCC?.versionDRIs||{}; return Object.entries(r).map(([version, list])=>({ version, emails: Array.isArray(list)? list.map((s)=>String(s).trim()).filter(Boolean):[] })); });
+  const [emailCC, setEmailCC] = useState(() => (initialTeam?.email?.defaultCC || []).map((v) => String(v).trim()).filter(Boolean));
+  const [emailTo, setEmailTo] = useState(() => (initialTeam?.email?.defaultTo || []).map((v) => String(v).trim()).filter(Boolean));
+  const [emailFrom, setEmailFrom] = useState(() => String(initialTeam?.email?.smtp?.from || '').trim());
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const suggestedList = useMemo(() => dedupeTrim(suggestedComponents), [suggestedComponents]);
   const dedicatedList = useMemo(() => dedupeTrim(dedicatedComponents), [dedicatedComponents]);
@@ -464,6 +472,7 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
     setOncallReportTo((initialTeam?.oncall?.reportDefaults?.to || []).map((v)=>String(v).trim()).filter(Boolean));
     setOncallReportCc((initialTeam?.oncall?.reportDefaults?.cc || []).map((v)=>String(v).trim()).filter(Boolean));
     setDependencyViewNdbProjects((initialTeam?.dependencyView?.ndbProjects || []).map((v) => String(v).trim().toUpperCase()).filter(Boolean));
+    { const p=initialTeam?.qualityLoop?.products; if(p&&typeof p==='object'&&!Array.isArray(p)) setQualityLoopProducts(Object.entries(p).map(([k,v])=>({key:String(k).trim().toLowerCase(), jiraProjectsForVersions: Array.isArray(v?.jiraProjectsForVersions)? v.jiraProjectsForVersions.map(s=>String(s).trim().toUpperCase()).filter(Boolean):[], releasePrefix:String(v?.releasePrefix||'').trim(), labelPrefix:String(v?.labelPrefix||'').trim(), displayName:String(v?.displayName||'').trim() })).filter(r=>r.key)); else setQualityLoopProducts([]); }
     setDependencyViewReleases((initialTeam?.dependencyView?.releases || []).map((v) => String(v).trim()).filter(Boolean));
     try { const a=initialTeam?.dependencyView?.alignedTrains; setDependencyViewAlignedTrains(a && typeof a==='object' && Object.keys(a).length ? JSON.stringify(a,null,2) : ''); } catch { setDependencyViewAlignedTrains(''); }
     try { const h=initialTeam?.dependencyView?.projectSpanHints; setDependencyViewProjectSpanHints(h && typeof h==='object' && Object.keys(h).length ? JSON.stringify(h,null,2) : ''); } catch { setDependencyViewProjectSpanHints(''); }
@@ -485,6 +494,9 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
     setReleaseEmailCCDefault((initialTeam?.releaseEmailCC?.defaultCC||[]).map((v)=>String(v).trim()).filter(Boolean));
     setReleaseEmailCCMustFix((initialTeam?.releaseEmailCC?.mustFixLeadershipCC||[]).map((v)=>String(v).trim()).filter(Boolean));
     { const r=initialTeam?.releaseEmailCC?.versionDRIs||{}; setReleaseEmailCCVersionDRIs(Object.entries(r).map(([version, list])=>({ version, emails: Array.isArray(list)? list.map((s)=>String(s).trim()).filter(Boolean):[] })) ); }
+    setEmailCC((initialTeam?.email?.defaultCC||[]).map((v)=>String(v).trim()).filter(Boolean));
+    setEmailTo((initialTeam?.email?.defaultTo||[]).map((v)=>String(v).trim()).filter(Boolean));
+    setEmailFrom(String(initialTeam?.email?.smtp?.from||'').trim());
     try { const t=initialTeam?.cfdcfi?.teams; setCfdcfiTeamsJson(t && typeof t==='object' && Object.keys(t).length ? JSON.stringify(t,null,2) : ''); } catch { setCfdcfiTeamsJson(''); }
   }, [initialTeam?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -505,6 +517,7 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
   })();
   const tcmsProjectSegmentError = tcmsProjectSegment.trim() && !/^[A-Z0-9_-]+$/i.test(tcmsProjectSegment.trim()) ? 'Alphanumeric, hyphen, underscore only' : '';
   const tcmsError = (tcmsBaseUrl.trim() || tcmsProjectSegment.trim()) && (!tcmsBaseUrl.trim() || !tcmsProjectSegment.trim()) ? 'Both TCMS Base URL and Project Segment are required when either is set' : (tcmsBaseUrlError || tcmsProjectSegmentError);
+  const qualityLoopError = (()=>{ for(const r of qualityLoopProducts){ if(r.releasePrefix && !/^[A-Z0-9\- ]+$/.test(r.releasePrefix)) return 'Invalid releasePrefix'; if(r.labelPrefix && !/^[a-z0-9-]+$/.test(r.labelPrefix)) return 'Invalid labelPrefix'; } return ''; })();
 
   React.useEffect(() => {
     if (releasePrimary.trim()) return;
@@ -515,7 +528,7 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
   }, [isShared, customKey, selection.projectKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // canSave — sprintCalendar optional at create (warn not block); releasePrimary + name + components mandatory
-  const canSave = Boolean(name.trim() && teamId && components.length > 0 && (!isShared ? customKey.trim() : true) && releasePrimary.trim() && !releasePrimaryError && !featureProjectKeyError && !labelPrefixError && !releasePrefixError && !confluenceSpaceKeyError && !onCallProjectError && !tcmsError) && !saving;
+  const canSave = Boolean(name.trim() && teamId && components.length > 0 && (!isShared ? customKey.trim() : true) && releasePrimary.trim() && !releasePrimaryError && !featureProjectKeyError && !labelPrefixError && !releasePrefixError && !confluenceSpaceKeyError && !onCallProjectError && !tcmsError && !qualityLoopError) && !saving;
 
   const handleSave = async () => {
     setTriedSave(true);
@@ -577,6 +590,8 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
       })(),
       oncall: (()=>{ const o={}; const p=onCallProject.trim().toUpperCase(); if(p) o.onCallProject=p; const to=dedupeTrim(oncallReportTo), cc=dedupeTrim(oncallReportCc); if(to.length||cc.length) o.reportDefaults={to,cc}; return Object.keys(o).length?o:null; })(),
       cfdcfi: (()=>{ const t=cfdcfiTeamsJson.trim(); if(!t) return null; try{ const p=JSON.parse(t); if(p && typeof p==='object' && !Array.isArray(p) && Object.keys(p).length) return {teams:p}; }catch{} return null; })(),
+      qualityLoop: (()=>{ const out={products:{}}; for(const r of qualityLoopProducts){ const k=String(r.key||'').trim().toLowerCase(); if(!k) continue; const entry={}; const jpv=dedupeTrim((r.jiraProjectsForVersions||[]).map(s=>String(s).trim().toUpperCase()).filter(Boolean)); if(jpv.length) entry.jiraProjectsForVersions=jpv; const rp=String(r.releasePrefix||'').trim(); if(rp) entry.releasePrefix=rp; const lp=String(r.labelPrefix||'').trim().toLowerCase(); if(lp) entry.labelPrefix=lp; const dn=String(r.displayName||'').trim(); if(dn) entry.displayName=dn; out.products[k]=entry; } return Object.keys(out.products).length?out:null; })(),
+      systemTest: (()=>{ const out={}; const rel=dedupeTrim(systemTestReleases); if(rel.length) out.releases=rel; const tc=systemTestTeamCode.trim().toUpperCase(); if(tc) out.teamCode=tc; const labs=dedupeTrim(systemTestStPulseLabels); if(labs.length) out.stPulse={labels:labs}; if(systemTestCarryPairsJson.trim()){ try{ const p=JSON.parse(systemTestCarryPairsJson); if(Array.isArray(p)&&p.length) out.carryPairs=p; }catch{} } return Object.keys(out).length?out:null; })(),
       capacity: (() => {
         const fields = {};
         if (capacityFields.size.trim()) fields.size = capacityFields.size.trim();
@@ -594,6 +609,7 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
       releaseColumns: (() => { const m={}; for(const r of releaseBaseFilters){ const k=String(r.version||'').trim(); const v=String(r.filter||'').trim(); if(k&&v) m[k]=v; } const d=String(releaseDefaultVersion||'').trim(); const out={}; if(Object.keys(m).length) out.releaseBaseFilters=m; if(d) out.defaultReleaseVersion=d; return Object.keys(out).length?out:null; })(),
       releaseGateDates: (() => { const out={}; for(const r of releaseGateDates){ const v=String(r.version||'').trim(); if(!v||!/^[A-Z0-9][A-Z0-9.\- ]*$/i.test(v)) continue; const g={}; if(r.ecDate) g.ecDate=r.ecDate; if(r.ccDate) g.ccm1Gate={label:'Code Complete',date:r.ccDate,color:'#de350b',style:'solid'}; if(r.cgDate) g.commitGate1={label:'Commit Gate',date:r.cgDate,color:'#ff9800',style:'solid'}; if(r.pgDate) g.promotionGate1={label:'Promotion Gate',date:r.pgDate,color:'#9c27b0',style:'solid'}; if(r.gaDate) g.ga1={label:'GA',date:r.gaDate,color:'#28a745',style:'solid'}; if(Object.keys(g).length) out[v]=g; } return Object.keys(out).length?out:{}; })(),
       releaseEmailCC: (()=>{ const out={}; const d=dedupeTrim(releaseEmailCCDefault), m=dedupeTrim(releaseEmailCCMustFix); if(d.length) out.defaultCC=d; if(m.length) out.mustFixLeadershipCC=m; const v={}; for(const r of releaseEmailCCVersionDRIs){ const k=String(r.version||'').trim(); if(!k) continue; const emails=dedupeTrim((r.emails||[]).map((s)=>String(s).trim()).filter(Boolean)); if(emails.length) v[k]=emails; } if(Object.keys(v).length) out.versionDRIs=v; return Object.keys(out).length?out:null; })(),
+      email: (()=>{ const out={}; const cc=dedupeTrim(emailCC), to=dedupeTrim(emailTo); if(cc.length) out.defaultCC=cc; if(to.length) out.defaultTo=to; const f=String(emailFrom||'').trim(); if(f) out.smtp={from:f}; return Object.keys(out).length?out:null; })(),
       boardId: Number.isInteger(boardIdNum) && boardIdNum > 0 ? boardIdNum : null,
       sprintCalendar: selection.sprintCalendar,
       baseFilter: baseFilter.trim() || previewJql,
@@ -893,6 +909,36 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
               {cfdcfiTeamsJson.trim() && (()=>{ try{ JSON.parse(cfdcfiTeamsJson); return null; } catch(e){ return <div style={fieldError}>Invalid JSON: {String(e.message)}</div>; } })()}
             </div>
 
+            {/* Quality Loop per-team (A21) — products.* {jiraProjectsForVersions/releasePrefix/labelPrefix}; stages org-wide stay global */}
+            <div style={{ marginBottom: '12px', border: '1px solid #a7f3d0', borderRadius: '6px', padding: '10px', background: '#ecfdf5' }}>
+              <label style={fieldLabel}>Quality Loop — per-team (A21)</label>
+              <p style={{ fontSize: '11px', color: '#6b7280', margin: '0 0 8px' }}>Each product: key (productId, lowercase) + Jira projects for versions + release/label prefixes. Saved as teams[].qualityLoop. Missing → {`{}`} banner; thresholds org-wide stay in qualityLoopConfig.json.</p>
+              {qualityLoopProducts.map((r, idx)=>(
+                <div key={idx} style={{ display: 'flex', gap: '6px', alignItems: 'center', marginBottom: '6px', flexWrap: 'wrap' }}>
+                  <input aria-label={`QualityLoop ${idx} key`} style={{ ...input, flex: '0 0 90px' }} value={r.key} onChange={e=>setQualityLoopProducts(p=>p.map((x,i)=>i===idx?{...x,key:e.target.value.toLowerCase()}:x))} placeholder="ndb" />
+                  <div style={{ flex: '1 1 160px' }}><ChipInput value={r.jiraProjectsForVersions} onChange={v=>setQualityLoopProducts(p=>p.map((x,i)=>i===idx?{...x,jiraProjectsForVersions: v.map(s=>String(s).trim().toUpperCase()).filter(Boolean) }:x))} placeholder="ERA" suggestions={[]} /></div>
+                  <input aria-label={`QualityLoop ${idx} releasePrefix`} style={{ ...input, flex: '0 0 100px' }} value={r.releasePrefix} onChange={e=>setQualityLoopProducts(p=>p.map((x,i)=>i===idx?{...x,releasePrefix:e.target.value}:x))} placeholder="NDB-" />
+                  <input aria-label={`QualityLoop ${idx} labelPrefix`} style={{ ...input, flex: '0 0 100px' }} value={r.labelPrefix} onChange={e=>setQualityLoopProducts(p=>p.map((x,i)=>i===idx?{...x,labelPrefix:e.target.value.toLowerCase()}:x))} placeholder="ndb-" />
+                  <input aria-label={`QualityLoop ${idx} displayName`} style={{ ...input, flex: '0 0 100px' }} value={r.displayName||''} onChange={e=>setQualityLoopProducts(p=>p.map((x,i)=>i===idx?{...x,displayName:e.target.value}:x))} placeholder="NDB" />
+                  <button type="button" onClick={()=>setQualityLoopProducts(p=>p.filter((_,i)=>i!==idx))} style={button('#fee2e2','#991b1b')} aria-label={`Remove qualityLoop ${r.key}`}>×</button>
+                </div>
+              ))}
+              <button type="button" onClick={()=>setQualityLoopProducts(p=>[...p,{key:'',jiraProjectsForVersions:[],releasePrefix:'',labelPrefix:'',displayName:''}])} style={button('#e0e7ff','#3730a3')}>+ Add product</button>
+              {qualityLoopProducts.length===0 && <div style={{ fontSize: '11px', color: '#92400e', background:'#fffbeb', padding:'4px 8px', borderRadius:'4px', marginTop:'6px' }}>No Quality Loop products — banner “Quality Loop not configured — set in Admin”.</div>}
+              {qualityLoopProducts.some(r=> r.releasePrefix && !/^[A-Z0-9\- ]+$/.test(r.releasePrefix)) && <div style={fieldError}>releasePrefix must be uppercase letters, numbers, hyphen, space</div>}
+              {qualityLoopProducts.some(r=> r.labelPrefix && !/^[a-z0-9-]+$/.test(r.labelPrefix)) && <div style={fieldError}>labelPrefix must be lowercase letters, numbers, hyphen</div>}
+            </div>
+
+            {/* System-Test scale per-team (A22) — releases, carryPairs, stPulse.labels, teamCode */}
+            <div style={{ marginBottom: '12px', border: '1px solid #fde68a', borderRadius: '6px', padding: '10px', background: '#fffbeb' }}>
+              <label style={fieldLabel}>System-Test — per-team (A22)</label>
+              <p style={{ fontSize: '11px', color: '#6b7280', margin: '0 0 8px' }}>Releases + carryPairs + stPulse labels + teamCode. Saved as teams[].systemTest. Missing→[] hide; anyRegressionJql stays global.</p>
+              <div style={{ marginBottom: '8px' }}><label style={{ fontSize: '12px', fontWeight: 500 }}>Releases</label><ChipInput value={systemTestReleases} onChange={setSystemTestReleases} placeholder="Add release e.g. NDB-2.11" suggestions={[]} /></div>
+              <div style={{ marginBottom: '8px' }}><label style={{ fontSize: '12px', fontWeight: 500 }}>Team Code (filter prefix)</label><input style={input} value={systemTestTeamCode} onChange={(e)=>setSystemTestTeamCode(e.target.value.toUpperCase())} placeholder="NDB" /></div>
+              <div style={{ marginBottom: '8px' }}><label style={{ fontSize: '12px', fontWeight: 500 }}>ST Pulse Labels</label><ChipInput value={systemTestStPulseLabels} onChange={setSystemTestStPulseLabels} placeholder="Add label e.g. system-test" suggestions={[]} /></div>
+              <div><label style={{ fontSize: '12px', fontWeight: 500 }}>Carry Pairs JSON</label><textarea rows={3} style={{ ...input, fontFamily: 'monospace', fontSize: '12px' }} value={systemTestCarryPairsJson} onChange={(e)=>setSystemTestCarryPairsJson(e.target.value)} placeholder='[["NDB-2.10","NDB-2.11"]]' />{systemTestCarryPairsJson.trim() && (()=>{ try{ JSON.parse(systemTestCarryPairsJson); return null; } catch(e){ return <div style={fieldError}>Invalid JSON: {String(e.message)}</div>; }})()}</div>
+            </div>
+
             {/* Capacity (Advanced) — hierarchy-gated (flag + leadership); gates/roles global */}
             <div style={{ marginBottom: '12px', border: '1px solid #a5b4fc', borderRadius: '6px', padding: '12px', background: '#eef2ff' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
@@ -980,6 +1026,14 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
                 <button type="button" onClick={()=>setReleaseEmailCCVersionDRIs(p=>[...p,{version:'',emails:[]}])} style={button('#e0e7ff','#3730a3')}>+ Add DRI map</button>
               </div>
               {releaseEmailCCDefault.length===0 && releaseEmailCCMustFix.length===0 && releaseEmailCCVersionDRIs.length===0 && <div style={{ fontSize: '11px', color: '#92400e', background:'#fffbeb', padding:'4px 8px', borderRadius:'4px', marginTop:'6px' }}>No CC configured — banner “Release email CC not configured — set in Admin”.</div>}
+            </div>
+
+            <div style={{ marginBottom: '12px', border: '1px solid #bae6fd', borderRadius: '6px', padding: '10px', background: '#f0f9ff' }}>
+              <label style={fieldLabel}>Email — per-team (A23)</label>
+              <p style={{ fontSize: '11px', color: '#6b7280', margin: '0 0 8px' }}>Saved as teams[].email. smtp.host global stays. defaultCC/defaultTo/smtp.from per-team.</p>
+              <div style={{ marginBottom: '8px' }}><label style={{ fontSize: '12px', fontWeight: 500 }}>Default CC</label><ChipInput value={emailCC} onChange={setEmailCC} placeholder="Add CC email" suggestions={[]} /></div>
+              <div style={{ marginBottom: '8px' }}><label style={{ fontSize: '12px', fontWeight: 500 }}>Default To</label><ChipInput value={emailTo} onChange={setEmailTo} placeholder="Add To email" suggestions={[]} /></div>
+              <div><label style={{ fontSize: '12px', fontWeight: 500 }}>SMTP From</label><input style={input} value={emailFrom} onChange={e=>setEmailFrom(e.target.value)} placeholder="smtp.ndb.team@nutanix.com" /></div>
             </div>
 
             <div style={{ marginBottom: '12px', border: '1px solid #c7d2fe', borderRadius: '6px', padding: '10px', background: '#eef2ff' }}>

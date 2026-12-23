@@ -231,6 +231,14 @@ export interface ProductConfig {
   releaseEmailCC?: ReleaseEmailCC;
   /** OnCall per-team (A19) — onCallProject + reportDefaults; customfield ids + jiraBaseUrl stay global in oncallConfig.json */
   oncall?: { onCallProject?: string; reportDefaults?: { to?: string[]; cc?: string[] } };
+  /** Quality Loop per-team (A21) — products.* {jiraProjectsForVersions/releasePrefix/labelPrefix}; stages thresholds org-wide stay global */
+  qualityLoop?: QualityLoopConfig;
+  /** System-Test scale per-team (A22) — releases, carryPairs, stPulse.labels, teamCode; anyRegressionJql stays global */
+  systemTest?: { releases?: string[]; carryPairs?: string[][]; teamCode?: string; stPulse?: { labels?: string[] }; defaultCurrentRelease?: string; defaultCompareRelease?: string; componentReleases?: string[] };
+}
+
+export interface QualityLoopConfig {
+  products?: Record<string, { jiraProjectsForVersions?: string[]; releasePrefix?: string; labelPrefix?: string; displayName?: string }>;
 }
 
 export interface ReleaseEmailCC {

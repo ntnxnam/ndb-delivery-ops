@@ -11,6 +11,7 @@ const { createEmailConnector } = require('../utils/emailClient');
 const { getJiraBaseUrl } = require('../utils/getJiraBaseUrl');
 const path = require('path');
 const emailConfig = require('../config/emailConfig.json');
+function getPerTeamEmail(teamId) { try { const { getEmailConfig } = require('../utils/teamConfig'); return getEmailConfig(teamId); } catch { return null; } }
 const { formatContentForEmail } = require('../utils/emailFormatter');
 const { normalizeToUsername, usernameToEmail } = require('./userService');
 const { generateGanttChartHTML } = require('../utils/ganttChartEmailGenerator');
@@ -39,7 +40,8 @@ async function getEmailConnector() {
   if (_email) return _email;
 
   const smtpConfig = emailConfig.smtp || {};
-  const host = process.env.SMTP_HOST || smtpConfig.host || 'secure-mailrelay.corp.nutanix.com';
+  let host = process.env.SMTP_HOST || smtpConfig.host || 'secure-mailrelay.corp.nutanix.com';
+  try { const { getSmtpHost } = require('../utils/teamConfig'); const h = getSmtpHost(); if (h) host = process.env.SMTP_HOST || h; } catch {}
   const port = parseInt(process.env.SMTP_PORT || smtpConfig.port || '587', 10);
   const user = process.env.SMTP_USER;
   const pass = process.env.SMTP_PASS;
@@ -77,9 +79,11 @@ async function getEmailConnector() {
  * Default From address for relay compliance (service account).
  * Override not recommended for corporate SMTP relay.
  */
-function getDefaultFromAddress() {
+function getDefaultFromAddress(teamId) {
+  if (process.env.SMTP_FROM) return process.env.SMTP_FROM;
+  if (teamId) { try { const c = getPerTeamEmail(teamId); if (c?.smtp?.from) return c.smtp.from; } catch {} }
   const smtpConfig = emailConfig.smtp || {};
-  return process.env.SMTP_FROM || smtpConfig.from || 'smtp.ndb.team@nutanix.com';
+  return smtpConfig.from || 'smtp.ndb.team@nutanix.com';
 }
 
 /**

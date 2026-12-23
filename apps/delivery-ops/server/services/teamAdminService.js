@@ -516,6 +516,55 @@ function normalizeCfdcfi(raw) {
   if (!Object.keys(out).length) return null;
   return out;
 }
+function normalizeQualityLoop(raw) {
+  if (raw == null) return null;
+  if (typeof raw !== 'object' || Array.isArray(raw)) throw httpError(400, 'qualityLoop must be { products: { ndb: { jiraProjectsForVersions, releasePrefix, labelPrefix } } }');
+  const out = {};
+  if (raw.products !== undefined) {
+    if (raw.products == null) out.products = {};
+    else if (typeof raw.products === 'object' && !Array.isArray(raw.products)) {
+      const norm = {};
+      for (const [k, v] of Object.entries(raw.products)) {
+        const kk = String(k||'').trim().toLowerCase(); if (!kk) continue;
+        if (v == null) { norm[kk] = { jiraProjectsForVersions: [], releasePrefix: '', labelPrefix: '' }; continue; }
+        if (typeof v !== 'object' || Array.isArray(v)) throw httpError(400, `qualityLoop.products.${kk} must be an object`);
+        const e = v;
+        const jiraProjectsForVersions = Array.isArray(e.jiraProjectsForVersions) ? e.jiraProjectsForVersions.map(s=>String(s).trim().toUpperCase()).filter(Boolean) : [];
+        const releasePrefix = typeof e.releasePrefix === 'string' ? String(e.releasePrefix).trim() : '';
+        const labelPrefix = typeof e.labelPrefix === 'string' ? String(e.labelPrefix).trim().toLowerCase() : '';
+        if (releasePrefix && !/^[A-Z0-9\- ]+$/.test(releasePrefix)) throw httpError(400, `qualityLoop.products.${kk}.releasePrefix "${releasePrefix}" must be uppercase letters, numbers, hyphen, space`);
+        if (labelPrefix && !/^[a-z0-9-]+$/.test(labelPrefix)) throw httpError(400, `qualityLoop.products.${kk}.labelPrefix "${labelPrefix}" must be lowercase letters, numbers, hyphen`);
+        const displayName = typeof e.displayName === 'string' && String(e.displayName).trim() ? String(e.displayName).trim() : undefined;
+        norm[kk] = { jiraProjectsForVersions, releasePrefix, labelPrefix, ...(displayName ? { displayName } : {}) };
+      }
+      out.products = norm;
+    } else throw httpError(400, 'qualityLoop.products must be an object');
+  }
+  if (!Object.keys(out).length) return null;
+  return out;
+}
+function normalizeSystemTest(raw) {
+  if (raw == null) return null;
+  if (typeof raw !== 'object' || Array.isArray(raw)) throw httpError(400, 'systemTest must be { releases, carryPairs, teamCode, stPulse }');
+  const out = {};
+  if (raw.releases !== undefined) out.releases = Array.isArray(raw.releases) ? raw.releases.map(v=>String(v||'').trim()).filter(Boolean) : [];
+  if (raw.carryPairs !== undefined) {
+    if (!Array.isArray(raw.carryPairs)) throw httpError(400, 'systemTest.carryPairs must be array of [prev,curr]');
+    out.carryPairs = raw.carryPairs.filter(a=>Array.isArray(a)&&a.length>=2).map(a=>a.map(s=>String(s||'').trim()).filter(Boolean).slice(0,2)).filter(a=>a.length===2);
+  }
+  if (raw.teamCode !== undefined) { const v=String(raw.teamCode||'').trim(); if(v) out.teamCode=v; }
+  if (raw.stPulse !== undefined) {
+    const st=raw.stPulse;
+    if (st==null) out.stPulse={labels:[]};
+    else if (typeof st!=='object'||Array.isArray(st)) throw httpError(400,'systemTest.stPulse must be { labels }');
+    else out.stPulse={labels: Array.isArray(st.labels)? st.labels.map(s=>String(s||'').trim()).filter(Boolean):[]};
+  }
+  if (raw.defaultCurrentRelease!==undefined){const v=String(raw.defaultCurrentRelease||'').trim(); if(v) out.defaultCurrentRelease=v;}
+  if (raw.defaultCompareRelease!==undefined){const v=String(raw.defaultCompareRelease||'').trim(); if(v) out.defaultCompareRelease=v;}
+  if (raw.componentReleases!==undefined) out.componentReleases=Array.isArray(raw.componentReleases)? raw.componentReleases.map(v=>String(v||'').trim()).filter(Boolean):[];
+  if (!Object.keys(out).length) return null;
+  return out;
+}
 
 function flattenLeadershipToDLs(leadership) {
   if (!leadership || !leadership.root) return [];
@@ -797,6 +846,16 @@ function pickManagedFields(body) {
     if (raw == null) fields.cfdcfi = null;
     else fields.cfdcfi = normalizeCfdcfi(raw);
   }
+  if (body.systemTest !== undefined || body.system_test !== undefined) {
+    const raw = body.systemTest ?? body.system_test;
+    if (raw == null) fields.systemTest = null;
+    else fields.systemTest = normalizeSystemTest(raw);
+  }
+  if (body.qualityLoop !== undefined || body.quality_loop !== undefined) {
+    const raw = body.qualityLoop ?? body.quality_loop;
+    if (raw == null) fields.qualityLoop = null;
+    else fields.qualityLoop = normalizeQualityLoop(raw);
+  }
   // contacts retired — legacy flat contacts ignored (always {}), kept for backward compat read
   if (body.documentation_contacts !== undefined || body.devex_contacts !== undefined || body.serviceability_contacts !== undefined) {
     fields.contacts = {};
@@ -1039,6 +1098,10 @@ function updateTeam(teamId, body = {}, opts = {}) {
   if (incomingFields.oncall === null) delete merged.oncall;
   if (body.cfdcfi === undefined && existing.cfdcfi) merged.cfdcfi = existing.cfdcfi;
   if (incomingFields.cfdcfi === null) delete merged.cfdcfi;
+  if (body.systemTest === undefined && body.system_test === undefined && existing.systemTest) merged.systemTest = existing.systemTest;
+  if (incomingFields.systemTest === null) delete merged.systemTest;
+  if (body.qualityLoop === undefined && body.quality_loop === undefined && existing.qualityLoop) merged.qualityLoop = existing.qualityLoop;
+  if (incomingFields.qualityLoop === null) delete merged.qualityLoop;
   // contacts retired — always {} on write, preserve existing on read for backward compat
   if (body.contacts !== undefined) merged.contacts = {};
   else if (existing.contacts) merged.contacts = existing.contacts;
@@ -1112,6 +1175,10 @@ async function updateTeamValidated(teamId, body = {}, jira) {
   if (incomingFields.oncall === null) delete merged.oncall;
   if (body.cfdcfi === undefined && existing.cfdcfi) merged.cfdcfi = existing.cfdcfi;
   if (incomingFields.cfdcfi === null) delete merged.cfdcfi;
+  if (body.systemTest === undefined && body.system_test === undefined && existing.systemTest) merged.systemTest = existing.systemTest;
+  if (incomingFields.systemTest === null) delete merged.systemTest;
+  if (body.qualityLoop === undefined && body.quality_loop === undefined && existing.qualityLoop) merged.qualityLoop = existing.qualityLoop;
+  if (incomingFields.qualityLoop === null) delete merged.qualityLoop;
   if (body.contacts !== undefined) merged.contacts = {};
   else if (existing.contacts) merged.contacts = existing.contacts;
   if (body.releaseColumns === undefined && body.release_columns === undefined && existing.releaseColumns) merged.releaseColumns = existing.releaseColumns;

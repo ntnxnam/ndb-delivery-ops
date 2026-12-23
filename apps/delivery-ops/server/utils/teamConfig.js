@@ -566,6 +566,34 @@ function getCfdcfiConfig(teamId) {
   return normalizeCfdcfi(team.cfdcfi) || { teams: {} };
 }
 function getCfdcfiTeams(teamId) { return getCfdcfiConfig(teamId).teams; }
+// ── Email per-team (A23) — defaultCC/defaultTo/smtp.from; smtp.host org-wide stays global ──
+const EMAIL_CONFIG_PATH = process.env.EMAIL_CONFIG_PATH || path.join(__dirname, '..', 'config', 'emailConfig.json');
+function normalizeEmail(raw) {
+  if (raw == null) return null;
+  if (typeof raw !== 'object' || Array.isArray(raw)) return { defaultCC: [], defaultTo: [], smtp: { from: '' } };
+  const out = {};
+  if (raw.defaultCC !== undefined) out.defaultCC = Array.isArray(raw.defaultCC) ? dedupeEmails(raw.defaultCC) : dedupeEmails(String(raw.defaultCC).split(/[,;\n]+/));
+  if (raw.defaultTo !== undefined) out.defaultTo = Array.isArray(raw.defaultTo) ? dedupeEmails(raw.defaultTo) : dedupeEmails(String(raw.defaultTo).split(/[,;\n]+/));
+  if (raw.smtp !== undefined) {
+    if (raw.smtp == null) out.smtp = { from: '' };
+    else if (typeof raw.smtp !== 'object' || Array.isArray(raw.smtp)) out.smtp = { from: '' };
+    else { const f = raw.smtp.from !== undefined ? String(raw.smtp.from || '').trim() : ''; out.smtp = {}; if (f) out.smtp.from = f; }
+  }
+  if (Object.keys(out).length === 0) return null;
+  return out;
+}
+function getEmailConfig(teamId) {
+  const team = getTeamById(teamId);
+  if (team && team.email && typeof team.email === 'object' && !Array.isArray(team.email)) {
+    const e = team.email;
+    return { defaultCC: Array.isArray(e.defaultCC) ? [...e.defaultCC] : [], defaultTo: Array.isArray(e.defaultTo) ? [...e.defaultTo] : [], smtp: { from: (e.smtp && typeof e.smtp === 'object' && typeof e.smtp.from === 'string' ? e.smtp.from.trim() : '') } };
+  }
+  try { const raw = require('fs').readFileSync(EMAIL_CONFIG_PATH, 'utf8'); const cfg = raw && raw.trim() ? JSON.parse(raw) : {}; return { defaultCC: Array.isArray(cfg.defaultCC) ? [...cfg.defaultCC] : [], defaultTo: Array.isArray(cfg.defaultTo) ? [...cfg.defaultTo] : [], smtp: { from: (cfg.smtp && typeof cfg.smtp.from === 'string' ? cfg.smtp.from : '') } }; } catch { return { defaultCC: [], defaultTo: [], smtp: { from: '' } }; }
+}
+function getEmailDefaultCC(teamId) { return getEmailConfig(teamId).defaultCC; }
+function getEmailDefaultTo(teamId) { return getEmailConfig(teamId).defaultTo; }
+function getEmailSmtpFrom(teamId) { return getEmailConfig(teamId).smtp.from; }
+function getSmtpHost() { try { const raw = require('fs').readFileSync(EMAIL_CONFIG_PATH, 'utf8'); const cfg = raw && raw.trim() ? JSON.parse(raw) : {}; return cfg?.smtp?.host || ''; } catch { return ''; } }
 
 // ── OnCall per-team (A19) — onCallProject + reportDefaults; global customfield_/jiraBaseUrl stay in oncallConfig.json ──
 function normalizeOncall(raw) {
@@ -705,6 +733,13 @@ module.exports = {
   getDefaultCC,
   getMustFixLeadershipCC,
   getVersionDRIs,
+  EMAIL_CONFIG_PATH,
+  normalizeEmail,
+  getEmailConfig,
+  getEmailDefaultCC,
+  getEmailDefaultTo,
+  getEmailSmtpFrom,
+  getSmtpHost,
   normalizeOncall,
   getOncallConfig,
   getOnCallProject,
