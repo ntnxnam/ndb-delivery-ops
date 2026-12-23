@@ -199,11 +199,14 @@ export class ProductService {
   /**
    * Non-engineering companion disciplines to show as a separate readiness
    * stream in retrospective views (e.g. TECHPUBS, SDL, LEG, SR, NDBQUAL).
+   * A30 universal: per-team empty [] means inherited from global deliveryDefaults.json (SoT).
+   * Server GET /api/config/delivery-defaults is source; client fallback mirrors it.
    */
   getCompanionDisciplines(
     productId: string
   ): Array<{ projectKey: string; label: string; hardGate: 'PG' | 'GA' }> {
     const p = this.getProduct(productId);
+    // Universal fallback is handled via deliveryDefaults loader (teamConfig.getStandardDisciplines); per-team [] = inherited.
     return (p.companionDisciplines ?? []).map((row) => ({
       projectKey: row.projectKey,
       label: row.label,
@@ -214,6 +217,7 @@ export class ProductService {
   /**
    * Project keys used to warn when a selected FEAT component is missing
    * from companion/dependent projects (same component name).
+   * A30 universal: empty = inherited from deliveryDefaults global SoT.
    */
   getCompanionComponentProjects(productId: string): string[] {
     const p = this.getProduct(productId);
@@ -386,6 +390,7 @@ export class ProductService {
 
   /**
    * Release projects for a product — primary + companions.
+   * A30 universal: companions [] = inherited from deliveryDefaults global SoT (release companions universal).
    * Throws if releaseProjects is absent or primary is empty (no NDB fallback).
    * Returns [] for companions when not configured.
    */
@@ -433,7 +438,7 @@ export class ProductService {
 
   /**
    * Gap project prefixes for OnCall gap taxonomy — e.g. NDB's ["NDB","NDB-","ERA"].
-   * Returns [] when not configured (non-NDB teams legitimately have none).
+   * A30 universal: empty [] = inherited from deliveryDefaults global SoT (no per-team override).
    * Never falls back to hardcoded NDB literals.
    */
   getGapProjectPrefixes(productId: string): string[] {

@@ -17,6 +17,7 @@ const {
   loadTeamBoardConfig,
   saveTeamBoardConfig,
   getTeamById,
+  loadDeliveryDefaults,
   KPI_CONFIG_PATH,
   ALLOWED_USERS_PATH,
 } = require('../utils/teamConfig');
@@ -507,6 +508,9 @@ router.get('/teams', (req, res) => {
     res.status(500).json({ error: 'Failed to load team configuration' });
   }
 });
+
+// A30 universal delivery defaults — global SoT for companions/capacity (gates/tshirt/roles/fy/reserve)
+router.get('/delivery-defaults', (req, res) => res.json(loadDeliveryDefaults()));
 
 /**
  * NDB engineering leader org map (Assignee Manager → SoS leader sections)

@@ -3,7 +3,7 @@
  * Product-specific values live in config (allowed by check:hardcoding). Server SoT is
  * apps/delivery-ops/server/config/deliveryDefaults.json; this file mirrors it for
  * offline/unauthenticated preview. TeamForm fetches GET /api/config/delivery-defaults
- * when available and falls back to these constants. TODO: wire fetch when endpoint lands.
+ * when available (A30) and falls back to these constants; server route is SoT when available.
  */
 
 // Standard inherited — shown as read-only chips; editable "+ Add extra" holds only additional beyond standard.

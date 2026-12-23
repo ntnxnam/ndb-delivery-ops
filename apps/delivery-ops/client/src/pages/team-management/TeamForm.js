@@ -243,22 +243,9 @@ export function flattenLeadershipToDLs(leadership) {
   return dedupeTrim(out);
 }
 
-// Companions helpers: standard inherited + additional only
-function stripStandard(list, standard) {
-  const stdLower = new Set((standard || []).map(s => String(s).toLowerCase()));
-  return dedupeTrim(list).filter(v => !stdLower.has(String(v).toLowerCase()));
-}
-function extraBeyondStandard(current, standard) {
-  return stripStandard(current || [], standard);
-}
-function disciplineKeys(list) { return (list || []).map(d => String(d.projectKey || d.key || '').trim().toUpperCase()).filter(Boolean); }
-function stripStandardDisciplines(current, standard) {
-  const stdKeys = new Set(disciplineKeys(standard).map(k => k.toLowerCase()));
-  return (current || []).filter(d => {
-    const pk = String(d.projectKey || d.key || '').trim().toUpperCase();
-    return pk && !stdKeys.has(pk.toLowerCase());
-  });
-}
+// A30 universal delivery defaults — companions (release/gap/disciplines/componentProjects) are global SoT
+// (server/config/deliveryDefaults.json via GET /api/config/deliveryDefaults.json). Per-team overrides removed;
+// Standard displayed read-only below. Empty per-team value = inherited from global.
 
 // Sub-teams helpers
 function newSubTeamId() { return `st-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`; }
@@ -359,25 +346,9 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
   const [primaryComponents, setPrimaryComponents] = useState(() => initialPrimaryComponentsFor(initialTeam));
   const [primaryParentFilter, setPrimaryParentFilter] = useState('');
   const [releasePrimary, setReleasePrimary] = useState(() => String(initialTeam?.releaseProjects?.primary || '').trim().toUpperCase());
-  const [releaseCompanionsExtra, setReleaseCompanionsExtra] = useState(() => {
-    const cur = (initialTeam?.releaseProjects?.companions || []).map((v) => String(v).trim().toUpperCase()).filter(Boolean);
-    return extraBeyondStandard(cur, STANDARD_RELEASE_COMPANIONS);
-  });
-  const [gapPrefixesExtra, setGapPrefixesExtra] = useState(() => {
-    const cur = (initialTeam?.gapProjectPrefixes || []).map((v) => String(v).trim()).filter(Boolean);
-    return extraBeyondStandard(cur, STANDARD_GAP_PREFIXES);
-  });
   const [suggestedComponents, setSuggestedComponents] = useState(() => (initialTeam?.suggestedComponents || []).map((v) => String(v).trim()).filter(Boolean));
   const [dedicatedComponents, setDedicatedComponents] = useState(() => (initialTeam?.dedicatedComponents || []).map((v) => String(v).trim()).filter(Boolean));
   const [homeProjects, setHomeProjects] = useState(() => (initialTeam?.homeProjects || []).map((v) => String(v).trim().toUpperCase()).filter(Boolean));
-  const [companionDisciplinesExtra, setCompanionDisciplinesExtra] = useState(() => {
-    const cur = (initialTeam?.companionDisciplines || []).map((d) => ({ projectKey: String(d.projectKey || d.key || '').trim().toUpperCase(), label: String(d.label || '').trim(), hardGate: String(d.hardGate || 'GA').trim().toUpperCase() })).filter((d) => d.projectKey);
-    return stripStandardDisciplines(cur, STANDARD_COMPANION_DISCIPLINES);
-  });
-  const [companionComponentProjectsExtra, setCompanionComponentProjectsExtra] = useState(() => {
-    const cur = (initialTeam?.companionComponentProjects || []).map((v) => String(v).trim().toUpperCase()).filter(Boolean);
-    return extraBeyondStandard(cur, STANDARD_COMPANION_COMPONENT_PROJECTS);
-  });
   const [featureProjectKey, setFeatureProjectKey] = useState(() => String(initialTeam?.featureProjectKey || '').trim().toUpperCase());
   const [labelPrefix, setLabelPrefix] = useState(() => String(initialTeam?.labelPrefix || '').trim());
   const [releasePrefix, setReleasePrefix] = useState(() => String(initialTeam?.releasePrefix || '').trim());
@@ -503,17 +474,9 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
     setPrimaryComponents(initialPrimaryComponentsFor(initialTeam));
     setPrimaryParentFilter('');
     setReleasePrimary(String(initialTeam?.releaseProjects?.primary || '').trim().toUpperCase());
-    const curCompanions = (initialTeam?.releaseProjects?.companions || []).map((v) => String(v).trim().toUpperCase()).filter(Boolean);
-    setReleaseCompanionsExtra(extraBeyondStandard(curCompanions, STANDARD_RELEASE_COMPANIONS));
-    const curGap = (initialTeam?.gapProjectPrefixes || []).map((v) => String(v).trim()).filter(Boolean);
-    setGapPrefixesExtra(extraBeyondStandard(curGap, STANDARD_GAP_PREFIXES));
     setSuggestedComponents((initialTeam?.suggestedComponents || []).map((v) => String(v).trim()).filter(Boolean));
     setDedicatedComponents((initialTeam?.dedicatedComponents || []).map((v) => String(v).trim()).filter(Boolean));
     setHomeProjects((initialTeam?.homeProjects || []).map((v) => String(v).trim().toUpperCase()).filter(Boolean));
-    const curDisciplines = (initialTeam?.companionDisciplines || []).map((d) => ({ projectKey: String(d.projectKey || d.key || '').trim().toUpperCase(), label: String(d.label || '').trim(), hardGate: String(d.hardGate || 'GA').trim().toUpperCase() })).filter((d) => d.projectKey);
-    setCompanionDisciplinesExtra(stripStandardDisciplines(curDisciplines, STANDARD_COMPANION_DISCIPLINES));
-    const curCompProjects = (initialTeam?.companionComponentProjects || []).map((v) => String(v).trim().toUpperCase()).filter(Boolean);
-    setCompanionComponentProjectsExtra(extraBeyondStandard(curCompProjects, STANDARD_COMPANION_COMPONENT_PROJECTS));
     setFeatureProjectKey(String(initialTeam?.featureProjectKey || '').trim().toUpperCase());
     setLabelPrefix(String(initialTeam?.labelPrefix || '').trim());
     setReleasePrefix(String(initialTeam?.releasePrefix || '').trim());
@@ -559,10 +522,6 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
   const customError = triedSave && !isShared && !customKey.trim() ? 'Custom project key is required' : '';
   const sprintCalendarWarning = !selection.sprintCalendar ? 'Sprint calendar not set — team can be created, but add board + S1 before Capacity.' : '';
   const releasePrimaryError = triedSave && !releasePrimary.trim() ? 'Primary release project is required' : (releasePrimary.trim() && !/^[A-Z][A-Z0-9_]+$/.test(releasePrimary.trim().toUpperCase()) ? 'Invalid project key (A-Z, 0-9, _)' : '');
-  const releaseCompanionsError = (() => {
-    const bad = (releaseCompanionsExtra || []).filter((v) => !/^[A-Z][A-Z0-9_]+$/.test(String(v || '').trim().toUpperCase()));
-    return bad.length ? `Invalid companion keys: ${bad.join(', ')}` : '';
-  })();
   const featureProjectKeyError = featureProjectKey.trim() && !/^[A-Z][A-Z0-9_]+$/.test(featureProjectKey.trim().toUpperCase()) ? 'Invalid project key (A-Z, 0-9, _)' : '';
   const labelPrefixError = labelPrefix.trim() && !/^[a-z0-9-]+$/.test(labelPrefix.trim()) ? 'Must be lowercase letters, numbers, hyphen' : '';
   const releasePrefixError = releasePrefix.trim() && !/^[A-Z0-9\- ]+$/.test(releasePrefix.trim()) ? 'Must be uppercase letters, numbers, hyphen, space' : '';
@@ -584,7 +543,7 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
   }, [isShared, customKey, selection.projectKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // canSave — sprintCalendar optional at create (warn not block); releasePrimary + name + components mandatory
-  const canSave = Boolean(name.trim() && teamId && components.length > 0 && (!isShared ? customKey.trim() : true) && releasePrimary.trim() && !releasePrimaryError && !releaseCompanionsError && !featureProjectKeyError && !labelPrefixError && !releasePrefixError && !confluenceSpaceKeyError && !tcmsError) && !saving;
+  const canSave = Boolean(name.trim() && teamId && components.length > 0 && (!isShared ? customKey.trim() : true) && releasePrimary.trim() && !releasePrimaryError && !featureProjectKeyError && !labelPrefixError && !releasePrefixError && !confluenceSpaceKeyError && !tcmsError) && !saving;
 
   const handleSave = async () => {
     setTriedSave(true);
@@ -604,8 +563,8 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
       return out;
     })() : {};
     const boardIdNum = selection.boardId ? Number(String(selection.boardId).trim()) : null;
-    // Companions: send only additional beyond standard (empty [] = inherited). Comment for reviewers.
-    // Standard managed in Delivery Defaults (global) — see server/config/deliveryDefaults.json
+    // A30 universal delivery defaults — companions (release companions/gap/disciplines/componentProjects) are global SoT
+    // (server/config/deliveryDefaults.json via GET /api/config/delivery-defaults). Per-team extra removed; send [] = inherited.
     const payload = {
       name: name.trim(),
       is_shared_project: isShared,
@@ -617,16 +576,16 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
       contacts,
       leadership,
       subTeams: subTeams.length ? subTeams : undefined,
-      // Companions — only extra beyond Standard (Standard = inherited). Empty [] means inherited.
-      releaseProjects: releasePrimary.trim() ? { primary: releasePrimary.trim().toUpperCase(), companions: dedupeTrim(releaseCompanionsExtra.map((v) => String(v || '').trim().toUpperCase()).filter(Boolean)) } : null,
-      gapProjectPrefixes: dedupeTrim(gapPrefixesExtra),
+      // Universal — companions empty means inherited from deliveryDefaults (global)
+      releaseProjects: releasePrimary.trim() ? { primary: releasePrimary.trim().toUpperCase(), companions: [] } : null,
+      gapProjectPrefixes: [],
       suggestedComponents: dedupeTrim(suggestedComponents),
       dedicatedComponents: dedupeTrim(dedicatedComponents),
       emailSenders: dedupeTrim(emailSenders),
       aiUsers: dedupeTrim(aiUsers),
       homeProjects: dedupeTrim(homeProjects.map((v) => String(v).trim().toUpperCase()).filter(Boolean)),
-      companionDisciplines: companionDisciplinesExtra.map((d) => ({ projectKey: String(d.projectKey).trim().toUpperCase(), label: String(d.label).trim(), hardGate: String(d.hardGate).trim().toUpperCase() === 'PG' ? 'PG' : 'GA' })).filter((d) => d.projectKey && d.label),
-      companionComponentProjects: dedupeTrim(companionComponentProjectsExtra.map((v) => String(v).trim().toUpperCase()).filter(Boolean)),
+      companionDisciplines: [],
+      companionComponentProjects: [],
       featureProjectKey: featureProjectKey.trim() ? featureProjectKey.trim().toUpperCase() : null,
       labelPrefix: labelPrefix.trim() ? labelPrefix.trim() : null,
       releasePrefix: releasePrefix.trim() ? releasePrefix.trim() : null,
@@ -858,57 +817,18 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
             {/* Delivery defaults note — gates/roles/tshirt global */}
             <div style={{ marginBottom: '12px', border: '1px solid #a5b4fc', borderRadius: '6px', padding: '10px', background: 'white' }}>
               <label style={fieldLabel}>Delivery Defaults — global</label>
-              <p style={{ fontSize: '12px', color: '#374151', margin: 0 }}>Standard — managed in Delivery Defaults (global). Gates, T-shirt, Roles, FY start month, Reserve % are not per-team editable. Companions below show Standard (inherited) + Add extra.</p>
+              <p style={{ fontSize: '12px', color: '#374151', margin: 0 }}>Standard — managed in Delivery Defaults (global). Gates, T-shirt, Roles, FY start month, Reserve % are not per-team editable. Companions below are universal SoT (read-only).</p>
               <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>Source: <code>server/config/deliveryDefaults.json</code> via <code>GET /api/config/delivery-defaults</code> (fallback local <code>client/src/config/deliveryDefaults.js</code>).</p>
             </div>
 
-            {/* Companions → Standard inherited */}
+            {/* A30 universal — companions are global SoT (read-only Standard chips, no per-team Add extra) */}
             <div style={{ marginBottom: '12px', border: '1px solid #e5e7eb', borderRadius: '6px', padding: '10px', background: 'white' }}>
-              <label style={fieldLabel}>Companion Release Projects — Standard + Add extra</label>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginBottom: '6px' }}>
-                {STANDARD_RELEASE_COMPANIONS.map(k => <span key={k} style={readOnlyChip}>{k} <span style={{ fontSize: '10px', color: '#6b7280' }}>std</span></span>)}
-              </div>
-              <ChipInput value={releaseCompanionsExtra} onChange={setReleaseCompanionsExtra} placeholder="+ Add extra companion project (e.g. FEAT)" suggestions={[]} error={Boolean(releaseCompanionsError)} />
-              {releaseCompanionsError && <div style={fieldError}>{releaseCompanionsError}</div>}
-              <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>Standard chips are inherited. Only "Add extra" beyond standard is saved; empty = inherited.</p>
-            </div>
-
-            <div style={{ marginBottom: '12px', border: '1px solid #e5e7eb', borderRadius: '6px', padding: '10px', background: 'white' }}>
-              <label style={fieldLabel}>Gap Project Prefixes — Standard + Add extra</label>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginBottom: '6px' }}>
-                {STANDARD_GAP_PREFIXES.map(k => <span key={k} style={readOnlyChip}>{k} <span style={{ fontSize: '10px', color: '#6b7280' }}>std</span></span>)}
-              </div>
-              <ChipInput value={gapPrefixesExtra} onChange={setGapPrefixesExtra} placeholder="+ Add extra gap prefix" suggestions={[]} />
-              <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>Prefixes for OnCall gap taxonomy. Standard inherited; only extra saved.</p>
-            </div>
-
-            <div style={{ marginBottom: '12px', border: '1px solid #e5e7eb', borderRadius: '6px', padding: '10px', background: 'white' }}>
-              <label style={fieldLabel}>Companion Component Projects — Standard + Add extra</label>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginBottom: '6px' }}>
-                {STANDARD_COMPANION_COMPONENT_PROJECTS.map(k => <span key={k} style={readOnlyChip}>{k} <span style={{ fontSize: '10px', color: '#6b7280' }}>std</span></span>)}
-              </div>
-              <ChipInput value={companionComponentProjectsExtra} onChange={setCompanionComponentProjectsExtra} placeholder="+ Add extra companion component project" suggestions={[]} />
-              <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0' }}>Projects for component coverage. Standard inherited; only extra saved.</p>
-            </div>
-
-            <div style={{ marginBottom: '12px', border: '1px solid #e5e7eb', borderRadius: '6px', padding: '10px', background: 'white' }}>
-              <label style={fieldLabel}>Companion Disciplines — Standard + Add extra</label>
-              <p style={{ fontSize: '11px', color: '#6b7280', margin: '0 0 6px' }}>Standard (inherited) shown read-only; add extra only.</p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginBottom: '8px' }}>
-                {STANDARD_COMPANION_DISCIPLINES.map(d => <span key={d.projectKey} style={readOnlyChip}>{d.projectKey} ({d.hardGate}) <span style={{ fontSize: '10px', color: '#6b7280' }}>std</span></span>)}
-              </div>
-              {companionDisciplinesExtra.map((d, idx) => (
-                <div key={idx} style={{ display: 'flex', gap: '6px', alignItems: 'center', marginBottom: '6px' }}>
-                  <input aria-label={`Discipline ${idx} projectKey`} style={{ ...input, flex: '0 0 110px' }} value={d.projectKey} onChange={(e) => setCompanionDisciplinesExtra((prev) => prev.map((x, i) => i === idx ? { ...x, projectKey: e.target.value.toUpperCase() } : x))} placeholder="TECHPUBS" />
-                  <input aria-label={`Discipline ${idx} label`} style={{ ...input, flex: '1 1 160px' }} value={d.label} onChange={(e) => setCompanionDisciplinesExtra((prev) => prev.map((x, i) => i === idx ? { ...x, label: e.target.value } : x))} placeholder="TechPubs / Docs" />
-                  <select aria-label={`Discipline ${idx} hardGate`} value={d.hardGate} onChange={(e) => setCompanionDisciplinesExtra((prev) => prev.map((x, i) => i === idx ? { ...x, hardGate: e.target.value } : x))} style={{ ...input, flex: '0 0 80px' }}>
-                    <option value="GA">GA</option>
-                    <option value="PG">PG</option>
-                  </select>
-                  <button type="button" onClick={() => setCompanionDisciplinesExtra((prev) => prev.filter((_, i) => i !== idx))} style={button('#fee2e2', '#991b1b')} aria-label={`Remove discipline ${d.projectKey}`}>×</button>
-                </div>
-              ))}
-              <button type="button" onClick={() => setCompanionDisciplinesExtra((prev) => [...prev, { projectKey: '', label: '', hardGate: 'GA' }])} style={button('#e0e7ff', '#3730a3')}>+ Add extra discipline</button>
+              <label style={fieldLabel}>Delivery Defaults — universal (Standard, read-only)</label>
+              <p style={{ fontSize: '11px', color: '#6b7280', margin: '0 0 8px' }}>Global SoT: server/config/deliveryDefaults.json via GET /api/config/delivery-defaults. Per-team overrides removed (A30); empty = inherited.</p>
+              <div style={{ marginBottom: '6px' }}><strong style={{ fontSize: '12px' }}>Companion Release Projects:</strong> <span style={{ display: 'inline-flex', flexWrap: 'wrap', gap: '4px', marginLeft: '6px' }}>{STANDARD_RELEASE_COMPANIONS.map(k => <span key={k} style={readOnlyChip}>{k}</span>)}</span></div>
+              <div style={{ marginBottom: '6px' }}><strong style={{ fontSize: '12px' }}>Gap Prefixes:</strong> <span style={{ display: 'inline-flex', flexWrap: 'wrap', gap: '4px', marginLeft: '6px' }}>{STANDARD_GAP_PREFIXES.map(k => <span key={k} style={readOnlyChip}>{k}</span>)}</span></div>
+              <div style={{ marginBottom: '6px' }}><strong style={{ fontSize: '12px' }}>Companion Component Projects:</strong> <span style={{ display: 'inline-flex', flexWrap: 'wrap', gap: '4px', marginLeft: '6px' }}>{STANDARD_COMPANION_COMPONENT_PROJECTS.map(k => <span key={k} style={readOnlyChip}>{k}</span>)}</span></div>
+              <div><strong style={{ fontSize: '12px' }}>Companion Disciplines:</strong> <span style={{ display: 'inline-flex', flexWrap: 'wrap', gap: '4px', marginLeft: '6px' }}>{STANDARD_COMPANION_DISCIPLINES.map(d => <span key={d.projectKey} style={readOnlyChip}>{d.projectKey} ({d.hardGate})</span>)}</span></div>
             </div>
 
             {/* Release additional */}

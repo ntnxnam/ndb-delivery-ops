@@ -159,7 +159,7 @@ function normalizeComponentOwnership(raw) {
 
 function normalizeReleaseProjects(raw) {
   if (raw == null) return null;
-  // empty = inherited from deliveryDefaults — store empty to inherit global
+  // A30 universal: empty = inherited from deliveryDefaults (global SoT) — per-team Add extra removed, store [] = universal
   if (Array.isArray(raw) && raw.length === 0) return [];
   if (typeof raw !== 'object' || Array.isArray(raw)) {
     throw httpError(400, 'releaseProjects must be an object { primary, companions }');
@@ -184,6 +184,7 @@ function normalizeReleaseProjects(raw) {
 
 function normalizeGapProjectPrefixes(raw) {
   if (raw == null) return null;
+  // A30 universal: empty = inherited from deliveryDefaults (global SoT) — per-team extra removed
   let list = [];
   if (Array.isArray(raw)) list = raw.map((v) => String(v || '').trim()).filter(Boolean);
   else if (typeof raw === 'string') list = parseCommaList(raw);
@@ -203,7 +204,7 @@ function normalizeHomeProjects(raw) {
 
 function normalizeCompanionDisciplines(raw) {
   if (raw == null) return null;
-  // empty = inherited from deliveryDefaults — store empty to inherit global
+  // A30 universal: empty = inherited from deliveryDefaults (global SoT) — per-team Add extra removed
   if (Array.isArray(raw) && raw.length === 0) return [];
   if (!Array.isArray(raw)) throw httpError(400, 'companionDisciplines must be an array of { projectKey, label, hardGate }');
   const out = [];
@@ -227,7 +228,7 @@ function normalizeCompanionDisciplines(raw) {
 
 function normalizeCompanionComponentProjects(raw) {
   if (raw == null) return null;
-  // empty = inherited from deliveryDefaults — store empty to inherit global
+  // A30 universal: empty = inherited from deliveryDefaults (global SoT) — per-team Add extra removed
   if (Array.isArray(raw) && raw.length === 0) return [];
   let list = [];
   if (Array.isArray(raw)) list = raw.map((v) => String(v || '').trim().toUpperCase()).filter(Boolean);
@@ -311,7 +312,7 @@ function normalizeTcms(raw) {
 function normalizeSubTeams(raw) {
   if (raw == null) return null;
   if (!Array.isArray(raw)) throw httpError(400, 'subTeams must be an array of { id, name, lead, counts: { SWE, TL, QA } }');
-  // empty = inherited from deliveryDefaults — store empty to inherit global
+  // A30 universal: empty = inherited from deliveryDefaults (global SoT) — per-team Add extra removed
   if (raw.length === 0) return [];
   const out = [];
   const seen = new Set();
