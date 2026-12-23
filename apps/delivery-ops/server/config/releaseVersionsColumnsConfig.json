@@ -1,12 +1,4 @@
 {
-  "defaultReleaseVersion": "NDB-3.0",
-  "releaseBaseFilters": {
-    "NDB-2.11": "filter=NDB-2.11-All",
-    "NDB-2.10": "filter=NDB-2.10-All",
-    "NDB-2.12": "filter=NDB-2.12-All",
-    "NDB-2.10.1": "filter=NDB-2.10.1-All",
-    "NDB-2.12.1": "filter=NDB-2.12.1-All"
-  },
   "statusesWithTick": [
     "CODE COMPLETE MET",
     "COMMIT GATE MET",
@@ -176,7 +168,7 @@
       "includeInEmail": true,
       "order": 12.8,
       "width": "18%",
-      "description": "TCMS Quality: 4 tables (Release/Master × Overall/Last 4 weeks), each 2 rows (Functional/System) × 2 cols (Manual/Automation) with QI/Run/Passed/Failed/Rate"
+      "description": "TCMS Quality: 4 tables (Release/Master \u00d7 Overall/Last 4 weeks), each 2 rows (Functional/System) \u00d7 2 cols (Manual/Automation) with QI/Run/Passed/Failed/Rate"
     },
     "riskDetails": {
       "label": "Risk Details",

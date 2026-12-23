@@ -326,6 +326,27 @@ function normalizeSubTeams(raw) {
   return out;
 }
 
+function normalizeReleaseColumns(raw) {
+  if (raw == null) return null;
+  if (typeof raw !== 'object' || Array.isArray(raw)) throw httpError(400, 'releaseColumns must be an object { releaseBaseFilters, defaultReleaseVersion }');
+  const out = {};
+  if (raw.releaseBaseFilters !== undefined) {
+    const m = raw.releaseBaseFilters;
+    if (m == null) out.releaseBaseFilters = {};
+    else if (m && typeof m === 'object' && !Array.isArray(m)) {
+      const norm = {};
+      for (const [k, v] of Object.entries(m)) { const kk = String(k || '').trim(); const vv = String(v || '').trim(); if (kk && vv) norm[kk] = vv; }
+      out.releaseBaseFilters = norm;
+    } else throw httpError(400, 'releaseColumns.releaseBaseFilters must be an object');
+  }
+  if (raw.defaultReleaseVersion !== undefined) {
+    const v = String(raw.defaultReleaseVersion || '').trim();
+    if (v) out.defaultReleaseVersion = v;
+  }
+  if (Object.keys(out).length === 0) return null;
+  return out;
+}
+
 function normalizeCapacityConfig(raw) {
   if (raw == null) return null;
   if (typeof raw !== 'object' || Array.isArray(raw)) throw httpError(400, 'capacity must be an object');
@@ -701,6 +722,11 @@ function pickManagedFields(body) {
     if (raw == null) fields.capacity = null;
     else fields.capacity = normalizeCapacityConfig(raw);
   }
+  if (body.releaseColumns !== undefined || body.release_columns !== undefined) {
+    const raw = body.releaseColumns ?? body.release_columns;
+    if (raw == null) fields.releaseColumns = null;
+    else fields.releaseColumns = normalizeReleaseColumns(raw);
+  }
   if (body.subTeams !== undefined || body.sub_teams !== undefined) {
     const raw = body.subTeams ?? body.sub_teams;
     if (raw == null) fields.subTeams = null;
@@ -950,6 +976,8 @@ function updateTeam(teamId, body = {}, opts = {}) {
   // contacts retired — always {} on write, preserve existing on read for backward compat
   if (body.contacts !== undefined) merged.contacts = {};
   else if (existing.contacts) merged.contacts = existing.contacts;
+  if (body.releaseColumns === undefined && body.release_columns === undefined && existing.releaseColumns) merged.releaseColumns = existing.releaseColumns;
+  if (incomingFields.releaseColumns === null) delete merged.releaseColumns;
   let team = stripLegacy(merged);
   team = enrichTeamWithJql(team, opts);
   assertValidTeam(team);
@@ -1014,6 +1042,8 @@ async function updateTeamValidated(teamId, body = {}, jira) {
   if (incomingFields.releaseGateDates === null) delete merged.releaseGateDates;
   if (body.contacts !== undefined) merged.contacts = {};
   else if (existing.contacts) merged.contacts = existing.contacts;
+  if (body.releaseColumns === undefined && body.release_columns === undefined && existing.releaseColumns) merged.releaseColumns = existing.releaseColumns;
+  if (incomingFields.releaseColumns === null) delete merged.releaseColumns;
   let team = stripLegacy(merged);
   team = await enrichTeamWithJqlValidated(team, jira);
   assertValidTeam(team);

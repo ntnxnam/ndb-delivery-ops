@@ -525,6 +525,18 @@ export class ProductService {
     } catch { return {}; }
   }
 
+  // ── Release columns (A16: per-team releaseBaseFilters + defaultReleaseVersion) ──
+  getReleaseColumns(productId: string): { releaseBaseFilters: Record<string, string>; defaultReleaseVersion: string } {
+    const p = this.getProduct(productId);
+    const rc = (p as unknown as { releaseColumns?: { releaseBaseFilters?: Record<string, string>; defaultReleaseVersion?: string } }).releaseColumns;
+    if (!rc || typeof rc !== 'object') return { releaseBaseFilters: {}, defaultReleaseVersion: '' };
+    const filters = rc.releaseBaseFilters && typeof rc.releaseBaseFilters === 'object' && !Array.isArray(rc.releaseBaseFilters) ? rc.releaseBaseFilters : {};
+    const def = typeof rc.defaultReleaseVersion === 'string' ? rc.defaultReleaseVersion.trim() : '';
+    return { releaseBaseFilters: { ...filters }, defaultReleaseVersion: def };
+  }
+  getReleaseBaseFilters(productId: string): Record<string, string> { return this.getReleaseColumns(productId).releaseBaseFilters; }
+  getDefaultReleaseVersion(productId: string): string { return this.getReleaseColumns(productId).defaultReleaseVersion; }
+
   // ── Capacity Planning (§6, Inc 3) ─────────────────────────────────────────
   getCapacityConfig(productId: string): import('../types/product.js').CapacityConfig {
     const p = this.getProduct(productId);

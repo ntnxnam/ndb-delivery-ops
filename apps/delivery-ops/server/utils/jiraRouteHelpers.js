@@ -46,7 +46,15 @@ function getTeamConfig(teamId) {
  * return the configured override for a release version, if any.
  * The sentinel value "filter=0" means "no override, use default".
  */
-function getConfigOverride(releaseVersion) {
+function getConfigOverride(releaseVersion, teamId) {
+  if (teamId) {
+    try {
+      const team = getTeamById(teamId);
+      const map = team?.releaseColumns?.releaseBaseFilters || {};
+      const override = map[releaseVersion] ? String(map[releaseVersion]).trim() : '';
+      if (override && override !== 'filter=0') return override;
+    } catch (_) {}
+  }
   try {
     delete require.cache[require.resolve(COLUMNS_CONFIG_PATH)];
     const config = require(COLUMNS_CONFIG_PATH);
@@ -60,11 +68,12 @@ function getConfigOverride(releaseVersion) {
 
 /**
  * Resolve the release base filter for a release version. Tries (in order):
- *   1. Explicit override from releaseVersionsColumnsConfig.json
- *   2. Default pattern: filter={version}-All
+ *   1. Per-team override from teams[].releaseColumns.releaseBaseFilters
+ *   2. Global fallback from releaseVersionsColumnsConfig.json
+ *   3. Default pattern: filter={version}-All
  */
-function getReleaseBaseFilter(releaseVersion) {
-  return getConfigOverride(releaseVersion) || getDefaultReleaseBaseFilter(releaseVersion);
+function getReleaseBaseFilter(releaseVersion, teamId) {
+  return getConfigOverride(releaseVersion, teamId) || getDefaultReleaseBaseFilter(releaseVersion);
 }
 
 /**

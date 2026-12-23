@@ -57,6 +57,18 @@ function persistDefaultReleaseVersion(teamId, defaultVersion) {
     console.warn(`[releaseDataService] Could not persist team.defaultReleaseVersion: ${err.message}`);
   }
 
+  try {
+    const cfg2 = loadTeamBoardConfig();
+    const team2 = findTeamInList(cfg2.teams, teamId);
+    if (team2) {
+      const rc = team2.releaseColumns && typeof team2.releaseColumns === 'object' ? team2.releaseColumns : {};
+      if (rc.defaultReleaseVersion !== defaultVersion) {
+        team2.releaseColumns = { ...rc, defaultReleaseVersion: defaultVersion };
+        if (!team2.releaseColumns.releaseBaseFilters) team2.releaseColumns.releaseBaseFilters = rc.releaseBaseFilters || {};
+        saveTeamBoardConfig(cfg2);
+      }
+    }
+  } catch (_) {}
   if (normalizeTeamId(teamId) !== 'ndb') return;
 
   try {

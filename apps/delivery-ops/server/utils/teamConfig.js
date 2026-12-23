@@ -457,6 +457,41 @@ function getCapacityConfig(teamId) {
 function getDefaultCapacityConfig() {
   return cloneDefaultCapacity();
 }
+
+// ── Release columns (A16: per-team releaseBaseFilters + defaultReleaseVersion) ──
+function normalizeReleaseColumns(raw) {
+  if (raw == null) return null;
+  if (typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const out = {};
+  if (raw.releaseBaseFilters !== undefined) {
+    const m = raw.releaseBaseFilters;
+    if (m && typeof m === 'object' && !Array.isArray(m)) {
+      const norm = {};
+      for (const [k, v] of Object.entries(m)) {
+        const kk = String(k || '').trim();
+        const vv = String(v || '').trim();
+        if (kk && vv) norm[kk] = vv;
+      }
+      out.releaseBaseFilters = norm;
+    }
+  }
+  if (raw.defaultReleaseVersion !== undefined) {
+    const v = String(raw.defaultReleaseVersion || '').trim();
+    if (v) out.defaultReleaseVersion = v;
+  }
+  if (Object.keys(out).length === 0) return null;
+  return out;
+}
+function getReleaseColumns(teamId) {
+  const team = getTeamById(teamId);
+  if (!team || !team.releaseColumns || typeof team.releaseColumns !== 'object') return { releaseBaseFilters: {}, defaultReleaseVersion: '' };
+  const rc = team.releaseColumns;
+  const filters = rc.releaseBaseFilters && typeof rc.releaseBaseFilters === 'object' && !Array.isArray(rc.releaseBaseFilters) ? rc.releaseBaseFilters : {};
+  const def = typeof rc.defaultReleaseVersion === 'string' ? rc.defaultReleaseVersion.trim() : '';
+  return { releaseBaseFilters: { ...filters }, defaultReleaseVersion: def };
+}
+function getReleaseBaseFilters(teamId) { return getReleaseColumns(teamId).releaseBaseFilters; }
+function getDefaultReleaseVersion(teamId) { return getReleaseColumns(teamId).defaultReleaseVersion; }
 function getReleaseGateDates(teamId) {
   const team = getTeamById(teamId);
   if (!team || !team.releaseGateDates || typeof team.releaseGateDates !== 'object' || Array.isArray(team.releaseGateDates)) return {};
@@ -464,6 +499,23 @@ function getReleaseGateDates(teamId) {
 }
 function getCheckpointDates() {
   try { const raw = fs.readFileSync(RELEASE_VERSIONS_EMAIL_CONFIG_PATH, 'utf8'); return (raw && raw.trim() ? JSON.parse(raw) : {}).checkpointDates || {}; } catch { return {}; }
+}
+function normalizeDependencyView(raw) {
+  if (raw == null) return null;
+  if (typeof raw !== 'object' || Array.isArray(raw)) return { ndbProjects: [], releases: [], alignedTrains: {}, projectSpanHints: {} };
+  const ndbProjects = Array.isArray(raw.ndbProjects) ? raw.ndbProjects.map((v) => String(v || '').trim().toUpperCase()).filter(Boolean) : [];
+  const releases = Array.isArray(raw.releases) ? raw.releases.map((v) => String(v || '').trim()).filter(Boolean) : [];
+  const alignedTrains = raw.alignedTrains && typeof raw.alignedTrains === 'object' && !Array.isArray(raw.alignedTrains) ? raw.alignedTrains : {};
+  const projectSpanHints = raw.projectSpanHints && typeof raw.projectSpanHints === 'object' && !Array.isArray(raw.projectSpanHints) ? raw.projectSpanHints : {};
+  return { ndbProjects, releases, alignedTrains, projectSpanHints };
+}
+function getDependencyView(teamId) {
+  const team = getTeamById(teamId);
+  const dv = team && team.dependencyView && typeof team.dependencyView === 'object' ? team.dependencyView : null;
+  if (!dv) return { ndbProjects: [], releases: [], alignedTrains: {}, projectSpanHints: {} };
+  const n = normalizeDependencyView(dv);
+  if (!n.ndbProjects.length && Array.isArray(team.homeProjects) && team.homeProjects.length) n.ndbProjects = team.homeProjects.map((v) => String(v).trim().toUpperCase()).filter(Boolean);
+  return n;
 }
 
 // ── Team JQL Configs — separate per-team store (popup) ──────────────────────
@@ -556,8 +608,14 @@ module.exports = {
   getCapacityConfigRaw,
   getDefaultCapacityConfig,
   normalizeCapacityConfig,
+  normalizeReleaseColumns,
+  getReleaseColumns,
+  getReleaseBaseFilters,
+  getDefaultReleaseVersion,
   getReleaseGateDates,
   getCheckpointDates,
+  normalizeDependencyView,
+  getDependencyView,
   loadTeamJqlConfigs,
   saveTeamJqlConfigs,
   getTeamJqlConfigs,

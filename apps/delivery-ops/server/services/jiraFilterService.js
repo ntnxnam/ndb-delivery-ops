@@ -250,21 +250,36 @@ async function renameReleaseCascade(token, opts) {
     }
   }
 
-  // Update config
   let configResult = { updated: false, oldKey: oldVersion, newKey: newVersion };
-  try {
-    const config = readReleaseConfig();
-    if (!config.releaseBaseFilters || typeof config.releaseBaseFilters !== 'object') {
-      config.releaseBaseFilters = {};
-    }
-    const hadOld = Object.prototype.hasOwnProperty.call(config.releaseBaseFilters, oldVersion);
-    if (hadOld) delete config.releaseBaseFilters[oldVersion];
-    config.releaseBaseFilters[newVersion] = `filter=${newVersion}-All`;
-    writeReleaseConfig(config);
-    logger.audit.action(actor, 'rename-release-config', `${oldVersion}->${newVersion}`, { hadOld });
-    configResult = { updated: true, oldKey: oldVersion, newKey: newVersion, value: `filter=${newVersion}-All` };
-  } catch (err) {
-    configResult = { updated: false, oldKey: oldVersion, newKey: newVersion, error: err.message };
+  const tryTeamConfigUpdate = () => {
+    try {
+      const { loadTeamBoardConfig, saveTeamBoardConfig, findTeamInList } = require('../utils/teamConfig');
+      const pid = opts.productId || opts.teamId;
+      if (!pid) return false;
+      const cfg = loadTeamBoardConfig(); const team = findTeamInList(cfg.teams, pid);
+      if (!team) return false;
+      const rc = team.releaseColumns && typeof team.releaseColumns === 'object' ? team.releaseColumns : {};
+      let m = rc.releaseBaseFilters && typeof rc.releaseBaseFilters === 'object' ? { ...rc.releaseBaseFilters } : {};
+      const hadOld = Object.prototype.hasOwnProperty.call(m, oldVersion);
+      if (hadOld) delete m[oldVersion];
+      m[newVersion] = `filter=${newVersion}-All`;
+      team.releaseColumns = { ...rc, releaseBaseFilters: m }; saveTeamBoardConfig(cfg);
+      logger.audit.action(actor, 'rename-release-config', `${oldVersion}->${newVersion}`, { hadOld, team: pid });
+      configResult = { updated: true, oldKey: oldVersion, newKey: newVersion, value: `filter=${newVersion}-All` };
+      return true;
+    } catch (_) { return false; }
+  };
+  if (!tryTeamConfigUpdate()) {
+    try {
+      const config = readReleaseConfig();
+      if (!config.releaseBaseFilters || typeof config.releaseBaseFilters !== 'object') config.releaseBaseFilters = {};
+      const hadOld = Object.prototype.hasOwnProperty.call(config.releaseBaseFilters, oldVersion);
+      if (hadOld) delete config.releaseBaseFilters[oldVersion];
+      config.releaseBaseFilters[newVersion] = `filter=${newVersion}-All`;
+      writeReleaseConfig(config);
+      logger.audit.action(actor, 'rename-release-config', `${oldVersion}->${newVersion}`, { hadOld });
+      configResult = { updated: true, oldKey: oldVersion, newKey: newVersion, value: `filter=${newVersion}-All` };
+    } catch (err) { configResult = { updated: false, oldKey: oldVersion, newKey: newVersion, error: err.message }; }
   }
 
   return {

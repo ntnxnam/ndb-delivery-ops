@@ -187,16 +187,27 @@ async function createFilter(jiraToken, { filterName, jql, description }) {
   const allFilterMatch = createdName.match(/^(NDB-[\d.]+)-All$/i);
   if (allFilterMatch) {
     const releaseVersion = allFilterMatch[1];
-    try {
-      const raw = fs.readFileSync(RELEASE_COLUMNS_CONFIG_PATH, 'utf8');
-      const config = raw && raw.trim() ? JSON.parse(raw) : {};
-      if (!config.releaseBaseFilters || typeof config.releaseBaseFilters !== 'object') {
-        config.releaseBaseFilters = {};
-      }
-      config.releaseBaseFilters[releaseVersion] = `filter=${createdName}`;
-      fs.writeFileSync(RELEASE_COLUMNS_CONFIG_PATH, JSON.stringify(config, null, 2), 'utf8');
-    } catch (configErr) {
-      console.warn('[releaseSetupService.createFilter] Could not auto-register base filter in config:', configErr.message);
+    const tryPersistToTeam = () => {
+      try {
+        const { loadTeamBoardConfig, saveTeamBoardConfig, findTeamInList } = require('../utils/teamConfig');
+        for (const t of (loadTeamBoardConfig().teams || [])) {
+          const rp = t.releasePrefix || '';
+          if (rp && releaseVersion.startsWith(rp)) {
+            const cfg = loadTeamBoardConfig(); const team = findTeamInList(cfg.teams, t.id);
+            if (team) { const rc = team.releaseColumns && typeof team.releaseColumns === 'object' ? team.releaseColumns : {}; const m = rc.releaseBaseFilters && typeof rc.releaseBaseFilters === 'object' ? { ...rc.releaseBaseFilters } : {}; m[releaseVersion] = `filter=${createdName}`; team.releaseColumns = { ...rc, releaseBaseFilters: m }; saveTeamBoardConfig(cfg); return true; }
+          }
+        }
+      } catch (_) {}
+      return false;
+    };
+    if (!tryPersistToTeam()) {
+      try {
+        const raw = fs.readFileSync(RELEASE_COLUMNS_CONFIG_PATH, 'utf8');
+        const config = raw && raw.trim() ? JSON.parse(raw) : {};
+        if (!config.releaseBaseFilters || typeof config.releaseBaseFilters !== 'object') config.releaseBaseFilters = {};
+        config.releaseBaseFilters[releaseVersion] = `filter=${createdName}`;
+        fs.writeFileSync(RELEASE_COLUMNS_CONFIG_PATH, JSON.stringify(config, null, 2), 'utf8');
+      } catch (configErr) { console.warn('[releaseSetupService.createFilter] Could not auto-register base filter:', configErr.message); }
     }
   }
 

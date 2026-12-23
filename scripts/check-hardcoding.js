@@ -68,7 +68,7 @@ const GLOBAL_EXEMPT_FILES = [
 // Pending: product-specific / mixed → queue item, baseline maxHits (2026-12-21: 321 hits = 107 exempt + 212 pending + 2 runtime). Ordered by user impact (highest first). Must only shrink.
 const GLOBAL_PENDING_FILES = {
   'apps/delivery-ops/server/config/releaseVersionsEmailConfig.json': { queue: 'A15', maxHits: 29, reason: 'Mixed: customfields+sprintDates generic but NDB-x.y releaseGateDates product-specific → teams[].releaseGateDates' },
-  'apps/delivery-ops/server/config/releaseVersionsColumnsConfig.json': { queue: 'A16', maxHits: 40, reason: 'Mixed: customfields org-wide but NDB-x.y releaseBaseFilters product-specific → teams[].releaseBaseFilters' },
+  'apps/delivery-ops/server/config/releaseVersionsColumnsConfig.json': { queue: 'A16', maxHits: 34, reason: 'A16 done: trimmed to columns/statusesWithTick only (customfields org-wide stay); releaseBaseFilters → teams[].releaseColumns' },
   'apps/delivery-ops/server/config/dependencyViewConfig.json': { queue: 'A17', maxHits: 27, reason: 'Product-specific ERA/FEAT + NDB releases + ndb-* labels → teams[].dependencyView' },
   'apps/delivery-ops/server/config/releaseVersionsCCConfig.json': { queue: 'A18', maxHits: 15, reason: 'Product-specific ndb-* CC + NDB-x.y versionDRIs → teams[].releaseEmailCC' },
   'apps/delivery-ops/server/config/oncallConfig.json': { queue: 'A19', maxHits: 15, reason: 'Mixed: org-wide customfields/jiraBaseUrl but defaultTeamId+teams.ndb+reportDefaults product-specific → teams[].oncall' },

@@ -295,15 +295,20 @@ function getDefaultReleaseBaseFilter(releaseVersion) {
   return v ? `filter=${v}-All` : null;
 }
 
-function loadReleaseBaseFilters() {
+function loadReleaseBaseFilters(teamId) {
+  if (teamId) {
+    try {
+      const { getReleaseBaseFilters: getTeamFilters } = require('../utils/teamConfig');
+      const m = getTeamFilters(teamId);
+      if (m && Object.keys(m).length) return m;
+    } catch (_) {}
+  }
   let config = {};
   try {
     delete require.cache[require.resolve(RELEASE_VERSIONS_COLUMNS_CONFIG_PATH)];
     const raw = fs.readFileSync(RELEASE_VERSIONS_COLUMNS_CONFIG_PATH, 'utf8');
     if (raw && raw.trim()) config = JSON.parse(raw);
-  } catch (e) {
-    // ignore
-  }
+  } catch (e) {}
   return config.releaseBaseFilters || {};
 }
 
@@ -317,11 +322,12 @@ router.get('/release-base-filter', (req, res) => {
     return res.status(400).json({ error: 'releaseVersion query is required' });
   }
   try {
-    const map = loadReleaseBaseFilters();
+    const map = loadReleaseBaseFilters(req.query.teamId);
     const override = map[releaseVersion] ? String(map[releaseVersion]).trim() : '';
     const isDefault = !override || override === 'filter=0';
     const baseFilter = isDefault ? getDefaultReleaseBaseFilter(releaseVersion) : override;
-    res.json({ releaseVersion, baseFilter: baseFilter || '', isDefault });
+    const banner = !Object.keys(map).length ? 'No release base filters configured for this team — using default filter pattern.' : undefined;
+    res.json({ releaseVersion, baseFilter: baseFilter || '', isDefault, ...(banner ? { banner } : {}) });
   } catch (err) {
     console.error('Error loading release base filter:', err);
     res.status(500).json({ error: 'Failed to load release base filter' });
@@ -338,30 +344,26 @@ router.post('/release-base-filter', express.json(), (req, res) => {
   if (!authorized) {
     return res.status(403).json({ error: 'Access denied. You are not authorized to manage release config.' });
   }
-  const { releaseVersion, baseFilter } = req.body || {};
+  const { releaseVersion, baseFilter, teamId } = req.body || {};
   const version = releaseVersion != null ? String(releaseVersion).trim() : '';
-  if (!version) {
-    return res.status(400).json({ error: 'releaseVersion is required' });
+  if (!version) return res.status(400).json({ error: 'releaseVersion is required' });
+  const value = baseFilter != null ? String(baseFilter).trim() : '';
+  if (teamId) {
+    try {
+      const { loadTeamBoardConfig, saveTeamBoardConfig, findTeamInList } = require('../utils/teamConfig');
+      const cfg = loadTeamBoardConfig(); const team = findTeamInList(cfg.teams, teamId);
+      if (team) { const rc = team.releaseColumns && typeof team.releaseColumns === 'object' ? team.releaseColumns : {}; const m = { ...(rc.releaseBaseFilters || {}) }; if (value && value !== 'filter=0') m[version] = value; else delete m[version]; team.releaseColumns = { ...rc, releaseBaseFilters: m }; saveTeamBoardConfig(cfg); const eff = value && value !== 'filter=0' ? value : getDefaultReleaseBaseFilter(version); return res.json({ success: true, releaseVersion: version, baseFilter: eff || '', isDefault: !value || value === 'filter=0' }); }
+    } catch (e) { console.error('team releaseBaseFilters save failed:', e.message); }
   }
   try {
     const raw = fs.readFileSync(RELEASE_VERSIONS_COLUMNS_CONFIG_PATH, 'utf8');
     const config = raw && raw.trim() ? JSON.parse(raw) : {};
-    if (!config.releaseBaseFilters || typeof config.releaseBaseFilters !== 'object') {
-      config.releaseBaseFilters = {};
-    }
-    const value = baseFilter != null ? String(baseFilter).trim() : '';
-    if (value && value !== 'filter=0') {
-      config.releaseBaseFilters[version] = value;
-    } else {
-      delete config.releaseBaseFilters[version];
-    }
+    if (!config.releaseBaseFilters || typeof config.releaseBaseFilters !== 'object') config.releaseBaseFilters = {};
+    if (value && value !== 'filter=0') config.releaseBaseFilters[version] = value; else delete config.releaseBaseFilters[version];
     fs.writeFileSync(RELEASE_VERSIONS_COLUMNS_CONFIG_PATH, JSON.stringify(config, null, 2), 'utf8');
     const effective = value && value !== 'filter=0' ? value : getDefaultReleaseBaseFilter(version);
     res.json({ success: true, releaseVersion: version, baseFilter: effective || '', isDefault: !value || value === 'filter=0' });
-  } catch (err) {
-    console.error('Error saving release base filter:', err);
-    res.status(500).json({ error: 'Failed to save release base filter' });
-  }
+  } catch (err) { console.error('Error saving release base filter:', err); res.status(500).json({ error: 'Failed to save release base filter' }); }
 });
 
 /**

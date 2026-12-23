@@ -74,6 +74,16 @@
         "sprintDays": 21
       },
       "defaultReleaseVersion": "NDB-3.0",
+      "releaseColumns": {
+        "releaseBaseFilters": {
+          "NDB-2.11": "filter=NDB-2.11-All",
+          "NDB-2.10": "filter=NDB-2.10-All",
+          "NDB-2.12": "filter=NDB-2.12-All",
+          "NDB-2.10.1": "filter=NDB-2.10.1-All",
+          "NDB-2.12.1": "filter=NDB-2.12.1-All"
+        },
+        "defaultReleaseVersion": "NDB-3.0"
+      },
       "featureComponents": {
         "NDB": [
           "DB Migration",
