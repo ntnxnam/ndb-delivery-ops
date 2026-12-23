@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import TicketChip from './TicketChip';
+import TicketChip from '../../shared/components/TicketChip.js';
 
 function formatRemovedAt(iso) {
   if (!iso) return null;

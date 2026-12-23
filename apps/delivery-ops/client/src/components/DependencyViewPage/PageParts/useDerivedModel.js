@@ -9,7 +9,7 @@ import {
   countByEwScope,
   isHomeIssue,
 } from './helpers';
-import { buildHygieneItems } from '../hygiene';
+import { buildHygieneItems } from '../../../shared/utils/hygiene.js';
 
 export function useDerivedModel({
   selectedTeam,

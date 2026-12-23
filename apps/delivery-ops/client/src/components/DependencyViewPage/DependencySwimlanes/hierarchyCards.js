@@ -1,6 +1,6 @@
 import React from 'react';
-import TicketChip, { targetDateMeta } from '../TicketChip';
-import { browseUrl } from '../hygiene';
+import TicketChip, { targetDateMeta } from '../../../shared/components/TicketChip.js';
+import { browseUrl } from '../../../shared/utils/hygiene.js';
 import { shortSummary, fixVersionLabel } from './linkUtils';
 
 function statusOf(node) {

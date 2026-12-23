@@ -1,7 +1,7 @@
 import React from 'react';
 import { PageLoading } from '../../../shared/components/PageLoading';
 import EarlyCallBundle from '../EarlyCallBundle';
-import TicketChip from '../TicketChip';
+import TicketChip from '../../../shared/components/TicketChip.js';
 import { Metric } from './helpers';
 import { trainDisplayName } from './constants';
 

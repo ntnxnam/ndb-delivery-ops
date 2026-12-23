@@ -1,5 +1,5 @@
 import React from 'react';
-import TicketChip from './TicketChip';
+import TicketChip from '../../shared/components/TicketChip.js';
 
 const EW_BUCKETS = [
   { id: 'global_ew', title: 'Global EW', hint: 'global-ew' },

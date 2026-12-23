@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import DependencySwimlanes from './DependencySwimlanes';
-import TicketChip from './TicketChip';
+import TicketChip from '../../shared/components/TicketChip.js';
 
 const EMPTY_ISSUES = [];
 

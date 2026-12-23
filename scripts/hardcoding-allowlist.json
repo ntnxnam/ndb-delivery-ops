@@ -70,19 +70,19 @@
     "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
   },
   {
-    "file": "apps/delivery-ops/client/src/components/DependencyViewPage/hygiene.js",
+    "file": "apps/delivery-ops/client/src/shared/utils/hygiene.js",
     "pattern": "\\bERA\\b",
-    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
+    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config); covers move from DependencyViewPage/hygiene.js"
   },
   {
-    "file": "apps/delivery-ops/client/src/components/DependencyViewPage/hygiene.js",
+    "file": "apps/delivery-ops/client/src/shared/utils/hygiene.js",
     "pattern": "\\bNDB\\b",
-    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config)"
+    "reason": "grandfathered product literal \u2014 pending A9-A13 (per-product config); covers move from DependencyViewPage/hygiene.js"
   },
   {
-    "file": "apps/delivery-ops/client/src/components/DependencyViewPage/hygiene.js",
+    "file": "apps/delivery-ops/client/src/shared/utils/hygiene.js",
     "pattern": "nutanix\\.com",
-    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization"
+    "reason": "grandfathered hostname/email \u2014 pending organizationConfig/jiraConfig centralization; covers move from DependencyViewPage/hygiene.js"
   },
   {
     "file": "apps/delivery-ops/client/src/components/EmailSender/EmailSender.js",

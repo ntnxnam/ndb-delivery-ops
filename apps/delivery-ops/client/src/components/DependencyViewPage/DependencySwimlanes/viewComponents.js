@@ -1,6 +1,6 @@
 import React from 'react';
-import TicketChip, { targetDateMeta } from '../TicketChip';
-import { browseUrl } from '../hygiene';
+import TicketChip, { targetDateMeta } from '../../../shared/components/TicketChip.js';
+import { browseUrl } from '../../../shared/utils/hygiene.js';
 import { EW_LANES, EW_RANK } from './constants';
 import { spanIdOf, shortSummary, fixVersionLabel } from './issueHelpers';
 import { withHierarchy } from './hierarchy';

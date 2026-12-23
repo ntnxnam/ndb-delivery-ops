@@ -1,5 +1,5 @@
 import React from 'react';
-import { browseUrl } from '../hygiene';
+import { browseUrl } from '../../../shared/utils/hygiene.js';
 import { shortSummary } from './issueHelpers';
 
 /**
