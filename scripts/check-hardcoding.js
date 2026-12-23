@@ -79,7 +79,7 @@ const GLOBAL_PENDING_FILES = {
   'apps/delivery-ops/server/config/emailSenderCCConfig.json': { queue: 'A24', maxHits: 8, reason: 'A24 done: trimmed to projectTeamFields only (customfields org-wide stays global); defaultCC → teams[].emailSenderCC' },
   'apps/delivery-ops/server/config/genericEmailerCCConfig.json': { queue: 'A25', maxHits: 3, reason: 'A25 done: trimmed to projectTeamFields only (customfields org-wide stay); defaultCC/optionalCCRecipients → teams[].genericEmailerCC' },
   'apps/delivery-ops/server/config/ndbLeaderOrgConfig.json': { queue: 'A26', maxHits: 5, reason: 'Product-specific NDB leader org tree → teams[].leaderOrg' },
-  'apps/delivery-ops/server/config/companionTicketsConfig.json': { queue: 'A28', maxHits: 2, reason: 'Product-specific NDB sign-off templates → teams[].companionTemplates' },
+  'apps/delivery-ops/server/config/companionTicketsConfig.json': { queue: 'A28', maxHits: 0, reason: 'A28 done: trimmed to empty (per-team via Admin UI); templates → teams[].companionTemplates with {{version}} interpolation' },
 };
 
 const ALLOWLIST_PATH = path.join(REPO_ROOT, 'scripts/hardcoding-allowlist.json');

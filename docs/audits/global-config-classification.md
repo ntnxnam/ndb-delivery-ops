@@ -28,7 +28,7 @@
 | `aiConfig.json` | org-wide | 2 | Nutanix Enterprise AI gateway `tokens.corp.nutanix.com` is org-wide infra | **exempt** — `tokens.corp.nutanix.com` infra |
 | `allowedUsers.json` | org-wide | 0 | Global ACL (usernames/roles), not product literals; `teamBoardConfig` is per-team | scan excluded |
 | `cfdcfiConfig.json` | mixed | 6 | `jiraBaseUrl` + `customfield_*` org-wide, but `defaultTeamId:"ndb"` + teams block product-specific | **pending A15** — move `defaultTeamId`/`teams.*` per-team |
-| `companionTicketsConfig.json` | product-specific | 2 | Templates contain `"NDB product code sign-off"` NDB-specific text | **pending A16** |
+| `companionTicketsConfig.json` | product-specific | 0 | Was `"NDB product code sign-off"` NDB-specific — now empty fallback (6 templates moved to `teams[].companionTemplates`) | **done A28 — trimmed** to `{"templates":[]}` (2 hits → 0), per-team via Admin UI |
 | `confluenceConfig.json` | org-wide | 2 | `confluence.eng.nutanix.com:8443` org-wide Confluence infra | **exempt** |
 | `dependencyViewConfig.json` | product-specific | 27 | `ndbProjects:["ERA","FEAT"]` + `NDB-2.11..3.1` releases + `ndb-*-ask` labels NDB-only | **pending A17** |
 | `emailConfig.json` | product-specific | 5 | `ndb-techleads@nutanix.com`, `ndb-projects-updates@nutanix.com`, `smtp.from:smtp.ndb.team@nutanix.com` NDB group emails | **pending A18** |
@@ -76,7 +76,7 @@
 | A25 | `genericEmailerCCConfig.json` | 4 | `teams[].genericEmailerCC:{defaultCC, optionalCCRecipients}`; `projectTeamFields` org-wide stays global |
 | A26 | `ndbLeaderOrgConfig.json` | 5 | `teams[].leaderOrg:{root, rootChain, leaders}`; Admin UI org tree editor; banner when missing |
 | A27 | `tcmsQiFallback.json` | 20 | **done** — archived to `_archive/.../tcmsQiFallback.json`, per-team `teams[].tcmsQiFallback:{NDB-x.y→QI}` via Admin UI, read via `productService.getTcmsQiFallback()`/`teamConfig.getTcmsQiForRelease()`, hide when absent |
-| A28 | `companionTicketsConfig.json` | 2 | `teams[].companionTemplates[]` with `{{version}}` interpolation; Admin UI template editor |
+| A28 | `companionTicketsConfig.json` | 0 | **done** — trimmed to empty, `teams[].companionTemplates[]` (6 templates) with `{{version}}` interpolation via Admin UI editor; `companionTicketService.getTemplates(teamId)` per-team |
 | A29 | `teamConfigurations.json` | 0 | Archived to `_archive/.../teamConfigurations.json` (2 hits → 0); consumers `voodooService.getTeamConfiguration`→generic fallback, `GET /api/jira/team-configurations`→archived notice; alternative `teams[].narrative:{teamName,productArea,qualityThresholds}` not needed (lowest impact) |
 
 > `releaseReadinessState.json` (2 hits) is **not pending** — runtime-written gate state, stays via `RELEASE_STATE_PATH` env (P1). Adding a team-scoped runtime file is a later R-item.

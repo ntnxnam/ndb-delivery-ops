@@ -370,6 +370,7 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
   const [genericEmailerCCDefault, setGenericEmailerCCDefault] = useState(() => (initialTeam?.genericEmailerCC?.defaultCC || []).map((v)=>String(v).trim()).filter(Boolean));
   const [genericEmailerCCOptional, setGenericEmailerCCOptional] = useState(() => (initialTeam?.genericEmailerCC?.optionalCCRecipients || []).map((v)=>String(v).trim()).filter(Boolean));
   const [tcmsQiFallback, setTcmsQiFallback] = useState(() => { const m=initialTeam?.tcmsQiFallback; return m && typeof m==='object' && !Array.isArray(m) ? Object.entries(m).map(([version, qi])=>({ version: String(version).trim(), qi: String(qi).trim() })).filter(r=>r.version) : []; });
+  const [companionTemplates, setCompanionTemplates] = useState(() => Array.isArray(initialTeam?.companionTemplates) ? initialTeam.companionTemplates.map((t)=>({ id: String(t.id||'').trim(), projectKey: String(t.projectKey||t.project||'').trim().toUpperCase(), summaryTpl: String(t.summaryTpl||t.template||'').trim(), descriptionTpl: String(t.descriptionTpl||'').trim(), issuetype: String(t.issuetype||'').trim(), fixVersionFromRelease: Boolean(t.fixVersionFromRelease), labels: Array.isArray(t.labels)? t.labels.map((s)=>String(s).trim()).filter(Boolean):[], priority: String(t.priority||'').trim() })).filter((r)=>r.projectKey && r.summaryTpl) : []);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const suggestedList = useMemo(() => dedupeTrim(suggestedComponents), [suggestedComponents]);
   const dedicatedList = useMemo(() => dedupeTrim(dedicatedComponents), [dedicatedComponents]);
@@ -507,6 +508,7 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
     setGenericEmailerCCDefault((initialTeam?.genericEmailerCC?.defaultCC||[]).map((v)=>String(v).trim()).filter(Boolean));
     setGenericEmailerCCOptional((initialTeam?.genericEmailerCC?.optionalCCRecipients||[]).map((v)=>String(v).trim()).filter(Boolean));
     { const m=initialTeam?.tcmsQiFallback; if(m&&typeof m==='object'&&!Array.isArray(m)) setTcmsQiFallback(Object.entries(m).map(([version,qi])=>({version:String(version).trim(),qi:String(qi).trim()})).filter(r=>r.version)); else setTcmsQiFallback([]); }
+    { const arr=initialTeam?.companionTemplates; if(Array.isArray(arr)) setCompanionTemplates(arr.map((t)=>({ id: String(t.id||'').trim(), projectKey: String(t.projectKey||t.project||'').trim().toUpperCase(), summaryTpl: String(t.summaryTpl||t.template||'').trim(), descriptionTpl: String(t.descriptionTpl||'').trim(), issuetype: String(t.issuetype||'').trim(), fixVersionFromRelease: Boolean(t.fixVersionFromRelease), labels: Array.isArray(t.labels)? t.labels.map((s)=>String(s).trim()).filter(Boolean):[], priority: String(t.priority||'').trim() })).filter((r)=>r.projectKey && r.summaryTpl)); else setCompanionTemplates([]); }
     try { const t=initialTeam?.cfdcfi?.teams; setCfdcfiTeamsJson(t && typeof t==='object' && Object.keys(t).length ? JSON.stringify(t,null,2) : ''); } catch { setCfdcfiTeamsJson(''); }
   }, [initialTeam?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -624,6 +626,7 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
       email: (()=>{ const out={}; const cc=dedupeTrim(emailCC), to=dedupeTrim(emailTo); if(cc.length) out.defaultCC=cc; if(to.length) out.defaultTo=to; const f=String(emailFrom||'').trim(); if(f) out.smtp={from:f}; return Object.keys(out).length?out:null; })(),
       genericEmailerCC: (()=>{ const out={}; const d=dedupeTrim(genericEmailerCCDefault), o=dedupeTrim(genericEmailerCCOptional); if(d.length) out.defaultCC=d; if(o.length) out.optionalCCRecipients=o; return Object.keys(out).length?out:null; })(),
       tcmsQiFallback: (()=>{ const out={}; for(const r of tcmsQiFallback){ const k=String(r.version||'').trim(); if(!k) continue; const n=Number(r.qi); if(!Number.isFinite(n)||n<0||n>100) continue; out[k]=Math.round(n); } return Object.keys(out).length?out:null; })(),
+      companionTemplates: (()=>{ const out=[]; for(const r of companionTemplates){ const pk=String(r.projectKey||'').trim().toUpperCase(); if(!pk||!/^[A-Z][A-Z0-9_]+$/.test(pk)) continue; const tpl=String(r.summaryTpl||'').trim(); if(!tpl) continue; const rec={ id: String(r.id||`${pk.toLowerCase()}-${tpl.slice(0,18).toLowerCase().replace(/[^a-z0-9]+/g,'-')}`).trim()||pk.toLowerCase(), projectKey: pk, summaryTpl: tpl }; if(String(r.descriptionTpl||'').trim()) rec.descriptionTpl=String(r.descriptionTpl).trim(); if(String(r.issuetype||'').trim()) rec.issuetype=String(r.issuetype).trim(); if(r.fixVersionFromRelease) rec.fixVersionFromRelease=true; if(Array.isArray(r.labels) && r.labels.length) rec.labels=r.labels.map((s)=>String(s).trim()).filter(Boolean); if(String(r.priority||'').trim()) rec.priority=String(r.priority).trim(); out.push(rec); } return out.length?out:null; })(),
       boardId: Number.isInteger(boardIdNum) && boardIdNum > 0 ? boardIdNum : null,
       sprintCalendar: selection.sprintCalendar,
       baseFilter: baseFilter.trim() || previewJql,
@@ -1076,6 +1079,27 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
               ))}
               <button type="button" onClick={()=>setTcmsQiFallback(prev=>[...prev,{version:'',qi:''}])} style={button('#e0e7ff','#3730a3')}>+ Add version → QI</button>
               {tcmsQiFallback.length===0 && <div style={{ fontSize: '11px', color: '#92400e', background:'#fffbeb', padding:'4px 8px', borderRadius:'4px', marginTop:'6px' }}>No QI fallback — banner “TCMS QI offline fallback not configured — hide when absent (shows —)”.</div>}
+            </div>
+
+            <div style={{ marginBottom: '12px', border: '1px solid #a7f3d0', borderRadius: '6px', padding: '10px', background: '#ecfdf5' }}>
+              <label style={fieldLabel}>Companion Tickets — per-team (A28)</label>
+              <p style={{ fontSize: '11px', color: '#6b7280', margin: '0 0 8px' }}>Templates use <code>{'{{version}}'}</code> (e.g. “NDB-3.1 — OS/OOB image check”). Saved as teams[].companionTemplates. Preview shows NDB-3.1 rendered. Empty → no companion tickets.</p>
+              {companionTemplates.map((r, idx)=>(
+                <div key={idx} style={{ border: '1px solid #d1fae5', borderRadius: '6px', padding: '8px', marginBottom: '6px', background: 'white' }}>
+                  <div style={{ display: 'flex', gap: '6px', alignItems: 'center', marginBottom: '6px' }}>
+                    <input aria-label={`Companion ${idx} project`} style={{ ...input, flex: '0 0 110px' }} value={r.projectKey} onChange={(e)=>setCompanionTemplates(p=>p.map((x,i)=>i===idx?{...x,projectKey:e.target.value.toUpperCase()}:x))} placeholder="LBDR" />
+                    <input aria-label={`Companion ${idx} summaryTpl`} style={{ ...input, flex: '1 1 220px' }} value={r.summaryTpl} onChange={(e)=>setCompanionTemplates(p=>p.map((x,i)=>i===idx?{...x,summaryTpl:e.target.value}:x))} placeholder="{{version}} — OS/OOB image check" />
+                    <button type="button" onClick={()=>setCompanionTemplates(p=>p.filter((_,i)=>i!==idx))} style={button('#fee2e2','#991b1b')} aria-label={`Remove companion ${r.projectKey}`}>×</button>
+                  </div>
+                  <div style={{ display: 'flex', gap: '6px', marginBottom: '4px' }}>
+                    <input aria-label={`Companion ${idx} descriptionTpl`} style={{ ...input, flex: '1' }} value={r.descriptionTpl} onChange={(e)=>setCompanionTemplates(p=>p.map((x,i)=>i===idx?{...x,descriptionTpl:e.target.value}:x))} placeholder="Description template (optional, supports {{version}})" />
+                    <input aria-label={`Companion ${idx} issuetype`} style={{ ...input, flex: '0 0 110px' }} value={r.issuetype} onChange={(e)=>setCompanionTemplates(p=>p.map((x,i)=>i===idx?{...x,issuetype:e.target.value}:x))} placeholder="Task" />
+                  </div>
+                  <div style={{ fontSize: '11px', color: '#065f46', background: '#ecfdf5', padding: '3px 6px', borderRadius: '4px' }}>Preview: {String(r.summaryTpl||'').replace(/\{\{version\}\}/g, 'NDB-3.1') || '—'}</div>
+                </div>
+              ))}
+              <button type="button" onClick={()=>setCompanionTemplates(p=>[...p,{ id:'', projectKey:'', summaryTpl:'{{version}} — ', descriptionTpl:'', issuetype:'Task', fixVersionFromRelease:true, labels:[], priority:'' }])} style={button('#d1fae5','#065f46')}>+ Add companion template</button>
+              {companionTemplates.length===0 && <div style={{ fontSize: '11px', color: '#92400e', background:'#fffbeb', padding:'4px 8px', borderRadius:'4px', marginTop:'6px' }}>No companion templates — Release Setup will show none (add per-team LBDR/LEG/etc. here).</div>}
             </div>
 
             <div style={{ marginBottom: '12px', border: '1px solid #c7d2fe', borderRadius: '6px', padding: '10px', background: '#eef2ff' }}>

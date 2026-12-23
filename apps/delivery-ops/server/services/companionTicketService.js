@@ -6,6 +6,16 @@ const cfg = require('../config/companionTicketsConfig.json');
 const TEMPLATES = Array.isArray(cfg.templates) ? cfg.templates : [];
 const TIMEOUT_MS = 15000;
 
+function getTemplates(teamId) {
+  try {
+    const tc = require('../utils/teamConfig');
+    const tid = teamId ? String(teamId).trim().toLowerCase() : (tc.loadTeamBoardConfig().defaultTeamId || 'ndb').toLowerCase();
+    const list = tc.getCompanionTemplates(tid);
+    if (Array.isArray(list) && list.length) return list;
+  } catch {}
+  return TEMPLATES;
+}
+
 function renderTpl(tpl, vars) {
   return String(tpl).replace(/\{\{version\}\}/g, vars.version || '');
 }
@@ -15,9 +25,12 @@ function releaseCompanionLabel(version) {
   return v ? `${v}-release-companion` : null;
 }
 
-function buildDesiredTickets(version) {
+function buildDesiredTickets(version, opts = {}) {
+  if (version && typeof version === 'object' && !Array.isArray(version) && !opts.version && (version.version || version.teamId)) { opts = version; version = opts.version; }
+  const teamId = opts.teamId || opts.productId || opts.team_id || null;
+  const source = Array.isArray(opts.templates) ? opts.templates : getTemplates(teamId);
   const autoLabel = releaseCompanionLabel(version);
-  return TEMPLATES.map(t => {
+  return source.map(t => {
     const baseLabels = Array.isArray(t.labels) ? [...t.labels] : [];
     if (autoLabel && !baseLabels.includes(autoLabel)) baseLabels.push(autoLabel);
     return {
@@ -34,9 +47,9 @@ function buildDesiredTickets(version) {
   });
 }
 
-async function checkCompanionTickets(jiraToken, { version }) {
+async function checkCompanionTickets(jiraToken, { version, teamId, productId, team_id }) {
   if (!version) { const e = new Error('version is required'); e.statusCode = 400; throw e; }
-  const desired = buildDesiredTickets(version);
+  const desired = buildDesiredTickets(version, { teamId: teamId || productId || team_id });
   const autoLabel = releaseCompanionLabel(version);
   const jira = await getJira(jiraToken);
   const results = [];
@@ -219,9 +232,9 @@ async function checkCompanionTickets(jiraToken, { version }) {
   return { version, tickets: results, missingCount: results.filter(r => !r.exists).length };
 }
 
-async function createCompanionTickets(jiraToken, { version, ids }) {
+async function createCompanionTickets(jiraToken, { version, ids, teamId, productId, team_id }) {
   if (!version) { const e = new Error('version is required'); e.statusCode = 400; throw e; }
-  const desired = buildDesiredTickets(version);
+  const desired = buildDesiredTickets(version, { teamId: teamId || productId || team_id });
   const wanted = ids && Array.isArray(ids) && ids.length ? desired.filter(d => ids.includes(d.id)) : desired;
   if (!wanted.length) { const e = new Error('No matching templates for ids'); e.statusCode = 400; throw e; }
   const jira = await getJira(jiraToken);
