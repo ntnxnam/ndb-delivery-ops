@@ -567,6 +567,38 @@ function getLeaderOrg(teamId) {
   if (!team || !team.leaderOrg || typeof team.leaderOrg !== 'object') return null;
   return team.leaderOrg;
 }
+function normalizeCompanionTemplates(raw) {
+  if (raw == null) return null;
+  if (!Array.isArray(raw)) throw new Error('companionTemplates must be array of { projectKey, summaryTpl, descriptionTpl?, issuetype?, fixVersionFromRelease?, labels?, priority? }');
+  if (raw.length === 0) return [];
+  const out = []; const seen = new Set();
+  for (const e of raw) {
+    if (!e || typeof e !== 'object' || Array.isArray(e)) throw new Error('companionTemplates entry must be object');
+    const projectKey = String(e.projectKey || e.project || '').trim().toUpperCase();
+    if (!projectKey || !/^[A-Z][A-Z0-9_]+$/.test(projectKey)) throw new Error(`companionTemplates projectKey "${projectKey}" invalid`);
+    const summaryTpl = String(e.summaryTpl || e.template || '').trim();
+    if (!summaryTpl) throw new Error(`companionTemplates summaryTpl for ${projectKey} required`);
+    const id = String(e.id || `${projectKey.toLowerCase()}-${summaryTpl.slice(0,20).toLowerCase().replace(/[^a-z0-9]+/g,'-')}`).trim();
+    if (seen.has(id)) continue; seen.add(id);
+    const rec = { id, projectKey, summaryTpl };
+    if (e.descriptionTpl != null) rec.descriptionTpl = String(e.descriptionTpl);
+    if (e.issuetype) rec.issuetype = String(e.issuetype).trim();
+    if (e.fixVersionFromRelease != null) rec.fixVersionFromRelease = Boolean(e.fixVersionFromRelease);
+    if (Array.isArray(e.labels)) rec.labels = e.labels.map((s)=>String(s).trim()).filter(Boolean);
+    if (e.priority) rec.priority = String(e.priority).trim();
+    out.push(rec);
+  }
+  return out;
+}
+function renderCompanionTpl(tpl, version) { return String(tpl||'').replace(/\{\{version\}\}/g, String(version||'')); }
+function getCompanionTemplates(teamId) {
+  const team = getTeamById(teamId);
+  if (!team || !Array.isArray(team.companionTemplates)) return [];
+  return team.companionTemplates;
+}
+function getCompanionTemplatesRendered(teamId, version) {
+  const v = String(version||''); return getCompanionTemplates(teamId).map((t)=>({ ...t, summary: renderCompanionTpl(t.summaryTpl, v), description: renderCompanionTpl(t.descriptionTpl||'', v) }));
+}
 
 function normalizeCfdcfi(raw) {
   if (raw == null) return null;
@@ -813,6 +845,10 @@ module.exports = {
   getDependencyView,
   normalizeLeaderOrg,
   getLeaderOrg,
+  normalizeCompanionTemplates,
+  renderCompanionTpl,
+  getCompanionTemplates,
+  getCompanionTemplatesRendered,
   normalizeCfdcfi,
   getCfdcfiConfig,
   getCfdcfiTeams,

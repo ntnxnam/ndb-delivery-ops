@@ -637,6 +637,18 @@ export class ProductService {
     return v as { root?: string; rootChain?: unknown[]; leaders?: unknown[] };
   }
 
+  // ── Companion templates per-team (A28) — {{version}} interpolation; missing → [] never throw ──
+  getCompanionTemplates(productId: string): import('../types/product.js').CompanionTemplate[] {
+    const p = this.getProduct(productId) as unknown as { companionTemplates?: unknown };
+    const raw = p.companionTemplates;
+    if (!Array.isArray(raw)) return [];
+    return raw.filter((t) => t && typeof t === 'object' && (t as { projectKey?: unknown }).projectKey && (t as { summaryTpl?: unknown }).summaryTpl) as import('../types/product.js').CompanionTemplate[];
+  }
+  getCompanionTemplatesRendered(productId: string, version: string): Array<import('../types/product.js').CompanionTemplate & { summary: string; description: string }> {
+    const v = String(version || '').trim();
+    return this.getCompanionTemplates(productId).map((t) => ({ ...t, summary: String(t.summaryTpl).replace(/\{\{version\}\}/g, v), description: String(t.descriptionTpl || '').replace(/\{\{version\}\}/g, v) }));
+  }
+
   // ── Generic Emailer CC per-team (A25) — defaultCC/optionalCCRecipients; projectTeamFields org-wide stays global ──
   getGenericEmailerCC(productId: string): { defaultCC: string[]; optionalCCRecipients: string[] } {
     const p = this.getProduct(productId) as unknown as { genericEmailerCC?: { defaultCC?: unknown; optionalCCRecipients?: unknown } };

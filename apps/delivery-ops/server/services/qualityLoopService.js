@@ -98,8 +98,15 @@ async function getQualityLoop({ token, period = 'overall', value = null, release
   })();
   const qiByRelease = async (names) => {
     const tcms = require('./tcmsService');
+    const { getTcmsQiForRelease } = require('../utils/teamConfig');
+    const teamTcmsCfg = (() => { try { const t = getTeamById(teamId); return t?.tcms || null; } catch { return null; } })();
     const out = {};
-    await runBatched(names.map(n => async () => { const r = await tcms.fetchReleaseQI(n); out[n] = r ? r.qi : null; }), 4);
+    await runBatched(names.map(n => async () => {
+      let qi = null;
+      try { const r = await tcms.fetchReleaseQI(n, teamTcmsCfg); if (r && r.qi != null) qi = r.qi; } catch {}
+      if (qi == null) { const fb = getTcmsQiForRelease(teamId, n); if (fb != null) qi = fb; }
+      out[n] = qi;
+    }), 4);
     return out;
   };
 

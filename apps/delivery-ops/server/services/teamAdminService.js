@@ -532,6 +532,29 @@ function normalizeLeaderOrg(raw) {
   if (!Object.keys(out).length) return null;
   return out;
 }
+function normalizeCompanionTemplates(raw) {
+  if (raw == null) return null;
+  if (!Array.isArray(raw)) throw httpError(400, 'companionTemplates must be array of { projectKey, summaryTpl }');
+  if (raw.length === 0) return [];
+  const out = []; const seen = new Set();
+  for (const e of raw) {
+    if (!e || typeof e !== 'object' || Array.isArray(e)) throw httpError(400, 'companionTemplates entry must be object');
+    const projectKey = String(e.projectKey || e.project || '').trim().toUpperCase();
+    if (!projectKey || !PROJECT_KEY_PATTERN.test(projectKey)) throw httpError(400, `companionTemplates projectKey "${projectKey}" invalid`);
+    const summaryTpl = String(e.summaryTpl || e.template || '').trim();
+    if (!summaryTpl) throw httpError(400, `companionTemplates summaryTpl for ${projectKey} required`);
+    const id = String(e.id || `${projectKey.toLowerCase()}-${summaryTpl.slice(0,20).toLowerCase().replace(/[^a-z0-9]+/g,'-')}`).trim();
+    if (seen.has(id)) continue; seen.add(id);
+    const rec = { id, projectKey, summaryTpl };
+    if (e.descriptionTpl != null) rec.descriptionTpl = String(e.descriptionTpl);
+    if (e.issuetype) rec.issuetype = String(e.issuetype).trim();
+    if (e.fixVersionFromRelease != null) rec.fixVersionFromRelease = Boolean(e.fixVersionFromRelease);
+    if (Array.isArray(e.labels)) rec.labels = e.labels.map((s)=>String(s).trim()).filter(Boolean);
+    if (e.priority) rec.priority = String(e.priority).trim();
+    out.push(rec);
+  }
+  return out;
+}
 function normalizeQualityLoop(raw) {
   if (raw == null) return null;
   if (typeof raw !== 'object' || Array.isArray(raw)) throw httpError(400, 'qualityLoop must be { products: { ndb: { jiraProjectsForVersions, releasePrefix, labelPrefix } } }');
@@ -904,6 +927,11 @@ function pickManagedFields(body) {
     const raw = body.leaderOrg ?? body.leader_org;
     if (raw == null) fields.leaderOrg = null;
     else fields.leaderOrg = normalizeLeaderOrg(raw);
+  }
+  if (body.companionTemplates !== undefined || body.companion_templates !== undefined) {
+    const raw = body.companionTemplates ?? body.companion_templates;
+    if (raw == null) fields.companionTemplates = null;
+    else fields.companionTemplates = normalizeCompanionTemplates(raw);
   }
   // contacts retired — legacy flat contacts ignored (always {}), kept for backward compat read
   if (body.documentation_contacts !== undefined || body.devex_contacts !== undefined || body.serviceability_contacts !== undefined) {

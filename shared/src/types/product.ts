@@ -241,6 +241,19 @@ export interface ProductConfig {
   systemTest?: { releases?: string[]; carryPairs?: string[][]; teamCode?: string; stPulse?: { labels?: string[] }; defaultCurrentRelease?: string; defaultCompareRelease?: string; componentReleases?: string[] };
   /** Leader org tree per-team (A26) — root/rootChain/leaders with managers→reports for SoS-by-Leader; leadership stays separate for hierarchy gating */
   leaderOrg?: { root?: string; rootChain?: unknown[]; leaders?: unknown[] };
+  /** Companion ticket templates per-team (A28) — each with {{version}} interpolation; empty → no companion tickets, never throw */
+  companionTemplates?: CompanionTemplate[];
+}
+
+export interface CompanionTemplate {
+  id: string;
+  projectKey: string;
+  summaryTpl: string;
+  descriptionTpl?: string;
+  issuetype?: string;
+  fixVersionFromRelease?: boolean;
+  labels?: string[];
+  priority?: string;
 }
 
 export interface QualityLoopConfig {

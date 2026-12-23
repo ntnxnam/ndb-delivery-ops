@@ -369,6 +369,7 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
   const [emailFrom, setEmailFrom] = useState(() => String(initialTeam?.email?.smtp?.from || '').trim());
   const [genericEmailerCCDefault, setGenericEmailerCCDefault] = useState(() => (initialTeam?.genericEmailerCC?.defaultCC || []).map((v)=>String(v).trim()).filter(Boolean));
   const [genericEmailerCCOptional, setGenericEmailerCCOptional] = useState(() => (initialTeam?.genericEmailerCC?.optionalCCRecipients || []).map((v)=>String(v).trim()).filter(Boolean));
+  const [tcmsQiFallback, setTcmsQiFallback] = useState(() => { const m=initialTeam?.tcmsQiFallback; return m && typeof m==='object' && !Array.isArray(m) ? Object.entries(m).map(([version, qi])=>({ version: String(version).trim(), qi: String(qi).trim() })).filter(r=>r.version) : []; });
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const suggestedList = useMemo(() => dedupeTrim(suggestedComponents), [suggestedComponents]);
   const dedicatedList = useMemo(() => dedupeTrim(dedicatedComponents), [dedicatedComponents]);
@@ -505,6 +506,7 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
     setEmailFrom(String(initialTeam?.email?.smtp?.from||'').trim());
     setGenericEmailerCCDefault((initialTeam?.genericEmailerCC?.defaultCC||[]).map((v)=>String(v).trim()).filter(Boolean));
     setGenericEmailerCCOptional((initialTeam?.genericEmailerCC?.optionalCCRecipients||[]).map((v)=>String(v).trim()).filter(Boolean));
+    { const m=initialTeam?.tcmsQiFallback; if(m&&typeof m==='object'&&!Array.isArray(m)) setTcmsQiFallback(Object.entries(m).map(([version,qi])=>({version:String(version).trim(),qi:String(qi).trim()})).filter(r=>r.version)); else setTcmsQiFallback([]); }
     try { const t=initialTeam?.cfdcfi?.teams; setCfdcfiTeamsJson(t && typeof t==='object' && Object.keys(t).length ? JSON.stringify(t,null,2) : ''); } catch { setCfdcfiTeamsJson(''); }
   }, [initialTeam?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -621,6 +623,7 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
       emailSenderCC: (()=>{ const out={}; const cc=dedupeTrim(emailSenderCC); if(cc.length) out.defaultCC=cc; return Object.keys(out).length?out:null; })(),
       email: (()=>{ const out={}; const cc=dedupeTrim(emailCC), to=dedupeTrim(emailTo); if(cc.length) out.defaultCC=cc; if(to.length) out.defaultTo=to; const f=String(emailFrom||'').trim(); if(f) out.smtp={from:f}; return Object.keys(out).length?out:null; })(),
       genericEmailerCC: (()=>{ const out={}; const d=dedupeTrim(genericEmailerCCDefault), o=dedupeTrim(genericEmailerCCOptional); if(d.length) out.defaultCC=d; if(o.length) out.optionalCCRecipients=o; return Object.keys(out).length?out:null; })(),
+      tcmsQiFallback: (()=>{ const out={}; for(const r of tcmsQiFallback){ const k=String(r.version||'').trim(); if(!k) continue; const n=Number(r.qi); if(!Number.isFinite(n)||n<0||n>100) continue; out[k]=Math.round(n); } return Object.keys(out).length?out:null; })(),
       boardId: Number.isInteger(boardIdNum) && boardIdNum > 0 ? boardIdNum : null,
       sprintCalendar: selection.sprintCalendar,
       baseFilter: baseFilter.trim() || previewJql,
@@ -1059,6 +1062,20 @@ export default function TeamForm({ initialTeam = null, onSave, onCancel }) {
               <div style={{ marginBottom: '8px' }}><label style={{ fontSize: '12px', fontWeight: 500 }}>Default CC</label><ChipInput value={genericEmailerCCDefault} onChange={setGenericEmailerCCDefault} placeholder="Add email e.g. namratha.singh@nutanix.com" suggestions={[]} /></div>
               <div><label style={{ fontSize: '12px', fontWeight: 500 }}>Optional CC Recipients (chips)</label><ChipInput value={genericEmailerCCOptional} onChange={setGenericEmailerCCOptional} placeholder="Add username e.g. bharath" suggestions={[]} /></div>
               {genericEmailerCCDefault.length===0 && genericEmailerCCOptional.length===0 && <div style={{ fontSize: '11px', color: '#92400e', background:'#fffbeb', padding:'4px 8px', borderRadius:'4px', marginTop:'6px' }}>No Generic Emailer CC configured — banner “Generic Emailer CC not configured — set in Admin”.</div>}
+            </div>
+
+            <div style={{ marginBottom: '12px', border: '1px solid #fef3c7', borderRadius: '6px', padding: '10px', background: '#fffbeb' }}>
+              <label style={fieldLabel}>TCMS QI Fallback — per-team (A27, dev-only offline)</label>
+              <p style={{ fontSize: '11px', color: '#6b7280', margin: '0 0 8px' }}>Offline QI when TCMS unreachable (dev without VPN). Saved as teams[].tcmsQiFallback: {`{"NDB-3.0":91}`}. Hide when absent — QI shows “—”.</p>
+              {tcmsQiFallback.map((r, idx)=>(
+                <div key={idx} style={{ display: 'flex', gap: '6px', alignItems: 'center', marginBottom: '6px' }}>
+                  <input aria-label={`QI fallback ${idx} version`} style={{ ...input, flex: '1 1 160px' }} value={r.version} onChange={(e)=>setTcmsQiFallback(prev=>prev.map((x,i)=>i===idx?{...x,version:e.target.value}:x))} placeholder="NDB-3.0" />
+                  <input aria-label={`QI fallback ${idx} QI`} type="number" min={0} max={100} style={{ ...input, flex: '0 0 90px' }} value={r.qi} onChange={(e)=>setTcmsQiFallback(prev=>prev.map((x,i)=>i===idx?{...x,qi:e.target.value}:x))} placeholder="QI 0-100" />
+                  <button type="button" onClick={()=>setTcmsQiFallback(prev=>prev.filter((_,i)=>i!==idx))} style={button('#fee2e2','#991b1b')} aria-label={`Remove QI fallback ${r.version}`}>×</button>
+                </div>
+              ))}
+              <button type="button" onClick={()=>setTcmsQiFallback(prev=>[...prev,{version:'',qi:''}])} style={button('#e0e7ff','#3730a3')}>+ Add version → QI</button>
+              {tcmsQiFallback.length===0 && <div style={{ fontSize: '11px', color: '#92400e', background:'#fffbeb', padding:'4px 8px', borderRadius:'4px', marginTop:'6px' }}>No QI fallback — banner “TCMS QI offline fallback not configured — hide when absent (shows —)”.</div>}
             </div>
 
             <div style={{ marginBottom: '12px', border: '1px solid #c7d2fe', borderRadius: '6px', padding: '10px', background: '#eef2ff' }}>

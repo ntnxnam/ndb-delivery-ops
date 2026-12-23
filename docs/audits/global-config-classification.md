@@ -51,7 +51,7 @@
 | `sprintPerformanceConfig.json` | mixed | 0 | Defaults generic thresholds, but `teams.ndb.cadenceLabelAnchor/scopeGroups` per-product overrides | exempt (zero hits now; mixed if hits appear) |
 | `systemTestScaleConfig.json` | product-specific | 19 | `ERA` project + `ndb-system-*` labels + `NDB-2.x` releases + `teamCode:"NDB"` NDB-only | **pending A27** |
 | `tcmsConfig.json` | org-wide | 5 | `baseUrl:tcms.eng.nutanix.com` + endpoints org-wide; `NDB-2.12` in `fieldMapping`/`sourcePattern` is illustrative example, not per-product | **exempt** |
-| `tcmsQiFallback.json` | product-specific | 20 | All keys `NDB-2.9.0.6..NDB-3.1` with QI values — NDB historical data | **pending A28** |
+| `tcmsQiFallback.json` | product-specific | 20 | All keys `NDB-2.9.0.6..NDB-3.1` with QI values — NDB historical data | **done A27 — archived** `_archive/.../tcmsQiFallback.json` (20 hits → 0), consumers `qualityLoopService.qiByRelease`→`getTcmsQiForRelease` fallback, hide when absent |
 | `teamBoardConfig.json` | per-team | 0 | Canonical per-team registry (all teams), D43 | scan excluded |
 | `teamJqlConfigs.json` | runtime | 0 | Per-team Text+JQL popup store `{teams:{[teamId]:[{id,label,jql}]}}` via `TEAM_JQL_CONFIG_PATH` env — separate config | scan excluded (runtime, like `teamBoardConfig`) |
 | `teamConfigurations.json` | product-specific | 0 | Legacy narrative configs keyed by `NDB/AOS/Files/Objects` product names — archived `_archive/.../teamConfigurations.json` (A29 low impact, consumers generic fallback) | **done A29 — archived** |
@@ -75,7 +75,7 @@
 | A24 | `emailSenderCCConfig.json` | 14 | `teams[].emailSenderCC:{defaultCC}`; `projectTeamFields` (`customfield_*`) org-wide stays global |
 | A25 | `genericEmailerCCConfig.json` | 4 | `teams[].genericEmailerCC:{defaultCC, optionalCCRecipients}`; `projectTeamFields` org-wide stays global |
 | A26 | `ndbLeaderOrgConfig.json` | 5 | `teams[].leaderOrg:{root, rootChain, leaders}`; Admin UI org tree editor; banner when missing |
-| A27 | `tcmsQiFallback.json` | 20 | `teams[].tcmsQiFallback:{NDB-x.y→QI}` or drop (dev-only offline); hide when absent |
+| A27 | `tcmsQiFallback.json` | 20 | **done** — archived to `_archive/.../tcmsQiFallback.json`, per-team `teams[].tcmsQiFallback:{NDB-x.y→QI}` via Admin UI, read via `productService.getTcmsQiFallback()`/`teamConfig.getTcmsQiForRelease()`, hide when absent |
 | A28 | `companionTicketsConfig.json` | 2 | `teams[].companionTemplates[]` with `{{version}}` interpolation; Admin UI template editor |
 | A29 | `teamConfigurations.json` | 0 | Archived to `_archive/.../teamConfigurations.json` (2 hits → 0); consumers `voodooService.getTeamConfiguration`→generic fallback, `GET /api/jira/team-configurations`→archived notice; alternative `teams[].narrative:{teamName,productArea,qualityThresholds}` not needed (lowest impact) |
 
