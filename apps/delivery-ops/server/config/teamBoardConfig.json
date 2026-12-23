@@ -251,14 +251,6 @@
                   "dotted": false,
                   "children": [
                     {
-                      "displayName": "Sam Hopkins",
-                      "handle": "sam.hopkins",
-                      "orgGroup": "Team-Sam-Hopkins-Org",
-                      "responsibility": "Manager QA (dotted)",
-                      "dotted": true,
-                      "children": []
-                    },
-                    {
                       "displayName": "Saurabh Srivastava",
                       "handle": "saurabh.srivastava",
                       "orgGroup": "Team-Saurabh-Srivastava-Org",

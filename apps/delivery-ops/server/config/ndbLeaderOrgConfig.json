@@ -11,7 +11,7 @@
   "_notes": [
     "Ashish Mohindroo = SVP (root). Ideal: zero tickets with him as Assignee Manager.",
     "Former eng_leader Bharat Kumar Beedu removed 2026-12-23 (moved org) — archived; if role refilled, add new entry to rootChain above leaders.",
-    "QA: Narayan Rajaram removed 2026-12-23 (moved out of NDB) — archived; Sam Hopkins solid line now direct to Ashish Kumar."
+    "QA: Sam Hopkins removed 2026-12-23 (moved out of NDB) — archived along with Narayan."
   ],
   "leaders": [
     {
@@ -140,11 +140,6 @@
         {
           "displayName": "Saurabh Srivastava",
           "role": "manager"
-        },
-        {
-          "displayName": "Sam Hopkins",
-          "role": "manager",
-          "note": "Solid line: Ashish Kumar (Narayan moved out); dotted still into Ashish — SoS attribution uses Ashish."
         }
       ]
     }
