@@ -194,53 +194,180 @@
         }
       },
       "leadership": {
-        "depth": 2,
+        "depth": 4,
         "root": {
-          "displayName": "Ramesh Velureunni",
-          "handle": "ramesh.velureunni",
-          "orgGroup": "Team-Ramesh-Velureunni-Org",
-          "responsibility": "VP Engineering - NDB (Dev Leadership)",
+          "displayName": "Ashish Mohindroo",
+          "handle": "ashish.mohindroo",
+          "orgGroup": "Team-Ashish-Mohindroo-Org",
+          "responsibility": "SVP, Engineering",
           "dotted": false,
           "children": [
             {
               "displayName": "Anil Madan",
               "handle": "anil.madan",
               "orgGroup": "Team-Anil-Madan-Org",
-              "responsibility": "Sr Director (dotted)",
+              "responsibility": "Sr Director - via Ashish (duplicate of Ramesh branch - dedupe if same person)",
+              "dotted": false,
+              "children": [
+                {
+                  "displayName": "Adil Gul Rather",
+                  "handle": "adil.rather",
+                  "orgGroup": "Team-Adil-Rather-Org",
+                  "responsibility": "Engineering Manager, FDE - NDB",
+                  "dotted": false,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "displayName": "Karan Singh",
+              "handle": "karan.singh",
+              "orgGroup": "Team-Karan-Singh-Org",
+              "responsibility": "TBD - add Karan's team",
               "dotted": false,
               "children": []
             },
             {
-              "displayName": "Ashish Kumar",
-              "handle": "ashish.kumar",
-              "orgGroup": "Team-Ashish-Kumar-Org",
-              "responsibility": "Director (dotted)",
+              "displayName": "Ramesh Velureunni",
+              "handle": "ramesh.velureunni",
+              "orgGroup": "Team-Ramesh-Velureunni-Org",
+              "responsibility": "VP, Engineering - NDB",
               "dotted": false,
-              "children": []
-            },
-            {
-              "displayName": "Jovan Cukalovic",
-              "handle": "jovan.cukalovic",
-              "orgGroup": "Team-Jovan-Cukalovic-Org",
-              "responsibility": "Sr Director",
-              "dotted": false,
-              "children": []
-            },
-            {
-              "displayName": "Naveen Kumar",
-              "handle": "naveen.kumar",
-              "orgGroup": "Team-Naveen-Kumar-Org",
-              "responsibility": "Sr Director",
-              "dotted": false,
-              "children": []
-            },
-            {
-              "displayName": "Pranay Ega",
-              "handle": "pranay.ega",
-              "orgGroup": "Team-Pranay-Ega-Org",
-              "responsibility": "Director",
-              "dotted": false,
-              "children": []
+              "children": [
+                {
+                  "displayName": "Ashish Kumar",
+                  "handle": "ashish.kumar",
+                  "orgGroup": "Team-Ashish-Kumar-Org",
+                  "responsibility": "Director, Engineering - NDB (QA Charter)",
+                  "dotted": false,
+                  "children": [
+                    {
+                      "displayName": "Sam Hopkins",
+                      "handle": "sam.hopkins",
+                      "orgGroup": "Team-Sam-Hopkins-Org",
+                      "responsibility": "Manager QA (dotted)",
+                      "dotted": true,
+                      "children": []
+                    },
+                    {
+                      "displayName": "Saurabh Srivastava",
+                      "handle": "saurabh.srivastava",
+                      "orgGroup": "Team-Saurabh-Srivastava-Org",
+                      "responsibility": "Sr Manager QA",
+                      "dotted": false,
+                      "children": []
+                    },
+                    {
+                      "displayName": "Srikanth CG",
+                      "handle": "srikanth.cg",
+                      "orgGroup": "Team-Srikanth-CG-Org",
+                      "responsibility": "Manager QA",
+                      "dotted": false,
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "displayName": "Jovan Cukalovic",
+                  "handle": "jovan.cukalovic",
+                  "orgGroup": "Team-Jovan-Cukalovic-Org",
+                  "responsibility": "Sr. Director, Engineering - NDB",
+                  "dotted": false,
+                  "children": [
+                    {
+                      "displayName": "Boban Petković",
+                      "handle": "boban.petkovic",
+                      "orgGroup": "Team-Boban-Petkovic-Org",
+                      "responsibility": "Sr EM",
+                      "dotted": false,
+                      "children": []
+                    },
+                    {
+                      "displayName": "Mihailo Jelesijević",
+                      "handle": "mihailo.jelesijevic",
+                      "orgGroup": "Team-Mihailo-Jelesijevic-Org",
+                      "responsibility": "Team Lead",
+                      "dotted": false,
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "displayName": "Naveen Kumar",
+                  "handle": "nkumar",
+                  "orgGroup": "Team-Naveen-Kumar-Org",
+                  "responsibility": "Senior Director, Engineering - NDB",
+                  "dotted": false,
+                  "children": [
+                    {
+                      "displayName": "Akshay Chandak",
+                      "handle": "akshay.chandak",
+                      "orgGroup": "Team-Akshay-Chandak-Org",
+                      "responsibility": "Director, Engineering - NDB",
+                      "dotted": false,
+                      "children": [
+                        {
+                          "displayName": "Aditya Sinha",
+                          "handle": "aditya.sinha",
+                          "orgGroup": "Team-Aditya-Sinha-Org",
+                          "responsibility": "Manager",
+                          "dotted": false,
+                          "children": []
+                        },
+                        {
+                          "displayName": "Balram Parmar",
+                          "handle": "balram.parmar",
+                          "orgGroup": "Team-Balram-Parmar-Org",
+                          "responsibility": "Manager",
+                          "dotted": false,
+                          "children": []
+                        },
+                        {
+                          "displayName": "Shurya Kumar N S",
+                          "handle": "shurya.kumar",
+                          "orgGroup": "Team-Shurya-Kumar-N-S-Org",
+                          "responsibility": "Manager",
+                          "dotted": false,
+                          "children": []
+                        }
+                      ]
+                    },
+                    {
+                      "displayName": "Suseendran Babu N",
+                      "handle": "suseendranbabu.n",
+                      "orgGroup": "Team-SuseendranBabu-N-Org",
+                      "responsibility": "Senior Manager",
+                      "dotted": false,
+                      "children": []
+                    },
+                    {
+                      "displayName": "Tarun Mehta",
+                      "handle": "tarun.mehta",
+                      "orgGroup": "Team-Tarun-Mehta-Org",
+                      "responsibility": "Senior Manager, Engineering - NDB",
+                      "dotted": false,
+                      "children": [
+                        {
+                          "displayName": "Tinku Kumar",
+                          "handle": "tinku.kumar",
+                          "orgGroup": "Team-Tinku-Kumar-Org",
+                          "responsibility": "Manager",
+                          "dotted": false,
+                          "children": []
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "displayName": "Pranay Ega",
+                  "handle": "pranayk.ega",
+                  "orgGroup": "Team-Pranay-Ega-Org",
+                  "responsibility": "Technical Director - NDB",
+                  "dotted": false,
+                  "children": []
+                }
+              ]
             }
           ]
         }
